@@ -27,6 +27,7 @@ UpgradeLog.htm
 *.ipdb
 *.iobj
 *.dbg
+*.vs
 
 # Windows build products
 *.lib
