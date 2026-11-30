@@ -26,7 +26,8 @@ $Project "vsquirrel"
 			{
 				$CustomBuildStep
 				{
-					$CommandLine	"perl $SRCDIR\devtools\bin\texttoarray.pl $(InputFileName) g_Script_$(InputName)> $(InputName)_nut.h"
+					$CommandLine	"python $SRCDIR\devtools\bin\texttoarray.py $(InputFileName) g_Script_$(InputName)> $(InputName)_nut.h" [$WINDOWS]
+					$CommandLine	"python $SRCDIR\devtools\bin\texttoarray.py $(InputFileName) g_Script_$(InputName)> $(InputName)_nut.h" [$POSIX]
 					$Description	"$(InputFileName) produces $(InputName)_nut.h"
 					$Outputs		"$(InputName)_nut.h"
 				}
