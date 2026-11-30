@@ -47,8 +47,8 @@ $Project "Vbspinfo"
 	$Folder	"Header Files"
 	{
 		$File	"..\common\bsplib.h"
-		$File	"$SRCDIR\public\characterset.h"
-		$File	"$SRCDIR\Public\checksum_crc.h"
+		$File	"$SRCDIR\public\tier1\characterset.h"
+		$File	"$SRCDIR\public\tier1\checksum_crc.h"
 		$File	"$SRCDIR\public\filesystem_helpers.h"
 		$File	"$SRCDIR\public\lumpfiles.h"
 	}

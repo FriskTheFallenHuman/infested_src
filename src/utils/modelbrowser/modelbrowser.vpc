@@ -37,10 +37,10 @@ $Project "Modelbrowser"
 	$Folder	"Header Files"
 	{
 		$File	"..\common\cmdlib.h"
-		$File	"$SRCDIR\Public\FileSystem.h"
-		$File	"$SRCDIR\Public\FileSystem_Tools.h"
-		$File	"$SRCDIR\Public\interface.h"
-		$File	"modelbrowser.h"
+		$File	"$SRCDIR\public\filesystem.h"
+		$File	"..\common\filesystem_tools.h"
+		$File	"$SRCDIR\public\tier1\interface.h"
+		//$File	"modelbrowser.h"
 	}
 
 	$Folder	"Link Libraries"

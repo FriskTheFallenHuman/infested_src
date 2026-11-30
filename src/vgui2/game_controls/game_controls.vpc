@@ -73,7 +73,7 @@ $Project "game_controls"
 		$File	"inputgameui.h"
 		$File	"gamegraphic.h"
 		$File	"keyrepeat.h"
-		$File	"textdisplay.h"
+		//$File	"textdisplay.h"
 		$File	"typedlog.h"
 		$File	"uigeometry.h"
 		
