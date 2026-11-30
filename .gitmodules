@@ -1,0 +1,6 @@
+[submodule "src/lib"]
+	path = src/lib
+	url = ../portal2_src_lib.git
+[submodule "src/thirdparty"]
+	path = src/thirdparty
+	url = ../portal2_src_thirdparty.git
