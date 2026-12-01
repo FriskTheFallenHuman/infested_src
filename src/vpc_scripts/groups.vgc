@@ -54,6 +54,7 @@ $Group "everything_portal2_licensee"
 	"meshutils"
 	"movieobjects"
 	"particles"
+	"puzzlemaker_lib" // SanyaSho - stub for VS2015
 	"raytrace"
 	"resourcefile"
 	"responserules_runtime" // SanyaSho - "new"
