@@ -10,6 +10,7 @@
 #include "mathlib/mathlib.h" // for swap
 
 #include "datamodel/dmattribute.h"
+#include "datamodel/dmattributevar.h"
 
 #include "tier1/mempool.h"
 

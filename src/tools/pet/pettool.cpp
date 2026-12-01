@@ -385,7 +385,7 @@ void CPetTool::Shutdown()
 //-----------------------------------------------------------------------------
 // returns the document
 //-----------------------------------------------------------------------------
-inline CPetDoc *CPetTool::GetDocument()
+CPetDoc *CPetTool::GetDocument()
 {
 	return m_pDoc;
 }

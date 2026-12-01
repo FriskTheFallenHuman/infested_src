@@ -1244,7 +1244,10 @@ void CStdioFile::FS_setbufsize( unsigned nBytes )
 	{
 		setvbuf( m_pFile, NULL, _IONBF,  0 );
 		// hack to make microsoft stdio not always read one stray byte on odd sized files
+		// hopefully this isn't needed on vs2015??
+#if (defined(_MSC_VER) && (_MSC_VER < 1900))
 		m_pFile->_bufsiz = 1;
+#endif
 	}
 #endif
 }

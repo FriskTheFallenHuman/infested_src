@@ -78,6 +78,7 @@ void OutputF( FILE *f, char const *szFmt, ... )
 //
 //////////////////////////////////////////////////////////////////////////
 
+#define _SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS
 #include <hash_map>
 #include <map>
 #include <set>

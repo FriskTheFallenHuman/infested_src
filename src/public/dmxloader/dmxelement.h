@@ -218,13 +218,19 @@ struct DmxElementUnpackStructure_t
 	DmxElementUnpackStructure_t *_structName::_varName = _namespace##_structName##_UnpackInit::s_pUnpack; \
 	} \
 
-#if defined(POSIX)
-#define PRAGMA_DISABLE_4310
-#define PRAGMA_ENABLE_4310
-#else
-#define PRAGMA_DISABLE_4310 __pragma(warning(disable:4310))
-#define PRAGMA_ENABLE_4310 __pragma(warning(default:4310))
-#endif
+// Return a variable of type 'T' with all bits set
+template <typename T> inline T GetAllOnesNumber()
+{
+	T temp = 0;	/* Temp variable to avoid gcc warnings */
+	return (T)~temp;
+}
+
+// Special case of GetAllOnesVar for bool to avoid
+// warnings from VC++.
+template <> inline bool GetAllOnesNumber<bool>()
+{
+	return true;
+}
 
 #define DECLARE_DMXELEMENT_BITFIELD( _fieldName, _type, _structName )								\
 	class CBitFieldInfo_##_fieldName 											\
@@ -232,12 +238,9 @@ struct DmxElementUnpackStructure_t
 	public:																		\
 		CBitFieldInfo_##_fieldName ()											\
 		{																		\
-			int nSize = ( sizeof(_structName) + 3 ) & ~0x3;						\
-			unsigned char *pBuf = ( unsigned char * )stackalloc(nSize);			\
-			memset( pBuf, 0, nSize );											\
-PRAGMA_DISABLE_4310;															\
-			(( _structName * )pBuf)->_fieldName = (_type)(0xFFFFFFFF);			\
-PRAGMA_ENABLE_4310;																\
+			const int nSize = ( sizeof(_structName) + 3 ) & ~0x3;				\
+			unsigned char pBuf[nSize] = {};										\
+			(( _structName * )pBuf)->_fieldName = GetAllOnesNumber<_type>();	\
 			_type *pTest = (_type *)pBuf;										\
 			for ( int i = 0; i < sizeof(_structName); ++i )						\
 			{																	\
@@ -256,8 +259,8 @@ PRAGMA_ENABLE_4310;																\
 					int k;														\
 					for ( k = j+1; k < 8*sizeof(_type); ++k )					\
 					{															\
-						unsigned int temp = ((unsigned int)pTest[i]) & ( 1 << k ) ;		\
-						if ( temp != 0 )										\
+						unsigned int temp2 = ((unsigned int)pTest[i]) & ( 1 << k ) ;		\
+						if ( temp2 != 0 )										\
 							continue;											\
 						break;													\
 					}															\

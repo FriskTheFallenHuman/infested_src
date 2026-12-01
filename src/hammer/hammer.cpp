@@ -2105,9 +2105,8 @@ BOOL CHammer::PreTranslateMessage(MSG* pMsg)
 		::GetClassNameA( pMsg->hwnd, className, sizeof( className ) );
 
 		// The classname of dialog window in the VGUI model browser and particle browser is AfxWnd80sd in Debug and AfxWnd80s in Release
-		if ( !V_stricmp( className, "edit" ) || 
-			 !V_strnicmp( className, "afxwnd80s", strlen( "afxwnd80s" ) ) || 
-			 !V_strnicmp( className, "afxwnd100s", strlen( "afxwnd100s" ) ) )
+		// For later versions of visual studio, it is afxwnd100s and afxwnd100sd.  So for future proofing this we're just gonig to check on afxwnd
+		if ( !V_stricmp( className, "edit" ) || !V_strnicmp( className, "afxwnd", strlen( "afxwnd" ) ) )
 		{
 			// Typing in an edit control. Don't pretranslate, just translate/dispatch.
 			return FALSE;

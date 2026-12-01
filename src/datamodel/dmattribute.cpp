@@ -521,7 +521,7 @@ template< class T > bool CompareAttrValuesHelper( const T& A, const T& B )
 	return ( A == B );
 }
 
-template< class T > bool CompareAttrValuesHelper<>( const CUtlVector<T>& A, const CUtlVector<T>& B )
+template< class T > bool CompareAttrValuesHelper( const CUtlVector<T>& A, const CUtlVector<T>& B )
 {
 	if ( A.Count() != B.Count() )
 		return false;

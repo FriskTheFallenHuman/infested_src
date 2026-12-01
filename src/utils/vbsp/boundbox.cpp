@@ -14,6 +14,8 @@
 #include "tier0/memdbgon.h"
 
 
+#if !defined(_MSC_VER) || _MSC_VER < 1800
+// This C99 function exists in VS 2013's math.h but are not currently available elsewhere.
 float rint(float f)
 {
 	if (f > 0.0f) {
@@ -23,6 +25,7 @@ float rint(float f)
 	} else
 		return 0.0f;
 }
+#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: 

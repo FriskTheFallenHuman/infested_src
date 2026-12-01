@@ -645,6 +645,11 @@ RTime32 CRTime::RTime32FromFmtString( const char *pchFmt, const char* pchValue )
 		// but that function isn't available in unix-land.
 		// SO, instead we will MANUALLY convert this tm back to local time
 
+#if ( defined( _MSC_VER ) && _MSC_VER >= 1900 )
+		#define timezone _timezone
+		#define daylight _daylight
+#endif
+
 		// subtract timezone, which is in SECONDS. timezone is (UTC - local), so local = UTC - timezone
 		tm.tm_sec -= timezone;
 		// timezone does NOT account for DST, so if we are in DST, we need to ADD an hour. 

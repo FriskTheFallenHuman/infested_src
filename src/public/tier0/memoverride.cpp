@@ -387,7 +387,7 @@ extern "C" void __cxa_pure_virtual() { VPurecallHandler(); }
 #define __cdecl
 #endif
 
-#if defined(USE_LIGHT_MEM_DEBUG) || defined(USE_MEM_DEBUG)
+#if defined(USE_MEM_DEBUG)
 #pragma optimize( "", off )
 #define inline
 #endif
@@ -398,7 +398,7 @@ inline void *AllocUnattributed( size_t nSize )
 #if !defined(USE_LIGHT_MEM_DEBUG) && !defined(USE_MEM_DEBUG)
 	return MemAlloc_Alloc(nSize);
 #else
-	return MemAlloc_Alloc(nSize, g_pszModule, 0);
+	return MemAlloc_Alloc(nSize, ::g_pszModule, 0);
 #endif
 }
 
@@ -407,7 +407,7 @@ inline void *ReallocUnattributed( void *pMem, size_t nSize )
 #if !defined(USE_LIGHT_MEM_DEBUG) && !defined(USE_MEM_DEBUG)
 	return g_pMemAlloc->Realloc(pMem, nSize);
 #else
-	return g_pMemAlloc->Realloc(pMem, nSize, g_pszModule, 0);
+	return g_pMemAlloc->Realloc(pMem, nSize, ::g_pszModule, 0);
 #endif
 }
 
@@ -418,10 +418,16 @@ inline void *ReallocUnattributed( void *pMem, size_t nSize )
 // Standard functions in the CRT that we're going to override to call our allocator
 //-----------------------------------------------------------------------------
 #if defined(_WIN32) && !defined(_STATIC_LINKED)
+
 // this magic only works under win32
 // under linux this malloc() overrides the libc malloc() and so we
 // end up in a recursion (as MemAlloc_Alloc() calls malloc)
 #if _MSC_VER >= 1400
+
+#if _MSC_VER >= 1900
+#define _CRTNOALIAS
+#endif
+
 #define ALLOC_CALL _CRTNOALIAS _CRTRESTRICT 
 #define FREE_CALL _CRTNOALIAS 
 #else
@@ -442,7 +448,7 @@ FREE_CALL void free( void *pMem )
 #if !defined(USE_LIGHT_MEM_DEBUG) && !defined(USE_MEM_DEBUG)
 	g_pMemAlloc->Free(pMem);
 #else
-	g_pMemAlloc->Free(pMem, g_pszModule, 0 );
+	g_pMemAlloc->Free(pMem, ::g_pszModule, 0 );
 #endif
 }
 
@@ -468,24 +474,46 @@ extern "C"
 
 // 64-bit
 #ifdef _WIN64
+
+#if ( defined ( _MSC_VER ) && _MSC_VER >= 1900 )
+_CRTRESTRICT
+#endif
 void* __cdecl _malloc_base( size_t nSize )
 {
 	return AllocUnattributed( nSize );
 }
+
 #else
+
+#if ( defined ( _MSC_VER ) && _MSC_VER >= 1900 )
+_CRTRESTRICT
+#endif
 void *_malloc_base( size_t nSize )
 {
 	return AllocUnattributed( nSize );
 }
+
 #endif
 
+#if ( defined ( _MSC_VER ) && _MSC_VER >= 1900 )
+_CRTRESTRICT void *_calloc_base(size_t nCount, size_t nSize)
+{
+	void *pMem = AllocUnattributed(nCount*nSize);
+	memset(pMem, 0, nCount*nSize);
+	return pMem;
+}
+#else
 void *_calloc_base( size_t nSize )
 {
 	void *pMem = AllocUnattributed( nSize );
 	memset(pMem, 0, nSize);
 	return pMem;
 }
+#endif
 
+#if ( defined ( _MSC_VER ) && _MSC_VER >= 1900 )
+_CRTRESTRICT
+#endif
 void *_realloc_base( void *pMem, size_t nSize )
 {
 	return ReallocUnattributed( pMem, nSize );
@@ -494,7 +522,10 @@ void *_realloc_base( void *pMem, size_t nSize )
 void *_recalloc_base( void *pMem, size_t nSize )
 {
 	void *pMemOut = ReallocUnattributed( pMem, nSize );
-	memset(pMemOut, 0, nSize);
+	if (!pMem)
+	{
+		memset(pMemOut, 0, nSize);
+	}
 	return pMemOut;
 }
 
@@ -503,7 +534,7 @@ void _free_base( void *pMem )
 #if !defined(USE_LIGHT_MEM_DEBUG) && !defined(USE_MEM_DEBUG)
 	g_pMemAlloc->Free(pMem);
 #else
-	g_pMemAlloc->Free(pMem, g_pszModule, 0 );
+	g_pMemAlloc->Free(pMem, ::g_pszModule, 0 );
 #endif
 }
 
@@ -521,7 +552,11 @@ void * __cdecl _malloc_crt(size_t size)
 
 void * __cdecl _calloc_crt(size_t count, size_t size)
 {
+#if (defined( _MSC_VER ) && _MSC_VER >= 1900)
+	return _calloc_base(count, size);
+#else
 	return _calloc_base( count * size );
+#endif
 }
 
 void * __cdecl _realloc_crt(void *ptr, size_t size)
@@ -537,7 +572,10 @@ void * __cdecl _recalloc_crt(void *ptr, size_t count, size_t size)
 ALLOC_CALL void * __cdecl _recalloc ( void * memblock, size_t count, size_t size )
 {
 	void *pMem = ReallocUnattributed( memblock, size * count );
-	memset( pMem, 0, size * count );
+	if (!memblock)
+	{
+		memset(pMem, 0, size * count);
+	}
 	return pMem;
 }
 
@@ -677,6 +715,8 @@ extern "C"
 // ensures they are here even when linking against debug or release static libs
 //-----------------------------------------------------------------------------
 #ifndef NO_MEMOVERRIDE_NEW_DELETE
+#if !defined( _OSX )
+
 void *__cdecl operator new( size_t nSize )
 {
 	return AllocUnattributed( nSize );
@@ -685,15 +725,6 @@ void *__cdecl operator new( size_t nSize )
 void *__cdecl operator new( size_t nSize, int nBlockUse, const char *pFileName, int nLine )
 {
 	return MemAlloc_Alloc(nSize, pFileName, nLine );
-}
-
-void __cdecl operator delete( void *pMem )
-{
-#if !defined(USE_LIGHT_MEM_DEBUG) && !defined(USE_MEM_DEBUG)
-	g_pMemAlloc->Free(pMem);
-#else
-	g_pMemAlloc->Free(pMem, g_pszModule, 0 );
-#endif
 }
 
 void *__cdecl operator new[] ( size_t nSize )
@@ -706,12 +737,44 @@ void *__cdecl operator new[] ( size_t nSize, int nBlockUse, const char *pFileNam
 	return MemAlloc_Alloc(nSize, pFileName, nLine);
 }
 
-void __cdecl operator delete[] ( void *pMem )
+#else
+
+void *__cdecl operator new( size_t nSize ) throw (std::bad_alloc)
+{
+	return AllocUnattributed( nSize );
+}
+
+void *__cdecl operator new( size_t nSize, int nBlockUse, const char *pFileName, int nLine )
+{
+	return MemAlloc_Alloc(nSize, pFileName, nLine );
+}
+
+void *__cdecl operator new[] ( size_t nSize ) throw (std::bad_alloc)
+{
+	return AllocUnattributed( nSize );
+}
+
+void *__cdecl operator new[] ( size_t nSize, int nBlockUse, const char *pFileName, int nLine )
+{
+	return MemAlloc_Alloc(nSize, pFileName, nLine);
+}
+#endif // !_OSX
+
+void __cdecl operator delete( void *pMem ) throw()
 {
 #if !defined(USE_LIGHT_MEM_DEBUG) && !defined(USE_MEM_DEBUG)
 	g_pMemAlloc->Free(pMem);
 #else
-	g_pMemAlloc->Free(pMem, g_pszModule, 0 );
+	g_pMemAlloc->Free(pMem, ::g_pszModule, 0 );
+#endif
+}
+
+void __cdecl operator delete[] ( void *pMem ) throw()
+{
+#if !defined(USE_LIGHT_MEM_DEBUG) && !defined(USE_MEM_DEBUG)
+	g_pMemAlloc->Free(pMem);
+#else
+	g_pMemAlloc->Free(pMem, ::g_pszModule, 0 );
 #endif
 }
 #endif
@@ -813,7 +876,7 @@ void __cdecl _free_dbg( void *pMem, int nBlockUse )
 #if !defined(USE_LIGHT_MEM_DEBUG) && !defined(USE_MEM_DEBUG)
 	g_pMemAlloc->Free(pMem);
 #else
-	g_pMemAlloc->Free(pMem, g_pszModule, 0 );
+	g_pMemAlloc->Free(pMem, ::g_pszModule, 0 );
 #endif
 }
 
@@ -945,6 +1008,9 @@ int _CrtSetDbgFlag( int nNewFlag )
 #define AFNAME(var) __p_ ## var
 #define AFRET(var)  &var
 
+#if ( defined( _MSC_VER ) && _MSC_VER >= 1900)
+//Do we need to do anything here for VS2015?
+#else
 int _crtDbgFlag = _CRTDBG_ALLOC_MEM_DF;
 int* AFNAME(_crtDbgFlag)(void)
 {
@@ -956,6 +1022,7 @@ long* AFNAME(_crtBreakAlloc) (void)
 {
 	return AFRET(_crtBreakAlloc);
 }
+#endif
 
 void __cdecl _CrtSetDbgBlockType( void *pMem, int nBlockUse )
 {
@@ -1058,7 +1125,7 @@ int __cdecl _CrtDbgReport( int nRptType, const char * szFile,
 
 #if _MSC_VER >= 1400
 
-#if defined( _DEBUG )
+#if defined( _DEBUG ) && _MSC_VER < 1900
  
 // wrapper which passes no debug info; not available in debug
 void __cdecl _invalid_parameter_noinfo(void)
@@ -1091,12 +1158,21 @@ int __cdecl _CrtDbgReportW( int nRptType, const wchar_t *szFile, int nLine,
 	return 0;
 }
 
+#if ( defined(_MSC_VER) && _MSC_VER >= 1900)
+int __cdecl _VCrtDbgReportA(int nRptType, void *pReturnAddr, const char* szFile, int nLine,
+                            const char *szModule, const char *szFormat, va_list arglist)
+{
+	Assert(0);
+	return 0;
+}
+#else
 int __cdecl _VCrtDbgReportA( int nRptType, const wchar_t * szFile, int nLine, 
 							 const wchar_t * szModule, const wchar_t * szFormat, va_list arglist )
 {
 	Assert(0);
 	return 0;
 }
+#endif
 
 int __cdecl _CrtSetReportHook2( int mode, _CRT_REPORT_HOOK pfnNewHook )
 {
@@ -1125,7 +1201,11 @@ extern "C" void * __cdecl _aligned_offset_recalloc_dbg( void * memblock, size_t 
 {
 	Assert( IsPC() || 0 );
 	void *pMem = ReallocUnattributed( memblock, size * count );
-	memset( pMem, 0, size * count );
+	if (!memblock)
+	{
+		memset(pMem, 0, size * count);
+	}
+
 	return pMem;
 }
 
@@ -1268,14 +1348,18 @@ void __cdecl _aligned_free_dbg( void * memblock)
     _aligned_free(memblock);
 }
 
+#if _MSC_VER < 1900
 size_t __cdecl _CrtSetDebugFillThreshold( size_t _NewDebugFillThreshold)
 {
 	Assert(0);
     return 0;
 }
+#endif
 
 //===========================================
 // NEW!!! 64-bit
+
+#if (_MSC_VER < 1900) || !defined( _DEBUG )
 
 char * __cdecl _strdup ( const char * string )
 {
@@ -1285,6 +1369,8 @@ char * __cdecl _strdup ( const char * string )
 		memcpy( pCopy, string, nSize );
 	return pCopy;
 }
+
+#endif
 
 #if 0
 _TSCHAR * __cdecl _tfullpath_dbg ( _TSCHAR *UserBuf, const _TSCHAR *path, size_t maxlen, int nBlockUse, const char * szFileName, int nLine )
@@ -1334,7 +1420,6 @@ _TSCHAR * __cdecl _ttempnam ( const _TSCHAR *dir, const _TSCHAR *pfx )
 	Assert(0);
 	return 0;
 }
-#endif
 
 wchar_t * __cdecl _wcsdup_dbg ( const wchar_t * string, int nBlockUse, const char * szFileName, int nLine )
 {
@@ -1347,7 +1432,7 @@ wchar_t * __cdecl _wcsdup ( const wchar_t * string )
 	Assert(0);
 	return 0;
 }
-
+#endif
 } // end extern "C"
 
 #if _MSC_VER >= 1400
@@ -1416,7 +1501,7 @@ LPVOID WINAPI XMemAlloc( SIZE_T dwSize, DWORD dwAllocAttributes )
 #if !defined(USE_LIGHT_MEM_DEBUG) && !defined(USE_MEM_DEBUG)
 			ptr = MemAlloc_Alloc( dwSize );
 #else
-			ptr = MemAlloc_Alloc(dwSize, g_pszModule, 0);
+			ptr = MemAlloc_Alloc(dwSize, ::g_pszModule, 0);
 #endif
 			break;
 		case XALLOC_ALIGNMENT_8:
@@ -1467,7 +1552,7 @@ VOID WINAPI XMemFree( PVOID pAddress, DWORD dwAllocAttributes )
 #if !defined(USE_LIGHT_MEM_DEBUG) && !defined(USE_MEM_DEBUG)
 			return g_pMemAlloc->Free( pAddress );
 #else
-			return g_pMemAlloc->Free( pAddress, g_pszModule, 0 );
+			return g_pMemAlloc->Free( pAddress, ::g_pszModule, 0 );
 #endif
 		default:
 			return MemAlloc_FreeAligned( pAddress );
@@ -1510,6 +1595,136 @@ SIZE_T WINAPI XMemSize( PVOID pAddress, DWORD dwAllocAttributes )
 #define MAX_MODIFIER_LEN    0   /* max modifier name length - n/a */
 #define MAX_LC_LEN          (MAX_LANG_LEN+MAX_CTRY_LEN+MAX_MODIFIER_LEN+3)
 
+#if _MSC_VER >= 1700 // VS 11 (VS 2012)
+// Copied from C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\crt\src\mtdll.h
+#ifndef _SETLOC_STRUCT_DEFINED
+struct _is_ctype_compatible {
+        unsigned long id;
+        int is_clike;
+};
+
+typedef struct setloc_struct {
+    /* getqloc static variables */
+    wchar_t *pchLanguage;
+    wchar_t *pchCountry;
+    int iLocState;
+    int iPrimaryLen;
+    BOOL bAbbrevLanguage;
+    BOOL bAbbrevCountry;
+    UINT        _cachecp;
+    wchar_t     _cachein[MAX_LC_LEN];
+    wchar_t     _cacheout[MAX_LC_LEN];
+    /* _setlocale_set_cat (LC_CTYPE) static variable */
+    struct _is_ctype_compatible _Loc_c[5];
+    wchar_t _cacheLocaleName[LOCALE_NAME_MAX_LENGTH];
+} _setloc_struct, *_psetloc_struct;
+#define _SETLOC_STRUCT_DEFINED
+#endif  /* _SETLOC_STRUCT_DEFINED */
+
+_CRTIMP extern unsigned long __cdecl __threadid(void);
+#define _threadid   (__threadid())
+_CRTIMP extern uintptr_t __cdecl __threadhandle(void);
+#define _threadhandle   (__threadhandle())
+
+/* Structure for each thread's data */
+
+struct _tiddata {
+    unsigned long   _tid;       /* thread ID */
+
+
+    uintptr_t _thandle;         /* thread handle */
+
+    int     _terrno;            /* errno value */
+    unsigned long   _tdoserrno; /* _doserrno value */
+    unsigned int    _fpds;      /* Floating Point data segment */
+    unsigned long   _holdrand;  /* rand() seed value */
+    char *      _token;         /* ptr to strtok() token */
+    wchar_t *   _wtoken;        /* ptr to wcstok() token */
+    unsigned char * _mtoken;    /* ptr to _mbstok() token */
+
+    /* following pointers get malloc'd at runtime */
+    char *      _errmsg;        /* ptr to strerror()/_strerror() buff */
+    wchar_t *   _werrmsg;       /* ptr to _wcserror()/__wcserror() buff */
+    char *      _namebuf0;      /* ptr to tmpnam() buffer */
+    wchar_t *   _wnamebuf0;     /* ptr to _wtmpnam() buffer */
+    char *      _namebuf1;      /* ptr to tmpfile() buffer */
+    wchar_t *   _wnamebuf1;     /* ptr to _wtmpfile() buffer */
+    char *      _asctimebuf;    /* ptr to asctime() buffer */
+    wchar_t *   _wasctimebuf;   /* ptr to _wasctime() buffer */
+    void *      _gmtimebuf;     /* ptr to gmtime() structure */
+    char *      _cvtbuf;        /* ptr to ecvt()/fcvt buffer */
+    unsigned char _con_ch_buf[MB_LEN_MAX];
+                                /* ptr to putch() buffer */
+    unsigned short _ch_buf_used;   /* if the _con_ch_buf is used */
+
+    /* following fields are needed by _beginthread code */
+    void *      _initaddr;      /* initial user thread address */
+    void *      _initarg;       /* initial user thread argument */
+
+    /* following three fields are needed to support signal handling and
+     * runtime errors */
+    void *      _pxcptacttab;   /* ptr to exception-action table */
+    void *      _tpxcptinfoptrs; /* ptr to exception info pointers */
+    int         _tfpecode;      /* float point exception code */
+
+#if ( defined( _MSC_VER ) && _MSC_VER >= 1900)
+	void *ptmbcinfo_dummy;
+	void *ptlocinfo_dummy;
+#else
+    /* pointer to the copy of the multibyte character information used by
+     * the thread */
+    pthreadmbcinfo  ptmbcinfo;
+
+    /* pointer to the copy of the locale informaton used by the thead */
+    pthreadlocinfo  ptlocinfo;
+#endif
+
+    int         _ownlocale;     /* if 1, this thread owns its own locale */
+
+    /* following field is needed by NLG routines */
+    unsigned long   _NLG_dwCode;
+
+    /*
+     * Per-Thread data needed by C++ Exception Handling
+     */
+    void *      _terminate;     /* terminate() routine */
+    void *      _unexpected;    /* unexpected() routine */
+    void *      _translator;    /* S.E. translator */
+    void *      _purecall;      /* called when pure virtual happens */
+    void *      _curexception;  /* current exception */
+    void *      _curcontext;    /* current exception context */
+    int         _ProcessingThrow; /* for uncaught_exception */
+    void *      _curexcspec;    /* for handling exceptions thrown from std::unexpected */
+#if defined (_M_X64) || defined (_M_ARM)
+    void *      _pExitContext;
+    void *      _pUnwindContext;
+    void *      _pFrameInfoChain;
+#if defined (_WIN64)
+    unsigned __int64    _ImageBase;
+    unsigned __int64    _ThrowImageBase;
+#else  /* defined (_WIN64) */
+    unsigned __int32    _ImageBase;
+    unsigned __int32    _ThrowImageBase;
+#endif  /* defined (_WIN64) */
+    void *      _pForeignException;
+#elif defined (_M_IX86)
+    void *      _pFrameInfoChain;
+#endif  /* defined (_M_IX86) */
+    _setloc_struct _setloc_data;
+
+    void *      _reserved1;     /* nothing */
+    void *      _reserved2;     /* nothing */
+    void *      _reserved3;     /* nothing */
+#ifdef _M_IX86
+    void *      _reserved4;     /* nothing */
+    void *      _reserved5;     /* nothing */
+#endif  /* _M_IX86 */
+
+    int _cxxReThrow;        /* Set to True if it's a rethrown C++ Exception */
+
+    unsigned long __initDomain;     /* initial domain used by _beginthread[ex] for managed function */
+};
+#else // _MSC_VER >= 1700 // VS 11 (VS 2012)
 struct _is_ctype_compatible {
         unsigned long id;
         int is_clike;
@@ -1620,9 +1835,13 @@ struct _tiddata {
 
     unsigned long __initDomain;     /* initial domain used by _beginthread[ex] for managed function */
 };
+#endif // _MSC_VER >= 1700 // VS 11 (VS 2012)
 
 typedef struct _tiddata * _ptiddata;
 
+#if (defined( _MSC_VER ) && _MSC_VER >= 1900)
+//Do we need anything in here?
+#else
 class _LocaleUpdate
 {
     _locale_tstruct localeinfo;
@@ -1663,7 +1882,7 @@ class _LocaleUpdate
         return &localeinfo;
     }
 };
-
+#endif //_MSC_VER
 
 #pragma warning(push)
 #pragma warning(disable: 4483)

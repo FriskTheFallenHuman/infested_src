@@ -429,7 +429,7 @@ void main (int argc, char **argv)
 	PrintCommandLine( argc, argv );
 	if (argc == 1)
 	{
-		printf( "vbspinfo:  build date("__DATE__")\n" );
+		printf( "vbspinfo:  build date(" __DATE__ ")\n" );
 
 		printf("usage: vbspinfo [parameters] bspfile [bspfiles]\n");
 		printf("   -treeinfo            \n");
