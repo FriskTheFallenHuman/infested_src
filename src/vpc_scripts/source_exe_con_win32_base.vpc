@@ -4,6 +4,8 @@
 //	Base Settings for all Source(TM) Projects
 //-----------------------------------------------------------------------------
 
+$Include "$SRCDIR\vpc_scripts\platform_dirs.vpc"
+
 $IgnoreRedundancyWarning	"ON"
 $MacroRequired				"SRCDIR"
 $MacroRequired				"OUTBINDIR"

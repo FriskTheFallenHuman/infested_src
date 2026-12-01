@@ -14,7 +14,7 @@ $Configuration
 	$Compiler
 	{
 		$AdditionalIncludeDirectories		".;$BASE;$SRCDIR\common\shaderdll,$SRCDIR\common\iostream;$SRCDIR\dx9sdk\include;$SRCDIR\engine;$SRCDIR\game\shared;$SRCDIR\utils\common;$SRCDIR\public\wintab\include"
-		$PreprocessorDefinitions			"$BASE;VALVE;PROTECTED_THINGS_DISABLE;VERSION_SAFE_STEAM_API_INTERFACES"
+		$PreprocessorDefinitions			"$BASE;VALVE;PROTECTED_THINGS_DISABLE;VERSION_SAFE_STEAM_API_INTERFACES;NO_WARN_MBCS_MFC_DEPRECATION"
 		$Create/UsePrecompiledHeader		"Use Precompiled Header (/Yu)"
 		$AdditionalOptions					"/EHa /MP"
 	}
@@ -52,7 +52,7 @@ $Project "hammer_dll"
 			{
 				$Compiler
 				{
-					$PreprocessorDefinitions			"$BASE;NO_MEMOVERRIDE_NEW_DELETE"
+					$PreprocessorDefinitions			"$BASE;NO_MEMOVERRIDE_NEW_DELETE;_ALLOW_RUNTIME_LIBRARY_MISMATCH;_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH;_ALLOW_MSC_VER_MISMATCH;%(PreprocessorDefinitions)"
 					$Create/UsePrecompiledHeader		"Not Using Precompiled Headers"
 				}
 			}

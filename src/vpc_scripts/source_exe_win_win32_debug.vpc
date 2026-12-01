@@ -58,6 +58,7 @@ $Configuration "Debug"
 		$WarningLevel							"Level 4 (/W4)"
 		$Detect64bitPortabilityIssues			"Yes (/Wp64)"
 		$TreatWarningsAsErrors					"No"
+		$MultiProcessorCompilation				"Yes (/MP)"
 		$UseUNICODEResponseFiles				"No"
 
 		// Optimization
@@ -70,20 +71,20 @@ $Configuration "Debug"
 		$WholeProgramOptimization
 
 		// Preprocessor
-		$PreprocessorDefinitions				"_HAS_ITERATOR_DEBUGGING=0;WIN32;_WIN32;_DEBUG;DEBUG;_WINDOWS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE"
+		$PreprocessorDefinitions				"$BASE;_HAS_ITERATOR_DEBUGGING=0;WIN32;_WIN32;_DEBUG;DEBUG;_WINDOWS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;_ALLOW_RUNTIME_LIBRARY_MISMATCH;_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH;_ALLOW_MSC_VER_MISMATCH;%(PreprocessorDefinitions)"
 		$IgnoreStandardIncludePath
 		$GeneratePreprocessedFile
 		$KeepComments
 
 		// Code Generation
 		$EnableStringPooling					"Yes (/GF)"
-		$EnableMinimalRebuild					"Yes (/Gm)"
+		$EnableMinimalRebuild					"No"
 		$EnableC++Exceptions					"No"
 		$SmallerTypeCheck
 		$BasicRuntimeChecks						"Default"
 		$RuntimeLibrary							"Multi-threaded Debug (/MTd)"
 		$StructMemberAlignment
-		$BufferSecurityCheck					"No"
+		$BufferSecurityCheck					"No" [$WINDOWS]
 		$EnableFunctionLevelLinking
 		$EnableEnhancedInstructionSet
 		$FloatingPointModel						"Fast (/fp:fast)"
@@ -129,7 +130,7 @@ $Configuration "Debug"
 		$ErrorReporting							"Prompt Immediately (/errorReport:prompt)"
 
 		// Command Line
-		$AdditionalOptions
+		$AdditionalOptions						
 	}
 
 	$Linker
@@ -159,7 +160,7 @@ $Configuration "Debug"
 		$AssemblyLinkResource
 
 		// Manifest File
-		$GenerateManifest						"No"
+		$GenerateManifest						"Yes"
 		$ManifestFile
 		$AdditionalManifestDependencies
 		$AllowIsolation
@@ -168,8 +169,6 @@ $Configuration "Debug"
 		$GenerateDebugInfo						"Yes (/DEBUG)"
 		$GenerateProgramDatabaseFile			"$(IntDir)/$(TargetName).pdb"
 		$StripPrivateSymbols
-		$GenerateMapFile						"Yes (/MAP)"
-		$MapFileName							"$(IntDir)/$(TargetName).map"
 		$MapExports
 		$DebuggableAssembly
 
@@ -219,6 +218,8 @@ $Configuration "Debug"
 		$DelaySign
 		$ErrorReporting							"Prompt Immediately (/ERRORREPORT:PROMPT)"
 		$CLRUnmanagedCodeCheck
+		// SAFE_SEH should always be disabled on debug builds.
+		$ImageHasSafeExceptionHandlers		"false"
 
 		// Command Line
 		$AdditionalOptions						
@@ -234,7 +235,7 @@ $Configuration "Debug"
 		$UseFAT32WorkAround
 
 		// Input And Output
-		$AdditionalManifestFiles
+		$AdditionalManifestFiles			"$SRCDIR\public\windows_default.manifest" [!$SOURCESDK]
 		$InputResourceManifests
 		$EmbedManifest
 		$OutputManifestFile
@@ -277,7 +278,7 @@ $Configuration "Debug"
 	$Resources
 	{
 		// General
-		$PreprocessorDefinitions				"_DEBUG;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE"
+		$PreprocessorDefinitions				"$BASE;_DEBUG;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;%(PreprocessorDefinitions)"
 		$Culture								"English (United States) (0x409)"
 		$AdditionalIncludeDirectories
 		$IgnoreStandardIncludePath

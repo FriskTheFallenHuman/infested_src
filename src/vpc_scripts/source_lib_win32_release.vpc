@@ -18,8 +18,7 @@ $Configuration "Release"
 	$General
 	{
 		// General
-		$OutputDirectory					".\Release$PLATSUBDIR"	[!$VS2010]
-		$OutputDirectory					"$OUTLIBDIR"			[$VS2010]
+		$OutputDirectory					"$OUTLIBDIR"
 		$IntermediateDirectory				".\Release$PLATSUBDIR"
 		$ExtensionsToDeleteOnClean
 		$BuildLogFile
@@ -32,7 +31,7 @@ $Configuration "Release"
 		$MinimizeCRTUseInATL
 		$CharacterSet						"Use Multi-Byte Character Set"
 		$CommonLanguageRuntimeSupport
-		$WholeProgramOptimization
+		$WholeProgramOptimization			"Use Link Time Code Generation" [$LTCG]
 	}
 
 	$Debugging
@@ -69,7 +68,7 @@ $Configuration "Release"
 		$WholeProgramOptimization
 
 		// Preprocessor
-		$PreprocessorDefinitions			"WIN32;_WIN32;NDEBUG;_LIB;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE"
+		$PreprocessorDefinitions			"$BASE;WIN32;_WIN32;NDEBUG;_LIB;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;_ALLOW_RUNTIME_LIBRARY_MISMATCH;_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH;_ALLOW_MSC_VER_MISMATCH;%(PreprocessorDefinitions)"
 		$IgnoreStandardIncludePath
 		$GeneratePreprocessedFile
 		$KeepComments
@@ -82,7 +81,7 @@ $Configuration "Release"
 		$BasicRuntimeChecks
 		$RuntimeLibrary						"Multi-threaded (/MT)"
 		$StructMemberAlignment
-		$BufferSecurityCheck 				"No"
+		$BufferSecurityCheck 				"No" [$WINDOWS]
 		$EnableFunctionLevelLinking			"Yes (/Gy)"
 		$EnableEnhancedInstructionSet
 		$FloatingPointModel					"Fast (/fp:fast)"
@@ -127,7 +126,7 @@ $Configuration "Release"
 		$OmitDefaultLibraryNames
 		$ErrorReporting						"Prompt Immediately (/errorReport:prompt)"
 
-		// Command Line (L4D adding /MP)
+		// Command Line
 		$AdditionalOptions					"/MP"
 		// Enable extra debugging information.
 		$AdditionalOptions					"$BASE /d2Zi+"

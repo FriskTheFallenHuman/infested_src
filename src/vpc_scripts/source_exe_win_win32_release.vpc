@@ -31,7 +31,7 @@ $Configuration "Release"
 		$MinimizeCRTUseInATL
 		$CharacterSet							"Use Multi-Byte Character Set"
 		$CommonLanguageRuntimeSupport
-		$WholeProgramOptimization
+		$WholeProgramOptimization				"Use Link Time Code Generation" [$LTCG]
 	}
 
 	$Debugging
@@ -69,7 +69,7 @@ $Configuration "Release"
 		$WholeProgramOptimization
 
 		// Preprocessor
-		$PreprocessorDefinitions				"WIN32;_WIN32;NDEBUG;_WINDOWS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE"
+		$PreprocessorDefinitions				"$BASE;WIN32;_WIN32;NDEBUG;_WINDOWS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;_ALLOW_RUNTIME_LIBRARY_MISMATCH;_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH;_ALLOW_MSC_VER_MISMATCH;%(PreprocessorDefinitions)"
 		$IgnoreStandardIncludePath
 		$GeneratePreprocessedFile
 		$KeepComments
@@ -82,7 +82,7 @@ $Configuration "Release"
 		$BasicRuntimeChecks
 		$RuntimeLibrary							"Multi-threaded (/MT)"
 		$StructMemberAlignment
-		$BufferSecurityCheck					"No"
+		$BufferSecurityCheck					"No" [$WINDOWS]
 		$EnableFunctionLevelLinking				"Yes (/Gy)"
 		$EnableEnhancedInstructionSet
 		$FloatingPointModel						"Fast (/fp:fast)"
@@ -160,7 +160,7 @@ $Configuration "Release"
 		$AssemblyLinkResource
 
 		// Manifest File
-		$GenerateManifest						"No"
+		$GenerateManifest						"Yes"
 		$ManifestFile
 		$AdditionalManifestDependencies
 		$AllowIsolation
@@ -169,8 +169,6 @@ $Configuration "Release"
 		$GenerateDebugInfo						"Yes (/DEBUG)"
 		$GenerateProgramDatabaseFile			"$(IntDir)/$(TargetName).pdb"
 		$StripPrivateSymbols
-		$GenerateMapFile						"Yes (/MAP)"
-		$MapFileName							"$(IntDir)/$(TargetName).map"
 		$MapExports
 		$DebuggableAssembly
 
@@ -221,9 +219,12 @@ $Configuration "Release"
 		$DelaySign
 		$ErrorReporting							"Prompt Immediately (/ERRORREPORT:PROMPT)"
 		$CLRUnmanagedCodeCheck
+		// Most DLLs cannot yet handle SafeSEH
+		$ImageHasSafeExceptionHandlers		"false"
 
 		// Command Line
-		$AdditionalOptions						
+		// This undocumented linker command-line option improves LTCG build speeds slightly.
+		$AdditionalOptions					"$BASE /d2:-threads8" [$VS2013 && $LTCG]
 	}
 
 	$ManifestTool
@@ -236,7 +237,7 @@ $Configuration "Release"
 		$UseFAT32WorkAround
 
 		// Input And Output
-		$AdditionalManifestFiles
+		$AdditionalManifestFiles			"$SRCDIR\public\windows_default.manifest" [!$SOURCESDK]
 		$InputResourceManifests
 		$EmbedManifest
 		$OutputManifestFile
@@ -279,7 +280,7 @@ $Configuration "Release"
 	$Resources
 	{
 		// General
-		$PreprocessorDefinitions				"NDEBUG;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE"
+		$PreprocessorDefinitions				"$BASE;NDEBUG;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;%(PreprocessorDefinitions)"
 		$Culture								"English (United States) (0x409)"
 		$AdditionalIncludeDirectories
 		$IgnoreStandardIncludePath

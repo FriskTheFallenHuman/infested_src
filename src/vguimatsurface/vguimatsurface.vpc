@@ -14,7 +14,7 @@ $Configuration
 	$Compiler
 	{
 		$PreprocessorDefinitions		"$BASE;fopen=dont_use_fopen;BENCHMARK;VGUIMATSURFACE_DLL_EXPORT;GAMEUI_EXPORTS;DONT_PROTECT_FILEIO_FUNCTIONS;PROTECTED_THINGS_ENABLE"
-		$PreprocessorDefinitions		"$BASE;ENABLE_HTMLWINDOW;ENABLE_CHROMEHTMLWINDOW" [$WIN32&&!$VS2010]
+		$PreprocessorDefinitions		"$BASE;ENABLE_HTMLWINDOW;ENABLE_CHROMEHTMLWINDOW" [$WIN32&&!($VS2010||$VS2015)]
 		$PreprocessorDefinitions		"$BASE;ENABLE_CHROMEHTMLWINDOW" [$OSXALL]
 //		$TreatWchar_tAsBuiltinType		"No"
 	}
