@@ -41,9 +41,9 @@ insertCount ++;
 // as for the renerer here.
 PhysParticle** PhysParticleCache::get(PhysParticle* particle)
 {
-int x = round(particle->center.p[0] * oneOverCubeWidth + halfXSize);
-int y = round(particle->center.p[1] * oneOverCubeWidth + halfYSize);
-int z = round(particle->center.p[2] * oneOverCubeWidth + halfZSize);
+int x = blob_round(particle->center.p[0] * oneOverCubeWidth + halfXSize);
+int y = blob_round(particle->center.p[1] * oneOverCubeWidth + halfYSize);
+int z = blob_round(particle->center.p[2] * oneOverCubeWidth + halfZSize);
 
 ArrayItem* centerItem = &ARRAY(x, y, z);
 

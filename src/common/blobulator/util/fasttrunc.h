@@ -10,7 +10,7 @@
 // Use this instead.
 // Truncation mode must be enabled first by a call to turnOnTruncMode.
 // Node that this changes the default mode and can possibly cause problems.
-inline int round(register float a)
+inline int blob_round(register float a)
 {
 	int i;
 	__asm {
@@ -67,9 +67,9 @@ return i;
 
 // Rounding down (no need to change rounding mode)
 // TODO: Shouldn't we be subtracting FLT_EPSILON?????
-#define round_down trunc
+#define round_down blob_trunc
 
-inline int trunc( float x ) {
+inline int blob_trunc( float x ) {
 x += -0.5f+FLT_EPSILON;
 int i;
 _asm {
