@@ -177,7 +177,8 @@ $Project
 	$Folder	"Link Libraries" [$WIN32]
 	{
 		$File	"$SRCDIR\lib\common\jpeglib.lib"
-		$File	"$SRCDIR\lib\win32\release\libpng.lib"
+		$File	"$LIBCOMMON\libpng$PLATSUBDIR\libpng.lib" [!$VS2015]
+		$File	"$LIBCOMMON\libpng$PLATSUBDIR\2015\libpng.lib" [$VS2015]
 		$File	"$SRCDIR\lib\win32\release\zlib.lib"
 	}
 
