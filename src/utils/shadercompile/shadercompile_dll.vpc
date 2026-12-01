@@ -59,6 +59,6 @@ $Project "Shadercompile_dll"
 	{
 		$File	"$SRCDIR\lib\public\tier2.lib"
 		$File	"$SRCDIR\lib\public\vmpi.lib"
-		$File	"$SRCDIR\lib\common\vc8\lzma.lib"
+		$File	"$LIBCOMMON\lzma.lib"
 	}
 }
