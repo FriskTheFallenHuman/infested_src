@@ -101,10 +101,15 @@ public:
 		if ( !fp )
 			g_pVPC->VPCError( "Can't open %s for writing.", pSolutionFilename );
 
-		
-		if ( g_pVPC->Is2013() )
+
+		if ( g_pVPC->Is2015() )
 		{
-			fprintf( fp, "\xef\xbb\xbf\nMicrosoft Visual Studio Solution File, Format Version 12.00\n" ); // Format didn't change from VS 2012 to VS 2013
+			fprintf( fp, "\xef\xbb\xbf\nMicrosoft Visual Studio Solution File, Format Version 12.00\n" ); // Format didn't change from VS 2012 to VS 2013 and VS 2015
+			fprintf( fp, "# Visual Studio 2013\n" );
+		}
+		else if ( g_pVPC->Is2013() )
+		{
+			fprintf( fp, "\xef\xbb\xbf\nMicrosoft Visual Studio Solution File, Format Version 12.00\n" ); // Format didn't change from VS 2012 to VS 2013 and VS 2015
 			fprintf( fp, "# Visual Studio 2013\n" );
 		}
 		else if ( g_pVPC->Is2012() )

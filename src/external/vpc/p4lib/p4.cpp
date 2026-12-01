@@ -4,6 +4,8 @@
 //
 //=============================================================================
 
+#ifdef USE_P4
+
 // prevent Error function from being defined, since it inteferes with the P4 API
 #define Error Warning
 #include "p4lib/ip4.h"
@@ -2554,3 +2556,5 @@ const char *CP4::GetLastError()
 {
 	return g_ErrorHandlerUser.GetErrorString();
 }
+
+#endif // USE_P4

@@ -22,7 +22,7 @@
 //=============================================================================
 
 // using macro to be compatable with GCC
-#define FmtStrVSNPrintf( szBuf, nBufSize, bQuietTruncation, ppszFormat ) \
+#define FmtStrVSNPrintf( szBuf, nBufSize, bQuietTruncation, ppszFormat, nPrevLen, lastArg ) \
 	do \
 	{ \
 		int     result; \
@@ -30,7 +30,7 @@
 		bool bTruncated = false; \
 		static int scAsserted = 0; \
 	\
-		va_start(arg_ptr, (*(ppszFormat))); \
+		va_start(arg_ptr, lastArg); \
 		result = Q_vsnprintfRet( (szBuf), (nBufSize)-1, (*(ppszFormat)), arg_ptr, &bTruncated ); \
 		va_end(arg_ptr); \
 	\
@@ -40,6 +40,7 @@
 			Assert( !bTruncated ); \
 			scAsserted++; \
 		} \
+		m_nLength = nPrevLen + result; \
 	} \
 	while (0)
 
@@ -64,24 +65,21 @@ public:
 	CFmtStrN(const char *pszFormat, ...) FMTFUNCTION( 2, 3 )
 	{
 		InitQuietTruncation();
-		FmtStrVSNPrintf(m_szBuf, SIZE_BUF, m_bQuietTruncation, &pszFormat);
-		FixLength();
+		FmtStrVSNPrintf( m_szBuf, SIZE_BUF, m_bQuietTruncation, &pszFormat, 0, pszFormat );
 	}
 
 	// Use this for pass-through formatting
 	CFmtStrN(const char ** ppszFormat, ...)
 	{
 		InitQuietTruncation();
-		FmtStrVSNPrintf(m_szBuf, SIZE_BUF, m_bQuietTruncation, ppszFormat);
-		FixLength();
+		FmtStrVSNPrintf( m_szBuf, SIZE_BUF, m_bQuietTruncation, ppszFormat, 0, ppszFormat );
 	}
 
 	// Explicit reformat
 	const char *sprintf(const char *pszFormat, ...)	FMTFUNCTION( 2, 3 )
 	{
 		InitQuietTruncation();
-		FmtStrVSNPrintf(m_szBuf, SIZE_BUF, m_bQuietTruncation, &pszFormat); 
-		FixLength();
+		FmtStrVSNPrintf( m_szBuf, SIZE_BUF, m_bQuietTruncation, &pszFormat, 0, pszFormat ); 
 		return m_szBuf;
 	}
 
@@ -89,8 +87,7 @@ public:
 	void VSprintf(const char **ppszFormat, ...)
 	{
 		InitQuietTruncation();
-		FmtStrVSNPrintf(m_szBuf, SIZE_BUF, m_bQuietTruncation, ppszFormat);
-		FixLength();
+		FmtStrVSNPrintf( m_szBuf, SIZE_BUF, m_bQuietTruncation, ppszFormat, 0, ppszFormat );
 	}
 
 	// Use for access
@@ -102,7 +99,7 @@ public:
 
 	void Clear()								{ m_szBuf[0] = 0; m_nLength = 0; }
 
-	void AppendFormat( const char *pchFormat, ... ) { char *pchEnd = m_szBuf + m_nLength; FmtStrVSNPrintf( pchEnd, SIZE_BUF - m_nLength, m_bQuietTruncation, &pchFormat ); FixLength(); }
+	void AppendFormat( const char *pchFormat, ... ) { char *pchEnd = m_szBuf + m_nLength; FmtStrVSNPrintf( pchEnd, SIZE_BUF - m_nLength, m_bQuietTruncation, &pchFormat, m_nLength, pchFormat ); }
 	void AppendFormatV( const char *pchFormat, va_list args );
 	void Append( const char *pchValue ) { AppendFormat( pchValue ); }
 
@@ -119,7 +116,6 @@ protected:
 
 	bool m_bQuietTruncation;
 
-	void FixLength() { m_nLength = V_strlen(m_szBuf); }
 private:
 	char m_szBuf[SIZE_BUF];
 	int m_nLength;

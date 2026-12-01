@@ -9,6 +9,11 @@
 #include "p4sln.h"
 #include "ilaunchabledll.h"
 
+#if defined( WIN32 )
+FILE _iob[] = { *stdin, *stdout, *stderr };
+extern "C" FILE * __cdecl __iob_func(void) { return _iob; }
+#endif / WIN32
+
 DEFINE_LOGGING_CHANNEL_NO_TAGS( LOG_VPC, "VPC" );
 
 CVPC						*g_pVPC;
@@ -67,6 +72,8 @@ CVPC::CVPC()
 	m_bUse2012 = false;
 	m_bWants2013 = false;
 	m_bUse2013 = false;
+	m_bWants2015 = false;
+	m_bUse2015 = false;
 	m_bUseUnity = false;
 
 	m_FilesMissing = 0;
@@ -155,7 +162,7 @@ void CVPC::Shutdown( bool bHasError )
 	UnloadPerforceInterface();
 }
 
-#if defined( STANDALONE_VPC )
+#if defined( STANDALONE_VPC ) && defined( USE_P4 )
 class CP4;
 extern CP4 s_p4;
 #endif
@@ -170,7 +177,7 @@ bool CVPC::LoadPerforceInterface()
 		return true;
 	}
 
-#if defined( STANDALONE_VPC )
+#if defined( STANDALONE_VPC ) && defined( USE_P4 )
 	p4 = (IP4*)&s_p4;
 	return (p4 != NULL);
 #else
@@ -592,7 +599,8 @@ void CVPC::SpewUsage( void )
 			Log_Msg( LOG_VPC, "[/srcctl]:     Enable source control integration\n" );
 #endif
 			Log_Msg( LOG_VPC, "[/mirror]:     <path> - Mirror output files to specified path. Used for A:B testing.\n" );
-			Log_Msg( LOG_VPC, "[/2013]:       Generate projects and solutions for Visual Studio 2013 [default]\n" );
+			Log_Msg( LOG_VPC, "[/2015]:       Generate projects and solutions for Visual Studio 2015 [default]\n" );
+			Log_Msg( LOG_VPC, "[/2013]:       Generate projects and solutions for Visual Studio 2013\n" );
 			Log_Msg( LOG_VPC, "[/2012]:       Generate projects and solutions for Visual Studio 2012\n" );
 			Log_Msg( LOG_VPC, "[/2010]:       Generate projects and solutions for Visual Studio 2010\n" );
 			Log_Msg( LOG_VPC, "[/2005]:       Generate projects and solutions for Visual Studio 2005\n" );
@@ -920,18 +928,21 @@ void CVPC::HandleSingleCommandLineArg( const char *pArg )
 			m_bWants2010 = false;
 			m_bWants2012 = false;
 			m_bWants2013 = false;
+			m_bWants2015 = false;
 		}
 		else if ( !V_stricmp( pArgName, "2010" ) )
 		{
 			m_bWants2010 = true;
 			m_bWants2012 = false;
 			m_bWants2013 = false; // If 2010 is explicitly requested then disable VS 2013.
+			m_bWants2015 = false; // If 2010 is explicitly requested then disable VS 2013.
 		}
 		else if ( !V_stricmp( pArgName, "2012" ) )
 		{
 			m_bWants2010 = false;
 			m_bWants2012 = true;
 			m_bWants2013 = false;
+			m_bWants2015 = false;
 			m_ExtraOptionsCRCString += pArgName;
 		}
 		else if ( !V_stricmp( pArgName, "2013" ) )
@@ -939,6 +950,15 @@ void CVPC::HandleSingleCommandLineArg( const char *pArg )
 			m_bWants2010 = false;
 			m_bWants2012 = false;
 			m_bWants2013 = true;
+			m_bWants2015 = false;
+			m_ExtraOptionsCRCString += pArgName;
+		}
+		else if ( !V_stricmp( pArgName, "2015" ) )
+		{
+			m_bWants2010 = false;
+			m_bWants2012 = false;
+			m_bWants2013 = false;
+			m_bWants2015 = true;
 			m_ExtraOptionsCRCString += pArgName;
 		}
 		else if ( !V_stricmp( pArgName, "nounity" ) )
@@ -1695,7 +1715,12 @@ void CVPC::SetMacrosAndConditionals()
 	{
 		// VS2010 is strictly win32/xbox360
 		// Set the CRC so that compiler changes will always alter the CRC
-		if ( m_bWants2013 )
+		if ( m_bWants2015 )
+		{
+			m_bUse2015 = true;
+			m_ExtraOptionsCRCString += "VS2015";
+		}
+		else if ( m_bWants2013 )
 		{
 			m_bUse2013 = true;
 			m_ExtraOptionsCRCString += "VS2013";
@@ -1715,7 +1740,12 @@ void CVPC::SetMacrosAndConditionals()
 	}
 	
 	// For backwards compatibility with /define:vs2012 don't set this to false if m_bUse2012 isn't set.
-	if ( m_bUse2013 )
+	if ( m_bUse2015 )
+	{
+		SetConditional( "VS2015", true );
+		m_bUse2010 = true; // Request the 2010 file-format.
+	}
+	else if ( m_bUse2013 )
 	{
 		SetConditional( "VS2013", true );
 		m_bUse2010 = true; // Request the 2010 file-format.
@@ -2165,7 +2195,12 @@ void CVPC::SetupGenerators()
 		}
 		else
 		{
-			if ( m_bUse2013 )
+			if ( m_bUse2015 )
+			{
+				Log_Msg( LOG_VPC, Color( 0, 255, 255, 255 ), "Generating for Visual Studio 2015.\n" );
+				m_pProjectGenerator = GetWin32ProjectGenerator_2010();
+			}
+			else if ( m_bUse2013 )
 			{
 				Log_Msg( LOG_VPC, Color( 0, 255, 255, 255 ), "Generating for Visual Studio 2013.\n" );
 				m_pProjectGenerator = GetWin32ProjectGenerator_2010();
