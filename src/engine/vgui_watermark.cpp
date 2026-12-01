@@ -49,7 +49,7 @@ CWatermarkPanel::CWatermarkPanel( vgui::Panel *parent ) : BaseClass( NULL, "CWat
 {
 	SetParent( parent );
 	SetVisible( true );
-	SetCursor( null );
+	SetCursor( 0 );
 
 	SetFgColor( Color( 0, 0, 0, 255 ) );
 	SetPaintBackgroundEnabled( false );

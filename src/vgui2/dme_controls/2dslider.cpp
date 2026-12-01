@@ -365,7 +365,7 @@ void C2DSlider::OnMouseReleased( MouseCode /* mouseCode */ )
 	if ( m_bDragging )
 	{
 		m_bDragging = false;
-		input()->SetMouseCapture( null );
+		input()->SetMouseCapture( 0 );
 		SendSliderDragEndMessage();
 	}
 }

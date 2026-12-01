@@ -234,13 +234,13 @@ void CGlowObjectManager::ApplyEntityGlowEffects( const CViewSetup *pSetup, int n
 	// Set the viewport
 	SetRenderTargetAndViewPort( pRtQuarterSize0, pSetup->width / 4, pSetup->height / 4 );
 
-	IMaterialVar *pbloomexpvar = pMatDownsample->FindVar( "$bloomexp", null );
+	IMaterialVar *pbloomexpvar = pMatDownsample->FindVar( "$bloomexp", false );
 	if ( pbloomexpvar != NULL )
 	{
 		pbloomexpvar->SetFloatValue( 2.5f );
 	}
 
-	IMaterialVar *pbloomsaturationvar = pMatDownsample->FindVar( "$bloomsaturation", null );
+	IMaterialVar *pbloomsaturationvar = pMatDownsample->FindVar( "$bloomsaturation", false );
 	if ( pbloomsaturationvar != NULL )
 	{
 		pbloomsaturationvar->SetFloatValue( 1.0f );

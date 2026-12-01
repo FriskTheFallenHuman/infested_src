@@ -1060,9 +1060,9 @@ void CVGui::DPrintf2(const char* format,...)
 
 void vgui::vgui_strcpy(char* dst,int dstLen,const char* src)
 {
-	Assert(dst!=null);
+	Assert(dst!=0);
 	Assert(dstLen>=0);
-	Assert(src!=null);
+	Assert(src!=0);
 
 	int srcLen=strlen(src)+1;
 	if(srcLen>dstLen)

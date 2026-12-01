@@ -1164,7 +1164,7 @@ void CustomTextureStencilGradientMapWidget::OnMouseReleased(vgui::MouseCode code
 	if ( m_iDraggedNob >= 0 )
 	{
 		m_iDraggedNob = -1;
-		g_pVGuiInput->SetMouseCapture(null);
+		g_pVGuiInput->SetMouseCapture(0);
 	}
 }
 

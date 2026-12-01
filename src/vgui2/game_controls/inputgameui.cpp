@@ -37,8 +37,8 @@ CInputGameUI::CInputGameUI()
 {
 	m_nDebugMessages = -1;
 #ifndef _GAMECONSOLE
-	_imeWnd = null;
-	_imeCandidates = null;
+	_imeWnd = 0;
+	_imeCandidates = 0;
 #endif
 	InitInputContext( &m_DefaultInputContext );
 	m_hContext = DEFAULT_INPUT_CONTEXT;
@@ -2244,7 +2244,7 @@ void CInputGameUI::DestroyCandidateList()
 	if ( _imeCandidates )
 	{
 		delete[] (char *)_imeCandidates;
-		_imeCandidates = null;
+		_imeCandidates = 0;
 	}
 #endif
 }

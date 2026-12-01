@@ -1094,7 +1094,7 @@ void Panel::PaintTraverse( bool repaint, bool allowForce )
 	bool bBorderPaintFirst = _border ? _border->PaintFirst() : false;
 
 	// draw the border first if requested to
-	if ( bBorderPaintFirst && repaint && _flags.IsFlagSet( PAINT_BORDER_ENABLED ) && ( _border != null ) )
+	if ( bBorderPaintFirst && repaint && _flags.IsFlagSet( PAINT_BORDER_ENABLED ) && ( _border != 0 ) )
 	{
 		// Paint the border over the background with no inset
 		surface()->PushMakeCurrent( vpanel, false );
@@ -1149,7 +1149,7 @@ void Panel::PaintTraverse( bool repaint, bool allowForce )
 	// draw the border last
 	if ( repaint )
 	{
-		if ( !bBorderPaintFirst && _flags.IsFlagSet( PAINT_BORDER_ENABLED ) && ( _border != null ) )
+		if ( !bBorderPaintFirst && _flags.IsFlagSet( PAINT_BORDER_ENABLED ) && ( _border != 0 ) )
 		{
 			// Paint the border over the background with no inset
 			surface()->PushMakeCurrent( vpanel, false );
@@ -3145,7 +3145,7 @@ VPANEL Panel::IsWithinTraverse(int x, int y, bool traversePopups)
 			if (ipanel()->IsPopup(panel))
 			{
 				panel = ipanel()->IsWithinTraverse(panel, x, y, true);
-				if (panel != null)
+				if (panel != 0)
 				{
 					return panel;
 				}
@@ -3428,7 +3428,7 @@ void Panel::InternalFocusChanged(bool lost)
 {
 	/*
 	//if focus is gained tell the focusNavGroup about it so its current can be correct
-	if( (!lost) && (_focusNavGroup!=null) )
+	if( (!lost) && (_focusNavGroup!=0) )
 	{
 	_focusNavGroup->setCurrentPanel(this);
 	}

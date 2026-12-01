@@ -594,7 +594,7 @@ void ScrollBarSlider::OnMouseReleased(MouseCode code)
 	if ( !_dragging )
 		return;
 	_dragging = false;
-	input()->SetMouseCapture(null);
+	input()->SetMouseCapture(0);
 	SendScrollBarSliderReleasedMessage();
 }
 

@@ -285,7 +285,7 @@ CEntityReportPanel::CEntityReportPanel( vgui::Panel *parent ) :
 	}
 	
 	SetVisible( true );
-	SetCursor( null );
+	SetCursor( 0 );
 
 	m_hFont = vgui::INVALID_FONT;
 
