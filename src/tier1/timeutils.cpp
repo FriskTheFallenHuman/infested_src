@@ -206,8 +206,8 @@ bool Serialize( CUtlBuffer &buf, const DmeTime_t &src )
 	if ( buf.IsText() )
 	{
 #if 1
-		double tms = src.GetTenthsOfMS();
-		buf.Printf( "%.04f", tms / 10000 );
+		double displayTimeMS = src.GetTenthsOfMS();
+		buf.Printf( "%.04f", displayTimeMS / 10000 );
 #else
 		int tms = src.GetTenthsOfMS();
 		uint postms = tms; // can't just negate tms, since -INT_MIN == INT_MIN

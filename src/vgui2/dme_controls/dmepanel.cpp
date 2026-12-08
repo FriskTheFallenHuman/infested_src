@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -345,8 +345,8 @@ void CDmePanel::OnViewedElementChanged( KeyValues *kv )
 	while ( --nCount >= 0 )
 	{
 		int nItemID = m_pEditorNames->GetItemIDFromRow( nCount );
-		KeyValues *kv = m_pEditorNames->GetItemUserData( nItemID );
-		if ( Q_stricmp( m_CurrentEditorName, kv->GetString( "editorName" ) ) )
+		KeyValues *pEditorItemData = m_pEditorNames->GetItemUserData( nItemID );
+		if ( Q_stricmp( m_CurrentEditorName, pEditorItemData->GetString( "editorName" ) ) )
 		{
 			m_pEditorNames->DeleteItem( nItemID );
 		}
@@ -564,9 +564,9 @@ DmeFactoryHandle_t DmePanelFirstFactory( CDmElement *pElement )
 }
 
 
-DmeFactoryHandle_t DmePanelNextFactory( DmeFactoryHandle_t h, CDmElement *pElement )
+DmeFactoryHandle_t DmePanelNextFactory( DmeFactoryHandle_t factoryHandle, CDmElement *pElement )
 {
-	CBaseDmePanelFactory *pFactory = (CBaseDmePanelFactory*)h; 
+	CBaseDmePanelFactory *pFactory = (CBaseDmePanelFactory*)factoryHandle; 
 	if ( !pFactory )
 		return DMEFACTORY_HANDLE_INVALID;
 
@@ -583,27 +583,27 @@ DmeFactoryHandle_t DmePanelNextFactory( DmeFactoryHandle_t h, CDmElement *pEleme
 //-----------------------------------------------------------------------------
 // Dme Panel factory info methods
 //-----------------------------------------------------------------------------
-const char *DmePanelFactoryName( DmeFactoryHandle_t h )
+const char *DmePanelFactoryName( DmeFactoryHandle_t factoryHandle )
 {
-	CBaseDmePanelFactory *pFactory = (CBaseDmePanelFactory*)h; 
+	CBaseDmePanelFactory *pFactory = (CBaseDmePanelFactory*)factoryHandle; 
 	return pFactory ? pFactory->m_pEditorName : NULL;
 }
 
-const char *DmePanelFactoryDisplayName( DmeFactoryHandle_t h )
+const char *DmePanelFactoryDisplayName( DmeFactoryHandle_t factoryHandle )
 {
-	CBaseDmePanelFactory *pFactory = (CBaseDmePanelFactory*)h; 
+	CBaseDmePanelFactory *pFactory = (CBaseDmePanelFactory*)factoryHandle; 
 	return pFactory ? pFactory->m_pEditorDisplayName : NULL;
 }
 
-const char *DmePanelFactoryElementType( DmeFactoryHandle_t h )
+const char *DmePanelFactoryElementType( DmeFactoryHandle_t factoryHandle )
 {
-	CBaseDmePanelFactory *pFactory = (CBaseDmePanelFactory*)h; 
+	CBaseDmePanelFactory *pFactory = (CBaseDmePanelFactory*)factoryHandle; 
 	return pFactory ? pFactory->m_pElementType : NULL;
 }
 
-bool DmePanelFactoryIsDefault( DmeFactoryHandle_t h )
+bool DmePanelFactoryIsDefault( DmeFactoryHandle_t factoryHandle )
 {
-	CBaseDmePanelFactory *pFactory = (CBaseDmePanelFactory*)h; 
+	CBaseDmePanelFactory *pFactory = (CBaseDmePanelFactory*)factoryHandle; 
 	return pFactory ? pFactory->m_bIsDefault : false;
 }
 

@@ -123,8 +123,8 @@ void CSDOCache::OnSDOReleased( ISDO *pSDO )
 			return;
 
 		// count the bytes and move us to the head of the LRU
-		ISDO *pSDO = m_mapISDOLoaded.Key( iMap );
-		LRUItem_t item = { pSDO, pSDO->CubBytesUsed() };
+		ISDO *pReleasedSDO = m_mapISDOLoaded.Key( iMap );
+		LRUItem_t item = { pReleasedSDO, pReleasedSDO->CubBytesUsed() };
 		m_mapISDOLoaded[iMap] = m_listLRU.AddToTail( item );
 		m_cubLRUItems += item.m_cub;
 

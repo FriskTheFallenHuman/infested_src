@@ -1219,24 +1219,24 @@ FORCEINLINE float CBitRead::ReadFloat( void )
 #endif
 FORCEINLINE unsigned int CBitRead::ReadUBitVar( void )
 {
-	unsigned int ret = ReadUBitLong( 6 );
-	switch( ret & ( 16 | 32 ) )
+	unsigned int nResult = ReadUBitLong( 6 );
+	switch( nResult & ( 16 | 32 ) )
 	{
 		case 16:
-			ret = ( ret & 15 ) | ( ReadUBitLong( 4 ) << 4 );
-			Assert( ret >= 16);
+			nResult = ( nResult & 15 ) | ( ReadUBitLong( 4 ) << 4 );
+			Assert( nResult >= 16);
 			break;
 				
 		case 32:
-			ret = ( ret & 15 ) | ( ReadUBitLong( 8 ) << 4 );
-			Assert( ret >= 256);
+			nResult = ( nResult & 15 ) | ( ReadUBitLong( 8 ) << 4 );
+			Assert( nResult >= 256);
 			break;
 		case 48:
-			ret = ( ret & 15 ) | ( ReadUBitLong( 32 - 4 ) << 4 );
-			Assert( ret >= 4096 );
+			nResult = ( nResult & 15 ) | ( ReadUBitLong( 32 - 4 ) << 4 );
+			Assert( nResult >= 4096 );
 			break;
 	}
-	return ret;
+	return nResult;
 }
 #ifdef _WIN32
 #pragma warning(pop)

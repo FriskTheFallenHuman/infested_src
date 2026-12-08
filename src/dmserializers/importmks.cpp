@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -508,12 +508,12 @@ void CImportMKS::AddImage( CDmElement *pSequenceEntry, char *pImageName )
 	CDmElement *pBitmap = FindImage( pImageName );
 	if ( !pBitmap )
 	{
-		CDmElement *pBitmap = CreateDmeSheetImage( pImageName );
-		if ( !pBitmap )
+		CDmElement *pCreatedBitmap = CreateDmeSheetImage( pImageName );
+		if ( !pCreatedBitmap )
 			return;
 
 		CDmrElementArray< CDmElement > images = m_pRoot->GetAttribute( "images" );
-		images.AddToTail( pBitmap );
+		images.AddToTail( pCreatedBitmap );
 	}
 
 	pBitmap = FindImage( pImageName );
@@ -612,8 +612,8 @@ bool CImportMKS::Unserialize( CUtlBuffer &buf, const char *pEncodingName, int nE
 				return NULL;
 			}
 		
-			bool bSuccess = CreateNewSequence( mode );
-			if ( !bSuccess )
+			bool bSequenceCreated = CreateNewSequence( mode );
+			if ( !bSequenceCreated )
 			{
 				Warning( "Unable to create new sequence.\n" );
 				return NULL;
@@ -628,8 +628,8 @@ bool CImportMKS::Unserialize( CUtlBuffer &buf, const char *pEncodingName, int nE
 				
 				CUtlVector<char *> imageNames;
 				ParseFrameImages( words, imageNames );
-				bool bSuccess = CreateNewFrame( imageNames, ftime );
-				if ( !bSuccess )
+				bool bFrameCreated = CreateNewFrame( imageNames, ftime );
+				if ( !bFrameCreated )
 				{
 					Warning( "Unable to create new frame.\n" );
 					return NULL;

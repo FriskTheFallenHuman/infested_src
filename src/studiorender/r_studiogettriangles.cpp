@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2008, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2008, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -129,9 +129,9 @@ void CStudioRenderContext::GetTriangles( const DrawModelInfo_t& info, matrix3x4_
 
 					// JasonM TODO: check for case where pStripData->flags & OptimizedModel::STRIP_IS_QUADLIST
 
-					for ( int i = 0; i < pStripData->numIndices; i += 3 )
+					for ( int nStripIndex = 0; nStripIndex < pStripData->numIndices; nStripIndex += 3 )
 					{
-						int idx = pStripData->indexOffset + i;
+						int idx = pStripData->indexOffset + nStripIndex;
 						materialBatch.m_TriListIndices.AddToTail( pMeshGroup->MeshIndex( idx ) );
 						materialBatch.m_TriListIndices.AddToTail( pMeshGroup->MeshIndex( idx + 1 ) );
 						materialBatch.m_TriListIndices.AddToTail( pMeshGroup->MeshIndex( idx + 2 ) );

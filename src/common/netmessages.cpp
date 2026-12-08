@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -467,9 +467,9 @@ bool CLC_SplitPlayerConnect::WriteToBuffer( bf_write &buffer )
 
 	for (int i=0; i< numvars; i++ )
 	{
-		NetMessageCvar_t * cvar = &m_UserInfo[i];
-		buffer.WriteString( cvar->name  );
-		buffer.WriteString( cvar->value );
+		NetMessageCvar_t *pUserInfoVar = &m_UserInfo[i];
+		buffer.WriteString( pUserInfoVar->name  );
+		buffer.WriteString( pUserInfoVar->value );
 	}
 
 	return !buffer.IsOverflowed();
@@ -485,10 +485,10 @@ bool CLC_SplitPlayerConnect::ReadFromBuffer( bf_read &buffer )
 
 	for (int i=0; i< numvars; i++ )
 	{
-		NetMessageCvar_t cvar;
-		buffer.ReadString( cvar.name, sizeof(cvar.name) );
-		buffer.ReadString( cvar.value, sizeof(cvar.value) );
-		m_UserInfo.AddToTail( cvar );
+		NetMessageCvar_t userInfoVar;
+		buffer.ReadString( userInfoVar.name, sizeof(userInfoVar.name) );
+		buffer.ReadString( userInfoVar.value, sizeof(userInfoVar.value) );
+		m_UserInfo.AddToTail( userInfoVar );
 
 	}
 	return !buffer.IsOverflowed();
@@ -1104,9 +1104,9 @@ bool NET_SetConVar::WriteToBuffer( bf_write &buffer )
 
 	for (int i=0; i< numvars; i++ )
 	{
-		NetMessageCvar_t * cvar = &m_ConVars[i];
-		buffer.WriteString( cvar->name  );
-		buffer.WriteString( cvar->value );
+		NetMessageCvar_t *pConVarMessage = &m_ConVars[i];
+		buffer.WriteString( pConVarMessage->name  );
+		buffer.WriteString( pConVarMessage->value );
 	}
 
 	return !buffer.IsOverflowed();
@@ -1122,10 +1122,10 @@ bool NET_SetConVar::ReadFromBuffer( bf_read &buffer )
 		
 	for (int i=0; i< numvars; i++ )
 	{
-		NetMessageCvar_t cvar;
-		buffer.ReadString( cvar.name, sizeof(cvar.name) );
-		buffer.ReadString( cvar.value, sizeof(cvar.value) );
-		m_ConVars.AddToTail( cvar );
+		NetMessageCvar_t conVarMessage;
+		buffer.ReadString( conVarMessage.name, sizeof(conVarMessage.name) );
+		buffer.ReadString( conVarMessage.value, sizeof(conVarMessage.value) );
+		m_ConVars.AddToTail( conVarMessage );
 
 	}
 	return !buffer.IsOverflowed();

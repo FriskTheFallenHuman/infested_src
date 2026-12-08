@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ====
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ====
 //
 // Purpose: Structured Solid (CSSolid) implementation.
 //
@@ -51,11 +51,11 @@ BOOL CheckFace(Vector *Points, int nPoints, Vector* pNormal, float dist, CCheckF
 		// calc a plane from the points
 		Vector t1, t2, t3;
 
-		for(int i = 0; i < 3; i++)
+		for(int componentIndex = 0; componentIndex < 3; componentIndex++)
 		{
-			t1[i] = Points[0][i] - Points[1][i];
-			t2[i] = Points[2][i] - Points[1][i];
-			t3[i] = Points[1][i];
+			t1[componentIndex] = Points[0][componentIndex] - Points[1][componentIndex];
+			t2[componentIndex] = Points[2][componentIndex] - Points[1][componentIndex];
+			t3[componentIndex] = Points[1][componentIndex];
 		}
 
 		CrossProduct(t1, t2, *pNormal);
@@ -1209,10 +1209,10 @@ DoNextFace:
 		if(pUpdFace == pNewFace || pUpdFace == pFace)
 			continue;
 		
-		SSHANDLE *phVertexList = CreateNewVertexList(pUpdFace, pEdge1, pEdge2,
+		SSHANDLE *pUpdatedFaceVertexList = CreateNewVertexList(pUpdFace, pEdge1, pEdge2,
 			nv1index, nv2index, pNewVertex1, pNewVertex2);
 
-		if(phVertexList == NULL)	// don't need to update this face
+		if(pUpdatedFaceVertexList == NULL)	// don't need to update this face
 			continue;
 	
 		nNewEdges = 0;
@@ -1224,7 +1224,7 @@ DoNextFace:
 		for(int i = 0; i < nVertices; i++)
 		{
 			int iNextVertex = GetNext(i, 1, nVertices);
-			int iEdgeIndex = GetEdgeIndex(phVertexList[i], phVertexList[iNextVertex]);
+			int iEdgeIndex = GetEdgeIndex(pUpdatedFaceVertexList[i], pUpdatedFaceVertexList[iNextVertex]);
 			Assert(iEdgeIndex != -1);
 
 			AssignFace(&m_Edges[iEdgeIndex], pUpdFace->id);

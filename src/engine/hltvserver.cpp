@@ -1912,9 +1912,9 @@ void CHLTVServer::ReadCompeleteDemoFile()
 #ifndef DEDICATED
 				ACTIVE_SPLITSCREEN_PLAYER_GUARD( nPlayerSlot );
 #endif
-				char buffer[256];
-				int  length = sizeof(buffer);
-				m_DemoFile.ReadUserCmd( buffer, length );
+				char userCmdBuffer[256];
+				int length = sizeof(userCmdBuffer);
+				m_DemoFile.ReadUserCmd( userCmdBuffer, length );
 				// MOTODO HLTV must store user commands too
 			}
 			break;

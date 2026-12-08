@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -539,7 +539,7 @@ BOOL CSearchReplaceDlg::OnFindReplace(UINT uCmd)
 			if ((m_bNewSearch) || (uCmd != IDC_REPLACE_ALL))
 			{
 				CString str;
-				str.Format("Finished searching for '%s'.", m_strFindText);
+				str.Format("Finished searching for '%s'.", static_cast<LPCSTR>( m_strFindText ) );
 				MessageBox(str, "Find/Replace Text", MB_OK);
 
 				// TODO: put the old selection back
@@ -547,7 +547,7 @@ BOOL CSearchReplaceDlg::OnFindReplace(UINT uCmd)
 			else if (uCmd == IDC_REPLACE_ALL)
 			{
 				CString str;
-				str.Format("Replaced %d occurrences of the string '%s' with '%s'.", nReplaceCount, m_strFindText, m_strReplaceText);
+				str.Format("Replaced %d occurrences of the string '%s' with '%s'.", nReplaceCount, static_cast<LPCSTR>( m_strFindText ), static_cast<LPCSTR>( m_strReplaceText ) );
 				MessageBox(str, "Find/Replace Text", MB_OK);
 			}
 

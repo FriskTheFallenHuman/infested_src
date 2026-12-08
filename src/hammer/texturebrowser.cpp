@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -382,16 +382,16 @@ BOOL CTextureBrowser::OnInitDialog()
 	CString str = pApp->GetProfileString(pszIniSection, "Position");
 	if (!str.IsEmpty())
 	{
-		CRect r;
-		sscanf(str, "%d %d %d %d", &r.left, &r.top, &r.right, &r.bottom);
+		CRect rcSavedPosition;
+		sscanf(str, "%d %d %d %d", &rcSavedPosition.left, &rcSavedPosition.top, &rcSavedPosition.right, &rcSavedPosition.bottom);
 
-		if (r.left < 0)
+		if (rcSavedPosition.left < 0)
 		{
 			ShowWindow(SW_SHOWMAXIMIZED);
 		}
 		else
 		{
-			MoveWindow(r.left, r.top, r.right-r.left, r.bottom-r.top, FALSE);
+			MoveWindow(rcSavedPosition.left, rcSavedPosition.top, rcSavedPosition.right-rcSavedPosition.left, rcSavedPosition.bottom-rcSavedPosition.top, FALSE);
 		}
 	}
 

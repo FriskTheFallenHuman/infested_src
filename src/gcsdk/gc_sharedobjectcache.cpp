@@ -1,4 +1,4 @@
-//====== Copyright ©, Valve Corporation, All rights reserved. =======
+//====== Copyright Â©, Valve Corporation, All rights reserved. =======
 //
 // Purpose: Extra GC-specific code on top of CGCSharedObjectCache
 //
@@ -728,8 +728,8 @@ void CGCSharedObjectCache::SendNetworkUpdateInternal( CSharedObject * pObj, cons
 	const CISubscriberMessageFilter &filter = GetSubscriberMessageFilter();
 	FOR_EACH_VEC( m_context.GetSubscribers(), nSub )
 	{
-		uint32 unFlags = CalcSendFlags( m_context.GetSubscribers()[nSub] );
-		if( filter.BShouldSendObject( pObj, unFlags ) )
+		uint32 unSubscriberFlags = CalcSendFlags( m_context.GetSubscribers()[nSub] );
+		if( filter.BShouldSendObject( pObj, unSubscriberFlags ) )
 		{
 			GGCBase()->BSendGCMsgToClient( m_context.GetSubscribers()[nSub], msg );
 		}

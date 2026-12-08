@@ -321,7 +321,7 @@ void LightForTexture( const char *name, Vector& result )
 				// 'originalName_%d_%d_%d'.
 				strcpy( baseFilename, base );
 				bool foundSeparators = true;
-				for ( int i=0; i<3; ++i )
+				for ( int nSuffixIndex = 0; nSuffixIndex < 3; ++nSuffixIndex )
 				{
 					char *underscore = Q_strrchr( baseFilename, '_' );
 					if ( underscore && *underscore )
@@ -1707,8 +1707,8 @@ void BounceLight (void)
 	{
 		// transfer light from to the leaf patches from other patches via transfers
 		// this moves shooter->emitlight to receiver->addlight
-		unsigned int uiPatchCount = g_Patches.Count();
-		RunThreadsOn (uiPatchCount, true, GatherLight);
+		unsigned int nCurrentPatchCount = g_Patches.Count();
+		RunThreadsOn (nCurrentPatchCount, true, GatherLight);
 		// move newly received light (addlight) to light to be sent out (emitlight)
 		// start at children and pull light up to parents
 		// light is always received to leaf patches

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: This module implements the subset of MPI that VRAD and VVIS use.
 //
@@ -2130,12 +2130,12 @@ bool VMPI_GetNextMessage( MessageBuffer *pBuf, int *pSource, unsigned long start
 
 	while ( 1 )
 	{
-		DWORD ret = WaitForMultipleObjects( ARRAYSIZE( handles ), handles, FALSE, timeout );
-		if ( ret == WAIT_TIMEOUT )
+		DWORD waitResult = WaitForMultipleObjects( ARRAYSIZE( handles ), handles, FALSE, timeout );
+		if ( waitResult == WAIT_TIMEOUT )
 		{
 			return false;
 		}
-		else if ( ret == WAIT_OBJECT_0 )
+		else if ( waitResult == WAIT_OBJECT_0 )
 		{
 			// A socket had an error. Handle all socket errors.
 			InternalHandleSocketErrors();
@@ -2148,7 +2148,7 @@ bool VMPI_GetNextMessage( MessageBuffer *pBuf, int *pSource, unsigned long start
 			timeout = startTimeout - delta;
 			continue;
 		}
-		else if ( ret == (WAIT_OBJECT_0 + 1) )
+		else if ( waitResult == (WAIT_OBJECT_0 + 1) )
 		{
 			// Read out the next message.
 			CCriticalSectionLock csLock( &g_VMPIMessagesCS );
@@ -2227,7 +2227,7 @@ GrabNextMessage:;
 		}
 		else
 		{
-			Error( "VMPI_GetNextMessage: WaitForSingleObject returned %lu", ret );
+			Error( "VMPI_GetNextMessage: WaitForSingleObject returned %lu", waitResult );
 			return false;
 		}
 	}
@@ -2417,9 +2417,9 @@ void VMPI_FlushGroupedPackets( unsigned long msInterval )
 		pSocket->SendChunks( pConn->m_GroupedChunks.Base(), pConn->m_GroupedChunkLengths.Base(), pConn->m_GroupedChunks.Count() );
 		
 		// Free the chunks.
-		for ( int i=1; i < pConn->m_GroupedChunks.Count(); i++ )
+		for ( int groupedChunkIndex=1; groupedChunkIndex < pConn->m_GroupedChunks.Count(); groupedChunkIndex++ )
 		{
-			free( pConn->m_GroupedChunks[i] );
+			free( pConn->m_GroupedChunks[groupedChunkIndex] );
 		}
 		pConn->m_GroupedChunks.RemoveAll();
 		pConn->m_GroupedChunkLengths.RemoveAll();

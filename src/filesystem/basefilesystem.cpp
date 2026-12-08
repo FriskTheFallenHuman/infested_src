@@ -2513,9 +2513,9 @@ void CBaseFileSystem::PrintSearchPaths( void )
 		// dump current list
 		Msg( "\nExclude Paths:\n" );
 		char szPath[MAX_PATH];
-		for ( int i = 0; i < m_ExcludeFilePaths.Count(); i++ )
+		for ( int excludePathIndex = 0; excludePathIndex < m_ExcludeFilePaths.Count(); excludePathIndex++ )
 		{
-			if ( String( m_ExcludeFilePaths[i], szPath, sizeof( szPath ) ) )
+			if ( String( m_ExcludeFilePaths[excludePathIndex], szPath, sizeof( szPath ) ) )
 			{
 				Msg( "\"%s\"\n", szPath );
 			}

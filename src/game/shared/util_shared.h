@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Shared util code between client and server.
 //
@@ -320,11 +320,11 @@ inline void UTIL_TraceLine( const Vector& vecAbsStart, const Vector& vecAbsEnd, 
 		{
 			ReportExpensiveTrace( false );
 			BeginDetectTraceSpike();
-			Ray_t ray;
-			ray.Init( vecAbsStart, vecAbsEnd );
-			CTraceFilterSimple traceFilter( ignore, collisionGroup );
+			Ray_t retryRay;
+			retryRay.Init( vecAbsStart, vecAbsEnd );
+			CTraceFilterSimple retryTraceFilter( ignore, collisionGroup );
 
-			enginetrace->TraceRay( ray, mask, &traceFilter, ptr );
+			enginetrace->TraceRay( retryRay, mask, &retryTraceFilter, ptr );
 			EndDetectTraceSpike();
 			if ( DidTraceSpike() )
 			{
@@ -351,10 +351,10 @@ inline void UTIL_TraceLine( const Vector& vecAbsStart, const Vector& vecAbsEnd, 
 		if ( DidTraceSpike() ) // Opimizer will remove this block
 		{
 			BeginDetectTraceSpike();
-			Ray_t ray;
-			ray.Init( vecAbsStart, vecAbsEnd );
+			Ray_t retryRay;
+			retryRay.Init( vecAbsStart, vecAbsEnd );
 
-			enginetrace->TraceRay( ray, mask, pFilter, ptr );
+			enginetrace->TraceRay( retryRay, mask, pFilter, ptr );
 			EndDetectTraceSpike();
 
 			if ( DidTraceSpike() )
@@ -384,11 +384,11 @@ inline void UTIL_TraceHull( const Vector &vecAbsStart, const Vector &vecAbsEnd, 
 		if ( DidTraceSpike() ) // Opimizer will remove this block
 		{
 			BeginDetectTraceSpike();
-			Ray_t ray;
-			ray.Init( vecAbsStart, vecAbsEnd, hullMin, hullMax );
-			CTraceFilterSimple traceFilter( ignore, collisionGroup );
+			Ray_t retryRay;
+			retryRay.Init( vecAbsStart, vecAbsEnd, hullMin, hullMax );
+			CTraceFilterSimple retryTraceFilter( ignore, collisionGroup );
 
-			enginetrace->TraceRay( ray, mask, &traceFilter, ptr );
+			enginetrace->TraceRay( retryRay, mask, &retryTraceFilter, ptr );
 			EndDetectTraceSpike();
 
 			if ( DidTraceSpike() )
@@ -416,10 +416,10 @@ inline void UTIL_TraceHull( const Vector &vecAbsStart, const Vector &vecAbsEnd, 
 		if ( DidTraceSpike() ) // Opimizer will remove this block
 		{
 			BeginDetectTraceSpike();
-			Ray_t ray;
-			ray.Init( vecAbsStart, vecAbsEnd, hullMin, hullMax );
+			Ray_t retryRay;
+			retryRay.Init( vecAbsStart, vecAbsEnd, hullMin, hullMax );
 
-			enginetrace->TraceRay( ray, mask, pFilter, ptr );
+			enginetrace->TraceRay( retryRay, mask, pFilter, ptr );
 
 			EndDetectTraceSpike();
 			if( DidTraceSpike() )

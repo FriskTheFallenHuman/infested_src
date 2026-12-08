@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -1058,10 +1058,10 @@ radial_t *CVRadDispMgr::BuildLuxelRadial( int ndxFace, int ndxStyle, bool bBump 
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
 bool CVRadDispMgr::SampleRadial( int ndxFace, radial_t *pRadial, Vector const &vPos, int ndxLxl,
-								 LightingValue_t *pLightSample, int sampleCount, bool bPatch )
+								 LightingValue_t *pLightSample, int nSampleCount, bool bPatch )
 {
 	bool bGoodSample = true;
-	for ( int count = 0; count < sampleCount; count++ )
+	for ( int count = 0; count < nSampleCount; count++ )
 	{
 		pLightSample[count].Zero();
 

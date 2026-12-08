@@ -1,4 +1,4 @@
-//==== Blobulator. Copyright © 2005-2006, Rosware LLC, All rights reserved. ====//
+//==== Blobulator. Copyright Â© 2005-2006, Rosware LLC, All rights reserved. ====//
 
 #include <math.h>
 #include "blobulator/util/constants.h"
@@ -356,7 +356,7 @@ void HashRenderer::beginFrame(bool _tile_mode, void* pRenderContext)
 }
 
 // Remember to set offset before calling beginTile
-void HashRenderer::beginTile(const Point3D & offset)
+void HashRenderer::beginTile(const Point3D & tileOffset)
 {
 	#if (RENDER_API==VALVE_API)
 		VPROF_BUDGET( "IsoSurface", "Blobulator" );
@@ -366,7 +366,7 @@ void HashRenderer::beginTile(const Point3D & offset)
 		long start_time = clock();
 	#endif
 
-	setOffset(offset);
+	setOffset(tileOffset);
 	//debugDrawBounds();
 	pCache->beginTile();
 	vertexBuffer->beginTile();

@@ -1,0 +1,56 @@
+//-----------------------------------------------------------------------------
+// LIBPNG.VPC
+//
+// Project Script
+//-----------------------------------------------------------------------------
+
+$Macro SRCDIR       "..\.."
+$Macro PNGLIBDIR    "$SRCDIR\thirdparty\libpng-1.5.2"
+$Macro ZLIBDIR      "$SRCDIR\thirdparty\zlib-1.2.5"
+$Macro OUTLIBNAME   "libpng"
+
+$Include "$SRCDIR\vpc_scripts\source_lib_base.vpc"
+
+$Configuration
+{
+    $Compiler
+    {
+        $AdditionalIncludeDirectories    "$BASE;$PNGLIBDIR;$ZLIBDIR;$SRCDIR\public\libpng"
+        $PreprocessorDefinitions         "$BASE;STRICT;PNG_CONFIGURE_LIBPNG;PNG_NO_CONSOLE_IO;PNG_NO_STDIO"
+        $PreprocessorDefinitions         "$BASE;PNG_NO_MODULEDEF;_CRT_SECURE_NO_DEPRECATE" [$WINDOWS]
+        $CompileAs                       "Compile as C Code (/TC)"
+    }
+}
+
+$Project "libpng"
+{
+    $Folder "Source Files"
+    {
+        $File "$PNGLIBDIR\png.c"
+        $File "$PNGLIBDIR\pngerror.c"
+        $File "$PNGLIBDIR\pngget.c"
+        $File "$PNGLIBDIR\pngmem.c"
+        $File "$PNGLIBDIR\pngpread.c"
+        $File "$PNGLIBDIR\pngread.c"
+        $File "$PNGLIBDIR\pngrio.c"
+        $File "$PNGLIBDIR\pngrtran.c"
+        $File "$PNGLIBDIR\pngrutil.c"
+        $File "$PNGLIBDIR\pngset.c"
+        $File "$PNGLIBDIR\pngtrans.c"
+        $File "$PNGLIBDIR\pngwio.c"
+        $File "$PNGLIBDIR\pngwrite.c"
+        $File "$PNGLIBDIR\pngwtran.c"
+        $File "$PNGLIBDIR\pngwutil.c"
+    }
+
+    $Folder "Header Files"
+    {
+        $File "$PNGLIBDIR\pngdebug.h"
+        $File "$PNGLIBDIR\pnginfo.h"
+        $File "$PNGLIBDIR\pngpriv.h"
+        $File "$PNGLIBDIR\pngstruct.h"
+        $File "$SRCDIR\public\libpng\png.h"
+        $File "$SRCDIR\public\libpng\pngconf.h"
+        $File "$SRCDIR\public\libpng\pnglibconf.h"
+    }
+}

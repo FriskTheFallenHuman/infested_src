@@ -2904,7 +2904,7 @@ private:
 				pBase = base._unVal.pClass;
 			}
 
-			SQClass *pClass = SQClass::Create( _ss(m_hVM), pBase );
+			pClass = SQClass::Create( _ss(m_hVM), pBase );
 			MapPtr( pOld, pClass );
 
 			SQObjectPtr members;

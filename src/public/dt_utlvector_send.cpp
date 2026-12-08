@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -143,19 +143,19 @@ SendProp SendPropUtlVector(
 	SendTableProxyFn varProxy	// This can be overridden to control who the array is sent to.
 	)
 {
-	SendProp ret;
+	SendProp resultSendProp;
 
 	Assert( nMaxElements <= MAX_ARRAY_ELEMENTS );
 
-	ret.m_Type = DPT_DataTable;
-	ret.m_pVarName = pVarName;
-	ret.SetOffset( 0 );
-	ret.SetDataTableProxyFn( varProxy );
+	resultSendProp.m_Type = DPT_DataTable;
+	resultSendProp.m_pVarName = pVarName;
+	resultSendProp.SetOffset( 0 );
+	resultSendProp.SetDataTableProxyFn( varProxy );
 	
 	// Handle special proxy types where they always let all clients get the results.
 	if ( varProxy == SendProxy_DataTableToDataTable || varProxy == SendProxy_DataTablePtrToDataTable )
 	{
-		ret.SetFlags( SPROP_PROXY_ALWAYS_YES );
+		resultSendProp.SetFlags( SPROP_PROXY_ALWAYS_YES );
 	}
 
 	
@@ -215,6 +215,6 @@ SendProp SendPropUtlVector(
 		AllocateUniqueDataTableName( true, "_ST_%s_%d", pVarName, nMaxElements )
 		);
 
-	ret.SetDataTable( pTable );
-	return ret;
+	resultSendProp.SetDataTable( pTable );
+	return resultSendProp;
 }

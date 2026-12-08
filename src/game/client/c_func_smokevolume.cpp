@@ -95,14 +95,14 @@ private:
 		return &m_pSmokeParticleInfos[GetSmokeParticleIndex(x,y,z)];
 	}
 
-	inline void	GetParticleInfoXYZ(int index, int &x, int &y, int &z)
+	inline void	GetParticleInfoXYZ(int nParticleIndex, int &x, int &y, int &z)
 	{
-		Assert( index >= 0 && index < m_xCount * m_yCount * m_zCount );
-		z = index / (m_xCount*m_yCount);
+		Assert( nParticleIndex >= 0 && nParticleIndex < m_xCount * m_yCount * m_zCount );
+		z = nParticleIndex / (m_xCount*m_yCount);
 		int zIndex = z*m_xCount*m_yCount;
-		y = (index - zIndex) / m_xCount;
+		y = (nParticleIndex - zIndex) / m_xCount;
 		int yIndex = y*m_xCount;
-		x = index - zIndex - yIndex;
+		x = nParticleIndex - zIndex - yIndex;
 		Assert( IsValidXYZCoords( x, y, z ) );
 	}
 
@@ -119,10 +119,10 @@ private:
 				    z * m_SpacingRadius * 2 + m_SpacingRadius );
 	}
 
-	inline Vector GetSmokeParticlePosIndex(int index)
+	inline Vector GetSmokeParticlePosIndex(int nParticleIndex)
 	{
 		int x, y, z;
-		GetParticleInfoXYZ(index, x, y, z);
+		GetParticleInfoXYZ(nParticleIndex, x, y, z);
 		return GetSmokeParticlePos(x, y, z);
 	}
 
@@ -601,8 +601,8 @@ void C_FuncSmokeVolume::FillVolume()
 
 #ifdef _DEBUG
 						int testX, testY, testZ;
-						int index = GetSmokeParticleIndex(x,y,z);
-						GetParticleInfoXYZ(index, testX, testY, testZ);
+						int nParticleIndex = GetSmokeParticleIndex(x,y,z);
+						GetParticleInfoXYZ(nParticleIndex, testX, testY, testZ);
 						assert(testX == x && testY == y && testZ == z);
 #endif
 

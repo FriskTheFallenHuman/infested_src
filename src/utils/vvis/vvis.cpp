@@ -203,7 +203,7 @@ void ClusterMerge (int clusternum)
 	leaf_t		*leaf;
 //	byte		portalvector[MAX_PORTALS/8];
 	byte		portalvector[MAX_PORTALS/4];      // 4 because portal bytes is * 2
-	byte		uncompressed[MAX_MAP_LEAFS/8];
+	byte		uncompressedLeafBits[MAX_MAP_LEAFS/8];
 	int			i, j;
 	int			numvis;
 	portal_t	*p;
@@ -225,20 +225,20 @@ void ClusterMerge (int clusternum)
 	}
 
 	// convert portal bits to leaf bits
-	numvis = LeafVectorFromPortalVector (portalvector, uncompressed);
+	numvis = LeafVectorFromPortalVector (portalvector, uncompressedLeafBits);
 
 #if 0
 	// func_viscluster makes this happen all the time because it allows a non-convex set of portals
 	// My analysis says this is ok, but it does make this check for errors in vis kind of useless
-	if ( CheckBit( uncompressed, clusternum ) )
+	if ( CheckBit( uncompressedLeafBits, clusternum ) )
 		Warning("WARNING: Cluster portals saw into cluster\n");
 #endif
 		
-	SetBit( uncompressed, clusternum );
+	SetBit( uncompressedLeafBits, clusternum );
 	numvis++;		// count the leaf itself
 
-	// save uncompressed for PHS calculation
-	memcpy (uncompressedvis + clusternum*leafbytes, uncompressed, leafbytes);
+	// save uncompressedLeafBits for PHS calculation
+	memcpy (uncompressedvis + clusternum*leafbytes, uncompressedLeafBits, leafbytes);
 
 	qprintf ("cluster %4i : %4i visible\n", clusternum, numvis);
 	totalvis += numvis;
@@ -251,23 +251,23 @@ static int CompressAndCrosscheckClusterVis( int clusternum )
 //
 // compress the bit string
 //
-	byte *uncompressed = uncompressedvis + clusternum*leafbytes;
+	byte *clusterUncompressedBits = uncompressedvis + clusternum*leafbytes;
 	for ( int i = 0; i < portalclusters; i++ )
 	{
 		if ( i == clusternum )
 			continue;
 
-		if ( CheckBit( uncompressed, i ) )
+		if ( CheckBit( clusterUncompressedBits, i ) )
 		{
 			byte *other = uncompressedvis + i*leafbytes;
 			if ( !CheckBit( other, clusternum ) )
 			{
-				ClearBit( uncompressed, i );
+				ClearBit( clusterUncompressedBits, i );
 				optimized++;
 			}
 		}
 	}
-	int numbytes = CompressVis( uncompressed, compressed );
+	int numbytes = CompressVis( clusterUncompressedBits, compressed );
 
 	byte *dest = vismap_p;
 	vismap_p += numbytes;
@@ -583,7 +583,7 @@ void CalcPAS (void)
 	long	*dest, *src;
 	byte	*scan;
 	int		count;
-	byte	uncompressed[MAX_MAP_LEAFS/8];
+	byte	pasUncompressedBits[MAX_MAP_LEAFS/8];
 	byte	compressed[MAX_MAP_LEAFS/8];
 
 	Msg ("Building PAS...\n");
@@ -592,7 +592,7 @@ void CalcPAS (void)
 	for (i=0 ; i<portalclusters ; i++)
 	{
 		scan = uncompressedvis + i*leafbytes;
-		memcpy (uncompressed, scan, leafbytes);
+		memcpy (pasUncompressedBits, scan, leafbytes);
 		for (j=0 ; j<leafbytes ; j++)
 		{
 			bitbyte = scan[j];
@@ -607,14 +607,14 @@ void CalcPAS (void)
 				if (index >= portalclusters)
 					Error ("Bad bit in PVS");	// pad bits should be 0
 				src = (long *)(uncompressedvis + index*leafbytes);
-				dest = (long *)uncompressed;
+				dest = (long *)pasUncompressedBits;
 				for (l=0 ; l<leaflongs ; l++)
-					((long *)uncompressed)[l] |= src[l];
+					((long *)pasUncompressedBits)[l] |= src[l];
 			}
 		}
 		for (j=0 ; j<portalclusters ; j++)
 		{
-			if ( CheckBit( uncompressed, j ) )
+			if ( CheckBit( pasUncompressedBits, j ) )
 			{
 				count++;
 			}
@@ -623,7 +623,7 @@ void CalcPAS (void)
 	//
 	// compress the bit string
 	//
-		j = CompressVis (uncompressed, compressed);
+		j = CompressVis (pasUncompressedBits, compressed);
 
 		dest = (long *)vismap_p;
 		vismap_p += j;
@@ -696,7 +696,7 @@ static float GetMinDistanceBetweenBoundingBoxes( const Vector &min1, const Vecto
 
 static float CalcDistanceFromLeafToWater( int leafNum )
 {
-	byte	uncompressed[MAX_MAP_LEAFS/8];
+	byte	leafUncompressedBits[MAX_MAP_LEAFS/8];
 
 	int j, k;
 
@@ -709,7 +709,7 @@ static float CalcDistanceFromLeafToWater( int leafNum )
 	if (cluster < 0)
 		return 65535; // FIXME: make a define for this.
 	
-	DecompressVis( &dvisdata[dvis->bitofs[cluster][DVIS_PVS]], uncompressed );
+	DecompressVis( &dvisdata[dvis->bitofs[cluster][DVIS_PVS]], leafUncompressedBits );
 	
 	float minDist = 65535.0f; // FIXME: make a define for this.
 	
@@ -749,7 +749,7 @@ static float CalcDistanceFromLeafToWater( int leafNum )
 			continue;
 		
 		// If the cluster isn't in our current pvs, then get out of here.
-		if ( !CheckBit( uncompressed, j ) )
+		if ( !CheckBit( leafUncompressedBits, j ) )
 			continue;
 		
 		// Found a visible cluster, now iterate over all leaves
@@ -811,7 +811,7 @@ static void CalcDistanceFromLeavesToWater( void )
 //-----------------------------------------------------------------------------
 static void CalcVisibleFogVolumes()
 {
-	byte	uncompressed[MAX_MAP_LEAFS/8];
+	byte	fogUncompressedBits[MAX_MAP_LEAFS/8];
 
 	int i, j, k;
 
@@ -850,7 +850,7 @@ static void CalcVisibleFogVolumes()
 		if (cluster < 0)
 			continue;
 
-		DecompressVis( &dvisdata[dvis->bitofs[cluster][DVIS_PVS]], uncompressed );
+		DecompressVis( &dvisdata[dvis->bitofs[cluster][DVIS_PVS]], fogUncompressedBits );
 
 		// Iterate over all potentially visible clusters from this leaf
 		for (j = 0; j < dvis->numclusters; ++j)
@@ -859,7 +859,7 @@ static void CalcVisibleFogVolumes()
 			if (j == cluster)
 				continue;
 
-			if ( !CheckBit( uncompressed, j ) )
+			if ( !CheckBit( fogUncompressedBits, j ) )
 				continue;
 
 			// Found a visible cluster, now iterate over all leaves

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Implements the 3D view message handling. This class is responsible
 //			for 3D camera control, activating tools in the 3D view, calling
@@ -508,8 +508,8 @@ void CMapView3D::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 	//
 	if (((char)tolower(nChar) == 'z') && !(nFlags & 0x4000) && (Options.view3d.bUseMouseLook))
 	{
-		CMapDoc *pDoc = GetMapDoc();
-		if (pDoc != NULL)
+		CMapMouseLookDoc *pMouseLookDoc = GetMapMouseLookDoc();
+		if (pMouseLookDoc != NULL)
 		{
 			EnableMouseLook(!m_bMouseLook);
 

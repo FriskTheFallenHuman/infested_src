@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -2269,11 +2269,11 @@ void CSnowFallManager::FindSnowVolumes( Vector const &vecCenter, float flRadius,
 	{
 		for ( iSnow = 0; iSnow < m_nActiveSnowCount; ++iSnow )
 		{
-			Vector vecCenter, vecMin, vecMax;
-			vecCenter = ( m_aSnow[iSnow].m_vecMin, m_aSnow[iSnow].m_vecMax ) * 0.5;
-			vecMin = m_aSnow[iSnow].m_vecMin - vecCenter;
-			vecMax = m_aSnow[iSnow].m_vecMax - vecCenter;
-			debugoverlay->AddBoxOverlay( vecCenter, vecMin, vecMax, QAngle( 0, 0, 0 ), 200, 0, 0, 25, r_SnowDebugBox.GetFloat() );
+			Vector vecDebugCenter, vecMin, vecMax;
+			vecDebugCenter = ( m_aSnow[iSnow].m_vecMin, m_aSnow[iSnow].m_vecMax ) * 0.5;
+			vecMin = m_aSnow[iSnow].m_vecMin - vecDebugCenter;
+			vecMax = m_aSnow[iSnow].m_vecMax - vecDebugCenter;
+			debugoverlay->AddBoxOverlay( vecDebugCenter, vecMin, vecMax, QAngle( 0, 0, 0 ), 200, 0, 0, 25, r_SnowDebugBox.GetFloat() );
 		}
 	}
 #endif

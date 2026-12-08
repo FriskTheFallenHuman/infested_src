@@ -1802,9 +1802,9 @@ void CModelRender::ComputeAmbientBoost( int nCount, const LightingQuery_t *pQuer
 			continue;
 
 		// Compute average luminance of ambient cube
-		for( int i = 0; i < 6; i++ )
+		for( int ambientCubeSideIndex = 0; ambientCubeSideIndex < 6; ambientCubeSideIndex++ )
 		{
-			float luminance = DotProduct( state.m_vecAmbientCube[i], lumCoeff );// compute luminance
+			float luminance = DotProduct( state.m_vecAmbientCube[ambientCubeSideIndex], lumCoeff );// compute luminance
 			minCubeLuminance = fpmin(minCubeLuminance, luminance);				// min luminance
 			maxCubeLuminance = fpmax(maxCubeLuminance, luminance);				// max luminance
 			avgCubeLuminance += luminance;										// accumulate luminance
@@ -1813,23 +1813,23 @@ void CModelRender::ComputeAmbientBoost( int nCount, const LightingQuery_t *pQuer
 
 		// Compute the amount of direct light reaching the center of the model (attenuated by distance)
 		float fDirectLight = 0.0f;
-		for( int i = 0; i < state.m_nLocalLightCount; i++ )
+		for( int localLightIndex = 0; localLightIndex < state.m_nLocalLightCount; localLightIndex++ )
 		{
-			Vector vLight = state.m_pLocalLightDesc[i].m_Position - state.m_vecLightingOrigin;
+			Vector vLight = state.m_pLocalLightDesc[localLightIndex].m_Position - state.m_vecLightingOrigin;
 			float d2 = DotProduct( vLight, vLight );
 			float d = sqrtf( d2 );
 			float fAtten = 1.0f;
 
-			float denom = state.m_pLocalLightDesc[i].m_Attenuation0 +
-				state.m_pLocalLightDesc[i].m_Attenuation1 * d +
-				state.m_pLocalLightDesc[i].m_Attenuation2 * d2;
+			float denom = state.m_pLocalLightDesc[localLightIndex].m_Attenuation0 +
+				state.m_pLocalLightDesc[localLightIndex].m_Attenuation1 * d +
+				state.m_pLocalLightDesc[localLightIndex].m_Attenuation2 * d2;
 
 			if ( denom > 0.00001f )
 			{
 				fAtten = 1.0f / denom;
 			}
 
-			Vector vLit = state.m_pLocalLightDesc[i].m_Color * fAtten;
+			Vector vLit = state.m_pLocalLightDesc[localLightIndex].m_Color * fAtten;
 			fDirectLight += DotProduct( vLit, lumCoeff );
 		}
 		fDirectLight *= r_ambientfraction.GetFloat();
@@ -1838,9 +1838,9 @@ void CModelRender::ComputeAmbientBoost( int nCount, const LightingQuery_t *pQuer
 		if ( ( avgCubeLuminance < r_ambientmin.GetFloat() ) && ( avgCubeLuminance < fDirectLight ) )	
 		{
 			float fBoostFactor =  MIN( fDirectLight / maxCubeLuminance, r_ambientfactor.GetFloat() ); // boost no more than a certain factor
-			for( int i = 0; i < 6; i++ )
+			for( int boostedCubeSideIndex = 0; boostedCubeSideIndex < 6; boostedCubeSideIndex++ )
 			{
-				state.m_vecAmbientCube[i] *= fBoostFactor;
+				state.m_vecAmbientCube[boostedCubeSideIndex] *= fBoostFactor;
 			}
 		}
 	}
@@ -2065,8 +2065,8 @@ void CModelRender::ComputeStaticLightingState( int nCount, const StaticLightingQ
 
 			if ( bHasDecals )
 			{
-				LightcacheGetDynamic_Stats stats;
-				LightcacheGetDynamic( vLightingOrigin, *pDecalLightState, stats, pRenderable, 
+				LightcacheGetDynamic_Stats decalLightCacheStats;
+				LightcacheGetDynamic( vLightingOrigin, *pDecalLightState, decalLightCacheStats, pRenderable, 
 					LIGHTCACHEFLAGS_STATIC|LIGHTCACHEFLAGS_DYNAMIC|LIGHTCACHEFLAGS_LIGHTSTYLE|LIGHTCACHEFLAGS_ALLOWFAST );
 			}
 			else
@@ -3370,8 +3370,8 @@ int CModelRender::DrawStaticPropArrayFast( StaticPropRenderInfo_t *pProps, int c
 
 					if ( bHasDecals )
 					{
-						LightcacheGetDynamic_Stats stats;
-						LightcacheGetDynamic( vLightingOrigin, *pDecalLightState, stats, obj.pRenderable, 
+						LightcacheGetDynamic_Stats decalLightCacheStats;
+						LightcacheGetDynamic( vLightingOrigin, *pDecalLightState, decalLightCacheStats, obj.pRenderable, 
 							LIGHTCACHEFLAGS_STATIC|LIGHTCACHEFLAGS_DYNAMIC|LIGHTCACHEFLAGS_LIGHTSTYLE|LIGHTCACHEFLAGS_ALLOWFAST );
 					}
 				}

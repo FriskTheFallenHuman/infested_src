@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -4652,11 +4652,11 @@ void CDmeMesh::GetBoundingSphere(
 		c /= static_cast< float >( nSelectionCount );
 
 		float sqDist;
-		for ( int i = 0; i < nSelectionCount; ++i )
+		for ( int selectionIndex = 0; selectionIndex < nSelectionCount; ++selectionIndex )
 		{
-			for ( int i = 0; i < nPositions; ++i )
+			for ( int positionIndex = 0; positionIndex < nPositions; ++positionIndex )
 			{
-				sqDist = c.DistToSqr( pData[ i ] );
+				sqDist = c.DistToSqr( pData[ positionIndex ] );
 				if ( sqDist > r )
 				{
 					r = sqDist;
@@ -4674,11 +4674,11 @@ void CDmeMesh::GetBoundingSphere(
 		c /= static_cast< float >( nPositions );
 
 		float sqDist;
-		for ( int i = 0; i < nPositions; ++i )
+		for ( int outerPositionIndex = 0; outerPositionIndex < nPositions; ++outerPositionIndex )
 		{
-			for ( int i = 0; i < nPositions; ++i )
+			for ( int innerPositionIndex = 0; innerPositionIndex < nPositions; ++innerPositionIndex )
 			{
-				sqDist = c.DistToSqr( pData[ i ] );
+				sqDist = c.DistToSqr( pData[ innerPositionIndex ] );
 				if ( sqDist > r )
 				{
 					r = sqDist;

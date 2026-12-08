@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ====
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ====
 //
 // Purpose: 
 //
@@ -623,10 +623,10 @@ void COP_Entity::ResortItems()
 			}
 			else
 			{
-				int index = m_InstanceParmData.Find( pShortName );
-				if ( index != m_InstanceParmData.InvalidIndex() )
+				int nInstanceParameterIndex = m_InstanceParmData.Find( pShortName );
+				if ( nInstanceParameterIndex != m_InstanceParmData.InvalidIndex() )
 				{
-					m_VarMap[i] = INSTANCE_VAR_MAP_START - index;
+					m_VarMap[i] = INSTANCE_VAR_MAP_START - nInstanceParameterIndex;
 				}
 				else
 				{
@@ -2835,7 +2835,7 @@ void COP_Entity::OnAddkeyvalue(void)
 		CString strTemp;
 		for(int i = 1; ; i++)
 		{
-			strTemp.Format("%s#%d", newkv.m_Key, i);
+			strTemp.Format("%s#%d", static_cast<LPCSTR>( newkv.m_Key ), i);
 			if(!m_kv.GetValue(strTemp))
 				break;
 		}
@@ -2957,9 +2957,9 @@ void COP_Entity::AssignClassDefaults(GDclass *pClass, GDclass *pOldClass)
 			{
 				unsigned long nMask = 0;
 				int nCount = pVar->GetFlagCount();
-				for (int i = 0; i < nCount; i++)
+				for (int nFlagIndex = 0; nFlagIndex < nCount; ++nFlagIndex)
 				{
-					nMask |= (unsigned int)pVar->GetFlagMask(i);
+					nMask |= (unsigned int)pVar->GetFlagMask(nFlagIndex);
 				}
 				
 				// Mask off any bits that aren't defined in the FGD.			
@@ -3255,11 +3255,11 @@ bool COP_Entity::BrowseModels( char *szModelName, int length, int &nSkin )
 	}
 	else if ( nRet == ID_FIND_ASSET )
 	{
-		char szModelName[1024];
-		pModelBrowser->GetModelName( szModelName, sizeof( szModelName ) );
+		char szFoundModelName[1024];
+		pModelBrowser->GetModelName( szFoundModelName, sizeof( szFoundModelName ) );
 
 		EntityReportFilterParms_t filter;
-		filter.FilterByKeyValue( "model", szModelName );
+		filter.FilterByKeyValue( "model", szFoundModelName );
 
 		CEntityReportDlg::ShowEntityReport( pDoc, this, &filter );
 	}
@@ -3885,13 +3885,13 @@ void COP_Entity::OnBrowse(void)
 	// If they picked a file and hit OK, put everything after the last backslash
 	// into the SmartEdit control. If there is no backslash, put the whole filename.
 	//
-	int ret;
+	int nFileDialogResult;
 	if ( g_pFullFileSystem->IsSteam() || CommandLine()->FindParm( "-NewDialogs" ) )
-		ret = pDlg->DoModal();
+		nFileDialogResult = pDlg->DoModal();
 	else
-		ret = pDlg->DoModal_WindowsDialog();
+		nFileDialogResult = pDlg->DoModal_WindowsDialog();
 
-	if ( ret == IDOK )
+	if ( nFileDialogResult == IDOK )
 	{
 		//
 		// Save the default folder for next time.
@@ -3960,13 +3960,13 @@ bool COP_Entity::HandleBrowse( CStringList &lstBrowse )
 	pDlg->AddFileMask( "*.gm" );
 	pDlg->AllowMultiSelect( true );
 
-	int ret;
+	int nScriptDialogResult;
 	if ( g_pFullFileSystem->IsSteam() || CommandLine()->FindParm( "-NewDialogs" ) )
-		ret = pDlg->DoModal();
+		nScriptDialogResult = pDlg->DoModal();
 	else
-		ret = pDlg->DoModal_WindowsDialog();
+		nScriptDialogResult = pDlg->DoModal_WindowsDialog();
 
-	if ( ret == IDOK )
+	if ( nScriptDialogResult == IDOK )
 	{
 		int numResultCharsNeeded = pDlg->GetFilenameBufferSize();
 		CArrayAutoPtr< char > szResultBuffer( new char[ numResultCharsNeeded ] );

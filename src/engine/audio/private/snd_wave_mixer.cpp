@@ -84,7 +84,7 @@ public:
 //			bits - bits per sample
 // Output : CAudioMixer * abstract mixer type that maps mixing to appropriate code
 //-----------------------------------------------------------------------------
-CAudioMixer *CreateWaveMixer( IWaveData *data, int format, int channels, int bits, int initialStreamPosition, int skipInitialSamples, bool bUpdateDelayForChoreo )
+CAudioMixer *CreateWaveMixer( IWaveData *data, int format, int nChannels, int bits, int initialStreamPosition, int skipInitialSamples, bool bUpdateDelayForChoreo )
 {
 	switch ( format )
 	{
@@ -92,7 +92,7 @@ CAudioMixer *CreateWaveMixer( IWaveData *data, int format, int channels, int bit
 		{
 			Assert( (initialStreamPosition == 0 ) && (skipInitialSamples == 0 ) );		// Not supported, so make sure the caller did not expect anything.
 			CAudioMixer *pMixer;
-			if ( channels > 1 )
+			if ( nChannels > 1 )
 			{
 				if ( bits == 8 )
 					pMixer = new CAudioMixerWave8Stereo( data );
@@ -106,7 +106,7 @@ CAudioMixer *CreateWaveMixer( IWaveData *data, int format, int channels, int bit
 				else
 					pMixer = new CAudioMixerWave16Mono( data );
 			}
-			Assert( CalcSampleSize(bits, channels) == pMixer->GetMixSampleSize() );
+			Assert( CalcSampleSize(bits, nChannels) == pMixer->GetMixSampleSize() );
 			return pMixer;
 		}
 		break;

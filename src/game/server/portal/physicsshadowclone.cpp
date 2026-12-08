@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Clones a physics object (usually with a matrix transform applied)
 //
@@ -1169,13 +1169,13 @@ void DrawDebugOverlayForShadowClone( CPhysicsShadowClone *pClone )
 				int triCount = vertCount / 3;
 				int vert = 0;
 				VMatrix tmp = SetupMatrixOrgAngles( origin, angles );
-				int i;
-				for ( i = 0; i < vertCount; i++ )
+				int nDebugMeshIndex;
+				for ( nDebugMeshIndex = 0; nDebugMeshIndex < vertCount; nDebugMeshIndex++ )
 				{
-					outVerts[i] = tmp.VMul4x3( outVerts[i] );
+					outVerts[nDebugMeshIndex] = tmp.VMul4x3( outVerts[nDebugMeshIndex] );
 				}
 
-				for ( i = 0; i < triCount; i++ )
+				for ( nDebugMeshIndex = 0; nDebugMeshIndex < triCount; nDebugMeshIndex++ )
 				{
 					NDebugOverlay::Line( outVerts[vert], outVerts[vert + 1], iRed, iGreen, iBlue, true, 0.0f );
 					NDebugOverlay::Line( outVerts[vert + 1], outVerts[vert + 2], iRed, iGreen, iBlue, true, 0.0f );

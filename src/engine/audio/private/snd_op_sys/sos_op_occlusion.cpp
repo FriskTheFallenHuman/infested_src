@@ -262,9 +262,9 @@ float S_CalcOcclusion( int nSlot, channel_t *ch, const Vector &vecListenerOrigin
 		{
 			// UNDONE: some vSoundSources are in walls - in this case, trace from the wall hit location
 
-			Ray_t ray;
-			ray.Init( MainViewOrigin( nSlot ), vSoundSources[i] );
-			g_pEngineTraceClient->TraceRay( ray, MASK_BLOCK_AUDIO, &filter, &tr );
+			Ray_t soundOcclusionRay;
+			soundOcclusionRay.Init( MainViewOrigin( nSlot ), vSoundSources[i] );
+			g_pEngineTraceClient->TraceRay( soundOcclusionRay, MASK_BLOCK_AUDIO, &filter, &tr );
 
 			if (tr.DidHit() && tr.fraction < 0.99 && !tr.startsolid )
 			{

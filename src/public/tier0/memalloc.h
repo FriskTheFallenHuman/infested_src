@@ -475,7 +475,9 @@ public:
 //-----------------------------------------------------------------------------
 
 #if ( (defined(_DEBUG) || defined(USE_MEM_DEBUG)) ) && !defined(OSX)
-#define MEM_ALLOC_CREDIT_(tag)	CMemAllocAttributeAlloction memAllocAttributeAlloction( tag, __LINE__ )
+#define MEM_ALLOC_CREDIT_CONCAT_IMPL( name, line ) name##line
+#define MEM_ALLOC_CREDIT_CONCAT( name, line ) MEM_ALLOC_CREDIT_CONCAT_IMPL( name, line )
+#define MEM_ALLOC_CREDIT_(tag)	CMemAllocAttributeAlloction MEM_ALLOC_CREDIT_CONCAT( memAllocAttributeAlloction_, __LINE__ )( tag, __LINE__ )
 #define MemAlloc_PushAllocDbgInfo( pszFile, line ) g_pMemAlloc->PushAllocDbgInfo( pszFile, line )
 #define MemAlloc_PopAllocDbgInfo() g_pMemAlloc->PopAllocDbgInfo()
 #define MemAlloc_RegisterAllocation( pFileName, nLine, nLogicalSize, nActualSize, nTime ) g_pMemAlloc->RegisterAllocation( pFileName, nLine, nLogicalSize, nActualSize, nTime )
@@ -512,7 +514,7 @@ public:
 
 	#pragma warning(disable:4290)
 	#pragma warning(push)
-	#include <typeinfo.h>
+	#include <typeinfo>
 
 	// MEM_DEBUG_CLASSNAME is opt-in.
 	// Note: typeid().name() is not threadsafe, so if the project needs to access it in multiple threads

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose:
 //
@@ -1401,11 +1401,11 @@ void CDataCache::OutputReport( DataCacheReportType_t reportType, const char *psz
 		if ( !pszSection )
 		{
 			// summary for all of the sections
-			for ( int i = 0; i < m_Sections.Count(); ++i )
+			for ( int nSectionIndex = 0; nSectionIndex < m_Sections.Count(); ++nSectionIndex )
 			{
-				if ( m_Sections[i]->GetName() )
+				if ( m_Sections[nSectionIndex]->GetName() )
 				{
-					OutputReport( DC_SUMMARY_REPORT, m_Sections[i]->GetName() );
+					OutputReport( DC_SUMMARY_REPORT, m_Sections[nSectionIndex]->GetName() );
 				}
 			}
 			Msg( "Summary: %i resources total %s, %.2f %% of capacity\n", lockedlist.Count() + lruList.Count(), Q_pretifymem( bytesUsed, 2, true ), percent );

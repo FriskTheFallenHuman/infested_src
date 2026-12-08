@@ -785,10 +785,10 @@ void CNavMesh::RaiseAreasWithInternalObstacles()
 						// yes, this edge is blocked
 						iEdgesBlocked++;
 						// keep track of obstacle height and start and end distance for this edge
-						float obstacleZ = nodeFrom->GetPosition()->z + obstacleHeight;
-						if ( obstacleZ > obstacleZThisDir[iEdge] )
+						float edgeObstacleZ = nodeFrom->GetPosition()->z + obstacleHeight;
+						if ( edgeObstacleZ > obstacleZThisDir[iEdge] )
 						{							
-							obstacleZThisDir[iEdge] = obstacleZ;
+							obstacleZThisDir[iEdge] = edgeObstacleZ;
 						}
 						obstacleStartDistThisDir = MIN( nodeFrom->m_obstacleStartDist[dir], obstacleStartDistThisDir );
 						obstacleEndDistThisDir = MAX( nodeFrom->m_obstacleEndDist[dir], obstacleEndDistThisDir );
@@ -1013,8 +1013,8 @@ bool CNavMesh::CreateObstacleTopAreaIfNecessary( CNavArea *area, CNavArea *areaO
 								if ( areaOther->Contains( *nodeTowardOtherArea->GetPosition() ) )
 								{
 									float z = areaOther->GetZ( nodeTowardOtherArea->GetPosition()->x, nodeTowardOtherArea->GetPosition()->y );
-									float deltaZ = fabs( nodeTowardOtherArea->GetPosition()->z - z );
-									if ( deltaZ < 2.0f )
+									float landingDeltaZ = fabs( nodeTowardOtherArea->GetPosition()->z - z );
+									if ( landingDeltaZ < 2.0f )
 									{
 										bInOtherArea = true;
 									}
@@ -1622,7 +1622,6 @@ static bool testStitchConnection( CNavArea *source, CNavArea *target, const Vect
 	else
 	{
 		// test going up ClimbUpHeight
-		bool success = false;
 		for ( float height = StepHeight; height <= ClimbUpHeight; height += 1.0f )
 		{
 			trace_t tr;
@@ -3084,7 +3083,7 @@ bool CNavMesh::TestArea( CNavNode *node, int width, int height )
 	{
 		horizNode = vertNode;
 
-		for( int x=0; x<width; ++x )
+		for( int columnIndex = 0; columnIndex < width; ++columnIndex )
 		{
 			// look for odd jump areas (3 points on the ground, 1 point floating much higher or lower)
 			if ( !TestForValidJumpArea( horizNode ) )
@@ -3111,21 +3110,21 @@ bool CNavMesh::TestArea( CNavNode *node, int width, int height )
 		const Vector *nw = node->GetPosition();
 
 		vertNode = node;
-		for( int y=0; y<height; ++y )
+		for( int southStep = 0; southStep < height; ++southStep )
 		{
 			vertNode = vertNode->GetConnectedNode( SOUTH );
 		}
 		const Vector *sw = vertNode->GetPosition();
 
 		horizNode = node;
-		for( int x=0; x<width; ++x )
+		for( int eastStep = 0; eastStep < width; ++eastStep )
 		{
 			horizNode = horizNode->GetConnectedNode( EAST );
 		}
 		const Vector *ne = horizNode->GetPosition();
 
 		vertNode = horizNode;
-		for( int y=0; y<height; ++y )
+		for( int southStepAfterEast = 0; southStepAfterEast < height; ++southStepAfterEast )
 		{
 			vertNode = vertNode->GetConnectedNode( SOUTH );
 		}
@@ -3909,9 +3908,9 @@ bool CNavMesh::UpdateGeneration( float maxTime )
 					if ( s_unlitAreas.Count() )
 					{
 						Warning( "To see unlit areas:\n" );
-						for ( int sit=0; sit<s_unlitAreas.Count(); ++sit )
+						for ( int unlitAreaIndex = 0; unlitAreaIndex < s_unlitAreas.Count(); ++unlitAreaIndex )
 						{
-							CNavArea *area = s_unlitAreas[ sit ];
+							CNavArea *area = s_unlitAreas[ unlitAreaIndex ];
 							Warning( "nav_unmark; nav_mark %d; nav_warp_to_mark;\n", area->GetID() );
 						}
 					}
@@ -4108,8 +4107,8 @@ CNavNode *CNavMesh::AddNode( const Vector &destPos, const Vector &normal, NavDir
 	// determine if there's a cliff nearby and set an attribute on this node
 	for ( int i = 0; i < NUM_DIRECTIONS; i++ )
 	{
-		NavDirType dir = (NavDirType) i;
-		if ( CheckCliff( node->GetPosition(), dir ) )
+		NavDirType cliffDirection = (NavDirType) i;
+		if ( CheckCliff( node->GetPosition(), cliffDirection ) )
 		{
 			node->SetAttributes( node->GetAttributes() | NAV_MESH_CLIFF );
 			break;

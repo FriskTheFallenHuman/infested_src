@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Core Temp Entity client implementation.
 //
@@ -92,11 +92,11 @@ void C_BaseTempEntity::Precache( void )
 //-----------------------------------------------------------------------------
 void C_BaseTempEntity::PrecacheTempEnts( void )
 {
-	C_BaseTempEntity *te = GetList();
-	while ( te )
+	C_BaseTempEntity *pTempEnt = GetList();
+	while ( pTempEnt )
 	{
-		te->Precache();
-		te = te->GetNext();
+		pTempEnt->Precache();
+		pTempEnt = pTempEnt->GetNext();
 	}
 }
 
@@ -106,12 +106,12 @@ void C_BaseTempEntity::PrecacheTempEnts( void )
 void C_BaseTempEntity::ClearDynamicTempEnts( void )
 {
 	C_BaseTempEntity *next;
-	C_BaseTempEntity *te = s_pDynamicEntities;
-	while ( te )
+	C_BaseTempEntity *pTempEnt = s_pDynamicEntities;
+	while ( pTempEnt )
 	{
-		next = te->GetNextDynamic();
-		delete te;
-		te = next;
+		next = pTempEnt->GetNextDynamic();
+		delete pTempEnt;
+		pTempEnt = next;
 	}
 
 	s_pDynamicEntities = NULL;
@@ -123,20 +123,20 @@ void C_BaseTempEntity::ClearDynamicTempEnts( void )
 void C_BaseTempEntity::CheckDynamicTempEnts( void )
 {
 	C_BaseTempEntity *next, *newlist = NULL;
-	C_BaseTempEntity *te = s_pDynamicEntities;
-	while ( te )
+	C_BaseTempEntity *pTempEnt = s_pDynamicEntities;
+	while ( pTempEnt )
 	{
-		next = te->GetNextDynamic();
-		if ( te->ShouldDestroy() )
+		next = pTempEnt->GetNextDynamic();
+		if ( pTempEnt->ShouldDestroy() )
 		{
-			delete te;
+			delete pTempEnt;
 		}
 		else
 		{
-			te->m_pNextDynamic = newlist;
-			newlist = te;
+			pTempEnt->m_pNextDynamic = newlist;
+			newlist = pTempEnt;
 		}
-		te = next;
+		pTempEnt = next;
 	}
 
 	s_pDynamicEntities = newlist;

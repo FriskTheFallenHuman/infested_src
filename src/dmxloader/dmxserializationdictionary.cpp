@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -84,10 +84,10 @@ void CDmxSerializationDictionary::BuildElementList_R( CDmxElement *pElement, boo
 		case AT_ELEMENT_ARRAY:
 			{
 				const CUtlVector<CDmxElement*> &array = pAttribute->GetArray<CDmxElement*>( );
-				int nCount = array.Count();
-				for ( int i = 0; i < nCount; ++i )
+				int nChildCount = array.Count();
+				for ( int nChildIndex = 0; nChildIndex < nChildCount; ++nChildIndex )
 				{
-					CDmxElement *pChild = array[ i ];
+					CDmxElement *pChild = array[ nChildIndex ];
 					if ( !pChild )
 						break;
 

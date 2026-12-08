@@ -1925,7 +1925,7 @@ void CBugUIPanel::OnSubmit()
 
 	CUtlBuffer bufDescription( 0, 0, CUtlBuffer::TEXT_BUFFER );
 
-	static ConVarRef skill("skill");
+	static ConVarRef skillConVar("skill");
 	bufDescription.Printf( "Convars:\n"
 		"\tskill:  %i\n"
 		"\tnet:  rate %i update %i cmd %i latency %i msec\n"
@@ -1933,7 +1933,7 @@ void CBugUIPanel::OnSubmit()
 		"\tsv_alternateticks:  %i\n"
 		"\tai_strong_optimizations:  %i\n"
 		"\tmat_queue_mode: %i\n", 
-		skill.GetInt(),
+		skillConVar.GetInt(),
 		cl_rate->GetInt(),
 		(int)cl_updaterate->GetFloat(),
 		(int)cl_cmdrate->GetFloat(),
@@ -2314,9 +2314,9 @@ void CBugUIPanel::OnSubmit()
 		// Notify other players that we've submitted a bug
 		if ( GetBaseLocalClient().IsActive() && GetBaseLocalClient().m_nMaxClients > 1 )
 		{			
-			char buf[256];
-			Q_snprintf( buf, sizeof(buf), "say \"Bug Submitted [%s]: %s\"\n", assignedto, title );
-			Cbuf_AddText( Cbuf_GetCurrentPlayer(), buf, TIME_TO_TICKS(1.5) );
+			char commandBuffer[256];
+			Q_snprintf( commandBuffer, sizeof(commandBuffer), "say \"Bug Submitted [%s]: %s\"\n", assignedto, title );
+			Cbuf_AddText( Cbuf_GetCurrentPlayer(), commandBuffer, TIME_TO_TICKS(1.5) );
 		}
 
 		if ( m_szSaveGameName[ 0 ] )

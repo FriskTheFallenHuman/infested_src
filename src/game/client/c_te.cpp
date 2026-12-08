@@ -1,4 +1,4 @@
-//=== Copyright © 1996-2005, Valve Corporation, All rights reserved. ========//
+//=== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ========//
 //
 // Purpose: 
 //
@@ -499,11 +499,11 @@ public:
 		}
 	}
 	virtual void PhysicsProp( IRecipientFilter& filter, float delay, int modelindex, int skin,
-		const Vector& pos, const QAngle &angles, const Vector& vel, int flags, int effects )
+		const Vector& pos, const QAngle &angles, const Vector& vel, int flags, int nEffects )
 	{
 		if ( !SuppressTE( filter ) )
 		{
-			TE_PhysicsProp( filter, delay, modelindex, skin, pos, angles, vel, flags, effects );
+			TE_PhysicsProp( filter, delay, modelindex, skin, pos, angles, vel, flags, nEffects );
 		}
 	}
 	virtual void ClientProjectile( IRecipientFilter& filter, float delay,

@@ -2407,12 +2407,12 @@ bool CEngineVGui::IsCtrlKeyDown( void )
 //-----------------------------------------------------------------------------
 // Purpose: notification
 //-----------------------------------------------------------------------------
-void CEngineVGui::NotifyOfServerConnect(const char *game, int IP, int connectionPort, int queryPort)
+void CEngineVGui::NotifyOfServerConnect(const char *gameDirectory, int IP, int connectionPort, int queryPort)
 {
 	if (!staticGameUIFuncs)
 		return;
 
-	staticGameUIFuncs->OnConnectToServer2(game, IP, connectionPort, queryPort);
+	staticGameUIFuncs->OnConnectToServer2(gameDirectory, IP, connectionPort, queryPort);
 }
 
 //-----------------------------------------------------------------------------

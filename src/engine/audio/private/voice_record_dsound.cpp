@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -154,8 +154,8 @@ bool VoiceRecord_DSound::Init(int sampleRate)
 	{
 		WAVE_FORMAT_PCM,		// wFormatTag
 		1,						// nChannels
-		sampleRate,				// nSamplesPerSec
-		sampleRate*2,			// nAvgBytesPerSec
+		static_cast<DWORD>( sampleRate ),			// nSamplesPerSec
+		static_cast<DWORD>( sampleRate * 2 ),		// nAvgBytesPerSec
 		2,						// nBlockAlign
 		16,						// wBitsPerSample
 		sizeof(WAVEFORMATEX)	// cbSize

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -141,13 +141,13 @@ void CInitTracker::Shutdown( const char *shutdown, int listnum )
 
 	for ( i = 0; i < m_nNumFuncs[ listnum ]; i++ )
 	{
-		InitFunc *f = m_Funcs[ listnum ][ i ];
+		InitFunc *pInitFunc = m_Funcs[ listnum ][ i ];
 
-		if ( !stricmp( f->shutdownname, shutdown ) )
+		if ( !stricmp( pInitFunc->shutdownname, shutdown ) )
 		{
-			Assert( f->referencecount );
-			//f->shutdowntime = Sys_FloatTime();
-			f->referencecount--;
+			Assert( pInitFunc->referencecount );
+			//pInitFunc->shutdowntime = Sys_FloatTime();
+			pInitFunc->referencecount--;
 			return;
 		}
 	}

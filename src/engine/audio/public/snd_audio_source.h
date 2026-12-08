@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -88,9 +88,9 @@ public:
 	virtual void SetPositionFromSaved( int savedPosition ) = 0;
 };
 
-inline int CalcSampleSize( int bitsPerSample, int channels ) 
+inline int CalcSampleSize( int bitsPerSample, int nChannels ) 
 {
-	return (bitsPerSample >> 3) * channels;
+	return (bitsPerSample >> 3) * nChannels;
 }
 
 #include "utlcachedfiledata.h"
@@ -141,9 +141,9 @@ public:
 	{
 		return info.m_channels;
 	}
-	void	SetChannels( int channels )
+	void	SetChannels( int nChannels )
 	{
-		info.m_channels = channels;
+		info.m_channels = nChannels;
 	}
 
 	inline int		SampleSize() const

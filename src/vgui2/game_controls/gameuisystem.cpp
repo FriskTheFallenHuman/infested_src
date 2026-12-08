@@ -471,9 +471,9 @@ void CGameUISystem::GenerateUIMesh( IMatRenderContext *pRenderContext,
 					c = renderGeometry[i].m_VertexColors[j];
 					c.a *= ( pSample->m_fBlendFactor );
 					meshBuilder.Color4ub( c.r, c.g, c.b, c.a );
-					float texCoordX = pSample0->m_fLeft_U1 + renderGeometry[i].m_TextureCoords[j].x * sampleWidth;
-					float texCoordY = pSample0->m_fTop_V1 + renderGeometry[i].m_TextureCoords[j].y * sampleHeight;
-					meshBuilder.TexCoord3f( 0, texCoordX, texCoordY, 0 );
+					float secondFrameTexCoordX = pSample0->m_fLeft_U1 + renderGeometry[i].m_TextureCoords[j].x * sampleWidth;
+					float secondFrameTexCoordY = pSample0->m_fTop_V1 + renderGeometry[i].m_TextureCoords[j].y * sampleHeight;
+					meshBuilder.TexCoord3f( 0, secondFrameTexCoordX, secondFrameTexCoordY, 0 );
 					meshBuilder.AdvanceVertex();
 				}
 
@@ -544,7 +544,7 @@ void CGameUISystem::Render( IRenderContext *pRenderContext, const Rect_t &viewpo
 	pRenderContext->BindVertexShader( g_pGameUISystemMgrImpl->m_hVertexShader, g_pGameUISystemMgrImpl->m_hInputLayout );
 	pRenderContext->BindShader( RENDER_PIXEL_SHADER, g_pGameUISystemMgrImpl->m_hPixelShader );
 
-	float pViewportInfo[4] = { viewport.x + 0.5f, viewport.y + 0.5f, viewport.width, viewport.height };
+	float pViewportInfo[4] = { static_cast<float>( viewport.x ) + 0.5f, static_cast<float>( viewport.y ) + 0.5f, static_cast<float>( viewport.width ), static_cast<float>( viewport.height ) };
 	pRenderContext->SetConstantBufferData( g_pGameUISystemMgrImpl->m_hConstBuffer, pViewportInfo, 4 * sizeof( float ) );
 	pRenderContext->BindConstantBuffer( RENDER_VERTEX_SHADER, g_pGameUISystemMgrImpl->m_hConstBuffer, 0, 0 );
 
@@ -696,9 +696,9 @@ void CGameUISystem::RenderStaticLayer( IRenderContext *pRenderContext, LayerRend
 				c = pGeometry->m_VertexColors[j];
 				c.a *= ( pSample->m_fBlendFactor );
 				vb->m_color = c;
-				float texCoordX = pSample0->m_fLeft_U1 + pGeometry->m_TextureCoords[j].x * sampleWidth;
-				float texCoordY = pSample0->m_fTop_V1 + pGeometry->m_TextureCoords[j].y * sampleHeight;
-				vb->m_vecTexCoord.Init( texCoordX, texCoordY );
+				float secondFrameTexCoordX = pSample0->m_fLeft_U1 + pGeometry->m_TextureCoords[j].x * sampleWidth;
+				float secondFrameTexCoordY = pSample0->m_fTop_V1 + pGeometry->m_TextureCoords[j].y * sampleHeight;
+				vb->m_vecTexCoord.Init( secondFrameTexCoordX, secondFrameTexCoordY );
 				vb.AdvanceVertex();
 			}
 		}

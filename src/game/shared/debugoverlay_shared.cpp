@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Utility functions for using debug overlays to visualize information
 //			in the world.  Uses the IVDebugOverlay interface.
@@ -459,7 +459,7 @@ void NDebugOverlay::HorzArrow( const Vector &startPos, const Vector &endPos, flo
 	Vector p1 =	startPos - sideDir * radius;
 	Vector p2 = endPos - lineDir * width - sideDir * radius;
 	Vector p3 = endPos - lineDir * width - sideDir * width;
-	Vector p4 = endPos;
+	Vector vecP4 = endPos;
 	Vector p5 = endPos - lineDir * width + sideDir * width;
 	Vector p6 = endPos - lineDir * width + sideDir * radius;
 	Vector p7 =	startPos + sideDir * radius;
@@ -467,20 +467,20 @@ void NDebugOverlay::HorzArrow( const Vector &startPos, const Vector &endPos, flo
 	// Outline the arrow
 	Line(p1, p2, r,g,b,noDepthTest,flDuration);
 	Line(p2, p3, r,g,b,noDepthTest,flDuration);
-	Line(p3, p4, r,g,b,noDepthTest,flDuration);
-	Line(p4, p5, r,g,b,noDepthTest,flDuration);
+	Line(p3, vecP4, r,g,b,noDepthTest,flDuration);
+	Line(vecP4, p5, r,g,b,noDepthTest,flDuration);
 	Line(p5, p6, r,g,b,noDepthTest,flDuration);
 	Line(p6, p7, r,g,b,noDepthTest,flDuration);
 
 	if ( a > 0 )
 	{
 		// Fill us in with triangles
-		Triangle( p5, p4, p3, r, g, b, a, noDepthTest, flDuration ); // Tip
+		Triangle( p5, vecP4, p3, r, g, b, a, noDepthTest, flDuration ); // Tip
 		Triangle( p1, p7, p6, r, g, b, a, noDepthTest, flDuration ); // Shaft
 		Triangle( p6, p2, p1, r, g, b, a, noDepthTest, flDuration );
 
 		// And backfaces
-		Triangle( p3, p4, p5, r, g, b, a, noDepthTest, flDuration ); // Tip
+		Triangle( p3, vecP4, p5, r, g, b, a, noDepthTest, flDuration ); // Tip
 		Triangle( p6, p7, p1, r, g, b, a, noDepthTest, flDuration ); // Shaft
 		Triangle( p1, p2, p6, r, g, b, a, noDepthTest, flDuration );
 	}
@@ -512,7 +512,7 @@ void NDebugOverlay::VertArrow( const Vector &startPos, const Vector &endPos, flo
 	Vector p1 =	startPos - upVec * radius;
 	Vector p2 = endPos - lineDir * width - upVec * radius;
 	Vector p3 = endPos - lineDir * width - upVec * width;
-	Vector p4 = endPos;
+	Vector vecP4 = endPos;
 	Vector p5 = endPos - lineDir * width + upVec * width;
 	Vector p6 = endPos - lineDir * width + upVec * radius;
 	Vector p7 =	startPos + upVec * radius;
@@ -520,20 +520,20 @@ void NDebugOverlay::VertArrow( const Vector &startPos, const Vector &endPos, flo
 	// Outline the arrow
 	Line(p1, p2, r,g,b,noDepthTest,flDuration);
 	Line(p2, p3, r,g,b,noDepthTest,flDuration);
-	Line(p3, p4, r,g,b,noDepthTest,flDuration);
-	Line(p4, p5, r,g,b,noDepthTest,flDuration);
+	Line(p3, vecP4, r,g,b,noDepthTest,flDuration);
+	Line(vecP4, p5, r,g,b,noDepthTest,flDuration);
 	Line(p5, p6, r,g,b,noDepthTest,flDuration);
 	Line(p6, p7, r,g,b,noDepthTest,flDuration);
 
 	if ( a > 0 )
 	{
 		// Fill us in with triangles
-		Triangle( p5, p4, p3, r, g, b, a, noDepthTest, flDuration ); // Tip
+		Triangle( p5, vecP4, p3, r, g, b, a, noDepthTest, flDuration ); // Tip
 		Triangle( p1, p7, p6, r, g, b, a, noDepthTest, flDuration ); // Shaft
 		Triangle( p6, p2, p1, r, g, b, a, noDepthTest, flDuration );
 
 		// And backfaces
-		Triangle( p3, p4, p5, r, g, b, a, noDepthTest, flDuration ); // Tip
+		Triangle( p3, vecP4, p5, r, g, b, a, noDepthTest, flDuration ); // Tip
 		Triangle( p6, p7, p1, r, g, b, a, noDepthTest, flDuration ); // Shaft
 		Triangle( p1, p2, p6, r, g, b, a, noDepthTest, flDuration );
 	}

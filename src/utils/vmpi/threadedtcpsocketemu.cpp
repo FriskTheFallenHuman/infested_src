@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -197,8 +197,8 @@ public:
 	{
 		// Use our m_RecvPacketsEvent event to determine if there is data to receive yet.
 		DWORD nMilliseconds = (DWORD)( flTimeout * 1000.0f );
-		DWORD ret = WaitForSingleObject( m_RecvPacketsEvent.GetEventHandle(), nMilliseconds );
-		if ( ret == WAIT_OBJECT_0 )
+		DWORD waitResult = WaitForSingleObject( m_RecvPacketsEvent.GetEventHandle(), nMilliseconds );
+		if ( waitResult == WAIT_OBJECT_0 )
 		{
 			// Ok, there's a packet.
 			CCriticalSectionLock csLock( &m_RecvPacketsCS );

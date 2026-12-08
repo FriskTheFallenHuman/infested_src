@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2006, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2006, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -12,9 +12,10 @@
 
 #define _WIN32_DCOM
 #include <comdef.h>
-#pragma warning( disable : 4127 )
+#pragma warning( push )
+#pragma warning( disable : 4127 4805 )
 #include <atlcomtime.h>
-#pragma warning( default : 4127 )
+#pragma warning( pop )
 #include <Wbemidl.h>
 
 // NOTE: This has to be the last file included!
@@ -164,7 +165,7 @@ int GetVidMemBytes( void )
    
     while ( pEnumerator )
     {
-        HRESULT hr = pEnumerator->Next(WBEM_INFINITE, 1, &pclsObj, &uReturn);
+        hr = pEnumerator->Next(WBEM_INFINITE, 1, &pclsObj, &uReturn);
 
         if(0 == uReturn)
         {

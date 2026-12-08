@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -154,6 +154,16 @@ private:
 IAudioDevice *Audio_CreateWaveDevice( void )
 {
 	return new CAudioDeviceWave;
+}
+
+void Audio_DestroyWaveDevice( IAudioDevice *pDevice )
+{
+	if ( !pDevice )
+		return;
+
+	CAudioDeviceWave *pWaveDevice = static_cast< CAudioDeviceWave * >( pDevice );
+	pWaveDevice->Shutdown();
+	delete pWaveDevice;
 }
 
 

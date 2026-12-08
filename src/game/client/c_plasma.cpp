@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -475,10 +475,10 @@ void C_Plasma::Update( void )
 			C_BaseEntity *ent = cl_entitylist->GetEnt( 0 );
 			if ( ent )
 			{
-				int index = decalsystem->GetDecalIndexForName( "PlasmaGlowFade" );
-				if ( index >= 0 )
+				int nDecalIndex = decalsystem->GetDecalIndexForName( "PlasmaGlowFade" );
+				if ( nDecalIndex >= 0 )
 				{
-					effects->DecalShoot( index, 0, ent->GetModel(), ent->GetAbsOrigin(), ent->GetAbsAngles(), GetAbsOrigin(), 0, 0 );
+					effects->DecalShoot( nDecalIndex, 0, ent->GetModel(), ent->GetAbsOrigin(), ent->GetAbsAngles(), GetAbsOrigin(), 0, 0 );
 				}
 			}
 		}

@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose:
 //
@@ -980,10 +980,10 @@ AI_Waypoint_t *CAI_Pathfinder::BuildComplexRoute( Navigation_t navType, const Ve
 		{
 			if ( !UseStrongOptimizations() || ( GetOuter()->GetState() == NPC_STATE_SCRIPT || GetOuter()->IsCurSchedule( SCHED_SCENE_GENERIC, false ) ) )
 			{
-				float flTotalDist = ComputePathDistance( navType, vStart, vEnd );
+				float flTriangulationPathDistance = ComputePathDistance( navType, vStart, vEnd );
 
 				AI_Waypoint_t *triangRoute = BuildTriangulationRoute(vStart, vEnd, pTarget, 
-					endFlags, nodeID, flYaw, flTotalDist - moveTrace.flDistObstructed, navType);
+					endFlags, nodeID, flYaw, flTriangulationPathDistance - moveTrace.flDistObstructed, navType);
 
 				if (triangRoute)
 				{

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -262,17 +262,16 @@ void CCreateMultiplayerGameGameplayPage::LoadGameOptionsList()
 		}
 		else
 		{
-			mpcontrol_t *p;
-			p = m_pList;
-			while ( p )
+			mpcontrol_t *pCurrentControl = m_pList;
+			while ( pCurrentControl )
 			{
-				if ( !p->next )
+				if ( !pCurrentControl->next )
 				{
-					p->next = pCtrl;
+					pCurrentControl->next = pCtrl;
 					pCtrl->next = NULL;
 					break;
 				}
-				p = p->next;
+				pCurrentControl = pCurrentControl->next;
 			}
 		}
 

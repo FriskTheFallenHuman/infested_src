@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -379,15 +379,15 @@ void CMapEntity::AddHelpersForClass(GDclass *pClass, bool bLoading)
 		//
 		// Add all the helpers that this class declares in the FGD.
 		//
-		GDclass *pClass = GetClass();
+		GDclass *pEntityClass = GetClass();
 		
 		//
 		// For every helper in the class definition...
 		//
-		int nHelperCount = pClass->GetHelperCount();
+		int nHelperCount = pEntityClass->GetHelperCount();
 		for (int i = 0; i < nHelperCount; i++)
 		{
-			CHelperInfo *pHelperInfo = pClass->GetHelper(i);
+			CHelperInfo *pHelperInfo = pEntityClass->GetHelper(i);
 
 			//
 			// Create the helper and attach it to this entity.
@@ -1143,8 +1143,8 @@ void CMapEntity::PostloadWorld(CMapWorld *pWorld)
 	//
 	if (IsPlaceholder() && (!IsClass() || GetClass()->VarForName("origin") == NULL))
 	{
-		const char *pszValue = m_KeyValues.GetValue("origin", &nIndex);
-		if (pszValue != NULL)
+		const char *pszOriginValue = m_KeyValues.GetValue("origin", &nIndex);
+		if (pszOriginValue != NULL)
 		{
 			RemoveKey(nIndex);
 		}
@@ -2016,16 +2016,16 @@ void CMapEntity::Render2D(CRender2D *pRender)
 			CMapWorld *pWorld = GetWorldObject(this);
 			MDkeyvalue kv("targetname", pszTarget);
 
-			CMapObjectList FoundEntities;
-			FoundEntities.RemoveAll();
+			CMapObjectList foundEntities;
+			foundEntities.RemoveAll();
 			pWorld->EnumChildren((ENUMMAPCHILDRENPROC)FindKeyValue, (DWORD)&kv, MAPCLASS_TYPE(CMapEntity));
 
 			Vector vCenter1,vCenter2;
 			GetBoundsCenter( vCenter1 );
 			
-			FOR_EACH_OBJ( FoundEntities, p )
+			FOR_EACH_OBJ( foundEntities, p )
 			{
-				CMapClass *pMapClass = (CUtlReference< CMapClass >)FoundEntities.Element(p);
+				CMapClass *pMapClass = (CUtlReference< CMapClass >)foundEntities.Element(p);
 				CMapClass *pEntity = (CMapEntity *)pMapClass;
 				pEntity->GetBoundsCenter(vCenter2);
 				pRender->DrawLine( vCenter1, vCenter2 );
@@ -2125,10 +2125,10 @@ void CMapEntity::RenderLogical( CRender2D *pRender )
 
 	// Get the entity render color
 	color32 rgbColor = GetRenderColor( pRender );
-	color32	rgbHighlight = {7*rgbColor.r/8, 7*rgbColor.g/8, 7*rgbColor.b/8, 255 };
-	color32 rgbLowlight = {5*rgbColor.r/8, 5*rgbColor.g/8, 5*rgbColor.b/8, 255 };
-	color32 rgbEdgeColor = {3*rgbColor.r/8, 3*rgbColor.g/8, 3*rgbColor.b/8, 255 };
-	color32 rgbInterior = {2*rgbColor.r/8, 2*rgbColor.g/8, 2*rgbColor.b/8, 255 };
+	color32	rgbHighlight = { static_cast<byte>( 7 * rgbColor.r / 8 ), static_cast<byte>( 7 * rgbColor.g / 8 ), static_cast<byte>( 7 * rgbColor.b / 8 ), 255 };
+	color32 rgbLowlight = { static_cast<byte>( 5 * rgbColor.r / 8 ), static_cast<byte>( 5 * rgbColor.g / 8 ), static_cast<byte>( 5 * rgbColor.b / 8 ), 255 };
+	color32 rgbEdgeColor = { static_cast<byte>( 3 * rgbColor.r / 8 ), static_cast<byte>( 3 * rgbColor.g / 8 ), static_cast<byte>( 3 * rgbColor.b / 8 ), 255 };
+	color32 rgbInterior = { static_cast<byte>( 2 * rgbColor.r / 8 ), static_cast<byte>( 2 * rgbColor.g / 8 ), static_cast<byte>( 2 * rgbColor.b / 8 ), 255 };
 
 	// Draw an inside UpperLeft highlight rect (leading edge highlight)
 	pRender->SetDrawColor( rgbHighlight.r, rgbHighlight.g, rgbHighlight.b );

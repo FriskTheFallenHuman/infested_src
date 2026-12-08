@@ -128,9 +128,9 @@ static void ParseDetailGroup( int detailId, KeyValues* pGroupKeyValues )
 	{
 		if (pIter->GetFirstSubKey())
 		{
-			int i = group.m_Models.AddToTail();
+			int modelIndex = group.m_Models.AddToTail();
 
-			DetailModel_t &model = group.m_Models[i];
+			DetailModel_t &model = group.m_Models[modelIndex];
 
 			model.m_ModelName = pIter->GetString( "model", 0 );
 			if (model.m_ModelName != UTL_INVAL_SYMBOL)
@@ -660,15 +660,15 @@ static void EmitDetailObjectsOnFace( dface_t* pFace, DetailObject_t& detail )
 	int vertexIdx = (pSurfEdges[0] < 0);
 	int firstVertexIndex = dedges[abs(pSurfEdges[0])].v[vertexIdx];
 	dvertex_t* pFirstVertex = &dvertexes[firstVertexIndex];
-	for (int i = 1; i < pFace->numedges - 1; ++i )
+	for (int edgeIndex = 1; edgeIndex < pFace->numedges - 1; ++edgeIndex )
 	{
-		int vertexIdx = (pSurfEdges[i] < 0);
-		dedge_t* pEdge = &dedges[abs(pSurfEdges[i])];
+		int edgeVertexIndex = (pSurfEdges[edgeIndex] < 0);
+		dedge_t* pEdge = &dedges[abs(pSurfEdges[edgeIndex])];
 
 		// Compute two triangle edges
 		Vector e1, e2;
-		VectorSubtract( dvertexes[pEdge->v[vertexIdx]].point, pFirstVertex->point, e1 );
-		VectorSubtract( dvertexes[pEdge->v[1 - vertexIdx]].point, pFirstVertex->point, e2 );
+		VectorSubtract( dvertexes[pEdge->v[edgeVertexIndex]].point, pFirstVertex->point, e1 );
+		VectorSubtract( dvertexes[pEdge->v[1 - edgeVertexIndex]].point, pFirstVertex->point, e2 );
 
 		// Compute the triangle area
 		Vector areaVec;
@@ -680,7 +680,7 @@ static void EmitDetailObjectsOnFace( dface_t* pFace, DetailObject_t& detail )
 		int numSamples = area * detail.m_Density * 0.000001;
 
 		// Now take a sample, and randomly place an object there
-		for (int i = 0; i < numSamples; ++i )
+		for (int sampleIndex = 0; sampleIndex < numSamples; ++sampleIndex )
 		{
 			// Create a random sample...
 			float u = rand() / (float)VALVE_RAND_MAX;
@@ -727,15 +727,15 @@ static float ComputeDisplacementFaceArea( dface_t* pFace )
 	int vertexIdx = (pSurfEdges[0] < 0);
 	int firstVertexIndex = dedges[abs(pSurfEdges[0])].v[vertexIdx];
 	dvertex_t* pFirstVertex = &dvertexes[firstVertexIndex];
-	for (int i = 1; i <= 2; ++i )
+	for (int edgeIndex = 1; edgeIndex <= 2; ++edgeIndex )
 	{
-		int vertexIdx = (pSurfEdges[i] < 0);
-		dedge_t* pEdge = &dedges[abs(pSurfEdges[i])];
+		int edgeVertexIndex = (pSurfEdges[edgeIndex] < 0);
+		dedge_t* pEdge = &dedges[abs(pSurfEdges[edgeIndex])];
 
 		// Compute two triangle edges
 		Vector e1, e2;
-		VectorSubtract( dvertexes[pEdge->v[vertexIdx]].point, pFirstVertex->point, e1 );
-		VectorSubtract( dvertexes[pEdge->v[1 - vertexIdx]].point, pFirstVertex->point, e2 );
+		VectorSubtract( dvertexes[pEdge->v[edgeVertexIndex]].point, pFirstVertex->point, e1 );
+		VectorSubtract( dvertexes[pEdge->v[1 - edgeVertexIndex]].point, pFirstVertex->point, e2 );
 
 		// Compute the triangle area
 		Vector areaVec;

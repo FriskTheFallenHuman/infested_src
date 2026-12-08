@@ -581,22 +581,22 @@ public:
 					image = GetImageAtIndex(i);
 				}
 
-				int imageWide = 0, tall = 0;
-				int wide;
+				int imageWide = 0, imageHeight = 0;
+				int columnWidth;
 				if (image)
 				{
-					image->GetContentSize(imageWide, tall);
+					image->GetContentSize(imageWide, imageHeight);
 				}
 				if (maxWidth >= 0)
 				{
-					wide = maxWidth;
+					columnWidth = maxWidth;
 				}
 				else
 				{
-					wide = imageWide;
+					columnWidth = imageWide;
 				}
 
-				xpos += wide;//max(maxWidth,wide);
+				xpos += columnWidth;//max(maxWidth,wide);
 				surface()->DrawOutlinedRect( xpos, 0, xpos, GetTall() );
 			}
 		}

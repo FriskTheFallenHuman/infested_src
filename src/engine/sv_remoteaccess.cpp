@@ -243,8 +243,8 @@ void CServerRemoteAccess::WriteDataRequest( CRConServer *pNetworkListener, ra_li
 					{
 						// if the second string has a non-zero value, it is a userid.
 						int userID = atoi( password );
-						ConCommandBase *cmd = g_pCVar->FindCommand( "mp_disable_autokick" );
-						if ( cmd )
+						ConCommandBase *pDisableAutokickCommand = g_pCVar->FindCommand( "mp_disable_autokick" );
+						if ( pDisableAutokickCommand )
 						{
 							Cbuf_AddText( CBUF_SERVER, va( "mp_disable_autokick %d\n", userID ) );
 							Cbuf_Execute();
@@ -669,9 +669,9 @@ bool CServerRemoteAccess::LookupValue(const char *variable, CUtlBuffer &value)
 	}
 	else if (!stricmp(variable, "stats"))
 	{
-		char stats[512];
-		GetStatsString(stats, sizeof(stats));
-		value.PutString(stats);
+		char serverStats[512];
+		GetStatsString(serverStats, sizeof(serverStats));
+		value.PutString(serverStats);
 		value.PutChar(0);
 	}
 	else if (!stricmp(variable, "banlist"))

@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -1337,10 +1337,10 @@ struct decalcontext_t
 	IMatRenderContext *pRenderContext;
 	SurfaceHandle_t pSurf;
 
-	decalcontext_t( IMatRenderContext *pContext, const Vector &modelorg )
+	decalcontext_t( IMatRenderContext *pContext, const Vector &vecModelOrigin )
 	{
 		pRenderContext = pContext;
-		vModelOrg = modelorg;
+		vModelOrg = vecModelOrigin;
 		pSurf = NULL;
 
 	}

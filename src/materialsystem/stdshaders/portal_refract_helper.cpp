@@ -100,7 +100,7 @@ void DrawPortalRefract( CBaseVSShader *pShader, IMaterialVar** params,
 		SET_STATIC_VERTEX_SHADER( portal_refract_vs20 );
 
 		// On Leopard / 10.5.8, we can't do an sRGB read from a render target, so we must fake it in shader code
-		bool bShaderSRGBRead = IsOSX() && !g_pHardwareConfig->CanDoSRGBReadFromRTs();
+		bool bShadowShaderSRGBRead = IsOSX() && !g_pHardwareConfig->CanDoSRGBReadFromRTs();
 
 		// Pixel Shader
 		if( g_pHardwareConfig->SupportsPixelShaders_2_b() || g_pHardwareConfig->ShouldAlwaysUseShaderModel2bShaders() ) // Always send OpenGL / Posix down this path
@@ -108,7 +108,7 @@ void DrawPortalRefract( CBaseVSShader *pShader, IMaterialVar** params,
 			DECLARE_STATIC_PIXEL_SHADER( portal_refract_ps20b );
 			SET_STATIC_PIXEL_SHADER_COMBO( STAGE, nStage );
 			SET_STATIC_PIXEL_SHADER_COMBO( TINTED, nTinted );
-			SET_STATIC_PIXEL_SHADER_COMBO( SHADER_SRGB_READ, bShaderSRGBRead ? 1 : 0 );
+			SET_STATIC_PIXEL_SHADER_COMBO( SHADER_SRGB_READ, bShadowShaderSRGBRead ? 1 : 0 );
 			SET_STATIC_PIXEL_SHADER( portal_refract_ps20b );
 		}
 		else
@@ -121,7 +121,7 @@ void DrawPortalRefract( CBaseVSShader *pShader, IMaterialVar** params,
 
 		// Textures
 		pShaderShadow->EnableTexture( SHADER_SAMPLER0, true ); // Refraction texture
-		pShaderShadow->EnableSRGBRead( SHADER_SAMPLER0, !bShaderSRGBRead && !IsX360() );
+		pShaderShadow->EnableSRGBRead( SHADER_SAMPLER0, !bShadowShaderSRGBRead && !IsX360() );
 		pShaderShadow->EnableTexture( SHADER_SAMPLER1, true ); // Noise
 		pShaderShadow->EnableSRGBRead( SHADER_SAMPLER1, false ); // Not sRGB
 		pShaderShadow->EnableTexture( SHADER_SAMPLER2, true ); // Color

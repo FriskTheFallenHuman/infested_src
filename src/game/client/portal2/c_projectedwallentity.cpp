@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -435,8 +435,8 @@ void C_ProjectedWallEntity::PaintWallWithPaint( IMaterial* pWallMaterial, IMatRe
 			nSegmentsLeftInBuffer = MIN( m_nNumSegments - i, nMaxSegmentsPerBatch );
 
 			// Get a new mesh and start over
-			IMesh* pMesh = pRenderContext->GetDynamicMesh( true, NULL, NULL, pWallMaterial );
-			meshBuilder.Begin( pMesh, MATERIAL_QUADS, nSegmentsLeftInBuffer * nVertsPerSegment ); 
+			IMesh* pWallMesh = pRenderContext->GetDynamicMesh( true, NULL, NULL, pWallMaterial );
+			meshBuilder.Begin( pWallMesh, MATERIAL_QUADS, nSegmentsLeftInBuffer * nVertsPerSegment ); 
 		}
 
 		// Decrement the number of segments left in the buffer

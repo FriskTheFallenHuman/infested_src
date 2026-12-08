@@ -1,4 +1,4 @@
-//========= Copyright © Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -221,13 +221,13 @@ void CPropTractorBeamProjector::Project( void )
 		// See if the sound is already playing
 		if( m_sndAmbientSound )
 		{
-			CSoundEnvelopeController &controller = CSoundEnvelopeController::GetController();
+			CSoundEnvelopeController &soundEnvelopeController = CSoundEnvelopeController::GetController();
 
 			// If the wrong sound is playing, stop it
-			if( V_strcmp( STRING( controller.SoundGetScriptName( m_sndAmbientSound ) ), soundName ) != 0 )
+			if( V_strcmp( STRING( soundEnvelopeController.SoundGetScriptName( m_sndAmbientSound ) ), soundName ) != 0 )
 			{
-				controller.Shutdown( m_sndAmbientSound );
-				controller.SoundDestroy( m_sndAmbientSound );
+				soundEnvelopeController.Shutdown( m_sndAmbientSound );
+				soundEnvelopeController.SoundDestroy( m_sndAmbientSound );
 				m_sndAmbientSound = NULL;
 			}
 			// Otherwise, no need to start it again

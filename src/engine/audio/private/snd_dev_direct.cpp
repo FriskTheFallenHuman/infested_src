@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -52,7 +52,9 @@ typedef enum {SIS_SUCCESS, SIS_FAILURE, SIS_NOTAVAIL} sndinitstat;
 #undef DSSPEAKER_7POINT1
 #define DSSPEAKER_5POINT1		6
 #define DSSPEAKER_7POINT1		7
+#undef DSSPEAKER_7POINT1_SURROUND
 #define DSSPEAKER_7POINT1_SURROUND 8
+#undef DSSPEAKER_5POINT1_SURROUND
 #define DSSPEAKER_5POINT1_SURROUND 9
 
 HRESULT (WINAPI *pDirectSoundCreate)(GUID FAR *lpGUID, LPDIRECTSOUND FAR *lplpDS, IUnknown FAR *pUnkOuter);
@@ -173,9 +175,9 @@ bool CAudioDirectSound::Init( void )
   #if defined ( BINK_VIDEO )
 		if ( g_pBIK != NULL )
 		{
-			ConVarRef windows_speaker_config("windows_speaker_config");
+			ConVarRef windowsSpeakerConfigCvar("windows_speaker_config");
 
-			if ( windows_speaker_config.IsValid() && windows_speaker_config.GetInt() >= 5 )
+			if ( windowsSpeakerConfigCvar.IsValid() && windowsSpeakerConfigCvar.GetInt() >= 5 )
 			{
 				// For 5.1, we need to use Miles otherwise the movies will play in stereo
 				VAudioInit();

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose:		Namespace for functions having to do with WC Edit mode
 //
@@ -357,9 +357,9 @@ void NWCEdit::DestroyAINode( CBasePlayer *pPlayer )
 				{
 					int nWCSrcID = g_pAINetworkManager->GetEditOps()->m_pNodeIndexTable[nSrcID];
 					int nWCDstID = g_pAINetworkManager->GetEditOps()->m_pNodeIndexTable[nDstID];
-					int	status	 = Editor_DeleteNodeLink(nWCSrcID, nWCDstID);
+					int	nDeleteNodeLinkStatus = Editor_DeleteNodeLink(nWCSrcID, nWCDstID);
 
-					if (status == Editor_BadCommand)
+					if (nDeleteNodeLinkStatus == Editor_BadCommand)
 					{
 						Msg( "Worldcraft failed on node link deletion...\n" );
 					}

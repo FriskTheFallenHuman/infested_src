@@ -404,8 +404,8 @@ bool CEconManager::BYieldingFinishStartup()
 	}
 
 	{
-		CSQLAccess sqlAccess;
-		if ( sqlAccess.BYieldingExecuteSingleResult<uint64, uint64>( NULL, "SELECT MAX(TxnID) FROM TFTransaction", k_EGCSQLType_int64, &m_ulNextOrderID, NULL ) )
+		CSQLAccess experimentGroupSqlAccess;
+		if ( experimentGroupSqlAccess.BYieldingExecuteSingleResult<uint64, uint64>( NULL, "SELECT MAX(TxnID) FROM TFTransaction", k_EGCSQLType_int64, &m_ulNextOrderID, NULL ) )
 		{
 			m_ulNextOrderID++; // our next ID is one past the current max ID
 		}
@@ -588,7 +588,7 @@ bool CEconManager::BYieldingFinishStartup_ExportPaymentRules()
 //-----------------------------------------------------------------------------
 bool CEconManager::BYieldingFinishStartup_Experiments()
 {
-	CSQLAccess sqlAccess;
+	CSQLAccess experimentGroupSqlAccess;
 
 	// for each experiment, fill out how many people are currently in each
 	static const CColumnSet csExperimentGroup = CSET_1_COL( CSchExperimentGroup, k_iField_unNumParticipants );
@@ -611,15 +611,14 @@ bool CEconManager::BYieldingFinishStartup_Experiments()
 		FOR_EACH_VEC( groups, j )
 		{
 			experiment_group_t &group = groups[j];
-			CSQLAccess sqlAccess;
-			sqlAccess.AddBindParam( experiment.GetID() );
-			sqlAccess.AddBindParam( j );
-			if ( !sqlAccess.BYieldingExecute( "ExperimentGroup", sStatement ) )
+			experimentGroupSqlAccess.AddBindParam( experiment.GetID() );
+			experimentGroupSqlAccess.AddBindParam( j );
+			if ( !experimentGroupSqlAccess.BYieldingExecute( "ExperimentGroup", sStatement ) )
 			{
 				continue;
 			}
 			// if there is no row, then insert one
-			if ( sqlAccess.GetResultSetRowCount( 0 ) == 0 )
+			if ( experimentGroupSqlAccess.GetResultSetRowCount( 0 ) == 0 )
 			{
 				if ( !sqlAccessForInserts.BInTransaction() )
 				{
@@ -634,7 +633,7 @@ bool CEconManager::BYieldingFinishStartup_Experiments()
 			}
 			// read out the number of participants
 			CSchExperimentGroup experimentGroupRow;
-			sqlAccess.GetResultRecord( 0, 0 ).BWriteToRecord( &experimentGroupRow, csExperimentGroup );
+			experimentGroupSqlAccess.GetResultRecord( 0, 0 ).BWriteToRecord( &experimentGroupRow, csExperimentGroup );
 			group.m_unNumParticipants = experimentGroupRow.m_unNumParticipants;
 			unNumParticipants += experimentGroupRow.m_unNumParticipants;
 		}
@@ -1301,9 +1300,9 @@ bool CEconManager::BYieldingLoadIndividualSOCache( CEconSharedObjectCache *pSOCa
 		if ( csUpdate.IsEmpty() == false )
 		{
 			static const CColumnSet csWhere = CSET_1_COL( CSchItem, k_iField_ulID );
-			CSchItem item;
-			pItem->SerializeToSchemaItem( item );
-			sqlAccessForUpdates.BYieldingUpdateRecord( item, csWhere, csUpdate );
+			CSchItem updatedSchemaItem;
+			pItem->SerializeToSchemaItem( updatedSchemaItem );
+			sqlAccessForUpdates.BYieldingUpdateRecord( updatedSchemaItem, csWhere, csUpdate );
 			YieldingAddAuditRecord( &sqlAccessForUpdates, pItem, unAccountID, k_EItemActionConvertItem, 0 );
 		}
 
@@ -1810,14 +1809,14 @@ void CEconManager::YieldingAwardAchievementItems( CEconUserSession *pSession, CG
 		FOR_EACH_VEC( award.m_vecDefIndex, nItem )
 		{
 			CEconItem * pItem = GetItemFactory().CreateSpecificItem( pSoCache, award.m_vecDefIndex[nItem] );
-			pItem->SetOrigin( kEconItemOrigin_Achievement );
 			if ( !pItem )
 			{
 				sqlAccess.RollbackTransaction();
 				vecItems.PurgeAndDeleteElements();
-				RETURN_WITH_ERROR( NULL, CFmtStr( "Could not create item for achievement %s", award.m_sNativeName.Get() ), k_EResultIgnored );
+				RETURN_WITH_ERROR( NULL, CFmtStr( "Could not create item for achievement %s", award.m_sNativeName.Get() ).Access(), k_EResultIgnored );
 			}
 
+			pItem->SetOrigin( kEconItemOrigin_Achievement );
 			pItem->SetAccountID( steamID.GetAccountID() );
 			pItem->BYieldingAddInsertToTransaction( sqlAccess );
 			YieldingAddAuditRecord( &sqlAccess, pItem, steamID.GetAccountID(), eExpectedAction, award.m_unAuditData );

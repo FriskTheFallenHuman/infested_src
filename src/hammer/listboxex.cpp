@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -45,9 +45,9 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CListBoxEx message handlers
 
-void CListBoxEx::SetStyle(DWORD dwStyle)
+void CListBoxEx::SetStyle(DWORD dwNewStyle)
 {
-	this->dwStyle = dwStyle;
+	this->dwStyle = dwNewStyle;
 }
 
 void CListBoxEx::AddItem(char *pszCaption, int iEditType, PVOID pData,

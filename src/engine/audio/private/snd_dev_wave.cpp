@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -92,21 +92,34 @@ private:
 //-----------------------------------------------------------------------------
 // Class factory
 //-----------------------------------------------------------------------------
+static CAudioDeviceWave *s_pAudioDeviceWave = NULL;
+
 IAudioDevice *Audio_CreateWaveDevice( void )
 {
-	static CAudioDeviceWave *wave = NULL;
-	if ( !wave )
+	if ( !s_pAudioDeviceWave )
 	{
-		wave = new CAudioDeviceWave;
+		s_pAudioDeviceWave = new CAudioDeviceWave;
 	}
 
-	if ( wave->Init() )
-		return wave;
+	if ( s_pAudioDeviceWave->Init() )
+		return s_pAudioDeviceWave;
 
-	delete wave;
-	wave = NULL;
+	delete s_pAudioDeviceWave;
+	s_pAudioDeviceWave = NULL;
 
 	return NULL;
+}
+
+void Audio_DestroyWaveDevice( IAudioDevice *pDevice )
+{
+	if ( !pDevice )
+		return;
+
+	CAudioDeviceWave *pWaveDevice = static_cast<CAudioDeviceWave *>( pDevice );
+	pWaveDevice->Shutdown();
+	if ( pWaveDevice == s_pAudioDeviceWave )
+		s_pAudioDeviceWave = NULL;
+	delete pWaveDevice;
 }
 
 

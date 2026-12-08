@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -1295,8 +1295,8 @@ static void CalcVirtualAnimation( virtualmodel_t *pVModel, const CStudioHdr *pSt
 	{
 		if (pStudioHdr->boneFlags(i) & boneMask)
 		{
-			int j = pSeqGroup->boneMap[i];
-			if (j >= 0 && pweight[j] > 0.0f)
+			int nMappedBone = pSeqGroup->boneMap[i];
+			if (nMappedBone >= 0 && pweight[nMappedBone] > 0.0f)
 			{
 				nBoneList[nBoneListCount++] = i;
 			}
@@ -1319,9 +1319,9 @@ static void CalcVirtualAnimation( virtualmodel_t *pVModel, const CStudioHdr *pSt
 		for ( i = 0; i < nBoneListCount; i++ )
 		{
 			int nBone = nBoneList[i];
-			int j = pSeqGroup->boneMap[nBone];
-			q[nBone] = pLinearQuat[j];
-			pos[nBone] = pLinearPos[j];
+			int nMappedBone = pSeqGroup->boneMap[nBone];
+			q[nBone] = pLinearQuat[nMappedBone];
+			pos[nBone] = pLinearPos[nMappedBone];
 		}
 	}
 	else
@@ -1329,9 +1329,9 @@ static void CalcVirtualAnimation( virtualmodel_t *pVModel, const CStudioHdr *pSt
 		for ( i = 0; i < nBoneListCount; i++ )
 		{
 			int nBone = nBoneList[i];
-			int j = pSeqGroup->boneMap[nBone];
-			q[nBone] = pSeqbone[j].quat;
-			pos[nBone] = pSeqbone[j].pos;
+			int nMappedBone = pSeqGroup->boneMap[nBone];
+			q[nBone] = pSeqbone[nMappedBone].quat;
+			pos[nBone] = pSeqbone[nMappedBone].pos;
 		}
 	}
 #ifdef STUDIO_ENABLE_PERF_COUNTERS
@@ -1425,10 +1425,9 @@ static void CalcVirtualAnimation( virtualmodel_t *pVModel, const CStudioHdr *pSt
 		matrix3x4a_t *boneToWorld = g_MatrixPool.Alloc();
 		CBoneBitList boneComputed;
 
-		int i;
-		for (i = 0; i < animdesc.numlocalhierarchy; i++)
+		for ( int iHierarchy = 0; iHierarchy < animdesc.numlocalhierarchy; iHierarchy++ )
 		{
-			mstudiolocalhierarchy_t *pHierarchy = animdesc.pHierarchy( i );
+			mstudiolocalhierarchy_t *pHierarchy = animdesc.pHierarchy( iHierarchy );
 
 			if ( !pHierarchy )
 				break;
@@ -1652,10 +1651,9 @@ void CalcAnimation( const CStudioHdr *pStudioHdr,	Vector *pos, Quaternion *q,
 		matrix3x4a_t *boneToWorld = g_MatrixPool.Alloc();
 		CBoneBitList boneComputed;
 
-		int i;
-		for (i = 0; i < animdesc.numlocalhierarchy; i++)
+		for ( int iHierarchy = 0; iHierarchy < animdesc.numlocalhierarchy; iHierarchy++ )
 		{
-			mstudiolocalhierarchy_t *pHierarchy = animdesc.pHierarchy( i );
+			mstudiolocalhierarchy_t *pHierarchy = animdesc.pHierarchy( iHierarchy );
 
 			if ( !pHierarchy )
 				break;

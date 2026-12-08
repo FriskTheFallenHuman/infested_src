@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2007, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2007, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -98,11 +98,11 @@ void CSceneCache::PrecacheSceneEvent( CChoreoEvent *event, CUtlSortVector< int, 
 		char tok[ CChoreoEvent::MAX_CCTOKEN_STRING ];
 		if ( event->GetPlaybackCloseCaptionToken( tok, sizeof( tok ) ) )
 		{
-			int idx = soundemitterbase->GetSoundIndex( tok );
-			if ( soundemitterbase->IsValidIndex( idx ) && soundlist.Find( idx ) == soundlist.InvalidIndex() )
+			int nCaptionSoundIndex = soundemitterbase->GetSoundIndex( tok );
+			if ( soundemitterbase->IsValidIndex( nCaptionSoundIndex ) && soundlist.Find( nCaptionSoundIndex ) == soundlist.InvalidIndex() )
 			{
 				MEM_ALLOC_CREDIT();
-				soundlist.Insert( idx );
+				soundlist.Insert( nCaptionSoundIndex );
 			}
 		}
 	}

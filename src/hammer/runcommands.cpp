@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ====
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ====
 //
 // Purpose: Handles running the OS commands for map compilation.
 //
@@ -364,46 +364,46 @@ bool RunCommands(CCommandArray& Commands, LPCTSTR pszOrigDocName, bool bWaitForK
 		FixGameVars(cmd.szParms, szNewParms, TRUE);
 
 		// create a parameter list (not always required)
-		char *p = szNewParms;
+		char *pParameterCursor = szNewParms;
 		ppParms[0] = szNewRun;
 		int iArg = 1;
 		BOOL bDone = FALSE;
-		while(p[0])
+		while(pParameterCursor[0])
 		{
-			ppParms[iArg++] = p;
-			while(p[0])
+			ppParms[iArg++] = pParameterCursor;
+			while(pParameterCursor[0])
 			{
-				if(p[0] == ' ')
+				if(pParameterCursor[0] == ' ')
 				{
 					// found a space-separator
-					p[0] = 0;
+					pParameterCursor[0] = 0;
 
-					p++;
+					pParameterCursor++;
 
 					// skip remaining white space
-					while (*p == ' ')
-						p++;
+					while (*pParameterCursor == ' ')
+						pParameterCursor++;
 
 					break;
 				}
 
 				// found the beginning of a quoted parameters
-				if(p[0] == '\"')
+				if(pParameterCursor[0] == '\"')
 				{
 					while(1)
 					{
-						p++;
-						if(p[0] == '\"')
+						pParameterCursor++;
+						if(pParameterCursor[0] == '\"')
 						{
 							// found the end
-							if(p[1] == 0)
+							if(pParameterCursor[1] == 0)
 								bDone = TRUE;
-							p[1] = 0;	// kick its ass
-							p += 2;
+							pParameterCursor[1] = 0;	// kick its ass
+							pParameterCursor += 2;
 
 							// skip remaining white space
-							while (*p == ' ')
-								p++;
+							while (*pParameterCursor == ' ')
+								pParameterCursor++;
 
 							break;
 						}
@@ -411,11 +411,11 @@ bool RunCommands(CCommandArray& Commands, LPCTSTR pszOrigDocName, bool bWaitForK
 					break;
 				}
 
-				// else advance p
-				++p;
+				// else advance pParameterCursor
+				++pParameterCursor;
 			}
 
-			if(!p[0] || bDone)
+			if(!pParameterCursor[0] || bDone)
 				break;	// done.
 		}
 

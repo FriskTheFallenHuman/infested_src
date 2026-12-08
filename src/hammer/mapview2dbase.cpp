@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======//
 //
 // Purpose: Rendering and mouse handling in the 2D view.
 //
@@ -1121,11 +1121,11 @@ int CMapView2DBase::ObjectsAt( CMapWorld *pWorld, const Vector2D &vPoint, HitInf
 	FOR_EACH_OBJ( *pChildren, pos )
 	{
 		CMapClass *pChild = (CUtlReference< CMapClass >)pChildren->Element(pos);
-		CMapWorld *pWorld = dynamic_cast< CMapWorld * >( pChild );
+		CMapWorld *pChildWorld = dynamic_cast< CMapWorld * >( pChild );
 
-		if ( pWorld )
+		if ( pChildWorld )
 		{
-			nIndex += ObjectsAt( pWorld, vPoint, &pHitData[ nIndex ], nMaxObjects - nIndex );
+			nIndex += ObjectsAt( pChildWorld, vPoint, &pHitData[ nIndex ], nMaxObjects - nIndex );
 		}
 		else if ( IsLogical() )
 		{

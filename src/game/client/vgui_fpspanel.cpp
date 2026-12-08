@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -325,12 +325,12 @@ void CFPSPanel::Paint()
 
 		float flTotalTime = 0.0f;
 		float flPeakTime = 0.0f;
-		for ( int i = 0; i < SERVER_TIME_HISTORY; ++i )
+		for ( int iServerTimeSample = 0; iServerTimeSample < SERVER_TIME_HISTORY; ++iServerTimeSample )
 		{
-			flTotalTime += m_pServerTimes[i];
-			if ( flPeakTime < m_pServerTimes[i] )
+			flTotalTime += m_pServerTimes[iServerTimeSample];
+			if ( flPeakTime < m_pServerTimes[iServerTimeSample] )
 			{
-				flPeakTime = m_pServerTimes[i];
+				flPeakTime = m_pServerTimes[iServerTimeSample];
 			}
 		}
 		flTotalTime /= SERVER_TIME_HISTORY;

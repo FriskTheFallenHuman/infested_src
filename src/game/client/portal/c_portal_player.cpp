@@ -1324,7 +1324,6 @@ void C_Portal_Player::ClientThink( void )
 
 	if( IsLocalPlayer() )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( this );
 		if( GET_ACTIVE_SPLITSCREEN_SLOT() == GetSplitScreenPlayerSlot() )
 		{
 			QAngle viewAngles;
@@ -1409,8 +1408,6 @@ void C_Portal_Player::ClientThink( void )
 	
 			if ( bIsMultiplayer && IsTaunting() && IsRemoteViewTaunt() )
 			{
-				ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( this );
-				
 				Vector vTargetPos = GetThirdPersonViewPosition();
 				Vector vecDir = vTargetPos - m_vecRemoteViewOrigin;
 				float flDist = VectorNormalize( vecDir );

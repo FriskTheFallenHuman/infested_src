@@ -1159,12 +1159,12 @@ void CSave::WritePositionVector( const Vector *value, int count )
 	Vector tmp;
 	for ( i = 0; i < count; i++ )
 	{
-		Vector tmp = value[i];
+		Vector vecCurrentValue = value[i];
 
-		if ( tmp != vec3_invalid )
-			tmp -= m_pGameInfo->GetLandmark();
+		if ( vecCurrentValue != vec3_invalid )
+			vecCurrentValue -= m_pGameInfo->GetLandmark();
 
-		WriteData( (const char *)&tmp.x, sizeof(Vector) );
+		WriteData( (const char *)&vecCurrentValue.x, sizeof(Vector) );
 	}
 }
 

@@ -117,9 +117,9 @@ void CLiteralEncoder2::EncodeMatched(NRangeCoder::CEncoder *rangeEncoder,
       while(i != 0)
       {
         i--;
-        UInt32 bit = (symbol >> i) & 1;
-        _encoders[context].Encode(rangeEncoder, bit);
-        context = (context << 1) | bit;
+        UInt32 fallbackBit = (symbol >> i) & 1;
+        _encoders[context].Encode(rangeEncoder, fallbackBit);
+        context = (context << 1) | fallbackBit;
       }
       break;
     }
@@ -772,11 +772,11 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
       lenRes = Backward(backRes, cur);
       return S_OK;
     }
-    UInt32 newLen, numDistancePairs;
-    RINOK(ReadMatchDistances(newLen, numDistancePairs));
+    UInt32 newLen, numDistancePairsAtCurrentPosition;
+    RINOK(ReadMatchDistances(newLen, numDistancePairsAtCurrentPosition));
     if(newLen >= _numFastBytes)
     {
-      _numDistancePairs = numDistancePairs;
+      _numDistancePairs = numDistancePairsAtCurrentPosition;
       _longestMatchLength = newLen;
       _longestMatchWasFound = true;
       lenRes = Backward(backRes, cur);
@@ -831,32 +831,32 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
       if (pos < kNumRepDistances)
       {
         reps[0] = prevOptimum.Backs[pos];
-    		UInt32 i;
-        for(i = 1; i <= pos; i++)
-          reps[i] = prevOptimum.Backs[i - 1];
-        for(; i < kNumRepDistances; i++)
-          reps[i] = prevOptimum.Backs[i];
+    		UInt32 repDistanceIndex;
+        for(repDistanceIndex = 1; repDistanceIndex <= pos; repDistanceIndex++)
+          reps[repDistanceIndex] = prevOptimum.Backs[repDistanceIndex - 1];
+        for(; repDistanceIndex < kNumRepDistances; repDistanceIndex++)
+          reps[repDistanceIndex] = prevOptimum.Backs[repDistanceIndex];
       }
       else
       {
         reps[0] = (pos - kNumRepDistances);
-        for(UInt32 i = 1; i < kNumRepDistances; i++)
-          reps[i] = prevOptimum.Backs[i - 1];
+        for(UInt32 repDistanceCopyIndex = 1; repDistanceCopyIndex < kNumRepDistances; repDistanceCopyIndex++)
+          reps[repDistanceCopyIndex] = prevOptimum.Backs[repDistanceCopyIndex - 1];
       }
     }
     curOptimum.State = state;
-    for(UInt32 i = 0; i < kNumRepDistances; i++)
-      curOptimum.Backs[i] = reps[i];
+    for(UInt32 backCopyIndex = 0; backCopyIndex < kNumRepDistances; backCopyIndex++)
+      curOptimum.Backs[backCopyIndex] = reps[backCopyIndex];
     UInt32 curPrice = curOptimum.Price; 
-    const Byte *data = _matchFinder->GetPointerToCurrentPos() - 1;
-    const Byte currentByte = *data;
-    const Byte matchByte = data[(size_t)0 - reps[0] - 1];
+    const Byte *currentData = _matchFinder->GetPointerToCurrentPos() - 1;
+    const Byte currentByteAtPosition = *currentData;
+    const Byte matchByteAtPosition = currentData[(size_t)0 - reps[0] - 1];
 
-    UInt32 posState = (position & _posStateMask);
+    UInt32 posStateAtPosition = (position & _posStateMask);
 
     UInt32 curAnd1Price = curPrice +
-        _isMatch[state.Index][posState].GetPrice0() +
-        _literalEncoder.GetSubCoder(position, data[(size_t)0 - 1])->GetPrice(!state.IsCharState(), matchByte, currentByte);
+        _isMatch[state.Index][posStateAtPosition].GetPrice0() +
+        _literalEncoder.GetSubCoder(position, currentData[(size_t)0 - 1])->GetPrice(!state.IsCharState(), matchByteAtPosition, currentByteAtPosition);
 
     COptimal &nextOptimum = _optimum[cur + 1];
 
@@ -869,13 +869,13 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
       nextIsChar = true;
     }
 
-    UInt32 matchPrice = curPrice + _isMatch[state.Index][posState].GetPrice1();
-    UInt32 repMatchPrice = matchPrice + _isRep[state.Index].GetPrice1();
+    UInt32 matchPriceAtPosition = curPrice + _isMatch[state.Index][posStateAtPosition].GetPrice1();
+    UInt32 repMatchPriceAtPosition = matchPriceAtPosition + _isRep[state.Index].GetPrice1();
     
-    if(matchByte == currentByte &&
+    if(matchByteAtPosition == currentByteAtPosition &&
         !(nextOptimum.PosPrev < cur && nextOptimum.BackPrev == 0))
     {
-      UInt32 shortRepPrice = repMatchPrice + GetRepLen1Price(state, posState);
+      UInt32 shortRepPrice = repMatchPriceAtPosition + GetRepLen1Price(state, posStateAtPosition);
       if(shortRepPrice <= nextOptimum.Price)
       {
         nextOptimum.Price = shortRepPrice;
@@ -891,20 +891,20 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
 
     UInt32 numAvailableBytesFull = _matchFinder->GetNumAvailableBytes() + 1;
     numAvailableBytesFull = MyMin(kNumOpts - 1 - cur, numAvailableBytesFull);
-    UInt32 numAvailableBytes = numAvailableBytesFull;
+    UInt32 availableBytesAtPosition = numAvailableBytesFull;
 
-    if (numAvailableBytes < 2)
+    if (availableBytesAtPosition < 2)
       continue;
-    if (numAvailableBytes > _numFastBytes)
-      numAvailableBytes = _numFastBytes;
-    if (!nextIsChar && matchByte != currentByte) // speed optimization
+    if (availableBytesAtPosition > _numFastBytes)
+      availableBytesAtPosition = _numFastBytes;
+    if (!nextIsChar && matchByteAtPosition != currentByteAtPosition) // speed optimization
     {
       // try Literal + rep0
       UInt32 backOffset = reps[0] + 1;
       UInt32 limit = MyMin(numAvailableBytesFull, _numFastBytes + 1);
       UInt32 temp;
       for (temp = 1; temp < limit && 
-          data[temp] == data[(size_t)temp - backOffset]; temp++);
+          currentData[temp] == currentData[(size_t)temp - backOffset]; temp++);
       UInt32 lenTest2 = temp - 1;
       if (lenTest2 >= 2)
       {
@@ -939,19 +939,19 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
     {
       // UInt32 repLen = _matchFinder->GetMatchLen(0 - 1, reps[repIndex], newLen); // test it;
       UInt32 backOffset = reps[repIndex] + 1;
-      if (data[0] != data[(size_t)0 - backOffset] ||
-          data[1] != data[(size_t)1 - backOffset])
+      if (currentData[0] != currentData[(size_t)0 - backOffset] ||
+          currentData[1] != currentData[(size_t)1 - backOffset])
         continue;
       UInt32 lenTest;
-      for (lenTest = 2; lenTest < numAvailableBytes && 
-          data[lenTest] == data[(size_t)lenTest - backOffset]; lenTest++);
+      for (lenTest = 2; lenTest < availableBytesAtPosition && 
+          currentData[lenTest] == currentData[(size_t)lenTest - backOffset]; lenTest++);
       while(lenEnd < cur + lenTest)
         _optimum[++lenEnd].Price = kIfinityPrice;
       UInt32 lenTestTemp = lenTest;
-      UInt32 price = repMatchPrice + GetPureRepPrice(repIndex, state, posState);
+      UInt32 price = repMatchPriceAtPosition + GetPureRepPrice(repIndex, state, posStateAtPosition);
       do
       {
-        UInt32 curAndLenPrice = price + _repMatchLenEncoder.GetPrice(lenTest - 2, posState);
+        UInt32 curAndLenPrice = price + _repMatchLenEncoder.GetPrice(lenTest - 2, posStateAtPosition);
         COptimal &optimum = _optimum[cur + lenTest];
         if (curAndLenPrice < optimum.Price) 
         {
@@ -972,7 +972,7 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
           UInt32 lenTest2 = lenTest + 1;
           UInt32 limit = MyMin(numAvailableBytesFull, lenTest2 + _numFastBytes);
           for (; lenTest2 < limit && 
-              data[lenTest2] == data[(size_t)lenTest2 - backOffset]; lenTest2++);
+              currentData[lenTest2] == currentData[(size_t)lenTest2 - backOffset]; lenTest2++);
           lenTest2 -= lenTest + 1;
           if (lenTest2 >= 2)
           {
@@ -980,10 +980,10 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
             state2.UpdateRep();
             UInt32 posStateNext = (position + lenTest) & _posStateMask;
             UInt32 curAndLenCharPrice = 
-                price + _repMatchLenEncoder.GetPrice(lenTest - 2, posState) + 
+                price + _repMatchLenEncoder.GetPrice(lenTest - 2, posStateAtPosition) + 
                 _isMatch[state2.Index][posStateNext].GetPrice0() +
-                _literalEncoder.GetSubCoder(position + lenTest, data[(size_t)lenTest - 1])->GetPrice(
-                true, data[(size_t)lenTest - backOffset], data[lenTest]);
+                _literalEncoder.GetSubCoder(position + lenTest, currentData[(size_t)lenTest - 1])->GetPrice(
+                true, currentData[(size_t)lenTest - backOffset], currentData[lenTest]);
             state2.UpdateChar();
             posStateNext = (position + lenTest + 1) & _posStateMask;
             UInt32 nextRepMatchPrice = curAndLenCharPrice + 
@@ -1014,16 +1014,16 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
       }
     
     //    for(UInt32 lenTest = 2; lenTest <= newLen; lenTest++)
-    if (newLen > numAvailableBytes)
+    if (newLen > availableBytesAtPosition)
     {
-      newLen = numAvailableBytes;
-      for (numDistancePairs = 0; newLen > matchDistances[numDistancePairs]; numDistancePairs += 2);
-      matchDistances[numDistancePairs] = newLen;
-      numDistancePairs += 2;
+      newLen = availableBytesAtPosition;
+      for (numDistancePairsAtCurrentPosition = 0; newLen > matchDistances[numDistancePairsAtCurrentPosition]; numDistancePairsAtCurrentPosition += 2);
+      matchDistances[numDistancePairsAtCurrentPosition] = newLen;
+      numDistancePairsAtCurrentPosition += 2;
     }
     if (newLen >= startLen)
     {
-      UInt32 normalMatchPrice = matchPrice + _isRep[state.Index].GetPrice0();
+      UInt32 normalMatchPriceAtPosition = matchPriceAtPosition + _isRep[state.Index].GetPrice0();
       while(lenEnd < cur + newLen)
         _optimum[++lenEnd].Price = kIfinityPrice;
 
@@ -1034,14 +1034,14 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
       UInt32 posSlot = GetPosSlot2(curBack);
       for(UInt32 lenTest = /*2*/ startLen; ; lenTest++)
       {
-        UInt32 curAndLenPrice = normalMatchPrice;
+        UInt32 curAndLenPrice = normalMatchPriceAtPosition;
         UInt32 lenToPosState = GetLenToPosState(lenTest);
         if (curBack < kNumFullDistances)
           curAndLenPrice += _distancesPrices[lenToPosState][curBack];
         else
           curAndLenPrice += _posSlotPrices[lenToPosState][posSlot] + _alignPrices[curBack & kAlignMask];
   
-        curAndLenPrice += _lenEncoder.GetPrice(lenTest - kMatchMinLen, posState);
+        curAndLenPrice += _lenEncoder.GetPrice(lenTest - kMatchMinLen, posStateAtPosition);
         
         COptimal &optimum = _optimum[cur + lenTest];
         if (curAndLenPrice < optimum.Price) 
@@ -1059,7 +1059,7 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
           UInt32 lenTest2 = lenTest + 1;
           UInt32 limit = MyMin(numAvailableBytesFull, lenTest2 + _numFastBytes);
           for (; lenTest2 < limit && 
-              data[lenTest2] == data[(size_t)lenTest2 - backOffset]; lenTest2++);
+              currentData[lenTest2] == currentData[(size_t)lenTest2 - backOffset]; lenTest2++);
           lenTest2 -= lenTest + 1;
           if (lenTest2 >= 2)
           {
@@ -1068,8 +1068,8 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
             UInt32 posStateNext = (position + lenTest) & _posStateMask;
             UInt32 curAndLenCharPrice = curAndLenPrice + 
                 _isMatch[state2.Index][posStateNext].GetPrice0() +
-                _literalEncoder.GetSubCoder(position + lenTest, data[(size_t)lenTest - 1])->GetPrice( 
-                true, data[(size_t)lenTest - backOffset], data[lenTest]);
+                _literalEncoder.GetSubCoder(position + lenTest, currentData[(size_t)lenTest - 1])->GetPrice( 
+                true, currentData[(size_t)lenTest - backOffset], currentData[lenTest]);
             state2.UpdateChar();
             posStateNext = (posStateNext + 1) & _posStateMask;
             UInt32 nextRepMatchPrice = curAndLenCharPrice + 
@@ -1081,22 +1081,22 @@ HRESULT CEncoder::GetOptimum(UInt32 position, UInt32 &backRes, UInt32 &lenRes)
               UInt32 offset = cur + lenTest + 1 + lenTest2;
               while(lenEnd < offset)
                 _optimum[++lenEnd].Price = kIfinityPrice;
-              UInt32 curAndLenPrice = nextRepMatchPrice + GetRepPrice(0, lenTest2, state2, posStateNext);
-              COptimal &optimum = _optimum[offset];
-              if (curAndLenPrice < optimum.Price) 
+              UInt32 chainedRepMatchPrice = nextRepMatchPrice + GetRepPrice(0, lenTest2, state2, posStateNext);
+              COptimal &chainedRepOptimum = _optimum[offset];
+              if (chainedRepMatchPrice < chainedRepOptimum.Price) 
               {
-                optimum.Price = curAndLenPrice;
-                optimum.PosPrev = cur + lenTest + 1;
-                optimum.BackPrev = 0;
-                optimum.Prev1IsChar = true;
-                optimum.Prev2 = true;
-                optimum.PosPrev2 = cur;
-                optimum.BackPrev2 = curBack + kNumRepDistances;
+                chainedRepOptimum.Price = chainedRepMatchPrice;
+                chainedRepOptimum.PosPrev = cur + lenTest + 1;
+                chainedRepOptimum.BackPrev = 0;
+                chainedRepOptimum.Prev1IsChar = true;
+                chainedRepOptimum.Prev2 = true;
+                chainedRepOptimum.PosPrev2 = cur;
+                chainedRepOptimum.BackPrev2 = curBack + kNumRepDistances;
               }
             }
           }
           offs += 2;
-          if (offs == numDistancePairs)
+          if (offs == numDistancePairsAtCurrentPosition)
             break;
           curBack = matchDistances[offs + 1];
           if (curBack >= kNumFullDistances)

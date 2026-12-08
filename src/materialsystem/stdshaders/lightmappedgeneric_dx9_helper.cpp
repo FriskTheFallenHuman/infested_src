@@ -412,18 +412,18 @@ void DrawLightmappedGeneric_DX9( CBaseVSShader *pShader, IMaterialVar** params, 
 				envmap_variant = 0; 
 			}
 
-			int nDetailBlendMode = DETAIL_BLEND_MODE_NONE;
+			int nShadowDetailBlendMode = DETAIL_BLEND_MODE_NONE;
 
 			if ( hasDetailTexture )
 			{
-				nDetailBlendMode = GetIntParam( info.m_nDetailTextureCombineMode, params );
+				nShadowDetailBlendMode = GetIntParam( info.m_nDetailTextureCombineMode, params );
 				ITexture *pDetailTexture = params[info.m_nDetail]->GetTextureValue();
 				if ( pDetailTexture->GetFlags() & TEXTUREFLAGS_SSBUMP )
 				{
 					if ( hasBump )
-						nDetailBlendMode = DETAIL_BLEND_MODE_SSBUMP_BUMP;
+						nShadowDetailBlendMode = DETAIL_BLEND_MODE_SSBUMP_BUMP;
 					else
-						nDetailBlendMode = DETAIL_BLEND_MODE_SSBUMP_NOBUMP;
+						nShadowDetailBlendMode = DETAIL_BLEND_MODE_SSBUMP_NOBUMP;
 				}
 			}
 
@@ -492,28 +492,28 @@ void DrawLightmappedGeneric_DX9( CBaseVSShader *pShader, IMaterialVar** params, 
 					flags |= VERTEX_TANGENT_S | VERTEX_TANGENT_T | VERTEX_NORMAL;
 				}
 
-				int nDetailBlendMode = DETAIL_BLEND_MODE_NONE;
+				
 
 				if ( hasDetailTexture )
 				{
-					nDetailBlendMode = GetIntParam( info.m_nDetailTextureCombineMode, params );
+					nShadowDetailBlendMode = GetIntParam( info.m_nDetailTextureCombineMode, params );
 					ITexture *pDetailTexture = params[info.m_nDetail]->GetTextureValue();
 					if ( pDetailTexture->GetFlags() & TEXTUREFLAGS_SSBUMP )
 					{
 						if ( hasBump )
-							nDetailBlendMode = DETAIL_BLEND_MODE_SSBUMP_BUMP;
+							nShadowDetailBlendMode = DETAIL_BLEND_MODE_SSBUMP_BUMP;
 						else
-							nDetailBlendMode = DETAIL_BLEND_MODE_SSBUMP_NOBUMP;
+							nShadowDetailBlendMode = DETAIL_BLEND_MODE_SSBUMP_NOBUMP;
 					}
 					pShaderShadow->EnableTexture( SHADER_SAMPLER12, true );
-					pShaderShadow->EnableSRGBRead( SHADER_SAMPLER12, IsSRGBDetailTexture( nDetailBlendMode ) );
+					pShaderShadow->EnableSRGBRead( SHADER_SAMPLER12, IsSRGBDetailTexture( nShadowDetailBlendMode ) );
 				}
 
 				// PORTAL2 HACK for single pass paint (currently disabled)
 				// Hijack detail blend mode 9 for paint (this blend mode was previously skipped/unused in lightmappedgeneric)
 				if ( g_pConfig->m_bPaintInGame && false )
 				{
-					nDetailBlendMode = DETAIL_BLEND_MODE_MASK_BASE_BY_DETAIL_ALPHA;
+					nShadowDetailBlendMode = DETAIL_BLEND_MODE_MASK_BASE_BY_DETAIL_ALPHA;
 				}
 				
 				if( hasFlashlight && ( IsX360() || IsPS3() ) )
@@ -588,7 +588,7 @@ void DrawLightmappedGeneric_DX9( CBaseVSShader *pShader, IMaterialVar** params, 
 					SET_STATIC_PIXEL_SHADER_COMBO( NORMALMAPALPHAENVMAPMASK,  hasNormalMapAlphaEnvmapMask );
 					SET_STATIC_PIXEL_SHADER_COMBO( FANCY_BLENDING, bHasBlendModulateTexture );
 					SET_STATIC_PIXEL_SHADER_COMBO( SEAMLESS, bSeamlessMapping );
-					SET_STATIC_PIXEL_SHADER_COMBO( DETAIL_BLEND_MODE, nDetailBlendMode );
+					SET_STATIC_PIXEL_SHADER_COMBO( DETAIL_BLEND_MODE, nShadowDetailBlendMode );
 
 #if defined( _X360 ) || defined( _PS3 )
 					SET_STATIC_PIXEL_SHADER_COMBO( FLASHLIGHT, hasFlashlight);
@@ -611,7 +611,7 @@ void DrawLightmappedGeneric_DX9( CBaseVSShader *pShader, IMaterialVar** params, 
 					SET_STATIC_PIXEL_SHADER_COMBO( NORMALMAPALPHAENVMAPMASK,  hasNormalMapAlphaEnvmapMask );
 					SET_STATIC_PIXEL_SHADER_COMBO( FANCY_BLENDING, bHasBlendModulateTexture );
 					SET_STATIC_PIXEL_SHADER_COMBO( SEAMLESS, bSeamlessMapping );
-					SET_STATIC_PIXEL_SHADER_COMBO( DETAIL_BLEND_MODE, nDetailBlendMode );
+					SET_STATIC_PIXEL_SHADER_COMBO( DETAIL_BLEND_MODE, nShadowDetailBlendMode );
 					SET_STATIC_PIXEL_SHADER_COMBO( SHADER_SRGB_READ, bShaderSrgbRead );
 					SET_STATIC_PIXEL_SHADER_COMBO( LIGHTING_PREVIEW, nLightingPreviewMode );
 					SET_STATIC_PIXEL_SHADER( lightmappedgeneric_ps20 );
@@ -681,7 +681,7 @@ void DrawLightmappedGeneric_DX9( CBaseVSShader *pShader, IMaterialVar** params, 
 			{
 				bool bSeamlessMapping = ( ( info.m_nSeamlessMappingScale != -1 ) && 
 										  ( params[info.m_nSeamlessMappingScale]->GetFloatValue() != 0.0 ) );
-				bool hasEnvmapMask = params[info.m_nEnvmapMask]->IsTexture();
+				bool bHasDynamicEnvmapMask = params[info.m_nEnvmapMask]->IsTexture();
 				if (!bSeamlessMapping )
 					pContextData->m_SemiStaticCmdsOut.SetVertexShaderTextureTransform( VERTEX_SHADER_SHADER_SPECIFIC_CONST_0, info.m_nBaseTextureTransform );
 				// If we have a detail texture, then the bump texcoords are the same as the base texcoords.
@@ -689,7 +689,7 @@ void DrawLightmappedGeneric_DX9( CBaseVSShader *pShader, IMaterialVar** params, 
 				{
 					pContextData->m_SemiStaticCmdsOut.SetVertexShaderTextureTransform( VERTEX_SHADER_SHADER_SPECIFIC_CONST_2, info.m_nBumpTransform );
 				}
-				if( hasEnvmapMask )
+				if( bHasDynamicEnvmapMask )
 				{
 					pContextData->m_SemiStaticCmdsOut.SetVertexShaderTextureTransform( VERTEX_SHADER_SHADER_SPECIFIC_CONST_4, info.m_nEnvmapMaskTransform );
 				}

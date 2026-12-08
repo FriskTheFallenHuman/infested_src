@@ -1,5 +1,5 @@
 
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ====
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ====
 //
 // Purpose: 
 //
@@ -100,10 +100,10 @@ void CFilteredComboBox::SetSuggestions( CUtlVector<CString> &suggestions, int fl
 		
 		if ( GetCount() > 0 )
 		{
-			CString str;
-			GetLBText( 0, str );
+			CString selectedSuggestion;
+			GetLBText( 0, selectedSuggestion );
 			if ( bCallback )
-				DoTextChangedCallback( str );
+				DoTextChangedCallback( selectedSuggestion );
 		}
 		else
 		{
@@ -162,9 +162,9 @@ void CFilteredComboBox::SelectItem( const char *pStr )
 		{
 			// Make sure the edit control has the right text in there. If they called ForceEditControlText,
 			// then it might not.
-			CString str;
-			GetWindowText( str );
-			if ( Q_stricmp( str, pStr ) != 0 )
+			CString editControlText;
+			GetWindowText( editControlText );
+			if ( Q_stricmp( editControlText, pStr ) != 0 )
 			{
 				SetWindowText( pStr );
 			}			

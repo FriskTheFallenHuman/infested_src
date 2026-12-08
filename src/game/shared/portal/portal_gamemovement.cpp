@@ -393,11 +393,11 @@ void CPortalGameMovement::ProcessMovement( CBasePlayer *pPlayer, CMoveData *pMov
 		m_vMoveStartPosition = mv->GetAbsOrigin();
 
 		// Get the paint player
-		CPortal_Player *pPlayer = GetPortalPlayer();
+		CPortal_Player *pPortalPlayer = GetPortalPlayer();
 
 		//!!HACK HACK: Adrian - slow down all player movement by this factor.
 		//!!Blame Yahn for this one.
-		gpGlobals->frametime *= pPlayer->GetLaggedMovementValue();
+		gpGlobals->frametime *= pPortalPlayer->GetLaggedMovementValue();
 
 		// Reset point contents for water check.
 		ResetGetWaterContentsForPointCache();
@@ -407,19 +407,19 @@ void CPortalGameMovement::ProcessMovement( CBasePlayer *pPlayer, CMoveData *pMov
 		// flag globally here once per usercmd cycle.
 		m_bSpeedCropped = false;
 
-		m_bInPortalEnv = (((CPortal_Player *)pPlayer)->m_hPortalEnvironment != NULL);
+		m_bInPortalEnv = (((CPortal_Player *)pPortalPlayer)->m_hPortalEnvironment != NULL);
 
 		g_bAllowForcePortalTrace = m_bInPortalEnv;
 		g_bForcePortalTrace = m_bInPortalEnv;
 
 		// Figure out move direction
-		const Vector& stickNormal = pPlayer->GetPortalPlayerLocalData().m_StickNormal;
+		const Vector& stickNormal = pPortalPlayer->GetPortalPlayerLocalData().m_StickNormal;
 		Vector vForward, vRight;
-		Vector vPlayerUp = pPlayer->GetPortalPlayerLocalData().m_Up;
+		Vector vPlayerUp = pPortalPlayer->GetPortalPlayerLocalData().m_Up;
 		AngleVectors( mv->m_vecViewAngles, &vForward, &vRight, NULL );  // Determine movement angles
 
 		const Vector worldUp( 0, 0, 1 );
-		bool shouldProjectInputVectorsOntoGround = pPlayer->GetGroundEntity() != NULL;
+		bool shouldProjectInputVectorsOntoGround = pPortalPlayer->GetGroundEntity() != NULL;
 
 		if( shouldProjectInputVectorsOntoGround )
 		{
@@ -440,8 +440,8 @@ void CPortalGameMovement::ProcessMovement( CBasePlayer *pPlayer, CMoveData *pMov
 		m_vGravityDirection = -stickNormal;
 
 		// Figure out paint power
-		pPlayer->SetInputVector( vWishVel );
-		pPlayer->UpdatePaintPowers();
+		pPortalPlayer->SetInputVector( vWishVel );
+		pPortalPlayer->UpdatePaintPowers();
 
 		// Using the paint power may change the velocity
 		mv->m_vecVelocity = player->GetAbsVelocity();
@@ -460,7 +460,7 @@ void CPortalGameMovement::ProcessMovement( CBasePlayer *pPlayer, CMoveData *pMov
 		//StayStuckToSurface();
 
 		// Use this player's max speed (dependent on whether he's on speed paint)
-		const float maxSpeed = pPlayer->MaxSpeed();
+		const float maxSpeed = pPortalPlayer->MaxSpeed();
 		mv->m_flClientMaxSpeed = mv->m_flMaxSpeed = maxSpeed;
 
 		// Run the command.
@@ -479,11 +479,11 @@ void CPortalGameMovement::ProcessMovement( CBasePlayer *pPlayer, CMoveData *pMov
 		//}
 
 #ifndef CLIENT_DLL
-		pPlayer->UnforceButtons( IN_DUCK );
-		pPlayer->UnforceButtons( IN_JUMP );
+		pPortalPlayer->UnforceButtons( IN_DUCK );
+		pPortalPlayer->UnforceButtons( IN_JUMP );
 
 		// Try to collide with thrown weapons if we don't currently have a weapon
-		if( pPlayer->HasWeapons() == false || sv_can_carry_both_guns )
+		if( pPortalPlayer->HasWeapons() == false || sv_can_carry_both_guns )
 		{
 			// Trace for the portal and paint guns
 			trace_t pm;
@@ -495,7 +495,7 @@ void CPortalGameMovement::ProcessMovement( CBasePlayer *pPlayer, CMoveData *pMov
 				// Only pick up the weapon if there's been enough time since it was thrown
 				if ( pWeap && pWeap->EnoughTimeSinceThrown() )
 				{
-					pPlayer->BumpWeapon( pWeap );
+					pPortalPlayer->BumpWeapon( pWeap );
 
 					CWeaponPortalgun* pPortalgun = dynamic_cast< CWeaponPortalgun* >( pWeap );
 					unsigned char iPortalLinkage = 0;
@@ -504,7 +504,7 @@ void CPortalGameMovement::ProcessMovement( CBasePlayer *pPlayer, CMoveData *pMov
 						iPortalLinkage = pPortalgun->GetLinkageGroupID();
 					}
 
-					pWeap->OnPickedUp( pPlayer );	// We bump into weapons instead of weapons bumping into us, so call OnPickedUp on the gun's behalf
+					pWeap->OnPickedUp( pPortalPlayer );	// We bump into weapons instead of weapons bumping into us, so call OnPickedUp on the gun's behalf
 
 					if( pPortalgun )
 					{
@@ -1357,8 +1357,8 @@ void CPortalGameMovement::CategorizePosition( void )
 		if ( player->IsInAVehicle() == false )
 		{
 			// If our gamematerial has changed, tell any player surface triggers that are watching
-			IPhysicsSurfaceProps *physprops = MoveHelper()->GetSurfaceProps();
-			surfacedata_t *pSurfaceProp = physprops->GetSurfaceData( pm.surface.surfaceProps );
+			IPhysicsSurfaceProps *pSurfaceProps = MoveHelper()->GetSurfaceProps();
+			surfacedata_t *pSurfaceProp = pSurfaceProps->GetSurfaceData( pm.surface.surfaceProps );
 			char cCurrGameMaterial = pSurfaceProp->game.material;
 			if ( !player->GetGroundEntity() )
 			{
@@ -2424,8 +2424,8 @@ void CPortalGameMovement::HandlePortalling( void )
 				// Take the implicit vertical speed we get when walking along a sloped surface into account,
 				// since player velocity is only ever in the xy-plane while on the ground.
 				// Ignore this if we're entering a floor portal.
-				const float COS_PI_OVER_SIX = 0.86602540378443864676372317075294f; // cos( 30 degrees ) in radians
-				if( pPortal->m_plane_Origin.normal.z <= COS_PI_OVER_SIX )
+				const float flCosPiOverSix = 0.86602540378443864676372317075294f; // cos( 30 degrees ) in radians
+				if( pPortal->m_plane_Origin.normal.z <= flCosPiOverSix )
 				{
 #				ifdef PORTAL2
 					vVelocity += pPortalPlayer->GetImplicitVerticalStepSpeed() * pPortalPlayer->GetPortalPlayerLocalData().m_StickNormal;
@@ -2511,13 +2511,13 @@ void CPortalGameMovement::HandlePortalling( void )
 
 				Vector vTransformedMoveCenter;
 				VectorTransform( vMoveCenter, matTransform, vTransformedMoveCenter );
-				CPortal_Base2D *pExitPortal = pPortal->m_hLinkedPortal;
+				CPortal_Base2D *pLinkedExitPortal = pPortal->m_hLinkedPortal;
 				if( bMobile )
 				{
 					Vector vExtents = (pPortalPlayer->GetStandHullMaxs() - pPortalPlayer->GetStandHullMins()) * 0.5f;
-					const Vector &vPushNormal = pExitPortal->m_plane_Origin.normal;
+					const Vector &vPushNormal = pLinkedExitPortal->m_plane_Origin.normal;
 					float fAgreeableDot = fabs(vPushNormal.x * vExtents.x) + fabs(vPushNormal.y * vExtents.y) + fabs(vPushNormal.z * vExtents.z);
-					vTransformedMoveCenter = pExitPortal->m_ptOrigin + (pExitPortal->m_plane_Origin.normal * fAgreeableDot);
+					vTransformedMoveCenter = pLinkedExitPortal->m_ptOrigin + (pLinkedExitPortal->m_plane_Origin.normal * fAgreeableDot);
 				}
 				else
 				{
@@ -2528,8 +2528,8 @@ void CPortalGameMovement::HandlePortalling( void )
 						//HACK: people like to fling through portals, unfortunately their bbox changes enough to cause problems on fling exit
 						//the real world equivalent of stubbing your toe on the exit hole results in flinging straight up.
 						//The hack is to fix this by preventing you from stubbing your toe, move the player towards portal center axis
-						Vector vPortalToCenter = vTransformedMoveCenter - pExitPortal->m_ptOrigin;
-						Vector vOffCenter = vPortalToCenter - (vPortalToCenter.Dot( pExitPortal->m_vForward ) * pExitPortal->m_vForward);
+						Vector vPortalToCenter = vTransformedMoveCenter - pLinkedExitPortal->m_ptOrigin;
+						Vector vOffCenter = vPortalToCenter - (vPortalToCenter.Dot( pLinkedExitPortal->m_vForward ) * pLinkedExitPortal->m_vForward);
 
 						//find the extent which is most likely to get hooked on the edge
 						Vector vTestPoint = vTransformedMoveCenter; //pExitPortal->m_ptOrigin + vOffCenter;
@@ -2537,32 +2537,32 @@ void CPortalGameMovement::HandlePortalling( void )
 						{
 							vTestPoint[k] += vExtents[k] * Sign( vOffCenter[k] );
 						}
-						Vector vPortalToTest = vTestPoint - pExitPortal->m_ptOrigin;
+						Vector vPortalToTest = vTestPoint - pLinkedExitPortal->m_ptOrigin;
 						//project it onto the portal plane
 						//vPortalToTest = vPortalToTest - (vPortalToTest.Dot( pExitPortal->m_vForward ) * pExitPortal->m_vForward);
 
-						float fRight = vPortalToTest.Dot( pExitPortal->m_vRight );
-						float fUp = vPortalToTest.Dot( pExitPortal->m_vUp );
+						float fRight = vPortalToTest.Dot( pLinkedExitPortal->m_vRight );
+						float fUp = vPortalToTest.Dot( pLinkedExitPortal->m_vUp );
 
 						Vector vNudge = vec3_origin;
-						float fNudgeWidth = pExitPortal->GetHalfWidth() - 5.0f;
-						float fNudgeHeight = pExitPortal->GetHalfHeight() - 5.0f;
+						float fNudgeWidth = pLinkedExitPortal->GetHalfWidth() - 5.0f;
+						float fNudgeHeight = pLinkedExitPortal->GetHalfHeight() - 5.0f;
 						if( fRight > fNudgeWidth )
 						{
-							vNudge -= pExitPortal->m_vRight * (fRight - fNudgeWidth); 
+							vNudge -= pLinkedExitPortal->m_vRight * (fRight - fNudgeWidth); 
 						}
 						else if( fRight < -fNudgeWidth )
 						{
-							vNudge -= pExitPortal->m_vRight * (fRight + fNudgeWidth);
+							vNudge -= pLinkedExitPortal->m_vRight * (fRight + fNudgeWidth);
 						}
 
 						if( fUp > fNudgeHeight )
 						{
-							vNudge -= pExitPortal->m_vUp * (fUp - fNudgeHeight); 
+							vNudge -= pLinkedExitPortal->m_vUp * (fUp - fNudgeHeight); 
 						}
 						else if( fUp < -fNudgeHeight )
 						{
-							vNudge -= pExitPortal->m_vUp * (fUp + fNudgeHeight);
+							vNudge -= pLinkedExitPortal->m_vUp * (fUp + fNudgeHeight);
 						}
 
 						vTransformedMoveCenter += vNudge;
@@ -2883,10 +2883,10 @@ const Vector& CPortalGameMovement::GetPlayerViewOffset( bool ducked ) const
 //-----------------------------------------------------------------------------
 void CPortalGameMovement::CategorizeGroundSurface( trace_t &pm )
 {
-	IPhysicsSurfaceProps *physprops = MoveHelper()->GetSurfaceProps();
+	IPhysicsSurfaceProps *pPhysProps = MoveHelper()->GetSurfaceProps();
 	player->m_surfaceProps = pm.surface.surfaceProps;
-	player->m_pSurfaceData = physprops->GetSurfaceData( player->m_surfaceProps );
-	physprops->GetPhysicsProperties( player->m_surfaceProps, NULL, NULL, &player->m_surfaceFriction, NULL );
+	player->m_pSurfaceData = pPhysProps->GetSurfaceData( player->m_surfaceProps );
+	pPhysProps->GetPhysicsProperties( player->m_surfaceProps, NULL, NULL, &player->m_surfaceFriction, NULL );
 
 	// HACKHACK: Scale this to fudge the relationship between vphysics friction values and player friction values.
 	// A value of 0.8f feels pretty normal for vphysics, whereas 1.0f is normal for players.
@@ -4436,7 +4436,7 @@ bool CPortalGameMovement::CanUnduck()
 			matrix3x4_t matTransform = pPortal->MatrixThisToLinked().As3x4();
 			Vector vWorldUp;
 			VectorRotate( Vector( 0.0f, 0.0f, 1.0f ), matTransform, vWorldUp );
-			const float COS_PI_OVER_SIX = 0.86602540378443864676372317075294f; // cos( 30 degrees ) in radians
+			const float flCosPiOverSix = 0.86602540378443864676372317075294f; // cos( 30 degrees ) in radians
 			const float flUpDot = fabs( vWorldUp.z );
 
 			// There's a significant rotation between the portal orientations, less than 90 degrees.
@@ -4444,7 +4444,7 @@ bool CPortalGameMovement::CanUnduck()
 			// so too late causes bugs when the player intentionally crouch-walks through a portal.
 			// Also, the player must be moving through the portal at considerable speed. Otherwise,
 			// it doesn't matter much when she uncrouches.
-			if( flUpDot < COS_PI_OVER_SIX && flUpDot >= EQUAL_EPSILON && pPortalPlayer->MaxSpeed() > sv_speed_normal.GetFloat() )
+			if( flUpDot < flCosPiOverSix && flUpDot >= EQUAL_EPSILON && pPortalPlayer->MaxSpeed() > sv_speed_normal.GetFloat() )
 			{
 				bUsePortalTrace = false;
 			}
@@ -4726,9 +4726,9 @@ void CPortalGameMovement::SetDuckedEyeOffset( float duckFraction )
 
 	if ( bDuckedInAir && ( bInDuck || bDucking ) && !bDucked && !bOnGround ) 
 	{
-		CPortal_Player *pPortalPlayer = ToPortalPlayer( player );
-		Vector hullSizeNormal = pPortalPlayer->GetStandHullMaxs() - pPortalPlayer->GetStandHullMins();
-		Vector hullSizeCrouch = pPortalPlayer->GetDuckHullMaxs() - pPortalPlayer->GetDuckHullMins();
+		CPortal_Player *pDuckedPortalPlayer = ToPortalPlayer( player );
+		Vector hullSizeNormal = pDuckedPortalPlayer->GetStandHullMaxs() - pDuckedPortalPlayer->GetStandHullMins();
+		Vector hullSizeCrouch = pDuckedPortalPlayer->GetDuckHullMaxs() - pDuckedPortalPlayer->GetDuckHullMins();
 		originDelta = ( hullSizeNormal - hullSizeCrouch );
 		originDelta *= 0.5f;
 
@@ -4736,9 +4736,9 @@ void CPortalGameMovement::SetDuckedEyeOffset( float duckFraction )
 	}
 	else if ( bDuckedInAir && ( bInDuck || bDucking || bDucked ) && !bOnGround )
 	{
-		CPortal_Player *pPortalPlayer = ToPortalPlayer( player );
-		Vector hullSizeNormal = pPortalPlayer->GetStandHullMaxs() - pPortalPlayer->GetStandHullMins();
-		Vector hullSizeCrouch = pPortalPlayer->GetDuckHullMaxs() - pPortalPlayer->GetDuckHullMins();
+		CPortal_Player *pDuckedPortalPlayer = ToPortalPlayer( player );
+		Vector hullSizeNormal = pDuckedPortalPlayer->GetStandHullMaxs() - pDuckedPortalPlayer->GetStandHullMins();
+		Vector hullSizeCrouch = pDuckedPortalPlayer->GetDuckHullMaxs() - pDuckedPortalPlayer->GetDuckHullMins();
 		originDelta = ( hullSizeCrouch - hullSizeNormal );
 		originDelta *= 0.5f;
 
@@ -4817,7 +4817,7 @@ bool CPortalGameMovement::CanUnDuckJump( trace_t &trace )
 			matrix3x4_t matTransform = pPortal->MatrixThisToLinked().As3x4();
 			Vector vWorldUp;
 			VectorRotate( Vector( 0.0f, 0.0f, 1.0f ), matTransform, vWorldUp );
-			const float COS_PI_OVER_SIX = 0.86602540378443864676372317075294f; // cos( 30 degrees ) in radians
+			const float flCosPiOverSix = 0.86602540378443864676372317075294f; // cos( 30 degrees ) in radians
 			const float flUpDot = fabs( vWorldUp.z );
 
 			// There's a significant rotation between the portal orientations, less than 90 degrees.
@@ -4825,7 +4825,7 @@ bool CPortalGameMovement::CanUnDuckJump( trace_t &trace )
 			// so too late causes bugs when the player intentionally crouch-walks through a portal.
 			// Also, the player must be moving through the portal at considerable speed. Otherwise,
 			// it doesn't matter much when she uncrouches.
-			if( flUpDot < COS_PI_OVER_SIX && flUpDot >= EQUAL_EPSILON )
+			if( flUpDot < flCosPiOverSix && flUpDot >= EQUAL_EPSILON )
 			{
 				//if we unduckjump. That moves our feet down while keeping our top as-is. Instantly moving our center. Which can teleport us back through the portal
 				//That's bad. See bugbait #72275

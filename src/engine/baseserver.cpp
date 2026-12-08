@@ -20,7 +20,7 @@
 #include <netinet/in.h>
 #elif defined(LINUX)
 #include <time.h>                  
-#include <sys/resource.h>
+#include <sys/resource.h>
 #include <sys/sysinfo.h>          
 #include <asm/param.h> // for HZ
 #include <netinet/in.h>
@@ -615,10 +615,10 @@ IClient *CBaseServer::ConnectClient ( netadr_t &adr, int protocol, int challenge
 			CUtlVector<NetMessageCvar_t> const &list = splitScreenClients[0].m_UserInfo;
 			for ( int i = 0; i< list.Count(); ++i )
 			{
-				const char *name = list[i].name;
+				const char *pCvarName = list[i].name;
 				const char *value = list[i].value;
 				
-				if ( stricmp( name, "cl_session" ) )
+				if ( stricmp( pCvarName, "cl_session" ) )
 					continue;
 
 				uint64 uid;
@@ -2663,9 +2663,9 @@ void CBaseServer::SendClientMessages ( bool bSendSnapshots )
 
 CBaseClient *CBaseServer::CreateFakeClient(const char *name)
 {
-	netadr_t adr; // it's an empty address
+	netadr_t fakeClientAddress; // it's an empty address
 
-	CBaseClient *fakeclient = GetFreeClient( adr );
+	CBaseClient *fakeclient = GetFreeClient( fakeClientAddress );
 				
 	if ( !fakeclient )
 	{
@@ -2676,8 +2676,8 @@ CBaseClient *CBaseServer::CreateFakeClient(const char *name)
 	INetChannel *netchan = NULL;
 	if ( sv_stressbots.GetBool() )
 	{
-		netadr_t adr( 0, 0 ); // 0.0.0.0:0 signifies a bot. It'll plumb all the way down to winsock calls but it won't make them.
-		netchan = NET_CreateNetChannel( m_Socket, &adr, adr.ToString(), fakeclient, true );
+		netadr_t botAddress( 0, 0 ); // 0.0.0.0:0 signifies a bot. It'll plumb all the way down to winsock calls but it won't make them.
+		netchan = NET_CreateNetChannel( m_Socket, &botAddress, botAddress.ToString(), fakeclient, true );
 	}
 
 	// a NULL netchannel signals a fakeclient

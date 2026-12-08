@@ -2062,7 +2062,7 @@ void SV_BroadcastVoiceData(IClient * cl, int nBytes, char * data, int64 xuid )
 		// If any of the parasites of the host can hear it, send it to the host
 		for ( int i = 1; i < ARRAYSIZE( pDestClient->m_SplitScreenUsers ); ++i )
 		{
-			voiceData.m_bAudible[i] = true;
+			voiceData.m_bAudible[nSplitScreenUserIndex] = true;
 			CBaseClient *splitUser = pDestClient->m_SplitScreenUsers[ i ];
 			if ( splitUser )
 			{
@@ -2070,7 +2070,7 @@ void SV_BroadcastVoiceData(IClient * cl, int nBytes, char * data, int64 xuid )
 				bool bSplitUserHearsPlayer = splitUser->IsHearingClient( voiceData.m_nFromClient );
 
 				bHearsPlayer |= bSplitUserHearsPlayer;
-				voiceData.m_bAudible[i] = bSplitUserHearsPlayer;
+				voiceData.m_bAudible[nSplitScreenUserIndex] = bSplitUserHearsPlayer;
 				voiceData.m_bProximity |= splitUser->IsProximityHearingClient( voiceData.m_nFromClient );
 			}
 		}

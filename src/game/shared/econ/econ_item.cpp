@@ -1,4 +1,4 @@
-//====== Copyright ©, Valve Corporation, All rights reserved. =======
+//====== Copyright Â©, Valve Corporation, All rights reserved. =======
 //
 // Purpose: CEconItem, a shared object for econ items
 //
@@ -977,11 +977,11 @@ bool CEconItem::BAddUpdateToMessage( CUtlBuffer & bufUpdate, const CUtlVector< i
 				msgItem.set_contains_equipped_state( true );
 				if ( m_pCustomData )
 				{
-					FOR_EACH_VEC( m_pCustomData->m_vecEquipped, i )
+					FOR_EACH_VEC( m_pCustomData->m_vecEquipped, iEquippedStateIndex )
 					{
 						CSOEconItemEquipped *pMsgEquipped = msgItem.add_equipped_state();
-						pMsgEquipped->set_new_class( m_pCustomData->m_vecEquipped[i].m_unEquippedClass );
-						pMsgEquipped->set_new_slot( m_pCustomData->m_vecEquipped[i].m_unEquippedSlot );
+						pMsgEquipped->set_new_class( m_pCustomData->m_vecEquipped[iEquippedStateIndex].m_unEquippedClass );
+						pMsgEquipped->set_new_slot( m_pCustomData->m_vecEquipped[iEquippedStateIndex].m_unEquippedSlot );
 					}
 				}
 				break;

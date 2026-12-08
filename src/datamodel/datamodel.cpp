@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -251,9 +251,9 @@ DmElementHandle_t CDataModel::NextAllocatedElement( DmElementHandle_t hElement )
 	int nHandles = ( int )m_Handles.GetHandleCount();
 	for ( int i = m_Handles.GetIndexFromHandle( hElement ) + 1; i < nHandles; ++i )
 	{
-		DmElementHandle_t hElement = ( DmElementHandle_t )m_Handles.GetHandleFromIndex( i );
-		if ( CDmElement *pElement = GetElement( hElement ) )
-			return hElement;
+		DmElementHandle_t hNextElement = ( DmElementHandle_t )m_Handles.GetHandleFromIndex( i );
+		if ( CDmElement *pElement = GetElement( hNextElement ) )
+			return hNextElement;
 	}
 
 	return DMELEMENT_HANDLE_INVALID;

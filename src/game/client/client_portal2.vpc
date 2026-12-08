@@ -801,10 +801,10 @@ $Project "Client (Portal 2)"
 
 	$Folder	"Additional Link Libraries"
 	{
-		$Lib	"$LIBPUBLIC\meshutils"
-		$Lib	"$LIBPUBLIC\game_controls"			[ $IFDEF_GAMEUI_UISYSTEM2_ENABLED]
-		$Lib 	"$LIBCOMMON\jpeglib"				[ $WIN32 ||  $POSIX  ]
-		$Lib 	"$LIBPUBLIC\vpklib"					[ $WIN32 ||  $POSIX  ]
+		$Lib	"meshutils"
+		$Lib	"game_controls"			[ $IFDEF_GAMEUI_UISYSTEM2_ENABLED]
+		$Lib 	"jpeglib"				[ $WIN32 ||  $POSIX  ]
+		$Lib 	"vpklib"					[ $WIN32 ||  $POSIX  ]
 		$Lib	"$LIBCOMMON\blobulator"
 		$Lib	"$LIBCOMMON\fileextd"				[ $WIN32 && !$NO_CEG ]
 

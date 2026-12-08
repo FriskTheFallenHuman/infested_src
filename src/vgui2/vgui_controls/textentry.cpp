@@ -1476,10 +1476,10 @@ void TextEntry::OnCursorMoved(int x, int y)
 	if (_mouseSelection)
 	{
 		// update the cursor position
-		int x, y;
-		input()->GetCursorPos(x, y);
-		ScreenToLocal(x, y);
-		_cursorPos = PixelToCursorSpace(x, y);
+		int cursorX, cursorY;
+		input()->GetCursorPos(cursorX, cursorY);
+		ScreenToLocal(cursorX, cursorY);
+		_cursorPos = PixelToCursorSpace(cursorX, cursorY);
 		
 		// if we are at Start of buffer don't put cursor at end, this will keep
 		// window from scrolling up to a blank line

@@ -201,7 +201,7 @@ bool CGCEconStoreJobHandler::HandleSpecialItem( CSharedObjectTransaction &transa
 void CGCEconStoreJobHandler::HandlePreviewItemPurchase( CEconItem *pNewItem, CEconSharedObjectCache *pSOCache, CSharedObjectTransaction &transaction, CSteamID& steamID )
 {
 	CEconGameAccount *pGameAccount = pSOCache->GetGameAccount();
-	CEconGameAccountClient *pGameAccountClient = pSOCache->GetGameAccountClient();
+	CEconGameAccountClient *pUpgradeAccountClient = pSOCache->GetGameAccountClient();
 
 	// Turn off game account preview item tracking.
 	transaction.AddManagedObject( pSOCache, pGameAccount );
@@ -209,8 +209,8 @@ void CGCEconStoreJobHandler::HandlePreviewItemPurchase( CEconItem *pNewItem, CEc
 	transaction.BModifiedObject( pGameAccount, CSchGameAccount::k_iField_unPreviewItemDef );
 
 	// Set client account state to match.
-	pGameAccountClient->Obj().set_preview_item_def( 0 );
-	pSOCache->DirtyObjectField( pGameAccountClient, CSOEconGameAccountClient::kPreviewItemDefFieldNumber );
+	pUpgradeAccountClient->Obj().set_preview_item_def( 0 );
+	pSOCache->DirtyObjectField( pUpgradeAccountClient, CSOEconGameAccountClient::kPreviewItemDefFieldNumber );
 
 	// Search the player's inventory for any preview item and nuke it.
 	CSharedObjectTypeCache *pTypeCache = pSOCache->GetTypeCache( CEconItem::k_nTypeID, true );
@@ -491,15 +491,15 @@ EPurchaseResult CGCEconStoreJobHandler::YieldingCompleteTransaction( CSchTFTrans
 	if ( pSOCache->GetIsFreeAccount() && schTransaction.m_eCurrency != k_ECurrencyInvalid )
 	{
 		// first, upgrade our user-visible object so that they'll think their account got upgraded successfully
-		CEconGameAccountClient *pGameAccountClient = pSOCache->GetGameAccountClient();
-		Assert( pGameAccountClient != NULL );
+		CEconGameAccountClient *pUpdatedGameAccountClient = pSOCache->GetGameAccountClient();
+		Assert( pUpdatedGameAccountClient != NULL );
 
-		pGameAccountClient->Obj().set_trial_account( false );
-		pSOCache->DirtyObjectField( pGameAccountClient, CSOEconGameAccountClient::kTrialAccountFieldNumber );
-		pGameAccountClient->Obj().set_eligible_for_online_play( true );
-		pSOCache->DirtyObjectField( pGameAccountClient, CSOEconGameAccountClient::kEligibleForOnlinePlayFieldNumber );
-		pGameAccountClient->Obj().set_need_to_choose_most_helpful_friend( true );
-		pSOCache->DirtyObjectField( pGameAccountClient, CSOEconGameAccountClient::kNeedToChooseMostHelpfulFriendFieldNumber );
+		pUpdatedGameAccountClient->Obj().set_trial_account( false );
+		pSOCache->DirtyObjectField( pUpdatedGameAccountClient, CSOEconGameAccountClient::kTrialAccountFieldNumber );
+		pUpdatedGameAccountClient->Obj().set_eligible_for_online_play( true );
+		pSOCache->DirtyObjectField( pUpdatedGameAccountClient, CSOEconGameAccountClient::kEligibleForOnlinePlayFieldNumber );
+		pUpdatedGameAccountClient->Obj().set_need_to_choose_most_helpful_friend( true );
+		pSOCache->DirtyObjectField( pUpdatedGameAccountClient, CSOEconGameAccountClient::kNeedToChooseMostHelpfulFriendFieldNumber );
 
 		// provide an opportunity to notify the game client of their state change
 		EndingTrialAccount( pSOCache );

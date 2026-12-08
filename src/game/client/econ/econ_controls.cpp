@@ -1432,9 +1432,9 @@ void CEconItemDetailsRichText::DataText_AppendAttributeData( CEconItemDefinition
 		// Tokenize it, and look for localization strings for each token
 		CUtlVector< char * > vecArmoryKeys;
 		Q_SplitString( pDesc, " ", vecArmoryKeys );
-		FOR_EACH_VEC( vecArmoryKeys, i )
+		FOR_EACH_VEC( vecArmoryKeys, iArmoryKeyIndex )
 		{
-			int iIdx = ArmoryAttribData.Find( vecArmoryKeys[i] );
+			int iIdx = ArmoryAttribData.Find( vecArmoryKeys[iArmoryKeyIndex] );
 			if ( ArmoryAttribData.IsValidIndex( iIdx ) )
 			{
 				if ( m_AttribsShown[iIdx] == false )

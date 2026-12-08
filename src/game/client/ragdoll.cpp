@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -619,20 +619,20 @@ void C_ServerRagdoll::BuildTransformations( CStudioHdr *hdr, Vector *pos, Quater
 	int i;
 	for ( i = 0; i < m_elementCount; i++ )
 	{
-		int index = m_boneIndex[i];
-		if ( index >= 0 )
+		int nBoneIndex = m_boneIndex[i];
+		if ( nBoneIndex >= 0 )
 		{
-			if ( hdr->boneFlags(index) & boneMask )
+			if ( hdr->boneFlags(nBoneIndex) & boneMask )
 			{
-				boneSimulated[index] = true;
-				matrix3x4_t &matrix = GetBoneForWrite( index );
+				boneSimulated[nBoneIndex] = true;
+				matrix3x4_t &matrix = GetBoneForWrite( nBoneIndex );
 
 				if ( m_flBlendWeightCurrent != 0.0f && pSeqDesc && 
 					 // FIXME: this bone access is illegal
-					 pSeqDesc->weight( index ) != 0.0f )
+					 pSeqDesc->weight( nBoneIndex ) != 0.0f )
 				{
 					// Use the animated bone position instead
-					boneSimulated[index] = false;
+					boneSimulated[nBoneIndex] = false;
 				}
 				else
 				{	
@@ -728,8 +728,8 @@ public:
 		if ( GetMoveParent() )
 		{
 			// HACKHACK: Force the attached bone to be set up
-			int index = m_boneIndex[m_ragdollAttachedObjectIndex];
-			int boneFlags = GetModelPtr()->boneFlags(index);
+			int nBoneIndex = m_boneIndex[m_ragdollAttachedObjectIndex];
+			int boneFlags = GetModelPtr()->boneFlags(nBoneIndex);
 			if ( !(boneFlags & boneMask) )
 			{
 				// BUGBUG: The attached bone is required and this call is going to skip it, so force it
@@ -770,8 +770,8 @@ public:
 
 		if ( parent )
 		{
-			int index = m_boneIndex[m_ragdollAttachedObjectIndex];
-			const matrix3x4_t &matrix = GetBone( index );
+			int nBoneIndex = m_boneIndex[m_ragdollAttachedObjectIndex];
+			const matrix3x4_t &matrix = GetBone( nBoneIndex );
 			Vector ragOrigin;
 			VectorTransform( m_attachmentPointRagdollSpace, matrix, ragOrigin );
 			offset = worldOrigin - ragOrigin;
@@ -785,11 +785,11 @@ public:
 			if ( !( hdr->boneFlags( i ) & boneMask ) )
 				continue;
 
-			Vector pos;
+			Vector vecBonePosition;
 			matrix3x4_t &matrix = GetBoneForWrite( i );
-			MatrixGetColumn( matrix, 3, pos );
-			pos += offset;
-			MatrixSetColumn( pos, 3, matrix );
+			MatrixGetColumn( matrix, 3, vecBonePosition );
+			vecBonePosition += offset;
+			MatrixSetColumn( vecBonePosition, 3, matrix );
 		}
 	}
 	void OnDataChanged( DataUpdateType_t updateType );
@@ -871,9 +871,9 @@ struct ragdoll_memory_list_t
 	void AddToList( C_BaseEntity *pRagdoll )
 	{
 		Update();
-		int index = list.AddToTail();
-		list[index].ragdoll = pRagdoll;
-		list[index].tickCount = gpGlobals->tickcount;
+		int nListIndex = list.AddToTail();
+		list[nListIndex].ragdoll = pRagdoll;
+		list[nListIndex].tickCount = gpGlobals->tickcount;
 	}
 };
 

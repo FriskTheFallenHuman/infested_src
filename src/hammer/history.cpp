@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Implements the Undo/Redo system.
 //
@@ -63,9 +63,9 @@ CHistory::~CHistory()
 // Input  : bUndo - 
 //			pOpposite - 
 //-----------------------------------------------------------------------------
-void CHistory::SetOpposite(BOOL bUndo, CHistory *pOpposite)
+void CHistory::SetOpposite(BOOL bUndoState, CHistory *pOpposite)
 {
-	this->bUndo = bUndo;
+	this->bUndo = bUndoState;
 	Opposite = pOpposite;
 }
 

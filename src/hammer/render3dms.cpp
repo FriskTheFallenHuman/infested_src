@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -393,24 +393,24 @@ void CRender3D::RenderFrustum( )
 	IMesh* pMesh = pRenderContext->GetDynamicMesh();
 
 	int numIndices = sizeof(indices) / sizeof(int);
-	CMeshBuilder meshBuilder;
-	meshBuilder.Begin( pMesh, MATERIAL_LINES, 8, numIndices );
+	CMeshBuilder frustumMeshBuilder;
+	frustumMeshBuilder.Begin( pMesh, MATERIAL_LINES, 8, numIndices );
 
 	int i;
 	for ( i = 0; i < 8; ++i )
 	{
-		meshBuilder.Position3fv( m_FrustumRenderPoint[i].Base() );
-		meshBuilder.Color4ub( 255, 255, 255, 255 );
-		meshBuilder.AdvanceVertex();
+		frustumMeshBuilder.Position3fv( m_FrustumRenderPoint[i].Base() );
+		frustumMeshBuilder.Color4ub( 255, 255, 255, 255 );
+		frustumMeshBuilder.AdvanceVertex();
 	}
 
 	for ( i = 0; i < numIndices; ++i )
 	{
-		meshBuilder.Index( indices[i] );
-		meshBuilder.AdvanceIndex();
+		frustumMeshBuilder.Index( indices[i] );
+		frustumMeshBuilder.AdvanceIndex();
 	}
 
-	meshBuilder.End();
+	frustumMeshBuilder.End();
 	pMesh->Draw();
 
 	PopRenderMode(); 
@@ -692,8 +692,8 @@ void CRender3D::StartRenderFrame( bool bRenderingOverEngine )
 	{
 		MaterialSystemInterface()->SetView( m_WinData.hWnd );
 
-		int width, height;
-		pCamera->GetViewPort( width, height );
+		int viewportWidth, viewportHeight;
+		pCamera->GetViewPort( viewportWidth, viewportHeight );
 		if (
 			(m_eCurrentRenderMode == RENDER_MODE_LIGHT_PREVIEW2) ||
 			(m_eCurrentRenderMode == RENDER_MODE_LIGHT_PREVIEW_RAYTRACED)
@@ -704,15 +704,15 @@ void CRender3D::StartRenderFrame( bool bRenderingOverEngine )
 			ITexture *first_rt=SetRenderTargetNamed(0,"_rt_albedo");
 			SetRenderTargetNamed(1,"_rt_normal");
 			SetRenderTargetNamed(2,"_rt_position");
-			int nTargetWidth = max( 32, min( width, first_rt->GetActualWidth() ) );
-			int nTargetHeight = max( 32, min( height, first_rt->GetActualHeight() ) );
+			int nTargetWidth = max( 32, min( viewportWidth, first_rt->GetActualWidth() ) );
+			int nTargetHeight = max( 32, min( viewportHeight, first_rt->GetActualHeight() ) );
 			pRenderContext->
 				Viewport(0, 0, nTargetWidth, nTargetHeight );
 			pRenderContext->ClearColor3ub(0,1,0);
 			pRenderContext->ClearBuffers( true, true );
 		}
 		else
-			pRenderContext->Viewport(0, 0, width, height);
+			pRenderContext->Viewport(0, 0, viewportWidth, viewportHeight);
 
 		//
 		// Setup the camera position, orientation, and FOV.
@@ -732,7 +732,7 @@ void CRender3D::StartRenderFrame( bool bRenderingOverEngine )
 			pRenderContext->SelectionMode(true);
 			pRenderContext->ClearSelectionNames();
 
-			float aspect = (float)width / (float)height; 
+			float aspect = (float)viewportWidth / (float)viewportHeight; 
 
 			pRenderContext->PerspectiveX( pCamera->GetFOV(), 
 				aspect, pCamera->GetNearClip(), pCamera->GetFarClip() );
@@ -1473,9 +1473,9 @@ void CRender3D::AccumulateLights( CUtlPriorityQueue<CLightPreview_Light> &light_
 	int nlights = min( MAX_PREVIEW_LIGHTS, light_queue.Count() );
 
 	// now, lets build up a vertex buffer of lights
-	CMeshBuilder meshBuilder;
+	CMeshBuilder lightsMeshBuilder;
 	IMesh* pMesh = pRenderContext->GetDynamicMesh( true );
-	meshBuilder.Begin( pMesh, MATERIAL_TRIANGLES, 8 * nlights, 6 * 3 * 2 * nlights );
+	lightsMeshBuilder.Begin( pMesh, MATERIAL_TRIANGLES, 8 * nlights, 6 * 3 * 2 * nlights );
 	
 	int nIndex = 0;
 	for(int i=0; i < nlights ; i++)
@@ -1485,13 +1485,13 @@ void CRender3D::AccumulateLights( CUtlPriorityQueue<CLightPreview_Light> &light_
 		light_queue.RemoveAtHead();
 
 		nIndex += DrawWorldSpaceLightFullScreenQuad( nTargetWidth, nTargetHeight,
-													 meshBuilder, pRenderContext, light, nIndex );
+													 lightsMeshBuilder, pRenderContext, light, nIndex );
 // 		if ( light.m_Type == MATERIAL_LIGHT_SPOT )
-// 			nIndex += DrawWorldSpaceLightPyramid( meshBuilder, pRenderContext, light, nIndex );
+// 			nIndex += DrawWorldSpaceLightPyramid( lightsMeshBuilder, pRenderContext, light, nIndex );
 // 		else
-// 			nIndex += DrawWorldSpaceLightCube( meshBuilder, pRenderContext, light, nIndex );
+// 			nIndex += DrawWorldSpaceLightCube( lightsMeshBuilder, pRenderContext, light, nIndex );
 // 		DrawScreenSpaceLightRectangle(
-// 			meshBuilder,
+// 			lightsMeshBuilder,
 // 			0, 0, nTargetWidth, nTargetHeight,
 // 			0,0,
 // 			nTargetWidth - 1, nTargetHeight -1,
@@ -1501,7 +1501,7 @@ void CRender3D::AccumulateLights( CUtlPriorityQueue<CLightPreview_Light> &light_
 // 			pRenderContext
 // 			);
 	}
-	meshBuilder.End();
+	lightsMeshBuilder.End();
 	pMesh->Draw();
 
 	pRenderContext->SetRenderTarget( NULL );
@@ -1840,36 +1840,36 @@ void CRender3D::RenderWorldAxes()
 	// Render the world axes.
 	PushRenderMode( RENDER_MODE_WIREFRAME );
 
-	CMeshBuilder meshBuilder;
+	CMeshBuilder axesMeshBuilder;
 	CMatRenderContextPtr pRenderContext( MaterialSystemInterface() );
 	IMesh* pMesh = pRenderContext->GetDynamicMesh( );
-	meshBuilder.Begin( pMesh, MATERIAL_LINES, 3 );
+	axesMeshBuilder.Begin( pMesh, MATERIAL_LINES, 3 );
 
-	meshBuilder.Color3ub(255, 0, 0);
-	meshBuilder.Position3f(0, 0, 0);
-	meshBuilder.AdvanceVertex();
+	axesMeshBuilder.Color3ub(255, 0, 0);
+	axesMeshBuilder.Position3f(0, 0, 0);
+	axesMeshBuilder.AdvanceVertex();
 
-	meshBuilder.Color3ub(255, 0, 0);
-	meshBuilder.Position3f(100, 0, 0);
-	meshBuilder.AdvanceVertex();
+	axesMeshBuilder.Color3ub(255, 0, 0);
+	axesMeshBuilder.Position3f(100, 0, 0);
+	axesMeshBuilder.AdvanceVertex();
 
-	meshBuilder.Color3ub(0, 255, 0);
-	meshBuilder.Position3f(0, 0, 0);
-	meshBuilder.AdvanceVertex();
+	axesMeshBuilder.Color3ub(0, 255, 0);
+	axesMeshBuilder.Position3f(0, 0, 0);
+	axesMeshBuilder.AdvanceVertex();
 
-	meshBuilder.Color3ub(0, 255, 0);
-	meshBuilder.Position3f(0, 100, 0);
-	meshBuilder.AdvanceVertex();
+	axesMeshBuilder.Color3ub(0, 255, 0);
+	axesMeshBuilder.Position3f(0, 100, 0);
+	axesMeshBuilder.AdvanceVertex();
 	
-	meshBuilder.Color3ub(0, 0, 255);
-	meshBuilder.Position3f(0, 0, 0);
-	meshBuilder.AdvanceVertex();
+	axesMeshBuilder.Color3ub(0, 0, 255);
+	axesMeshBuilder.Position3f(0, 0, 0);
+	axesMeshBuilder.AdvanceVertex();
 
-	meshBuilder.Color3ub(0, 0, 255);
-	meshBuilder.Position3f(0, 0, 100);
-	meshBuilder.AdvanceVertex();
+	axesMeshBuilder.Color3ub(0, 0, 255);
+	axesMeshBuilder.Position3f(0, 0, 100);
+	axesMeshBuilder.AdvanceVertex();
 
-	meshBuilder.End();
+	axesMeshBuilder.End();
 	pMesh->Draw();
 
 	PopRenderMode();
@@ -2064,8 +2064,8 @@ void CRender3D::Render( bool bRenderingOverEngine )
 		RECT wrect;
 		memset(&wrect,0,sizeof(wrect));
   
-		int width, height;
-		pCamera->GetViewPort( width, height );
+		int viewportWidth, viewportHeight;
+		pCamera->GetViewPort( viewportWidth, viewportHeight );
 // 		StretchDIBits(
 // 			m_WinData.hDC,0,0,width,height,
 // 			0,0,g_pLPreviewOutputBitmap->Width(), g_pLPreviewOutputBitmap->Height(),
@@ -2344,10 +2344,10 @@ void CRender3D::RenderBox(const Vector &Mins, const Vector &Maxs,
 			//
 			bool wireframe = (eRenderModeThisPass == RENDER_MODE_WIREFRAME);
 
-			CMeshBuilder meshBuilder;
+			CMeshBuilder faceMeshBuilder;
 			CMatRenderContextPtr pRenderContext( MaterialSystemInterface() );
 			IMesh* pMesh = pRenderContext->GetDynamicMesh();
-			meshBuilder.DrawQuad( pMesh, FacePoints[nP1].Base(), FacePoints[nP2].Base(), 
+			faceMeshBuilder.DrawQuad( pMesh, FacePoints[nP1].Base(), FacePoints[nP2].Base(), 
 								  FacePoints[nP3].Base(), FacePoints[nP4].Base(), color, wireframe );
 		}
 
@@ -2511,10 +2511,10 @@ void CRender3D::RenderSphere(Vector const &vCenter, float flRadius, int nTheta, 
 	CMatRenderContextPtr pRenderContext( MaterialSystemInterface() );
 	pRenderContext->Bind( m_pVertexColor[0] );
 
-	CMeshBuilder meshBuilder;
+	CMeshBuilder sphereMeshBuilder;
 	IMesh* pMesh = pRenderContext->GetDynamicMesh();
 
-	meshBuilder.Begin( pMesh, MATERIAL_TRIANGLE_STRIP, nTriangles, nIndices );
+	sphereMeshBuilder.Begin( pMesh, MATERIAL_TRIANGLE_STRIP, nTriangles, nIndices );
 
 	//
 	// Build the index buffer.
@@ -2545,9 +2545,9 @@ void CRender3D::RenderSphere(Vector const &vCenter, float flRadius, int nTheta, 
 
 			vecPos += vCenter;
 
-			meshBuilder.Position3f( vecPos.x, vecPos.y, vecPos.z );
-			meshBuilder.Color3ub( red, green, blue );
-			meshBuilder.AdvanceVertex();
+			sphereMeshBuilder.Position3f( vecPos.x, vecPos.y, vecPos.z );
+			sphereMeshBuilder.Color3ub( red, green, blue );
+			sphereMeshBuilder.AdvanceVertex();
 		}
 	}
 
@@ -2561,11 +2561,11 @@ void CRender3D::RenderSphere(Vector const &vCenter, float flRadius, int nTheta, 
 		{
 			idx = nTheta * i + j;
 
-			meshBuilder.Index( idx + nTheta );
-			meshBuilder.AdvanceIndex();
+			sphereMeshBuilder.Index( idx + nTheta );
+			sphereMeshBuilder.AdvanceIndex();
 
-			meshBuilder.Index( idx );
-			meshBuilder.AdvanceIndex();
+			sphereMeshBuilder.Index( idx );
+			sphereMeshBuilder.AdvanceIndex();
 		}
 
 		//
@@ -2574,15 +2574,15 @@ void CRender3D::RenderSphere(Vector const &vCenter, float flRadius, int nTheta, 
 		//
 		if ( i < nPhi - 2 )
 		{
-			meshBuilder.Index( idx );
-			meshBuilder.AdvanceIndex();
+			sphereMeshBuilder.Index( idx );
+			sphereMeshBuilder.AdvanceIndex();
 
-			meshBuilder.Index( idx + nTheta + 1 );
-			meshBuilder.AdvanceIndex();
+			sphereMeshBuilder.Index( idx + nTheta + 1 );
+			sphereMeshBuilder.AdvanceIndex();
 		}
 	}
 
-	meshBuilder.End();
+	sphereMeshBuilder.End();
 	pMesh->Draw();
 	
 	PopRenderMode();
@@ -2603,11 +2603,11 @@ void CRender3D::RenderWireframeSphere(Vector const &vCenter, float flRadius, int
 	int nVertices = nPhi * nTheta; 
 	int nIndices = ( nTheta - 1 ) * 4 * ( nPhi - 1 );
 
-	CMeshBuilder meshBuilder;
+	CMeshBuilder wireframeMeshBuilder;
 	CMatRenderContextPtr pRenderContext( MaterialSystemInterface() );
 	IMesh* pMesh = pRenderContext->GetDynamicMesh();
 
-	meshBuilder.Begin( pMesh, MATERIAL_LINES, nVertices, nIndices );
+	wireframeMeshBuilder.Begin( pMesh, MATERIAL_LINES, nVertices, nIndices );
 
 	int i, j;
 	for ( i = 0; i < nPhi; ++i )
@@ -2619,11 +2619,11 @@ void CRender3D::RenderWireframeSphere(Vector const &vCenter, float flRadius, int
 			float theta = 2.0f * M_PI * u;
 			float phi = M_PI * v;
 
-			meshBuilder.Position3f( vCenter.x + ( flRadius * sin(phi) * cos(theta) ),
+			wireframeMeshBuilder.Position3f( vCenter.x + ( flRadius * sin(phi) * cos(theta) ),
 				                    vCenter.y + ( flRadius * sin(phi) * sin(theta) ), 
 									vCenter.z + ( flRadius * cos(phi) ) );
-			meshBuilder.Color3ub( chRed, chGreen, chBlue );
-			meshBuilder.AdvanceVertex();
+			wireframeMeshBuilder.Color3ub( chRed, chGreen, chBlue );
+			wireframeMeshBuilder.AdvanceVertex();
 		}
 	}
 
@@ -2633,21 +2633,21 @@ void CRender3D::RenderWireframeSphere(Vector const &vCenter, float flRadius, int
 		{
 			int idx = nTheta * i + j;
 
-			meshBuilder.Index( idx );
-			meshBuilder.AdvanceIndex();
+			wireframeMeshBuilder.Index( idx );
+			wireframeMeshBuilder.AdvanceIndex();
 
-			meshBuilder.Index( idx + nTheta );
-			meshBuilder.AdvanceIndex();
+			wireframeMeshBuilder.Index( idx + nTheta );
+			wireframeMeshBuilder.AdvanceIndex();
 
-			meshBuilder.Index( idx );
-			meshBuilder.AdvanceIndex();
+			wireframeMeshBuilder.Index( idx );
+			wireframeMeshBuilder.AdvanceIndex();
 
-			meshBuilder.Index( idx + 1 );
-			meshBuilder.AdvanceIndex();
+			wireframeMeshBuilder.Index( idx + 1 );
+			wireframeMeshBuilder.AdvanceIndex();
 		}
 	}
 
-	meshBuilder.End();
+	wireframeMeshBuilder.End();
 	pMesh->Draw();
 
 	PopRenderMode();
@@ -2667,19 +2667,19 @@ void CRender3D::RenderPointsAndPortals(void)
 
 		int nPFPoints = pDoc->m_PFPoints.Count();
 		Vector* pPFPoints = pDoc->m_PFPoints.Base();
-		CMeshBuilder meshBuilder;
+		CMeshBuilder pointsMeshBuilder;
 		CMatRenderContextPtr pRenderContext( MaterialSystemInterface() );
 		IMesh* pMesh = pRenderContext->GetDynamicMesh( );
-		meshBuilder.Begin( pMesh, MATERIAL_LINE_STRIP, nPFPoints - 1 );
+		pointsMeshBuilder.Begin( pMesh, MATERIAL_LINE_STRIP, nPFPoints - 1 );
 
 		for (int i = 0; i < nPFPoints; i++)
 		{
-			meshBuilder.Position3f(pPFPoints[i][0], pPFPoints[i][1], pPFPoints[i][2]);
-			meshBuilder.Color3ub(255, 0, 0);
-			meshBuilder.AdvanceVertex();
+			pointsMeshBuilder.Position3f(pPFPoints[i][0], pPFPoints[i][1], pPFPoints[i][2]);
+			pointsMeshBuilder.Color3ub(255, 0, 0);
+			pointsMeshBuilder.AdvanceVertex();
 		}
 
-		meshBuilder.End();
+		pointsMeshBuilder.End();
 		pMesh->Draw();
 		PopRenderMode();
 	}
@@ -2711,8 +2711,8 @@ void CRender3D::RenderPointsAndPortals(void)
 			{
 				quadLimit = nMaxIndices / 6;
 			}
-			CMeshBuilder meshBuilder;
-			meshBuilder.Begin( pMesh, MATERIAL_QUADS, quadLimit );
+			CMeshBuilder pointsMeshBuilder;
+			pointsMeshBuilder.Begin( pMesh, MATERIAL_QUADS, quadLimit );
 
 			const float edgeWidth = 2.0f;
 			for (; portalIndex < pDoc->m_pPortalFile->vertCount.Count(); portalIndex++)
@@ -2733,27 +2733,27 @@ void CRender3D::RenderPointsAndPortals(void)
 					int v1 = baseVert + ((j+1) % vertCount);
 					// compute the direction in the plane of the face to extrude the edge toward the
 					// face interior, use that to make a wide line with a quad
-					Vector e0 = pDoc->m_pPortalFile->verts[v1] - pDoc->m_pPortalFile->verts[v0];
-					Vector dir = CrossProduct( e0, normal );
+					Vector edgeVector = pDoc->m_pPortalFile->verts[v1] - pDoc->m_pPortalFile->verts[v0];
+					Vector dir = CrossProduct( edgeVector, normal );
 					VectorNormalize(dir);
 					dir *= edgeWidth;
-					meshBuilder.Position3fv( pDoc->m_pPortalFile->verts[v0].Base() );
-					meshBuilder.Color3ub(0, 0, 255);
-					meshBuilder.AdvanceVertex();
-					meshBuilder.Position3fv( pDoc->m_pPortalFile->verts[v1].Base() );
-					meshBuilder.Color3ub(0, 0, 255);
-					meshBuilder.AdvanceVertex();
-					meshBuilder.Position3fv( (pDoc->m_pPortalFile->verts[v1] + dir).Base() );
-					meshBuilder.Color3ub(0, 0, 255);
-					meshBuilder.AdvanceVertex();
-					meshBuilder.Position3fv( (pDoc->m_pPortalFile->verts[v0] + dir).Base() );
-					meshBuilder.Color3ub(0, 0, 255);
-					meshBuilder.AdvanceVertex();
+					pointsMeshBuilder.Position3fv( pDoc->m_pPortalFile->verts[v0].Base() );
+					pointsMeshBuilder.Color3ub(0, 0, 255);
+					pointsMeshBuilder.AdvanceVertex();
+					pointsMeshBuilder.Position3fv( pDoc->m_pPortalFile->verts[v1].Base() );
+					pointsMeshBuilder.Color3ub(0, 0, 255);
+					pointsMeshBuilder.AdvanceVertex();
+					pointsMeshBuilder.Position3fv( (pDoc->m_pPortalFile->verts[v1] + dir).Base() );
+					pointsMeshBuilder.Color3ub(0, 0, 255);
+					pointsMeshBuilder.AdvanceVertex();
+					pointsMeshBuilder.Position3fv( (pDoc->m_pPortalFile->verts[v0] + dir).Base() );
+					pointsMeshBuilder.Color3ub(0, 0, 255);
+					pointsMeshBuilder.AdvanceVertex();
 				}
 				baseVert += vertCount;
 			}
 
-			meshBuilder.End();
+			pointsMeshBuilder.End();
 			pMesh->Draw();
 			totalQuads -= quadOut;
 		}

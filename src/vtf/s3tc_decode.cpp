@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -140,13 +140,13 @@ S3PaletteIndex S3TC_GetPixelPaletteIndex( ImageFormat format, const char *pS3Blo
 	Assert( x >= 0 && x < 4 );
 	Assert( y >= 0 && y < 4 );
 	int iQuadPixel = y*4 + x;
-	S3PaletteIndex ret = { 0, 0 };
+	S3PaletteIndex paletteIndex = { 0, 0 };
 
 	if ( format == IMAGE_FORMAT_DXT1 )
 	{
 		const S3TCBlock_DXT1 *pBlock = reinterpret_cast<const S3TCBlock_DXT1 *>( pS3Block );
-		ret.m_ColorIndex = (pBlock->m_PixelBits >> (iQuadPixel << 1)) & 3;
-		ret.m_AlphaIndex = 0;
+		paletteIndex.m_ColorIndex = (pBlock->m_PixelBits >> (iQuadPixel << 1)) & 3;
+		paletteIndex.m_AlphaIndex = 0;
 	}
 	else
 	{
@@ -155,11 +155,11 @@ S3PaletteIndex S3TC_GetPixelPaletteIndex( ImageFormat format, const char *pS3Blo
 		const S3TCBlock_DXT5 *pBlock = reinterpret_cast<const S3TCBlock_DXT5 *>( pS3Block );
 		
 		int64 &alphaBits = *((int64*)pBlock->m_AlphaBits);
-		ret.m_ColorIndex = (unsigned char)((pBlock->m_PixelBits >> (iQuadPixel << 1)) & 3);
-		ret.m_AlphaIndex = (unsigned char)((alphaBits >> (iQuadPixel * 3)) & 7);
+		paletteIndex.m_ColorIndex = (unsigned char)((pBlock->m_PixelBits >> (iQuadPixel << 1)) & 3);
+		paletteIndex.m_AlphaIndex = (unsigned char)((alphaBits >> (iQuadPixel * 3)) & 7);
 	}
 
-	return ret;
+	return paletteIndex;
 }
 
 

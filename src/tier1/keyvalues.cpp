@@ -2729,8 +2729,8 @@ bool KeyValues::ReadAsBinaryPooledFormat( CUtlBuffer &buffer, IBaseFileSystem *p
 
 		case TYPE_STRING:
 			{
-				unsigned int stringKey = buffer.GetUnsignedInt();
-				if ( !((IFileSystem*)pFileSystem)->GetStringFromKVPool( poolKey, stringKey, token, sizeof( token ) ) )
+				unsigned int valueStringKey = buffer.GetUnsignedInt();
+				if ( !((IFileSystem*)pFileSystem)->GetStringFromKVPool( poolKey, valueStringKey, token, sizeof( token ) ) )
 					return false;
 				int len = Q_strlen( token );
 				dat->m_sValue = new char[len + 1];

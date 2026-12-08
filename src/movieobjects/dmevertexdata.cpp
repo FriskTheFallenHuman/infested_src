@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -565,8 +565,8 @@ void CDmeVertexDataBase::RemoveAllVertexData( FieldIndex_t nFieldIndex )
 	array.RemoveAll();
 	if ( IsVertexDeltaData() )
 	{
-		CDmrArray<int> array( m_FieldInfo[nFieldIndex].m_pIndexData );
-		array.RemoveAll();
+		CDmrArray<int> indexArray( m_FieldInfo[nFieldIndex].m_pIndexData );
+		indexArray.RemoveAll();
 	}
 }
 

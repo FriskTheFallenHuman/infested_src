@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: The application object.
 //
@@ -2021,7 +2021,7 @@ CDocument *CHammer::OpenDocumentOrInstanceFile(LPCTSTR lpszFileName)
 		char szRenameMessage[MAX_PATH+MAX_PATH+256];
 		CString newMapPath = *((CMapDoc *)pDoc)->AutosavedFrom();
 
-		sprintf( szRenameMessage, "This map was loaded from an autosave file.\nWould you like to rename it from \"%s\" to \"%s\"?\nNOTE: This will not save the file with the new name; it will only rename it.", SaveFileName, newMapPath );
+		sprintf( szRenameMessage, "This map was loaded from an autosave file.\nWould you like to rename it from \"%s\" to \"%s\"?\nNOTE: This will not save the file with the new name; it will only rename it.", static_cast<LPCSTR>( SaveFileName ), static_cast<LPCSTR>( newMapPath ) );
 
 		if ( AfxMessageBox( szRenameMessage, MB_ICONHAND | MB_YESNO ) == IDYES )
 		{			
@@ -2038,7 +2038,7 @@ CDocument *CHammer::OpenDocumentOrInstanceFile(LPCTSTR lpszFileName)
 				if ( pMapDoc->IsVersionControlled() )
 				{
 					CUtlString dialogText;
-					dialogText.Format("This map is not checked out.  Would you like to check it out?\n\n%s", SaveFileName );
+					dialogText.Format("This map is not checked out.  Would you like to check it out?\n\n%s", static_cast<LPCSTR>( SaveFileName ) );
 					
 					CDialogWithCheckbox	Dialog( "Checkout File", dialogText,"Check out BSP.", false, !pMapDoc->BspOkToCheckOut() );
 
@@ -2059,7 +2059,7 @@ CDocument *CHammer::OpenDocumentOrInstanceFile(LPCTSTR lpszFileName)
 				else
 				{
 					char szMessage[ MAX_PATH + MAX_PATH+ 256 ];
-					sprintf( szMessage, "This map is marked as READ ONLY.  You will not be able to save this file.\n\n%s", SaveFileName );
+					sprintf( szMessage, "This map is marked as READ ONLY.  You will not be able to save this file.\n\n%s", static_cast<LPCSTR>( SaveFileName ) );
 					AfxMessageBox( szMessage );
 				}
 			}
@@ -2812,7 +2812,7 @@ void CHammer::LoadLastGoodSave( void )
 			CString newMapPath( szMapDir );
 			newMapPath.Append( "\\" );
 			newMapPath.Append( pszFileName );
-			sprintf( szRenameMessage, "The last saved map was found in the autosave directory.\nWould you like to rename it from \"%s\" to \"%s\"?\nNOTE: This will not save the file with the new name; it will only rename it.", szLastSaveCopy, newMapPath );
+			sprintf( szRenameMessage, "The last saved map was found in the autosave directory.\nWould you like to rename it from \"%s\" to \"%s\"?\nNOTE: This will not save the file with the new name; it will only rename it.", static_cast<LPCSTR>( szLastSaveCopy ), static_cast<LPCSTR>( newMapPath ) );
 
 			if ( AfxMessageBox( szRenameMessage, MB_YESNO ) == IDYES )
 			{			

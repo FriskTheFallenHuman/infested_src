@@ -531,13 +531,13 @@ void DecomposePolygon_Step( const CUtlVector< Vector > &polygonPoints, const Vec
 			{
 				Vector vHolePoint;
 				int nHoleInRegionIndex = -1;
-				for ( int i = 0; i < pHoles->Count(); ++ i )
+				for ( int nHoleCandidateIndex = 0; nHoleCandidateIndex < pHoles->Count(); ++nHoleCandidateIndex )
 				{
-					vHolePoint = SubPolygon_t::GetPoint( polygonPoints, pHoles->Element( i ).m_Indices[0] );
+					vHolePoint = SubPolygon_t::GetPoint( polygonPoints, pHoles->Element( nHoleCandidateIndex ).m_Indices[0] );
 					if ( IsPointInPolygon( polygonPoints, *pNewPartition, vNormal, vHolePoint ) )
 					{
 						// hole is within the region
-						nHoleInRegionIndex = i;
+						nHoleInRegionIndex = nHoleCandidateIndex;
 						break;
 					}
 				}
@@ -574,9 +574,9 @@ void DecomposePolygon_Step( const CUtlVector< Vector > &polygonPoints, const Vec
 				int nInsertAfterIndex = ( bClockwise ? nNextIndex + pOriginalPolygon->m_Indices.Count() - 1 : *pFirstIndex ) % pOriginalPolygon->m_Indices.Count();
 				const SubPolygon_t *pHolePolygon = &pHoles->Element( nHoleIndex );
 				int nConnectBackToVertex = pOriginalPolygon->m_Indices[nInsertAfterIndex];
-				for ( int i = 0; i < pHolePolygon->m_Indices.Count(); ++ i )
+				for ( int nHoleVertex = 0; nHoleVertex < pHolePolygon->m_Indices.Count(); ++nHoleVertex )
 				{
-					pOriginalPolygon->m_Indices.InsertAfter( nInsertAfterIndex, pHolePolygon->m_Indices[( i + nHoleVertexIndex ) % pHolePolygon->m_Indices.Count()] );
+					pOriginalPolygon->m_Indices.InsertAfter( nInsertAfterIndex, pHolePolygon->m_Indices[( nHoleVertex + nHoleVertexIndex ) % pHolePolygon->m_Indices.Count()] );
 					++ nInsertAfterIndex;
 				}
 				pOriginalPolygon->m_Indices.InsertAfter( nInsertAfterIndex, pHolePolygon->m_Indices[nHoleVertexIndex] );
@@ -593,10 +593,10 @@ void DecomposePolygon_Step( const CUtlVector< Vector > &polygonPoints, const Vec
 				int nIndexToRemove = ( ( bClockwise ? *pFirstIndex : nNextIndex + 1 ) + 1 ) % pOriginalPolygon->m_Indices.Count();
 				if ( nIndexToRemove < 0 ) nIndexToRemove += pOriginalPolygon->m_Indices.Count();
 
-				for ( int i = 1; i < pNewPartition->m_Indices.Count() - 1; ++ i )
+				for ( int nPartitionIndex = 1; nPartitionIndex < pNewPartition->m_Indices.Count() - 1; ++nPartitionIndex )
 				{
 					nIndexToRemove = nIndexToRemove % pOriginalPolygon->m_Indices.Count();
-					Assert( pOriginalPolygon->m_Indices[nIndexToRemove] == pNewPartition->m_Indices[i] );
+					Assert( pOriginalPolygon->m_Indices[nIndexToRemove] == pNewPartition->m_Indices[nPartitionIndex] );
 					pOriginalPolygon->m_Indices.Remove( nIndexToRemove );
 				}
 

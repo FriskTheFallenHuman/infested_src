@@ -1060,10 +1060,10 @@ bool CPortal_Player::IsInvalidHandoff( CBaseEntity *pObject )
 		if ( !tr.startsolid && ( tr.fraction >= 1.0f || tr.m_pEnt == pPlayer ) )
 		{
 			// Make sure it has a clear shot to the grabbing player
-			trace_t tr;
-			UTIL_TraceLine( pObject->GetAbsOrigin(), EyePosition(), MASK_SOLID, pObject, COLLISION_GROUP_NONE, &tr );
+			trace_t lineOfSightTrace;
+			UTIL_TraceLine( pObject->GetAbsOrigin(), EyePosition(), MASK_SOLID, pObject, COLLISION_GROUP_NONE, &lineOfSightTrace );
 
-			if ( !tr.startsolid && ( tr.fraction >= 1.0f || tr.m_pEnt == this ) )
+			if ( !lineOfSightTrace.startsolid && ( lineOfSightTrace.fraction >= 1.0f || lineOfSightTrace.m_pEnt == this ) )
 			{
 				return false;
 			}
@@ -1290,12 +1290,12 @@ CBaseEntity *CPortal_Player::FindUseEntity( CPortal_Base2D **pThroughPortal )
 
 	if ( pNearest == NULL )
 	{
-		Vector forward;
-		EyeVectors( &forward, NULL, NULL );
+		Vector vecPortalUseForward;
+		EyeVectors( &vecPortalUseForward, NULL, NULL );
 		Vector start = EyePosition();
 
 		Ray_t rayPortalTest;
-		rayPortalTest.Init( start, start + forward * PLAYER_USE_RADIUS );
+		rayPortalTest.Init( start, start + vecPortalUseForward * PLAYER_USE_RADIUS );
 
 		float fMustBeCloserThan = 1.0f;
 		SetHeldObjectPortal( UTIL_Portal_FirstAlongRay( rayPortalTest, fMustBeCloserThan ) );
@@ -5073,7 +5073,7 @@ void CPortalPlayerShared::ConditionGameRulesThink( void )
 			{	
 				Vector vecOrigin = m_pOuter->GetAbsOrigin();
 				CPVSFilter filter( vecOrigin );
-				for ( int i = 0; i < 4; i++ )
+				for ( int nGibIndex = 0; nGibIndex < 4; nGibIndex++ )
 				{
 					Vector gibVelocity = RandomVector(-100,100);
 					int iModelIndex = modelinfo->GetModelIndex( g_PropDataSystem.GetRandomChunkModel( "MetalChunks" ) );

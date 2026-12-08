@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======//
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======//
 //
 // Purpose: 
 //
@@ -144,7 +144,7 @@ bool CCommEditDoc::LoadFromFile( const char *pFileName )
 		*pComm = '\0';
 
 		// This is not undoable
-		CDisableUndoScopeGuard guard;
+		CDisableUndoScopeGuard commentaryUndoGuard;
 
 		CDmElement *pTXT = NULL;
 		DmFileId_t fileid = g_pDataModel->RestoreFromFile( pFileName, NULL, "commentary", &pTXT );
@@ -387,10 +387,10 @@ bool CCommEditDoc::GetStringChoiceList( const char *pChoiceListType, CDmElement 
 	{
 		CDmrCommentaryNodeEntityList entities = GetEntityList();
 
-		StringChoice_t sChoice;
-		sChoice.m_pValue = "";
-		sChoice.m_pChoiceString = "";
-		list.AddToTail( sChoice );
+		StringChoice_t targetNameChoice;
+		targetNameChoice.m_pValue = "";
+		targetNameChoice.m_pChoiceString = "";
+		list.AddToTail( targetNameChoice );
 
 		int nCount = entities.Count();
 		for ( int i = 0; i < nCount; ++i )
@@ -401,10 +401,10 @@ bool CCommEditDoc::GetStringChoiceList( const char *pChoiceListType, CDmElement 
 
 			if ( !V_stricmp( pNode->GetClassName(), "info_target" ) )
 			{
-				StringChoice_t sChoice;
-				sChoice.m_pValue = pNode->GetTargetName();
-				sChoice.m_pChoiceString = pNode->GetTargetName();
-				list.AddToTail( sChoice );
+				StringChoice_t infoTargetChoice;
+				infoTargetChoice.m_pValue = pNode->GetTargetName();
+				infoTargetChoice.m_pChoiceString = pNode->GetTargetName();
+				list.AddToTail( infoTargetChoice );
 			}
 		}
 		return true;

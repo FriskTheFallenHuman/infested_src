@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -325,9 +325,9 @@ CBaseEntity	*CNPCSimpleTalker::EnumFriends( CBaseEntity *pPrevious, int listNumb
 
 		if ( bTrace )
 		{
-			Vector vecCheck;
-			pFriend->CollisionProp()->NormalizedToWorldSpace( Vector( 0.5f, 0.5f, 1.0f ), &vecCheck );
-			UTIL_TraceLine( GetAbsOrigin(), vecCheck, MASK_SOLID_BRUSHONLY, this, COLLISION_GROUP_NONE, &tr);
+			Vector vecFriendCheckPosition;
+			pFriend->CollisionProp()->NormalizedToWorldSpace( Vector( 0.5f, 0.5f, 1.0f ), &vecFriendCheckPosition );
+			UTIL_TraceLine( GetAbsOrigin(), vecFriendCheckPosition, MASK_SOLID_BRUSHONLY, this, COLLISION_GROUP_NONE, &tr);
 		}
 		else
 		{

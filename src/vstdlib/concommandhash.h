@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: Special case hash table for console commands
 //
@@ -177,9 +177,9 @@ CConCommandHash::Next( const CConCommandHash::CCommandHashIterator_t &iter ) con
 	int bucketCount = m_aBuckets.Count();
 	for ( int bucket = iter.bucket+1 ; bucket < bucketCount ; ++bucket )
 	{
-		CCommandHashHandle_t next = m_aBuckets[bucket]; // get the head of the bucket
-		if (next != invalidIndex)
-			return CCommandHashIterator_t( bucket, next );
+		CCommandHashHandle_t nextBucketHandle = m_aBuckets[bucket]; // get the head of the bucket
+		if (nextBucketHandle != invalidIndex)
+			return CCommandHashIterator_t( bucket, nextBucketHandle );
 	}
 
 	// if we're here, there's no more data to be had

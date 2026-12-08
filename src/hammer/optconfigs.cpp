@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2006, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2006, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -273,7 +273,7 @@ void COPTConfigs::OnGdfileEdit(void)
 	char szBuf[MAX_PATH];
 	GetWindowsDirectory(szBuf, MAX_PATH);
 	strcat(szBuf, "\\notepad.exe");
-	_spawnl(_P_WAIT, szBuf, szBuf, str, NULL);
+	_spawnl(_P_WAIT, szBuf, szBuf, static_cast<LPCSTR>( str ), NULL);
 
 	m_pLastSelConfig->LoadGDFiles();
 	UpdateEntityLists();

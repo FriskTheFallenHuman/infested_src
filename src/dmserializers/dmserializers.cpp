@@ -473,15 +473,15 @@ void RemoveInvalidTransformControls( CDmElement *pAnimSet )
 			if ( pElement == NULL )
 				continue;
 
-			CDmAttribute *pControlsAttr = pElement->GetAttribute( "controls", AT_ELEMENT_ARRAY );
-			if ( pControlsAttr == NULL )
+			CDmAttribute *pReferringGroupControlsAttr = pElement->GetAttribute( "controls", AT_ELEMENT_ARRAY );
+			if ( pReferringGroupControlsAttr == NULL )
 				continue;
 
-			CDmrElementArray< CDmElement > controls( pControlsAttr );
-			nIndex = controls.Find( pInvalidControl );
-			if ( nIndex != controls.InvalidIndex() )
+			CDmrElementArray< CDmElement > referringGroupControls( pReferringGroupControlsAttr );
+			nIndex = referringGroupControls.Find( pInvalidControl );
+			if ( nIndex != referringGroupControls.InvalidIndex() )
 			{
-				controls.Remove( nIndex );
+				referringGroupControls.Remove( nIndex );
 			}
 		}
 	}
@@ -1419,11 +1419,11 @@ bool Update12( CDmElement *pElement )
 					pNewDisplaySet->SetParity( pElement->GetParity(), TD_SHALLOW );
 
 					// replace displayset with copy on each control in this animationset
-					CDmrElementArray<> controls( pAnimSet, "controls" );
-					int nControls = controls.Count();
-					for ( int ci = 0; ci < nControls; ++ci )
+					CDmrElementArray<> animSetCopyControls( pAnimSet, "controls" );
+					int nAnimSetCopyControls = animSetCopyControls.Count();
+					for ( int ci = 0; ci < nAnimSetCopyControls; ++ci )
 					{
-						CDmElement *pControl = controls[ ci ];
+						CDmElement *pControl = animSetCopyControls[ ci ];
 						if ( !pControl )
 							continue;
 
@@ -2587,11 +2587,11 @@ bool Update2( CDmElement *pElement )
 				CDmrStringArray temp2( temp );
 
 				pGroup->RenameAttribute( "selectedControls", "selectedControls2" );
-				CDmAttribute *pControlsAttr = pGroup->GetAttribute( "selectedControls2", AT_STRING_ARRAY );
+				CDmAttribute *pSelectedControlsAttribute = pGroup->GetAttribute( "selectedControls2", AT_STRING_ARRAY );
 				// First convert all of the string array stuff into an element array
-				if ( pControlsAttr )
+				if ( pSelectedControlsAttribute )
 				{
-					CDmrStringArray controlsInGroup( pControlsAttr );
+					CDmrStringArray controlsInGroup( pSelectedControlsAttribute );
 
 					CDmAttribute *pNewControlsAttr = pGroup->AddAttribute( "controls", AT_ELEMENT_ARRAY );
 					CDmrElementArray< CDmElement > newControls( pNewControlsAttr );
@@ -2618,10 +2618,10 @@ bool Update2( CDmElement *pElement )
 			for ( int i = 0; i < c; ++i )
 			{
 				CDmElement *pGroup = groups[ i ];
-				CDmAttribute *pControlsAttr = pGroup->GetAttribute( "controls", AT_ELEMENT_ARRAY );
-				if ( pControlsAttr )
+				CDmAttribute *pGroupControlsAttribute = pGroup->GetAttribute( "controls", AT_ELEMENT_ARRAY );
+				if ( pGroupControlsAttribute )
 				{
-					CDmrElementArray< CDmElement > controlsInGroup( pControlsAttr );
+					CDmrElementArray< CDmElement > controlsInGroup( pGroupControlsAttribute );
 					for ( int j = 0 ; j < controlsInGroup.Count(); ++j )
 					{
 						char const *pchControlName = controlsInGroup[ j ]->GetName();
@@ -2888,12 +2888,12 @@ bool UpdateElement_R( FnUpdater pfnUpdate, CDmElement **ppElement, bool bParity 
 	{
 		if ( pAttribute->GetType() == AT_ELEMENT )
 		{
-			CDmElement *pElement = pAttribute->GetValueElement< CDmElement >();
-			if ( pElement )
+			CDmElement *pChildElement = pAttribute->GetValueElement< CDmElement >();
+			if ( pChildElement )
 			{
-				if ( !UpdateElement_R( pfnUpdate, &pElement, bParity ) )
+				if ( !UpdateElement_R( pfnUpdate, &pChildElement, bParity ) )
 					return false;
-				pAttribute->SetValue< CDmElement >( pElement );
+				pAttribute->SetValue< CDmElement >( pChildElement );
 			}
 			continue;
 		}

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2006, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2006, Valve Corporation, All rights reserved. ============//
 //
 // Purpose:
 //
@@ -152,8 +152,8 @@ void CStoreViewCartPanel::PerformLayout( void )
 		m_pItemEntries[0]->GetPos( iX, iY );
 		FOR_EACH_VEC( m_pItemEntries, i )
 		{
-			int iY = (iTall * i);
-			m_pItemEntries[i]->SetPos( iX, iY );
+			int nItemEntryY = (iTall * i);
+			m_pItemEntries[i]->SetPos( iX, nItemEntryY );
 		}
 
 		m_pPurchaseFooter->SetVisible( true );

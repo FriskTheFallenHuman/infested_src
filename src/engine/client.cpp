@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -1270,16 +1270,16 @@ void CClientState::DumpPrecacheStats( const char * name )
 
 	for ( int i = 0; i < count; i++ )
 	{
-		char const *name = table->GetString( i );
+		char const *pPrecacheEntryName = table->GetString( i );
 		CPrecacheItem *slot = &items[ i ];
 		const CPrecacheUserData *p = CL_GetPrecacheUserData( table, i );
 
-		if ( !name || !slot || !p )
+		if ( !pPrecacheEntryName || !slot || !p )
 			continue;
 
 		ConMsg( "%03i:  %s (%s):   ",
 			i,
-			name, 
+			pPrecacheEntryName, 
 			GetFlagString( p->flags ) );
 
 
@@ -2085,12 +2085,12 @@ void CClientState::ConsistencyCheck(bool bChanged )
 				}
 
 				// Check each texture
-				IMaterial *materials[ 128 ];
-				int materialCount = Mod_GetModelMaterials( pModel, ARRAYSIZE( materials ), materials );
+				IMaterial *pModelMaterials[ 128 ];
+				int materialCount = Mod_GetModelMaterials( pModel, ARRAYSIZE( pModelMaterials ), pModelMaterials );
 
 				for ( int j = 0; j<materialCount; ++j )
 				{
-					IMaterial *pMaterial = materials[j];
+					IMaterial *pMaterial = pModelMaterials[j];
 
 					if ( !CheckSimpleMaterial( pMaterial ) )
 					{

@@ -302,7 +302,7 @@ bool CEconGetSchemaJob::BYieldingHandleGetSchemaV001( CHTTPRequest *pHTTPRequest
 	// add the quality names
 	if( eLang != k_Lang_None )
 	{
-		CWebAPIValues *pQualities = pRoot->CreateChildObject( "qualityNames" );
+		CWebAPIValues *pQualityNames = pRoot->CreateChildObject( "qualityNames" );
 		FOR_EACH_MAP( pSchema->GetQualityDefinitionMap(), nDefn )
 		{
 			const CEconItemQualityDefinition & defn = pSchema->GetQualityDefinitionMap()[nDefn];
@@ -310,7 +310,7 @@ bool CEconGetSchemaJob::BYieldingHandleGetSchemaV001( CHTTPRequest *pHTTPRequest
 			const char *pszQualityLocalizationString = EconQuality_GetLocalizationString( (EEconItemQuality)defn.GetDBValue() );
 			if ( pszQualityLocalizationString )
 			{
-				pQualities->CreateChildObject( defn.GetName() )->SetStringValue( GGCGameBase()->LocalizeToken( pszQualityLocalizationString, eLang ) );
+				pQualityNames->CreateChildObject( defn.GetName() )->SetStringValue( GGCGameBase()->LocalizeToken( pszQualityLocalizationString, eLang ) );
 			}
 		}
 	}
@@ -439,9 +439,9 @@ bool CEconGetSchemaJob::BYieldingHandleGetSchemaV001( CHTTPRequest *pHTTPRequest
 				if ( pStyle->GetAdditionalHideBodygroups().Count() > 0 )
 				{
 					CWebAPIValues *pOutAdditionalHideBodygroups = pDestStyle->CreateChildObject( "additional_hidden_bodygroups" );
-					FOR_EACH_VEC( pStyle->GetAdditionalHideBodygroups(), i )
+					FOR_EACH_VEC( pStyle->GetAdditionalHideBodygroups(), bodygroupIndex )
 					{
-						pOutAdditionalHideBodygroups->SetChildInt32Value( pStyle->GetAdditionalHideBodygroups()[i], 1 );
+						pOutAdditionalHideBodygroups->SetChildInt32Value( pStyle->GetAdditionalHideBodygroups()[bodygroupIndex], 1 );
 					}
 				}
 			}

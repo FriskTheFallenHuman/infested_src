@@ -511,8 +511,8 @@ void CommunityMapItem::PaintBackground()
 	Label *pLabel = dynamic_cast< Label* >( FindChildByName( "LblMapName" ) );
 	if ( pLabel )
 	{
-		int x, y, labelWide, labelTall;
-		pLabel->GetBounds( x, y, labelWide, labelTall );
+		int labelX, labelY, labelWide, labelTall;
+		pLabel->GetBounds( labelX, labelY, labelWide, labelTall );
 
 		Color textColor = m_TextColor;
 		if ( m_bDisabled )
@@ -531,7 +531,7 @@ void CommunityMapItem::PaintBackground()
 			textColor = m_FocusColor;
 		}
 
-		DrawText( x, y, labelTall, m_TitleString, m_hTitleFont, textColor );
+		DrawText( labelX, labelY, labelTall, m_TitleString, m_hTitleFont, textColor );
 	}
 }
 

@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: Spawn and use functions for editor-placed triggers.
 //
@@ -512,10 +512,10 @@ void CBaseTrigger::EndTouch(CBaseEntity *pOther)
 		int iSize = m_hTouchingEntities.Count();
 		for ( int i = iSize-1; i >= 0; i-- )
 		{
-			EHANDLE hOther;
-			hOther = m_hTouchingEntities[i];
+			EHANDLE hTouchingEntity;
+			hTouchingEntity = m_hTouchingEntities[i];
 
-			if ( !hOther )
+			if ( !hTouchingEntity )
 			{
 				m_hTouchingEntities.Remove( i );
 			}

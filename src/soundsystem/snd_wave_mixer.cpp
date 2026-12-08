@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -390,7 +390,7 @@ bool CAudioMixerWave::SkipSamples( IAudioDevice *pDevice, channel_t *pChannel,
 			{
 				startSample = MAX( 0, startSample - inputSampleCount );
 			}
-			int availableSamples = GetOutputData( (void **)&pData, startSample, inputSampleCount, forward );
+			availableSamples = GetOutputData( (void **)&pData, startSample, inputSampleCount, forward );
 			if ( !availableSamples )
 				break;
 
@@ -401,9 +401,9 @@ bool CAudioMixerWave::SkipSamples( IAudioDevice *pDevice, channel_t *pChannel,
 			}
 
 			// compute new fraction part of sample index
-			float offset = (m_fracOffset / FIX_SCALE) + (rate * outputSampleCount);
-			offset = offset - (float)((int)offset);
-			m_fracOffset = FIX_FLOAT(offset);
+			float fractionalSampleOffset = (m_fracOffset / FIX_SCALE) + (rate * outputSampleCount);
+			fractionalSampleOffset = fractionalSampleOffset - (float)((int)fractionalSampleOffset);
+			m_fracOffset = FIX_FLOAT(fractionalSampleOffset);
 		}
 		else
 		{
@@ -481,7 +481,7 @@ bool CAudioMixerWave::MixDataToDevice( IAudioDevice *pDevice, channel_t *pChanne
 		{
 			inputSampleCount = (int)(sampleCount * rate);
 
-			int availableSamples = GetOutputData( (void **)&pData, startpos, inputSampleCount, forward );
+			availableSamples = GetOutputData( (void **)&pData, startpos, inputSampleCount, forward );
 			if ( !availableSamples )
 				break;
 
@@ -494,9 +494,9 @@ bool CAudioMixerWave::MixDataToDevice( IAudioDevice *pDevice, channel_t *pChanne
 			Mix( pDevice, pChannel, pData, offset, m_fracOffset, fracstep, outputSampleCount, 0, forward );
 			
 			// compute new fraction part of sample index
-			float offset = (m_fracOffset / FIX_SCALE) + (rate * outputSampleCount);
-			offset = offset - (float)((int)offset);
-			m_fracOffset = FIX_FLOAT(offset);
+			float fractionalSampleOffset = (m_fracOffset / FIX_SCALE) + (rate * outputSampleCount);
+			fractionalSampleOffset = fractionalSampleOffset - (float)((int)fractionalSampleOffset);
+			m_fracOffset = FIX_FLOAT(fractionalSampleOffset);
 		}
 		else
 		{

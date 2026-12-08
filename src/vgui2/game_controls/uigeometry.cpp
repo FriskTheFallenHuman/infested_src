@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -168,24 +168,24 @@ void CGeometry::UpdateRenderData( CUtlVector< RenderGeometryList_t > &renderGeom
 
 	// Now transform our array of positions into local graphic coord system.
 	int nCount = m_RelativePositions.Count();
-	for ( int i = 0; i < nCount; ++i )
+	for ( int nPositionIndex = 0; nPositionIndex < nCount; ++nPositionIndex )
 	{
 		// Position
-		Vector relativePosition( m_RelativePositions[i].x, m_RelativePositions[i].y, 0 );
+		Vector relativePosition( m_RelativePositions[nPositionIndex].x, m_RelativePositions[nPositionIndex].y, 0 );
 		Vector screenpos;
 		VectorTransform( relativePosition, m_RenderToScreen, screenpos );
 		renderGeometry.m_Positions.AddToTail( Vector2D( screenpos.x, screenpos.y ) );;
 		// TexCoord
-		renderGeometry.m_TextureCoords.AddToTail( m_TextureCoords[i] );
+		renderGeometry.m_TextureCoords.AddToTail( m_TextureCoords[nPositionIndex] );
 		// Vertex Color
-		renderGeometry.m_VertexColors.AddToTail( m_VertexColors[i] );
+		renderGeometry.m_VertexColors.AddToTail( m_VertexColors[nPositionIndex] );
 	}
 
 	// Triangles
 	nCount = m_Triangles.Count();
-	for ( int i = 0; i < nCount; ++i )
+	for ( int nTriangleIndex = 0; nTriangleIndex < nCount; ++nTriangleIndex )
 	{
-		renderGeometry.m_Triangles.AddToTail( m_Triangles[i] );	
+		renderGeometry.m_Triangles.AddToTail( m_Triangles[nTriangleIndex] );	
 	}
 
 	// Anim Info														   

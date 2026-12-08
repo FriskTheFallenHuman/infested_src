@@ -81,8 +81,8 @@ void CDlgListManage::PopulateScriptList( void )
 				}
 				else
 				{
-					int nIndex = mapStrings.Insert( strToken );
-					mapStrings[nIndex] = 1;
+					int nInsertedIndex = mapStrings.Insert( strToken );
+					mapStrings[nInsertedIndex] = 1;
 				}					
 
 				// Continue to the next token

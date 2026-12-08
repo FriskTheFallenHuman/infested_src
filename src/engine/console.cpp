@@ -1445,11 +1445,11 @@ int CConPanel::ProcessNotifyLines( int &left, int &top, int &right, int &bottom,
 				return count;
 
 			count++;
-			int y = nYMargin + nFontTall * i;
+			int notifyY = nYMargin + nFontTall * i;
 
 			if ( bDraw )
 			{
-				DrawColoredText( font, x, y, 
+				DrawColoredText( font, x, notifyY, 
 					da_notify[i].color[0] * 255, 
 					da_notify[i].color[1] * 255, 
 					da_notify[i].color[2] * 255,
@@ -1461,12 +1461,12 @@ int CConPanel::ProcessNotifyLines( int &left, int &top, int &right, int &bottom,
 			{
 				// Extend the bounds.
 				left = MIN( left, x );
-				top = MIN( top, y );
+				top = MIN( top, notifyY );
 				right = MAX( right, x+len );
-				bottom = MAX( bottom, y+nFontTall );
+				bottom = MAX( bottom, notifyY+nFontTall );
 			}
 
-			y += nFontTall;
+			notifyY += nFontTall;
 		}
 	}
 
@@ -1514,13 +1514,13 @@ void CConPanel::PaintBackground()
 		{
 			Q_snprintf(ver, sizeof( ver ), "Server '%s' Map '%s'", GetBaseLocalClient().m_NetChannel->GetRemoteAddress().ToString(), GetBaseLocalClient().m_szLevelNameShort.Get() );
 		}
-		wchar_t unicode[ 200 ];
-		g_pVGuiLocalize->ConvertANSIToUnicode( ver, unicode, sizeof( unicode ) );
+		wchar_t serverMapUnicode[ 200 ];
+		g_pVGuiLocalize->ConvertANSIToUnicode( ver, serverMapUnicode, sizeof( serverMapUnicode ) );
 
 		int tall = vgui::surface()->GetFontTall( m_hFont );
 
-		int x = wide - DrawTextLen( m_hFont, unicode ) - 2;
-		DrawText( m_hFont, x, tall + 1, unicode );
+		int nServerTextX = wide - DrawTextLen( m_hFont, serverMapUnicode ) - 2;
+		DrawText( m_hFont, nServerTextX, tall + 1, serverMapUnicode );
 	}
 }
 

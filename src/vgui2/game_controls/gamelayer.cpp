@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -723,9 +723,9 @@ void CGameLayer::UpdateRenderData( CGameUIDefinition &gameUIDef, color32 parentC
 					Assert( layerIndex != -1 );
 					Assert( listIndex != -1 );
 
-					for ( int i = 0; i < nGraphicsCount; ++i )
+					for ( int nGraphicIndex = 0; nGraphicIndex < nGraphicsCount; ++nGraphicIndex )
 					{
-						CGameText *pText = dynamic_cast<CGameText *>( m_LayerGraphics[i] );
+						CGameText *pText = dynamic_cast<CGameText *>( m_LayerGraphics[nGraphicIndex] );
 						Assert( pText );
 						pText->DrawExtents( renderGeometryLists2, listIndex );	
 					}

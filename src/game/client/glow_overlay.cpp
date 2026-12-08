@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -450,34 +450,34 @@ void CGlowOverlay::Draw( bool bCacheFullSceneState )
 			pRenderContext->Bind( pWireframeMaterial );
 			
 			// Draw the sprite.
-			IMesh *pMesh = pRenderContext->GetDynamicMesh( false, 0, 0, pWireframeMaterial );
+			IMesh *pDebugMesh = pRenderContext->GetDynamicMesh( false, 0, 0, pWireframeMaterial );
 			
-			CMeshBuilder builder;
-			builder.Begin( pMesh, MATERIAL_QUADS, 1 );
+			CMeshBuilder debugMeshBuilder;
+			debugMeshBuilder.Begin( pDebugMesh, MATERIAL_QUADS, 1 );
 			
-			Vector vPt;
+			Vector vecDebugPoint;
 			
-			vPt = vBasePt - vRight + vUp;
-			builder.Position3fv( vPt.Base() );
-			builder.Color3f( 1.0f, 0.0f, 0.0f );
-			builder.AdvanceVertex();
+			vecDebugPoint = vBasePt - vRight + vUp;
+			debugMeshBuilder.Position3fv( vecDebugPoint.Base() );
+			debugMeshBuilder.Color3f( 1.0f, 0.0f, 0.0f );
+			debugMeshBuilder.AdvanceVertex();
 			
-			vPt = vBasePt + vRight + vUp;
-			builder.Position3fv( vPt.Base() );
-			builder.Color3f( 1.0f, 0.0f, 0.0f );
-			builder.AdvanceVertex();
+			vecDebugPoint = vBasePt + vRight + vUp;
+			debugMeshBuilder.Position3fv( vecDebugPoint.Base() );
+			debugMeshBuilder.Color3f( 1.0f, 0.0f, 0.0f );
+			debugMeshBuilder.AdvanceVertex();
 			
-			vPt = vBasePt + vRight - vUp;
-			builder.Position3fv( vPt.Base() );
-			builder.Color3f( 1.0f, 0.0f, 0.0f );
-			builder.AdvanceVertex();
+			vecDebugPoint = vBasePt + vRight - vUp;
+			debugMeshBuilder.Position3fv( vecDebugPoint.Base() );
+			debugMeshBuilder.Color3f( 1.0f, 0.0f, 0.0f );
+			debugMeshBuilder.AdvanceVertex();
 			
-			vPt = vBasePt - vRight - vUp;
-			builder.Position3fv( vPt.Base() );
-			builder.Color3f( 1.0f, 0.0f, 0.0f );
-			builder.AdvanceVertex();
+			vecDebugPoint = vBasePt - vRight - vUp;
+			debugMeshBuilder.Position3fv( vecDebugPoint.Base() );
+			debugMeshBuilder.Color3f( 1.0f, 0.0f, 0.0f );
+			debugMeshBuilder.AdvanceVertex();
 			
-			builder.End( false, true );
+			debugMeshBuilder.End( false, true );
 		}
 	}
 }

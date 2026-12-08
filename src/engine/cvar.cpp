@@ -632,13 +632,13 @@ void CCvarUtilities::ResetConVarsToDefaultValues( const char *pMatchStr )
 		if ( var->IsCommand() )
 			continue;
 		
-		ConVar *cv = (ConVar *)var;
+		ConVar *pConVar = (ConVar *)var;
 		
 		if ( ( ! pMatchStr ) || 							// null pattern match?
-			 ( memcmp( pMatchStr, cv->GetName(), strlen( pMatchStr ) ) == 0 ) // first chars match
+			 ( memcmp( pMatchStr, pConVar->GetName(), strlen( pMatchStr ) ) == 0 ) // first chars match
 			)
 		{
-			cv->Revert();
+			pConVar->Revert();
 		}
 		
 	}
@@ -665,16 +665,16 @@ void CCvarUtilities::WriteVariables( CUtlBuffer *buff, const int iSplitscreenSlo
 		if ( var->IsCommand() )
 			continue;
 
-		ConVar *cv = (ConVar *)var;
+		ConVar *pConVar = (ConVar *)var;
 
-		bool archive = cv->IsFlagSet( IsGameConsole() ? FCVAR_ARCHIVE_GAMECONSOLE : FCVAR_ARCHIVE );
+		bool archive = pConVar->IsFlagSet( IsGameConsole() ? FCVAR_ARCHIVE_GAMECONSOLE : FCVAR_ARCHIVE );
 		if ( archive )
 		{
 			if ( iSplitscreenSlot >= 0 )
 			{
 				bool bSlotSpecificConvar = false;
 
-				if ( cv->IsFlagSet( FCVAR_SS ) )
+				if ( pConVar->IsFlagSet( FCVAR_SS ) )
 				{
 					// only valid for the 0'th player
 					if ( iSplitscreenSlot != 0 )
@@ -685,10 +685,10 @@ void CCvarUtilities::WriteVariables( CUtlBuffer *buff, const int iSplitscreenSlo
 					bSlotSpecificConvar = true;
 				}
 
-				if ( cv->IsFlagSet( FCVAR_SS_ADDED ) )
+				if ( pConVar->IsFlagSet( FCVAR_SS_ADDED ) )
 				{
 					// which added player is this relevant to
-					CSplitScreenAddedConVar *pCheck = dynamic_cast< CSplitScreenAddedConVar * >( cv );
+					CSplitScreenAddedConVar *pCheck = dynamic_cast< CSplitScreenAddedConVar * >( pConVar );
 					if ( pCheck && pCheck->GetSplitScreenPlayerSlot() != iSplitscreenSlot )
 					{
 						continue;
@@ -703,7 +703,7 @@ void CCvarUtilities::WriteVariables( CUtlBuffer *buff, const int iSplitscreenSlo
 				}
 			}
 
-			sorted.Insert( cv );
+			sorted.Insert( pConVar );
 		}
 	}
 
@@ -877,15 +877,15 @@ static void PrintCvar( const ConVar *var, bool logging, FileHandle_t& f )
 	int c = ARRAYSIZE( g_ConVarFlags );
 	for ( int i = 0 ; i < c; ++i )
 	{
-		char f[ 32 ];
+		char flagDescription[ 32 ];
 		char csvf[ 64 ];
 
 		ConVarFlags_t & entry = g_ConVarFlags[ i ];
 		if ( var->IsFlagSet( entry.bit ) )
 		{
-			Q_snprintf( f, sizeof( f ), ", %s", entry.shortdesc );
+			Q_snprintf( flagDescription, sizeof( flagDescription ), ", %s", entry.shortdesc );
 
-			Q_strncat( flagstr, f, sizeof( flagstr ), COPY_ALL_CHARACTERS );
+			Q_strncat( flagstr, flagDescription, sizeof( flagstr ), COPY_ALL_CHARACTERS );
 
 			Q_snprintf( csvf, sizeof( csvf ), "\"%s\",", entry.desc );
 		}
@@ -945,8 +945,8 @@ static void PrintCommand( const ConCommand *cmd, bool logging, FileHandle_t& f )
 		{
 			Q_snprintf( name, sizeof( name ), "'%s'", cmd->GetName() );
 		}
-		char tempbuff[128];
-		g_pFileSystem->FPrintf( f, "\"%s\",\"%s\",%s,\"%s\"\n", name, "cmd", emptyflags, StripQuotes( cmd->GetHelpText(), tempbuff, sizeof(tempbuff) ) );
+		char commandHelpBuffer[128];
+		g_pFileSystem->FPrintf( f, "\"%s\",\"%s\",%s,\"%s\"\n", name, "cmd", emptyflags, StripQuotes( cmd->GetHelpText(), commandHelpBuffer, sizeof(commandHelpBuffer) ) );
 	}
 }
 
@@ -1023,15 +1023,15 @@ void CCvarUtilities::CvarList( const CCommand &args )
 	ICvar::Iterator iter( g_pCVar );
 	for ( iter.SetFirst() ; iter.IsValid() ; iter.Next() )
 	{
-		ConCommandBase *var = iter.Get();
+		ConCommandBase *commandBase = iter.Get();
 		bool print = false;
 
-		if ( var->IsFlagSet(FCVAR_DEVELOPMENTONLY) || var->IsFlagSet(FCVAR_HIDDEN) )
+		if ( commandBase->IsFlagSet(FCVAR_DEVELOPMENTONLY) || commandBase->IsFlagSet(FCVAR_HIDDEN) )
 			continue;
 
 		if (partial)  // Partial string searching?
 		{
-			if ( !Q_strncasecmp( var->GetName(), partial, ipLen ) )
+			if ( !Q_strncasecmp( commandBase->GetName(), partial, ipLen ) )
 			{
 				print = true;
 			}
@@ -1044,7 +1044,7 @@ void CCvarUtilities::CvarList( const CCommand &args )
 		if ( !print )
 			continue;
 
-		sorted.Insert( var );
+		sorted.Insert( commandBase );
 	}
 
 	if ( bLogging )

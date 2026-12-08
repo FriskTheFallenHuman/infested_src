@@ -460,7 +460,7 @@ static void WriteLightProbe( const char *pBasePath, const LightingState_t& state
 		CDmxElement* pLight = CreateDmxElement( "DmeElement" );
 		lights.AddToTail( pLight );
 
-		CDmxElementModifyScope modify( pLight );
+		CDmxElementModifyScope lightModifyScope( pLight );
 
 		const dworldlight_t &wl = *state.locallight[i];
 
@@ -687,14 +687,14 @@ void Cubemap_CreateDefaultCubemap( const char *pMapName, IBSPPack *iBSPPack )
 				if ( ( pSrcVTFTextures[iFace]->Width() == 4 ) && ( pSrcVTFTextures[iFace]->Height() == 4 ) ) // If texture is 4x4 square
 				{
 					// Force mip level 2 to get the 1x1 face
-					unsigned char *pSrcBits = pSrcVTFTextures[iFace]->ImageData( iFrame, 0, 2 );
-					int iSrcMipSize = pSrcVTFTextures[iFace]->ComputeMipSize( 2 );
+					unsigned char *pSmallMipSourceBits = pSrcVTFTextures[iFace]->ImageData( iFrame, 0, 2 );
+					int smallMipSourceSize = pSrcVTFTextures[iFace]->ComputeMipSize( 2 );
 
 					// Replicate 1x1 mip level across entire face
 					//memset( pDstBits, 0, iSize ); 
-					for ( int i = 0; i < ( iSize / iSrcMipSize ); i++ )
+					for ( int i = 0; i < ( iSize / smallMipSourceSize ); i++ )
 					{
-						memcpy( pDstBits + ( i * iSrcMipSize ), pSrcBits, iSrcMipSize ); 
+						memcpy( pDstBits + ( i * smallMipSourceSize ), pSmallMipSourceBits, smallMipSourceSize ); 
 					}
 				}
 				else if ( pSrcVTFTextures[iFace]->Width() == pSrcVTFTextures[iFace]->Height() ) // If texture is square
@@ -899,11 +899,11 @@ void R_BuildCubemapSamples_PreBuild()
 		mat_drawwater.SetValue( 0 );
 	} 
 	nSaveLightStyle = -1;
-	ConVarRef r_lightstyle( "r_lightstyle" );
-	if ( r_lightstyle.IsValid() )
+	ConVarRef lightStyleConVar( "lightStyleConVar" );
+	if ( lightStyleConVar.IsValid() )
 	{
-		nSaveLightStyle = r_lightstyle.GetInt();
-		r_lightstyle.SetValue( 0 );
+		nSaveLightStyle = lightStyleConVar.GetInt();
+		lightStyleConVar.SetValue( 0 );
 		R_RedownloadAllLightmaps();
 	}
 
@@ -986,10 +986,10 @@ void R_BuildCubemapSamples_PostBuild()
 		mat_fastspecular.SetValue( "0" );
 	}
 
-	ConVarRef r_lightstyle( "r_lightstyle" );
-	if( r_lightstyle.IsValid() )
+	ConVarRef lightStyleConVar( "lightStyleConVar" );
+	if( lightStyleConVar.IsValid() )
 	{
-		r_lightstyle.SetValue( nSaveLightStyle );
+		lightStyleConVar.SetValue( nSaveLightStyle );
 		R_RedownloadAllLightmaps();
 	}
 

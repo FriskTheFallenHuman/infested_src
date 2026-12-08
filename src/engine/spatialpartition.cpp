@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -3214,5 +3214,5 @@ ISpatialPartition *CreateSpatialPartition( const Vector& worldmin, const Vector&
 void DestroySpatialPartition( ISpatialPartition *pPartition )
 {
 	Assert( pPartition != (ISpatialPartition*)&g_SpatialPartition );
-	delete pPartition;
+	delete static_cast<CSpatialPartition *>( pPartition );
 }

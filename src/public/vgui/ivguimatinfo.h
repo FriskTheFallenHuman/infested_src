@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -13,7 +13,9 @@
 // wrapper for IMaterial
 class IVguiMatInfo
 {
-public:	
+public:
+	virtual ~IVguiMatInfo() {}
+	
 	// make sure to delete the returned object after use!
 	virtual IVguiMatInfoVar* FindVarFactory ( const char *varName, bool *found ) = 0;
 

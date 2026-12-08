@@ -28,10 +28,7 @@
 #include "tier0/memdbgon.h"
 
 #ifdef _WIN32
-extern "C"
-{
-	int __stdcall IsDebuggerPresent();
-}
+#include <windows.h>
 #else
 static bool IsDebuggerPresent( void )
 {

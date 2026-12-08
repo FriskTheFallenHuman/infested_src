@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2010, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2010, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -1225,8 +1225,8 @@ void CBucketBlobRenderer::FillBuckets(int particleIndex, int minX, int maxX, int
 							// Because cacheBuckets array is not cache line aligned, prefetching the next cache line may not be good enough
 							// As it could be only few pointers later. Instead, prefetch 2 cache lines ahead.
 							const int NEXT_CACHE_LINE = 4 * CACHE_LINE_SIZE / sizeof(CBucket*);
-							int index = localCurCacheBucket + NEXT_CACHE_LINE;
-							if (index < cacheBuckets.size)
+							int nPrefetchIndex = localCurCacheBucket + NEXT_CACHE_LINE;
+							if (nPrefetchIndex < cacheBuckets.size)
 							{
 								// Make sure that we only prefetch some memory addressable by the array
 								// It should not be a problem to prefetch, except if we were using virtual allocations, etc...

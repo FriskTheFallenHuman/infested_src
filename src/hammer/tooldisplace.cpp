@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -222,10 +222,10 @@ bool CToolDisplace::OnLMouseDown3D( CMapView3D *pView, UINT nFlags, const Vector
 			int nDispCount = pDispMgr->SelectCount();
 			for ( int iDisp = 0; iDisp < nDispCount; iDisp++ )
 			{
-				CMapDisp *pDisp = pDispMgr->GetFromSelect( iDisp );
-				if ( pDisp )
+				CMapDisp *pSelectedDisp = pDispMgr->GetFromSelect( iDisp );
+				if ( pSelectedDisp )
 				{
-					pDisp->Paint_Init( DISPPAINT_CHANNEL_POSITION );
+					pSelectedDisp->Paint_Init( DISPPAINT_CHANNEL_POSITION );
 				}
 			}
 
@@ -343,10 +343,10 @@ bool CToolDisplace::OnRMouseDown3D( CMapView3D *pView, UINT nFlags, const Vector
 			int nDispCount = pDispMgr->SelectCount();
 			for ( int iDisp = 0; iDisp < nDispCount; iDisp++ )
 			{
-				CMapDisp *pDisp = pDispMgr->GetFromSelect( iDisp );
-				if ( pDisp )
+				CMapDisp *pSelectedDisp = pDispMgr->GetFromSelect( iDisp );
+				if ( pSelectedDisp )
 				{
-					pDisp->Paint_Init( DISPPAINT_CHANNEL_POSITION );
+					pSelectedDisp->Paint_Init( DISPPAINT_CHANNEL_POSITION );
 				}
 			}
 

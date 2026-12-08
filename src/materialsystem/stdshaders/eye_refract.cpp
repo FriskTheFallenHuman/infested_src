@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2006, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2006, Valve Corporation, All rights reserved. ============//
 
 #include "basevsshader.h"
 #include "eye_refract_helper.h"
@@ -139,9 +139,9 @@ BEGIN_VS_SHADER( EyeRefract_dx9, "Help for Eyes" )
 		}
 		else if ( params[CLOAKPASSENABLED]->GetIntValue() )
 		{
-			CloakBlendedPassVars_t info;
-			SetupVarsCloakBlendedPass( info );
-			InitParamsCloakBlendedPass( this, params, pMaterialName, info );
+			CloakBlendedPassVars_t cloakParams;
+			SetupVarsCloakBlendedPass( cloakParams );
+			InitParamsCloakBlendedPass( this, params, pMaterialName, cloakParams );
 		}
 
 		// Emissive Scroll Pass
@@ -151,9 +151,9 @@ BEGIN_VS_SHADER( EyeRefract_dx9, "Help for Eyes" )
 		}
 		else if ( params[EMISSIVEBLENDENABLED]->GetIntValue() )
 		{
-			EmissiveScrollBlendedPassVars_t info;
-			SetupVarsEmissiveScrollBlendedPass( info );
-			InitParamsEmissiveScrollBlendedPass( this, params, pMaterialName, info );
+			EmissiveScrollBlendedPassVars_t emissiveParams;
+			SetupVarsEmissiveScrollBlendedPass( emissiveParams );
+			InitParamsEmissiveScrollBlendedPass( this, params, pMaterialName, emissiveParams );
 		}
 	}
 
@@ -171,17 +171,17 @@ BEGIN_VS_SHADER( EyeRefract_dx9, "Help for Eyes" )
 		// Cloak Pass
 		if ( params[CLOAKPASSENABLED]->GetIntValue() )
 		{
-			CloakBlendedPassVars_t info;
-			SetupVarsCloakBlendedPass( info );
-			InitCloakBlendedPass( this, params, info );
+			CloakBlendedPassVars_t cloakInit;
+			SetupVarsCloakBlendedPass( cloakInit );
+			InitCloakBlendedPass( this, params, cloakInit );
 		}
 
 		// Emissive Scroll Pass
 		if ( params[EMISSIVEBLENDENABLED]->GetIntValue() )
 		{
-			EmissiveScrollBlendedPassVars_t info;
-			SetupVarsEmissiveScrollBlendedPass( info );
-			InitEmissiveScrollBlendedPass( this, params, info );
+			EmissiveScrollBlendedPassVars_t emissiveInit;
+			SetupVarsEmissiveScrollBlendedPass( emissiveInit );
+			InitEmissiveScrollBlendedPass( this, params, emissiveInit );
 		}
 	}
 

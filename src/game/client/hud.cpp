@@ -965,9 +965,9 @@ bool CHud::LockRenderGroup( int iGroupIndex, CHudElement *pLocker /* = NULL */ )
 			bool bFound = false;
 			// See if we have it locked already
 			int iNumLockers = group->m_pLockingElements.Count();
-			for ( int i=0;i<iNumLockers;i++ )
+			for ( int iLocker=0;iLocker<iNumLockers;iLocker++ )
 			{
-				if ( pLocker == group->m_pLockingElements.Element(i) )
+				if ( pLocker == group->m_pLockingElements.Element(iLocker) )
 				{
 					bFound = true;
 					break;
@@ -1010,11 +1010,11 @@ bool CHud::UnlockRenderGroup( int iGroupIndex, CHudElement *pLocker /* = NULL */
 		}
 
 		int iNumLockers = group->m_pLockingElements.Count();
-		for ( int i=0;i<iNumLockers;i++ )
+		for ( int iLocker=0;iLocker<iNumLockers;iLocker++ )
 		{
-			if ( pLocker == group->m_pLockingElements.Element(i) )
+			if ( pLocker == group->m_pLockingElements.Element(iLocker) )
 			{
-				group->m_pLockingElements.RemoveAt( i );
+				group->m_pLockingElements.RemoveAt( iLocker );
 				return true;
 			}
 		}

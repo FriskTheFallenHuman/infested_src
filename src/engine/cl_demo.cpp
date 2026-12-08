@@ -537,15 +537,15 @@ void CDemoRecorder::WriteDemoCvars()
 		if ( var->IsCommand() )
 			continue;
 
-		const ConVar *cvar = ( const ConVar * )var;
+		const ConVar *pDemoCvar = ( const ConVar * )var;
 
-		if ( !cvar->IsFlagSet( FCVAR_DEMO ) )
+		if ( !pDemoCvar->IsFlagSet( FCVAR_DEMO ) )
 			continue;
 
 		char cvarcmd[MAX_OSPATH];
 
 		Q_snprintf( cvarcmd, sizeof(cvarcmd),"%s \"%s\"",
-			cvar->GetName(), Host_CleanupConVarStringValue( cvar->GetString() ) );
+			pDemoCvar->GetName(), Host_CleanupConVarStringValue( pDemoCvar->GetString() ) );
 
 		m_DemoFile.WriteConsoleCommand( cvarcmd, GetRecordingTick(), 0 );
 	}

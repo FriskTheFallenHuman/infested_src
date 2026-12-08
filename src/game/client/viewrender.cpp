@@ -1309,12 +1309,12 @@ void CViewRender::DrawRenderablesInList( CViewModelRenderablesList::RenderGroups
 // Purpose: Actually draw the view model
 // Input  : drawViewModel - 
 //-----------------------------------------------------------------------------
-void CViewRender::DrawViewModels( const CViewSetup &view, bool drawViewmodel )
+void CViewRender::DrawViewModels( const CViewSetup &viewSetup, bool drawViewmodel )
 {
 	VPROF( "CViewRender::DrawViewModel" );
 
 #ifdef PORTAL //in portal, we'd like a copy of the front buffer without the gun in it for use with the depth doubler
-	g_pPortalRender->UpdateDepthDoublerTexture( view );
+	g_pPortalRender->UpdateDepthDoublerTexture( viewSetup );
 #endif
 
 	bool bShouldDrawPlayerViewModel = ShouldDrawViewModel( drawViewmodel );
@@ -1336,11 +1336,11 @@ void CViewRender::DrawViewModels( const CViewSetup &view, bool drawViewmodel )
 	pRenderContext->MatrixMode( MATERIAL_PROJECTION );
 	pRenderContext->PushMatrix();
 
-	CViewSetup viewModelSetup( view );
-	viewModelSetup.zNear = view.zNearViewmodel;
-	viewModelSetup.zFar = view.zFarViewmodel;
-	viewModelSetup.fov = view.fovViewmodel;
-	viewModelSetup.m_flAspectRatio = engine->GetScreenAspectRatio( view.width, view.height );
+	CViewSetup viewModelSetup( viewSetup );
+	viewModelSetup.zNear = viewSetup.zNearViewmodel;
+	viewModelSetup.zFar = viewSetup.zFarViewmodel;
+	viewModelSetup.fov = viewSetup.fovViewmodel;
+	viewModelSetup.m_flAspectRatio = engine->GetScreenAspectRatio( viewSetup.width, viewSetup.height );
 
 	render->Push3DView( pRenderContext, viewModelSetup, 0, NULL, GetFrustum() );
 
@@ -1443,7 +1443,7 @@ void CViewRender::DrawViewModels( const CViewSetup &view, bool drawViewmodel )
 	// Render objects that use normal FOV
 	if ( opaqueNormalFOVList.Count() > 0 || translucentNormalFOVList.Count() > 0 )
 	{
-		viewModelSetup.fov = view.fov;
+		viewModelSetup.fov = viewSetup.fov;
 		render->Push3DView( pRenderContext, viewModelSetup, 0, NULL, GetFrustum() );
 
 		// HACK HACK:  Munge the depth range to prevent view model from poking into walls, etc.
@@ -1452,11 +1452,11 @@ void CViewRender::DrawViewModels( const CViewSetup &view, bool drawViewmodel )
 			pRenderContext->DepthRange( 0.0f, 0.1f );
 
 		// Update refract for opaque models & draw
-		bool bUpdatedRefractForOpaque = UpdateRefractIfNeededByList( opaqueNormalFOVList );
+		bool bOpaqueListUpdatedRefract = UpdateRefractIfNeededByList( opaqueNormalFOVList );
 		DrawRenderablesInList( opaqueNormalFOVList );
 
 		// Update refract for translucent models (if we didn't already update it above) & draw
-		if ( !bUpdatedRefractForOpaque ) // Only do this once for better perf
+		if ( !bOpaqueListUpdatedRefract ) // Only do this once for better perf
 		{
 			UpdateRefractIfNeededByList( translucentNormalFOVList );
 		}
@@ -1602,11 +1602,11 @@ void CViewRender::DrawUnderwaterOverlay( void )
 			UpdateRefractTexture( x, y, w, h, true );
 
 			// Now draw the entire screen using the material...
-			CMatRenderContextPtr pRenderContext( materials );
+			CMatRenderContextPtr pOverlayRenderContext( materials );
 			ITexture *pTexture = GetPowerOfTwoFrameBufferTexture( );
 			int sw = pTexture->GetActualWidth();
 			int sh = pTexture->GetActualHeight();
-			pRenderContext->DrawScreenSpaceRectangle( pOverlayMat, x, y, w, h,
+			pOverlayRenderContext->DrawScreenSpaceRectangle( pOverlayMat, x, y, w, h,
 													  0, 0, sw-1, sh-1, sw, sh );
 		}
 		else
@@ -1680,7 +1680,7 @@ void CViewRender::InitFadeData( void )
 //-----------------------------------------------------------------------------
 // Purpose: Perform image-space motion blur and depth of field
 //-----------------------------------------------------------------------------
-void CViewRender::DoImageSpaceMotionBlurAndDepthOfField( const CViewSetup &view )
+void CViewRender::DoImageSpaceMotionBlurAndDepthOfField( const CViewSetup &viewSetup )
 {
 	#if defined( _X360 )
 	{
@@ -1708,16 +1708,16 @@ void CViewRender::DoImageSpaceMotionBlurAndDepthOfField( const CViewSetup &view 
 			CMatRenderContextPtr pRenderContext( materials );
 			{
 				PIXEVENT( pRenderContext, "DoDepthOfField()" );
-				DoDepthOfField( view );
+				DoDepthOfField( viewSetup );
 			}
 		}
 
-		if ( ( view.m_nMotionBlurMode != MOTION_BLUR_DISABLE ) && ( mat_motion_blur_enabled.GetInt() ) )
+		if ( ( viewSetup.m_nMotionBlurMode != MOTION_BLUR_DISABLE ) && ( mat_motion_blur_enabled.GetInt() ) )
 		{
 			CMatRenderContextPtr pRenderContext( materials );
 			{
 				PIXEVENT( pRenderContext, "DoImageSpaceMotionBlur()" );
-				bPerformedMotionBlur = DoImageSpaceMotionBlur( view );
+				bPerformedMotionBlur = DoImageSpaceMotionBlur( viewSetup );
 			}
 		}
 	}
@@ -1727,7 +1727,7 @@ void CViewRender::DoImageSpaceMotionBlurAndDepthOfField( const CViewSetup &view 
 		// Ensure the final framebuffer is always copied into the backbuffer on PS3 (this is normally done by the postprocess pass, which for whatever reason didn't happen).
 		CMatRenderContextPtr pRenderContext( materials );
 		pRenderContext->PushRenderTargetAndViewport( NULL );
-		UpdateScreenEffectTexture( 0, view.x, view.y, view.width, view.height );
+		UpdateScreenEffectTexture( 0, viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height );
 		pRenderContext->PopRenderTargetAndViewport();
 	}
 
@@ -1742,7 +1742,7 @@ void CViewRender::DoImageSpaceMotionBlurAndDepthOfField( const CViewSetup &view 
 //-----------------------------------------------------------------------------
 // Purpose: Full-screen effects (fade, smoke, HDR, colour-correction)
 //-----------------------------------------------------------------------------
-void CViewRender::DoFullScreenProcessing( const CViewSetup &view )
+void CViewRender::DoFullScreenProcessing( const CViewSetup &viewSetup )
 {
 	#if defined( _X360 )
 	{
@@ -1763,7 +1763,7 @@ void CViewRender::DoFullScreenProcessing( const CViewSetup &view )
 	DrawSmokeFogOverlay();
 		
 	// Overlay screen fade on entire screen
-	PerformScreenOverlay( view.x, view.y, view.width, view.height );
+	PerformScreenOverlay( viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height );
 				
 	// Prevent sound stutter if going slow
 	engine->Sound_ExtraUpdate();	
@@ -1785,7 +1785,7 @@ void CViewRender::DoFullScreenProcessing( const CViewSetup &view )
 	}
 
 	bool bPerformedPostProcessing = false;
-	if ( !building_cubemaps.GetBool() && view.m_bDoBloomAndToneMapping )
+	if ( !building_cubemaps.GetBool() && viewSetup.m_bDoBloomAndToneMapping )
 	{
 		CMatRenderContextPtr pRenderContext( materials );
 
@@ -1807,7 +1807,7 @@ void CViewRender::DoFullScreenProcessing( const CViewSetup &view )
 		{
 			bFlashlightIsOn = pLocal->IsEffectActive( EF_DIMLIGHT );
 		}
-		bPerformedPostProcessing = DoEnginePostProcessing( view.x, view.y, view.width, view.height, bFlashlightIsOn );
+		bPerformedPostProcessing = DoEnginePostProcessing( viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height, bFlashlightIsOn );
 	}
 
 	if ( IsPS3() && !bPerformedPostProcessing )
@@ -1817,8 +1817,8 @@ void CViewRender::DoFullScreenProcessing( const CViewSetup &view )
 		pRenderContext->PushRenderTargetAndViewport( materials->FindTexture( "_rt_FullFrameFB", TEXTURE_GROUP_RENDER_TARGET ) );
 
 		Rect_t rect;
-		rect.x = view.x; rect.y = view.y;
-		rect.width = view.width; rect.height = view.height;
+		rect.x = viewSetup.x; rect.y = viewSetup.y;
+		rect.width = viewSetup.width; rect.height = viewSetup.height;
 
 		pRenderContext->CopyRenderTargetToTextureEx( materials->FindTexture( "^PS3^BACKBUFFER", TEXTURE_GROUP_RENDER_TARGET ), 0, &rect, &rect );
 		pRenderContext->PopRenderTargetAndViewport();
@@ -1829,10 +1829,10 @@ void CViewRender::DoFullScreenProcessing( const CViewSetup &view )
 	if ( IsPC() )
 	{
 		// Grab the pre-color corrected frame for editing purposes
-		engine->GrabPreColorCorrectedFrame( view.x, view.y, view.width, view.height );
+		engine->GrabPreColorCorrectedFrame( viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height );
 	}
 
-	PerformScreenSpaceEffects( view.x, view.y, view.width, view.height );
+	PerformScreenSpaceEffects( viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height );
 
 	#if defined( _X360 )
 	{
@@ -1841,7 +1841,7 @@ void CViewRender::DoFullScreenProcessing( const CViewSetup &view )
 	}
 	#endif
 
-	GetClientMode()->DoPostScreenSpaceEffects( &view );
+	GetClientMode()->DoPostScreenSpaceEffects( &viewSetup );
 }
 
 
@@ -1877,7 +1877,7 @@ bool CViewRender::UpdateShadowDepthTexture( ITexture *pRenderTarget, ITexture *p
 //-----------------------------------------------------------------------------
 // Purpose: Renders world and all entities, etc.
 //-----------------------------------------------------------------------------
-void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxVisible, const CViewSetup &view, 
+void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxVisible, const CViewSetup &viewSetup, 
 								int nClearFlags, view_id_t viewID, bool bDrawViewModel, int baseDrawFlags, ViewCustomVisibility_t *pCustomVisibility )
 {
 	VPROF( "CViewRender::ViewDrawScene" );
@@ -1889,23 +1889,23 @@ void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxV
 	g_pClientShadowMgr->PreRender();
 
 	// Shadowed flashlights supported on ps_2_b and up...
-	if ( ( viewID == VIEW_MAIN ) && ( !view.m_bDrawWorldNormal ) )
+	if ( ( viewID == VIEW_MAIN ) && ( !viewSetup.m_bDrawWorldNormal ) )
 	{
 		// On the 360, we call this even when we don't have shadow depth textures enabled, so that
 		// the flashlight state gets set up properly
-		g_pClientShadowMgr->ComputeShadowDepthTextures( view );
+		g_pClientShadowMgr->ComputeShadowDepthTextures( viewSetup );
 	}
 
 	m_BaseDrawFlags = baseDrawFlags;
 
-	SetupCurrentView( view.origin, view.angles, viewID, view.m_bDrawWorldNormal, view.m_bCullFrontFaces );
+	SetupCurrentView( viewSetup.origin, viewSetup.angles, viewID, viewSetup.m_bDrawWorldNormal, viewSetup.m_bCullFrontFaces );
 
 	// Invoke pre-render methods
 	IGameSystem::PreRenderAllSystems();
 
 	// Start view
 	unsigned int visFlags;
-	SetupVis( view, visFlags, pCustomVisibility );
+	SetupVis( viewSetup, visFlags, pCustomVisibility );
 
 	if ( !bDrew3dSkybox )
 	{
@@ -1936,7 +1936,7 @@ void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxV
 
 	ParticleMgr()->IncrementFrameCode();
 
-	DrawWorldAndEntities( drawSkybox, view, nClearFlags, pCustomVisibility );
+	DrawWorldAndEntities( drawSkybox, viewSetup, nClearFlags, pCustomVisibility );
 
 	// Disable fog for the rest of the stuff
 	DisableFog();
@@ -1946,13 +1946,13 @@ void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxV
 
 	// Here are the overlays...
 
-	if ( !view.m_bDrawWorldNormal )
+	if ( !viewSetup.m_bDrawWorldNormal )
 	{
-		CGlowOverlay::DrawOverlays( view.m_bCacheFullSceneState );
+		CGlowOverlay::DrawOverlays( viewSetup.m_bCacheFullSceneState );
 	}
 
 	// issue the pixel visibility tests
-	if ( IsMainView( CurrentViewID() ) && !view.m_bDrawWorldNormal )
+	if ( IsMainView( CurrentViewID() ) && !viewSetup.m_bDrawWorldNormal )
 	{
 		PixelVisibility_EndCurrentView();
 	}
@@ -1962,9 +1962,9 @@ void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxV
 
 
 	// Draw volumetrics for shadowed flashlights
-	if ( r_flashlightvolumetrics.GetBool() && (viewID != VIEW_SHADOW_DEPTH_TEXTURE) && !view.m_bDrawWorldNormal )
+	if ( r_flashlightvolumetrics.GetBool() && (viewID != VIEW_SHADOW_DEPTH_TEXTURE) && !viewSetup.m_bDrawWorldNormal )
 	{
-		g_pClientShadowMgr->DrawVolumetrics( view );
+		g_pClientShadowMgr->DrawVolumetrics( viewSetup );
 	}
 
 
@@ -1972,7 +1972,7 @@ void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxV
 	engine->Sound_ExtraUpdate();
 
 	// Debugging info goes over the top
-	CDebugViewRender::Draw3DDebuggingInfo( view );
+	CDebugViewRender::Draw3DDebuggingInfo( viewSetup );
 
 	// Draw client side effects
 	// NOTE: These are not sorted against the rest of the frame
@@ -1987,7 +1987,7 @@ void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxV
 	FinishCurrentView();
 
 	// Free shadow depth textures for use in future view
-	if ( ( viewID == VIEW_MAIN ) && ( !view.m_bDrawWorldNormal ) )
+	if ( ( viewID == VIEW_MAIN ) && ( !viewSetup.m_bDrawWorldNormal ) )
 	{
 		g_pClientShadowMgr->UnlockAllShadowDepthTextures();
 	}
@@ -1996,7 +1996,7 @@ void CViewRender::ViewDrawScene( bool bDrew3dSkybox, SkyboxVisibility_t nSkyboxV
 	CMatRenderContextPtr pRenderContext( materials );
 	pRenderContext->SetIntRenderingParameter( INT_RENDERPARM_ENABLE_FIXED_LIGHTING, 0 );
 
-	if ( view.m_bCullFrontFaces )
+	if ( viewSetup.m_bCullFrontFaces )
 	{
 		pRenderContext->FlipCulling( false );
 	}
@@ -2033,8 +2033,8 @@ static void GetFogColorTransition( fogparams_t *pFogParams, float *pColorPrimary
 	{
 		float flPercent = 1.0f - (( pFogParams->lerptime - gpGlobals->curtime ) / pFogParams->duration );
 
-		float flPrimaryColorLerp[3] = { pFogParams->colorPrimaryLerpTo.GetR(), pFogParams->colorPrimaryLerpTo.GetG(), pFogParams->colorPrimaryLerpTo.GetB() };
-		float flSecondaryColorLerp[3] = { pFogParams->colorSecondaryLerpTo.GetR(), pFogParams->colorSecondaryLerpTo.GetG(), pFogParams->colorSecondaryLerpTo.GetB() };
+		float flPrimaryColorLerp[3] = { static_cast<float>( pFogParams->colorPrimaryLerpTo.GetR() ), static_cast<float>( pFogParams->colorPrimaryLerpTo.GetG() ), static_cast<float>( pFogParams->colorPrimaryLerpTo.GetB() ) };
+		float flSecondaryColorLerp[3] = { static_cast<float>( pFogParams->colorSecondaryLerpTo.GetR() ), static_cast<float>( pFogParams->colorSecondaryLerpTo.GetG() ), static_cast<float>( pFogParams->colorSecondaryLerpTo.GetB() ) };
 
 		CheckAndTransitionColor( flPercent, pColorPrimary, flPrimaryColorLerp );
 		CheckAndTransitionColor( flPercent, pColorSecondary, flSecondaryColorLerp );
@@ -2070,8 +2070,8 @@ static void GetFogColor( fogparams_t *pFogParams, float *pColor, bool ignoreOver
 
 	if( (pColor[0] == -1.0f) && (pColor[1] == -1.0f) && (pColor[2] == -1.0f) ) //if not overriding fog, or if we get non-overridden fog color values
 	{
-		float flPrimaryColor[3] = { pFogParams->colorPrimary.GetR(), pFogParams->colorPrimary.GetG(), pFogParams->colorPrimary.GetB() };
-		float flSecondaryColor[3] = { pFogParams->colorSecondary.GetR(), pFogParams->colorSecondary.GetG(), pFogParams->colorSecondary.GetB() };
+		float flPrimaryColor[3] = { static_cast<float>( pFogParams->colorPrimary.GetR() ), static_cast<float>( pFogParams->colorPrimary.GetG() ), static_cast<float>( pFogParams->colorPrimary.GetB() ) };
+		float flSecondaryColor[3] = { static_cast<float>( pFogParams->colorSecondary.GetR() ), static_cast<float>( pFogParams->colorSecondary.GetG() ), static_cast<float>( pFogParams->colorSecondary.GetB() ) };
 
 		GetFogColorTransition( pFogParams, flPrimaryColor, flSecondaryColor );
 
@@ -2435,7 +2435,7 @@ void CViewRender::DisableFog( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CViewRender::SetupVis( const CViewSetup& view, unsigned int &visFlags, ViewCustomVisibility_t *pCustomVisibility )
+void CViewRender::SetupVis( const CViewSetup& viewSetup, unsigned int &visFlags, ViewCustomVisibility_t *pCustomVisibility )
 {
 	VPROF( "CViewRender::SetupVis" );
 
@@ -2447,7 +2447,7 @@ void CViewRender::SetupVis( const CViewSetup& view, unsigned int &visFlags, View
 	else
 	{
 		// Use render origin as vis origin by default
-		render->ViewSetupVisEx( ShouldForceNoVis(), 1, &view.origin, visFlags );
+		render->ViewSetupVisEx( ShouldForceNoVis(), 1, &viewSetup.origin, visFlags );
 	}
 }
 
@@ -2523,7 +2523,7 @@ void CViewRender::DrawLetterBoxRectangles( int nSlot, const CUtlVector< vrect_t 
 |										|
 -----------------------------------------
 */
-void CViewRender::GetLetterBoxRectangles( int nSlot, const CViewSetup &view, CUtlVector< vrect_t >& vecLetterBoxRectangles )
+void CViewRender::GetLetterBoxRectangles( int nSlot, const CViewSetup &viewSetup, CUtlVector< vrect_t >& vecLetterBoxRectangles )
 {
 	// This uses the full screen size, not the hud or 3d inset size
 	int x, y, w, h;
@@ -2534,29 +2534,29 @@ void CViewRender::GetLetterBoxRectangles( int nSlot, const CViewSetup &view, CUt
 
 	vrect_t r;
 
-	int vbottom = view.y + view.height;
-	int vright = view.x + view.width;
+	int vbottom = viewSetup.y + viewSetup.height;
+	int vright = viewSetup.x + viewSetup.width;
 
 	// HACK:  Adding in one extra pixel of slop at the border with the inset here...
 
 	// Need rect # 1?
-	if ( view.x != x )
+	if ( viewSetup.x != x )
 	{
 		r.x = x;
 		r.y = y;
-		r.width = view.x + 1;
+		r.width = viewSetup.x + 1;
 		r.height = h;
 
 		vecLetterBoxRectangles.AddToTail( r );
 	}
 
 	// Need rect # 2?
-	if ( view.y != y )
+	if ( viewSetup.y != y )
 	{
-		r.x = view.x;
+		r.x = viewSetup.x;
 		r.y = y;
-		r.width = view.width;
-		r.height = view.y + 1;
+		r.width = viewSetup.width;
+		r.height = viewSetup.y + 1;
 
 		vecLetterBoxRectangles.AddToTail( r );
 	}
@@ -2564,9 +2564,9 @@ void CViewRender::GetLetterBoxRectangles( int nSlot, const CViewSetup &view, CUt
 	// Need rect # 3?
 	if ( bottom != vbottom )
 	{
-		r.x = view.x;
+		r.x = viewSetup.x;
 		r.y = vbottom - 1;
-		r.width = view.width;
+		r.width = viewSetup.width;
 		r.height = bottom - vbottom + 1;
 
 		vecLetterBoxRectangles.AddToTail( r );
@@ -2587,7 +2587,7 @@ void CViewRender::GetLetterBoxRectangles( int nSlot, const CViewSetup &view, CUt
 //-----------------------------------------------------------------------------
 // Sets up, cleans up the main 3D view
 //-----------------------------------------------------------------------------
-void CViewRender::SetupMain3DView( int nSlot, const CViewSetup &view, const CViewSetup &hudViewSetup, int &nClearFlags, ITexture *pRenderTarget )
+void CViewRender::SetupMain3DView( int nSlot, const CViewSetup &viewSetup, const CViewSetup &hudViewSetup, int &nClearFlags, ITexture *pRenderTarget )
 {
 	// FIXME: I really want these fields removed from CViewSetup 
 	// and passed in as independent flags
@@ -2605,7 +2605,7 @@ void CViewRender::SetupMain3DView( int nSlot, const CViewSetup &view, const CVie
 
 		// See if this view needs borders
 		CUtlVector< vrect_t > letterbox;
-		GetLetterBoxRectangles( nSlot, view, letterbox );
+		GetLetterBoxRectangles( nSlot, viewSetup, letterbox );
 		if ( letterbox.Count() )
 		{
 			CViewSetup letterBoxViewSetup;
@@ -2624,19 +2624,19 @@ void CViewRender::SetupMain3DView( int nSlot, const CViewSetup &view, const CVie
 		if( g_pMaterialSystemHardwareConfig->GetHDRType() == HDR_TYPE_FLOAT )
 		{
 			// Indicates that the render target is already HDR
-			if ( view.m_bHDRTarget )
+			if ( viewSetup.m_bHDRTarget )
 			{
-				render->Push3DView( pRenderContext, view, nClearFlags, pRenderTarget, GetFrustum() );
+				render->Push3DView( pRenderContext, viewSetup, nClearFlags, pRenderTarget, GetFrustum() );
 			}
 			else
 			{
 				pRenderContext->SetIntRenderingParameter( INT_RENDERPARM_BACK_BUFFER_INDEX, BACK_BUFFER_INDEX_HDR );
-				render->Push3DView( pRenderContext, view, nClearFlags, NULL, GetFrustum() );
+				render->Push3DView( pRenderContext, viewSetup, nClearFlags, NULL, GetFrustum() );
 			}
 		}
 		else
 		{
-			render->Push3DView( pRenderContext, view, nClearFlags, NULL, GetFrustum() );
+			render->Push3DView( pRenderContext, viewSetup, nClearFlags, NULL, GetFrustum() );
 		}
 	}
 
@@ -2649,7 +2649,7 @@ void CViewRender::SetupMain3DView( int nSlot, const CViewSetup &view, const CVie
 	}
 }
 
-void CViewRender::CleanupMain3DView( const CViewSetup &view )
+void CViewRender::CleanupMain3DView( const CViewSetup &viewSetup )
 {
 	// Make sure we reset from the HDR rendertarget back to the main backbuffer
 	CMatRenderContextPtr pRenderContext( materials );
@@ -2689,15 +2689,15 @@ void CViewRender::FreezeFrame( float flFreezeTime )
 	}
 }
 
-void PositionHudPanels( CUtlVector< vgui::VPANEL > &list, const CViewSetup &view )
+void PositionHudPanels( CUtlVector< vgui::VPANEL > &list, const CViewSetup &viewSetup )
 {
 	for ( int i = 0; i < list.Count(); ++i )
 	{
 		vgui::VPANEL root = list[ i ];
 		if ( root != 0 )
 		{
-			vgui::ipanel()->SetPos( root, view.x, view.y );
-			vgui::ipanel()->SetSize( root, view.width, view.height );
+			vgui::ipanel()->SetPos( root, viewSetup.x, viewSetup.y );
+			vgui::ipanel()->SetSize( root, viewSetup.width, viewSetup.height );
 		}
 	}
 }
@@ -2746,14 +2746,14 @@ void ParticleUsageDemo( void )
 //			whatToDraw - 
 //-----------------------------------------------------------------------------
 // This renders the entire 3D view.
-void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewSetup, int nClearFlags, int whatToDraw )
+void CViewRender::RenderView( const CViewSetup &viewSetup, const CViewSetup &hudViewSetup, int nClearFlags, int whatToDraw )
 {
 	m_UnderWaterOverlayMaterial.Shutdown();					// underwater view will set
 
 	ASSERT_LOCAL_PLAYER_RESOLVABLE();
 	int slot = GET_ACTIVE_SPLITSCREEN_SLOT();
 
-	m_CurrentView = view;
+	m_CurrentView = viewSetup;
 
 	C_BaseAnimating::AutoAllowBoneAccess boneaccess( true, true );
 	VPROF( "CViewRender::RenderView" );
@@ -2801,7 +2801,7 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 	if ( !m_FreezeParams[ slot ].m_bTakeFreezeFrame && m_FreezeParams[ slot ].m_flFreezeFrameUntil > gpGlobals->curtime )
 	{
 		CRefPtr<CFreezeFrameView> pFreezeFrameView = new CFreezeFrameView( this );
-		pFreezeFrameView->Setup( view );
+		pFreezeFrameView->Setup( viewSetup );
 		AddViewToScene( pFreezeFrameView );
 
 		g_bRenderingView = true;
@@ -2815,13 +2815,13 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 		if ( cl_drawmonitors.GetBool() && 
 			( ( whatToDraw & RENDERVIEW_SUPPRESSMONITORRENDERING ) == 0 ) )
 		{
-			DrawMonitors( view );	
+			DrawMonitors( viewSetup );	
 		}
 	#endif
 
 		g_bRenderingView = true;
 
-		RenderPreScene( view );
+		RenderPreScene( viewSetup );
 
 		// Must be first 
 		render->SceneBegin();
@@ -2832,7 +2832,7 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 		UpdateMaterialSystemTonemapScalar();
 
 		// clear happens here probably
-		SetupMain3DView( slot, view, hudViewSetup, nClearFlags, saveRenderTarget );
+		SetupMain3DView( slot, viewSetup, hudViewSetup, nClearFlags, saveRenderTarget );
 
 		g_pClientShadowMgr->UpdateSplitscreenLocalPlayerShadowSkip();
 
@@ -2840,7 +2840,7 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 		SkyboxVisibility_t nSkyboxVisible = SKYBOX_NOT_VISIBLE;
 
 		// Don't bother with the skybox if we're drawing an ND buffer for the SFM
-		if ( !view.m_bDrawWorldNormal )
+		if ( !viewSetup.m_bDrawWorldNormal )
 		{
 			// if the 3d skybox world is drawn, then don't draw the normal skybox
 			if ( true ) // For pix event
@@ -2853,7 +2853,7 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 				#endif
 
 				CSkyboxView *pSkyView = new CSkyboxView( this );
-				if ( ( bDrew3dSkybox = pSkyView->Setup( view, &nClearFlags, &nSkyboxVisible ) ) != false )
+				if ( ( bDrew3dSkybox = pSkyView->Setup( viewSetup, &nClearFlags, &nSkyboxVisible ) ) != false )
 				{
 					AddViewToScene( pSkyView );
 				}
@@ -2865,13 +2865,13 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 		if ( ( nClearFlags & VIEW_CLEAR_COLOR ) == 0 )
 		{
 			MDLCACHE_CRITICAL_SECTION();
-			if ( enginetrace->GetPointContents( view.origin ) == CONTENTS_SOLID )
+			if ( enginetrace->GetPointContents( viewSetup.origin ) == CONTENTS_SOLID )
 			{
 				nClearFlags |= VIEW_CLEAR_COLOR;
 			}
 		}
 
-		PreViewDrawScene( view );
+		PreViewDrawScene( viewSetup );
 
 		// Render world and all entities, particles, etc.
 		{
@@ -2883,15 +2883,15 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 			}
 			#endif
 			if ( g_pIntroData )
-				ViewDrawScene_Intro( view, nClearFlags, *g_pIntroData ); // Ye olde HL2 intro path
+				ViewDrawScene_Intro( viewSetup, nClearFlags, *g_pIntroData ); // Ye olde HL2 intro path
 			else
-				ViewDrawScene( bDrew3dSkybox, nSkyboxVisible, view, nClearFlags, VIEW_MAIN, whatToDraw & RENDERVIEW_DRAWVIEWMODEL );
+				ViewDrawScene( bDrew3dSkybox, nSkyboxVisible, viewSetup, nClearFlags, VIEW_MAIN, whatToDraw & RENDERVIEW_DRAWVIEWMODEL );
 		}
 
 		// We can still use the 'current view' stuff set up in ViewDrawScene
 		AllowCurrentViewAccess( true );
 
-		PostViewDrawScene( view );
+		PostViewDrawScene( viewSetup );
 
 		engine->DrawPortals();
 
@@ -2906,18 +2906,18 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 		RenderPlayerSprites();
 
 		// Image-space motion blur and depth of field
-		DoImageSpaceMotionBlurAndDepthOfField( view );
+		DoImageSpaceMotionBlurAndDepthOfField( viewSetup );
 
-		DrawViewModels( view, whatToDraw & RENDERVIEW_DRAWVIEWMODEL );
+		DrawViewModels( viewSetup, whatToDraw & RENDERVIEW_DRAWVIEWMODEL );
 		
 		DrawUnderwaterOverlay();
 		
 		PixelVisibility_EndScene();
 
 		// Full-screen effects (fade, smoke, HDR, colour-correction)
-		DoFullScreenProcessing( view );
+		DoFullScreenProcessing( viewSetup );
 
-		CleanupMain3DView( view );
+		CleanupMain3DView( viewSetup );
 
 		if ( m_FreezeParams[ slot ].m_bTakeFreezeFrame )
 		{
@@ -2949,15 +2949,15 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 
 		Rect_t	DownscaleRect, UpscaleRect;
 
-		DownscaleRect.x = view.x;
-		DownscaleRect.y = view.y;
-		DownscaleRect.width = view.width;
-		DownscaleRect.height = view.height;
+		DownscaleRect.x = viewSetup.x;
+		DownscaleRect.y = viewSetup.y;
+		DownscaleRect.width = viewSetup.width;
+		DownscaleRect.height = viewSetup.height;
 
-		UpscaleRect.x = view.m_nUnscaledX;
-		UpscaleRect.y = view.m_nUnscaledY;
-		UpscaleRect.width = view.m_nUnscaledWidth;
-		UpscaleRect.height = view.m_nUnscaledHeight;
+		UpscaleRect.x = viewSetup.m_nUnscaledX;
+		UpscaleRect.y = viewSetup.m_nUnscaledY;
+		UpscaleRect.width = viewSetup.m_nUnscaledWidth;
+		UpscaleRect.height = viewSetup.m_nUnscaledHeight;
 
 		pRenderContext->CopyRenderTargetToTextureEx( pFullFrameFB1, 0, &DownscaleRect, &DownscaleRect );
 		pRenderContext->CopyTextureToRenderTargetEx( 0, pFullFrameFB1, &DownscaleRect, &UpscaleRect );
@@ -2976,30 +2976,30 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 		// NOTE: view.height is off by 1 on the PC in a release build, but debug is correct! I'm leaving this here to help track this down later.
 		// engine->Con_NPrintf( 25 + hh, "view( %d, %d, %d, %d ) GetBackBufferDimensions( %d, %d )\n", view.x, view.y, view.width, view.height, nScreenWidth, nScreenHeight );
 
-		if ( view.x != 0 ) // if left of viewport isn't at 0
+		if ( viewSetup.x != 0 ) // if left of viewport isn't at 0
 		{
-			pRenderContext->Viewport( view.x, view.y, 1, view.height );
+			pRenderContext->Viewport( viewSetup.x, viewSetup.y, 1, viewSetup.height );
 			pRenderContext->ClearColor3ub( 0, 0, 0 );
 			pRenderContext->ClearBuffers( true, false );
 		}
 
-		if ( ( view.x + view.width ) != nScreenWidth ) // if right of viewport isn't at edge of screen
+		if ( ( viewSetup.x + viewSetup.width ) != nScreenWidth ) // if right of viewport isn't at edge of screen
 		{
-			pRenderContext->Viewport( view.x + view.width - 1, view.y, 1, view.height );
+			pRenderContext->Viewport( viewSetup.x + viewSetup.width - 1, viewSetup.y, 1, viewSetup.height );
 			pRenderContext->ClearColor3ub( 0, 0, 0 );
 			pRenderContext->ClearBuffers( true, false );
 		}
 
-		if ( view.y != 0 ) // if top of viewport isn't at 0
+		if ( viewSetup.y != 0 ) // if top of viewport isn't at 0
 		{
-			pRenderContext->Viewport( view.x, view.y, view.width, 1 );
+			pRenderContext->Viewport( viewSetup.x, viewSetup.y, viewSetup.width, 1 );
 			pRenderContext->ClearColor3ub( 0, 0, 0 );
 			pRenderContext->ClearBuffers( true, false );
 		}
 
-		if ( ( view.y + view.height ) != nScreenHeight ) // if bottom of viewport isn't at edge of screen
+		if ( ( viewSetup.y + viewSetup.height ) != nScreenHeight ) // if bottom of viewport isn't at edge of screen
 		{
-			pRenderContext->Viewport( view.x, view.y + view.height - 1, view.width, 1 );
+			pRenderContext->Viewport( viewSetup.x, viewSetup.y + viewSetup.height - 1, viewSetup.width, 1 );
 			pRenderContext->ClearColor3ub( 0, 0, 0 );
 			pRenderContext->ClearBuffers( true, false );
 		}
@@ -3088,7 +3088,7 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 
 	g_WorldListCache.Flush();
 
-	m_CurrentView = view;
+	m_CurrentView = viewSetup;
 
 #ifdef PARTICLE_USAGE_DEMO
 	ParticleUsageDemo();
@@ -3100,14 +3100,14 @@ void CViewRender::RenderView( const CViewSetup &view, const CViewSetup &hudViewS
 //-----------------------------------------------------------------------------
 // Purpose: Renders extra 2D effects in derived classes while the 2D view is on the stack
 //-----------------------------------------------------------------------------
-void CViewRender::Render2DEffectsPreHUD( const CViewSetup &view )
+void CViewRender::Render2DEffectsPreHUD( const CViewSetup &viewSetup )
 {
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: Renders extra 2D effects in derived classes while the 2D view is on the stack
 //-----------------------------------------------------------------------------
-void CViewRender::Render2DEffectsPostHUD( const CViewSetup &view )
+void CViewRender::Render2DEffectsPostHUD( const CViewSetup &viewSetup )
 {
 }
 
@@ -3503,7 +3503,7 @@ void CViewRender::ViewDrawScene_PortalStencil( const CViewSetup &viewIn, ViewCus
 {
 	VPROF_BUDGET( "CViewRender::ViewDrawScene_PortalStencil", "ViewDrawScene_PortalStencil" );
 
-	CViewSetup view( viewIn );
+	CViewSetup viewSetup( viewIn );
 
 	// Record old view stats
 	Vector vecOldOrigin = CurrentViewOrigin();
@@ -3519,7 +3519,7 @@ void CViewRender::ViewDrawScene_PortalStencil( const CViewSetup &viewIn, ViewCus
 	SkyboxVisibility_t nSkyboxVisible = SKYBOX_NOT_VISIBLE;
 	int iClearFlags = 0;
 
-	Draw3dSkyboxworld_Portal( view, iClearFlags, bDrew3dSkybox, nSkyboxVisible );
+	Draw3dSkyboxworld_Portal( viewSetup, iClearFlags, bDrew3dSkybox, nSkyboxVisible );
 
 	bool drawSkybox = r_skybox.GetBool();
 	if ( bDrew3dSkybox || ( nSkyboxVisible == SKYBOX_NOT_VISIBLE ) )
@@ -3529,16 +3529,16 @@ void CViewRender::ViewDrawScene_PortalStencil( const CViewSetup &viewIn, ViewCus
 
 	//generate unique view ID's for each stencil view
 	view_id_t iNewViewID = (view_id_t)g_pPortalRender->GetCurrentViewId();
-	SetupCurrentView( view.origin, view.angles, (view_id_t)iNewViewID );
+	SetupCurrentView( viewSetup.origin, viewSetup.angles, (view_id_t)iNewViewID );
 	
 	// update vis data
 	unsigned int visFlags;
-	SetupVis( view, visFlags, pCustomVisibility );
+	SetupVis( viewSetup, visFlags, pCustomVisibility );
 
 	VisibleFogVolumeInfo_t fogInfo;
 	if( g_pPortalRender->GetViewRecursionLevel() == 0 )
 	{
-		render->GetVisibleFogVolume( view.origin, NULL, &fogInfo );
+		render->GetVisibleFogVolume( viewSetup.origin, NULL, &fogInfo );
 	}
 	else
 	{
@@ -3569,7 +3569,7 @@ void CViewRender::ViewDrawScene_PortalStencil( const CViewSetup &viewIn, ViewCus
 		}
 
 		CSimpleWorldView *pClientView = new CSimpleWorldView( this );
-		pClientView->Setup( view, VIEW_CLEAR_OBEY_STENCIL, drawSkybox, fogInfo, waterInfo, pCustomVisibility );
+		pClientView->Setup( viewSetup, VIEW_CLEAR_OBEY_STENCIL, drawSkybox, fogInfo, waterInfo, pCustomVisibility );
 		AddViewToScene( pClientView );
 		SafeRelease( pClientView );
 
@@ -3599,7 +3599,7 @@ void CViewRender::ViewDrawScene_PortalStencil( const CViewSetup &viewIn, ViewCus
 	// Disable fog for the rest of the stuff
 	DisableFog();
 
-	CGlowOverlay::DrawOverlays( view.m_bCacheFullSceneState );
+	CGlowOverlay::DrawOverlays( viewSetup.m_bCacheFullSceneState );
 
 	// Draw rain..
 	DrawPrecipitation();
@@ -3612,17 +3612,17 @@ void CViewRender::ViewDrawScene_PortalStencil( const CViewSetup &viewIn, ViewCus
 	engine->Sound_ExtraUpdate();
 
 	// Debugging info goes over the top
-	CDebugViewRender::Draw3DDebuggingInfo( view );
+	CDebugViewRender::Draw3DDebuggingInfo( viewSetup );
 
 	// Return to the previous view
 	SetupCurrentView( vecOldOrigin, vecOldAngles, (view_id_t)iCurrentViewID );
 	g_CurrentViewID = iCurrentViewID; //just in case the cast to view_id_t screwed up the id #
 }
 
-void CViewRender::Draw3dSkyboxworld_Portal( const CViewSetup &view, int &nClearFlags, bool &bDrew3dSkybox, SkyboxVisibility_t &nSkyboxVisible, ITexture *pRenderTarget ) 
+void CViewRender::Draw3dSkyboxworld_Portal( const CViewSetup &viewSetup, int &nClearFlags, bool &bDrew3dSkybox, SkyboxVisibility_t &nSkyboxVisible, ITexture *pRenderTarget ) 
 { 
 	CRefPtr<CPortalSkyboxView> pSkyView = new CPortalSkyboxView( this ); 
-	if ( ( bDrew3dSkybox = pSkyView->Setup( view, &nClearFlags, &nSkyboxVisible, pRenderTarget ) ) == true )
+	if ( ( bDrew3dSkybox = pSkyView->Setup( viewSetup, &nClearFlags, &nSkyboxVisible, pRenderTarget ) ) == true )
 	{
 		AddViewToScene( pSkyView );
 	}
@@ -3729,7 +3729,7 @@ void CViewRender::GetWaterLODParams( float &flCheapWaterStartDistance, float &fl
 // Input  : &view - 
 //			&introData - 
 //-----------------------------------------------------------------------------
-void CViewRender::ViewDrawScene_Intro( const CViewSetup &view, int nClearFlags, const IntroData_t &introData )
+void CViewRender::ViewDrawScene_Intro( const CViewSetup &viewSetup, int nClearFlags, const IntroData_t &introData )
 {
 	VPROF( "CViewRender::ViewDrawScene" );
 
@@ -3756,12 +3756,12 @@ void CViewRender::ViewDrawScene_Intro( const CViewSetup &view, int nClearFlags, 
 
 	if( introData.m_bDrawPrimary  )
 	{
-		CViewSetup playerView( view );
+		CViewSetup playerView( viewSetup );
 		playerView.origin = introData.m_vecCameraView;
 		playerView.angles = introData.m_vecCameraViewAngles;
 		if ( introData.m_playerViewFOV )
 		{
-			playerView.fov = ScaleFOVByWidthRatio( introData.m_playerViewFOV, engine->GetScreenAspectRatio( view.width, view.height ) / ( 4.0f / 3.0f ) );
+			playerView.fov = ScaleFOVByWidthRatio( introData.m_playerViewFOV, engine->GetScreenAspectRatio( viewSetup.width, viewSetup.height ) / ( 4.0f / 3.0f ) );
 		}
 
 		g_pClientShadowMgr->PreRender();
@@ -3795,33 +3795,33 @@ void CViewRender::ViewDrawScene_Intro( const CViewSetup &view, int nClearFlags, 
 		pRenderContext->ClearBuffers( true, true );
 	}
 	Rect_t actualRect;
-	UpdateScreenEffectTexture( 0, view.x, view.y, view.width, view.height, false, &actualRect );
+	UpdateScreenEffectTexture( 0, viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height, false, &actualRect );
 
 	g_pClientShadowMgr->PreRender();
 
 	// Shadowed flashlights supported on ps_2_b and up...
 	if ( r_flashlightdepthtexture.GetBool() )
 	{
-		g_pClientShadowMgr->ComputeShadowDepthTextures( view );
+		g_pClientShadowMgr->ComputeShadowDepthTextures( viewSetup );
 	}
 
 	// -----------------------------------------------------------------------
 	// Draw the secondary scene and copy it to the second framebuffer texture
 	// -----------------------------------------------------------------------
-	SetupCurrentView( view.origin, view.angles, VIEW_INTRO_CAMERA );
+	SetupCurrentView( viewSetup.origin, viewSetup.angles, VIEW_INTRO_CAMERA );
 
 	// Invoke pre-render methods
 	IGameSystem::PreRenderAllSystems();
 
 	// Start view, clear frame/z buffer if necessary
-	SetupVis( view, visFlags );
+	SetupVis( viewSetup, visFlags );
 
 	// Clear alpha to 255 so that masking with the vortigaunts (0) works properly.
 	pRenderContext->ClearColor4ub( 0, 0, 0, 255 );
 
-	DrawWorldAndEntities( true /* drawSkybox */, view, VIEW_CLEAR_COLOR | VIEW_CLEAR_DEPTH  );
+	DrawWorldAndEntities( true /* drawSkybox */, viewSetup, VIEW_CLEAR_COLOR | VIEW_CLEAR_DEPTH  );
 
-	UpdateScreenEffectTexture( 1, view.x, view.y, view.width, view.height );
+	UpdateScreenEffectTexture( 1, viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height );
 
 	// -----------------------------------------------------------------------
 	// Draw quads on the screen for each screenspace pass.
@@ -3862,7 +3862,7 @@ void CViewRender::ViewDrawScene_Intro( const CViewSetup &view, int nClearFlags, 
 		
 		// Draw a quad for this pass.
 		ITexture *pTexture = GetFullFrameFrameBufferTexture( 0 );
-		pRenderContext->DrawScreenSpaceRectangle( pOverlayMaterial, view.x, view.y, view.width, view.height,
+		pRenderContext->DrawScreenSpaceRectangle( pOverlayMaterial, viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height,
 											actualRect.x, actualRect.y, actualRect.x+actualRect.width-1, actualRect.y+actualRect.height-1, 
 											pTexture->GetActualWidth(), pTexture->GetActualHeight() );
 	}
@@ -3881,19 +3881,19 @@ void CViewRender::ViewDrawScene_Intro( const CViewSetup &view, int nClearFlags, 
 	DisableFog();
 	
 	// Here are the overlays...
-	CGlowOverlay::DrawOverlays( view.m_bCacheFullSceneState );
+	CGlowOverlay::DrawOverlays( viewSetup.m_bCacheFullSceneState );
 
 	// issue the pixel visibility tests
 	PixelVisibility_EndCurrentView();
 
 	// And here are the screen-space effects
-	PerformScreenSpaceEffects( view.x, view.y, view.width, view.height );
+	PerformScreenSpaceEffects( viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height );
 
 	// Make sure sound doesn't stutter
 	engine->Sound_ExtraUpdate();
 
 	// Debugging info goes over the top
-	CDebugViewRender::Draw3DDebuggingInfo( view );
+	CDebugViewRender::Draw3DDebuggingInfo( viewSetup );
 
 	// Let the particle manager simulate things that haven't been simulated.
 	ParticleMgr()->PostRender();
@@ -5925,9 +5925,9 @@ void CSkyboxView::DrawInternal( view_id_t iSkyBoxViewID, bool bInvokePreAndPostR
 //-----------------------------------------------------------------------------
 // 
 //-----------------------------------------------------------------------------
-bool CSkyboxView::Setup( const CViewSetup &view, int *pClearFlags, SkyboxVisibility_t *pSkyboxVisible )
+bool CSkyboxView::Setup( const CViewSetup &viewSetup, int *pClearFlags, SkyboxVisibility_t *pSkyboxVisible )
 {
-	BaseClass::Setup( view );
+	BaseClass::Setup( viewSetup );
 
 	// The skybox might not be visible from here
 	*pSkyboxVisible = ComputeSkyboxVisibility();
@@ -5969,9 +5969,9 @@ void CSkyboxView::Draw()
 //-----------------------------------------------------------------------------
 // 
 //-----------------------------------------------------------------------------
-bool CPortalSkyboxView::Setup( const CViewSetup &view, int *pClearFlags, SkyboxVisibility_t *pSkyboxVisible, ITexture *pRenderTarget )
+bool CPortalSkyboxView::Setup( const CViewSetup &viewSetup, int *pClearFlags, SkyboxVisibility_t *pSkyboxVisible, ITexture *pRenderTarget )
 {
-	if ( !BaseClass::Setup( view, pClearFlags, pSkyboxVisible ) )
+	if ( !BaseClass::Setup( viewSetup, pClearFlags, pSkyboxVisible ) )
 		return false;
 
 	m_pRenderTarget = pRenderTarget;
@@ -6038,7 +6038,7 @@ void CPortalSkyboxView::Draw()
 //-----------------------------------------------------------------------------
 // 
 //-----------------------------------------------------------------------------
-bool CAperturePhotoView::Setup( C_BaseEntity *pTargetEntity, const CViewSetup &view, int *pClearFlags, SkyboxVisibility_t *pSkyboxVisible, ITexture *pRenderTarget )
+bool CAperturePhotoView::Setup( C_BaseEntity *pTargetEntity, const CViewSetup &viewSetup, int *pClearFlags, SkyboxVisibility_t *pSkyboxVisible, ITexture *pRenderTarget )
 {
 	if( pTargetEntity == NULL )
 		return false;
@@ -6056,7 +6056,7 @@ bool CAperturePhotoView::Setup( C_BaseEntity *pTargetEntity, const CViewSetup &v
 	memset( &fogInfo, 0, sizeof( VisibleFogVolumeInfo_t ) );
 	memset( &waterInfo, 0, sizeof( WaterRenderInfo_t ) );
 	waterInfo.m_bCheapWater = true;
-	BaseClass::Setup( view, *pClearFlags, false, fogInfo, waterInfo, NULL );
+	BaseClass::Setup( viewSetup, *pClearFlags, false, fogInfo, waterInfo, NULL );
 	
 	m_pRenderTarget = pRenderTarget;
 	return true;
@@ -6850,9 +6850,9 @@ void CBaseWorldView::DrawExecute( float waterHeight, view_id_t viewID, float wat
 //-----------------------------------------------------------------------------
 // Draws the scene when there's no water or only cheap water
 //-----------------------------------------------------------------------------
-void CSimpleWorldView::Setup( const CViewSetup &view, int nClearFlags, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t &waterInfo, ViewCustomVisibility_t *pCustomVisibility )
+void CSimpleWorldView::Setup( const CViewSetup &viewSetup, int nClearFlags, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t &waterInfo, ViewCustomVisibility_t *pCustomVisibility )
 {
-	BaseClass::Setup( view );
+	BaseClass::Setup( viewSetup );
 
 	m_ClearFlags = nClearFlags;
 	m_DrawFlags = DF_DRAW_ENTITITES;
@@ -7008,9 +7008,9 @@ void CBaseWaterView::CSoftwareIntersectionView::Draw()
 //-----------------------------------------------------------------------------
 // Draws the scene when the view point is above the level of the water
 //-----------------------------------------------------------------------------
-void CAboveWaterView::Setup( const CViewSetup &view, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t& waterInfo, ViewCustomVisibility_t *pCustomVisibility )
+void CAboveWaterView::Setup( const CViewSetup &viewSetup, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t& waterInfo, ViewCustomVisibility_t *pCustomVisibility )
 {
-	BaseClass::Setup( view );
+	BaseClass::Setup( viewSetup );
 
 	m_bSoftwareUserClipPlane = g_pMaterialSystemHardwareConfig->UseFastClipping();
 
@@ -7304,9 +7304,9 @@ void CAboveWaterView::CIntersectionView::Draw()
 //-----------------------------------------------------------------------------
 // Draws the scene when the view point is under the level of the water
 //-----------------------------------------------------------------------------
-void CUnderWaterView::Setup( const CViewSetup &view, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t& waterInfo, ViewCustomVisibility_t *pCustomVisibility )
+void CUnderWaterView::Setup( const CViewSetup &viewSetup, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t& waterInfo, ViewCustomVisibility_t *pCustomVisibility )
 {
-	BaseClass::Setup( view );
+	BaseClass::Setup( viewSetup );
 
 	m_bSoftwareUserClipPlane = g_pMaterialSystemHardwareConfig->UseFastClipping();
 
@@ -7464,10 +7464,10 @@ void CUnderWaterView::CRefractionView::Draw()
 //-----------------------------------------------------------------------------
 // Draws the scene when the view contains reflective glass
 //-----------------------------------------------------------------------------
-void CReflectiveGlassView::Setup( const CViewSetup &view, int nClearFlags, bool bDrawSkybox, 
+void CReflectiveGlassView::Setup( const CViewSetup &viewSetup, int nClearFlags, bool bDrawSkybox, 
 	const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t &waterInfo, const cplane_t &reflectionPlane )
 {
-	BaseClass::Setup( view, nClearFlags, bDrawSkybox, fogInfo, waterInfo, NULL );
+	BaseClass::Setup( viewSetup, nClearFlags, bDrawSkybox, fogInfo, waterInfo, NULL );
 	m_ReflectionPlane = reflectionPlane;
 }
 
@@ -7545,10 +7545,10 @@ void CReflectiveGlassView::Draw()
 //-----------------------------------------------------------------------------
 // Draws the scene when the view contains reflective glass
 //-----------------------------------------------------------------------------
-void CRefractiveGlassView::Setup( const CViewSetup &view, int nClearFlags, bool bDrawSkybox, 
+void CRefractiveGlassView::Setup( const CViewSetup &viewSetup, int nClearFlags, bool bDrawSkybox, 
 	const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t &waterInfo, const cplane_t &reflectionPlane )
 {
-	BaseClass::Setup( view, nClearFlags, bDrawSkybox, fogInfo, waterInfo, NULL );
+	BaseClass::Setup( viewSetup, nClearFlags, bDrawSkybox, fogInfo, waterInfo, NULL );
 	m_ReflectionPlane = reflectionPlane;
 }
 

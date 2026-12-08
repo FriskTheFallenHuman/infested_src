@@ -968,8 +968,6 @@ void RateMapDialog::ThumbnailLoaded( CUtlBuffer& srcBuf, FSAsyncStatus_t err )
 	if ( err == FSASYNC_OK )
 	{
 		int nWidth, nHeight;
-		CUtlBuffer srcBuf;
-
 		CUtlBuffer dstBuf;
 
 		// Read the preview JPEG to RGB

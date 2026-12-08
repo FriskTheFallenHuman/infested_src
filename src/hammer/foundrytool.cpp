@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: Core Movie Maker UI API
 //
@@ -452,10 +452,10 @@ bool CFoundryTool::Init( )
 	if ( !m_pHammer )
 		Error( "Unable to load hammer_dll.dll" );
 
-	char gamedir[MAX_PATH];
-	enginetools->GetGameDir( gamedir, sizeof( gamedir ) );
+	char gameDirectory[MAX_PATH];
+	enginetools->GetGameDir( gameDirectory, sizeof( gameDirectory ) );
 
-	m_pHammer->InitFoundryMode( g_MainFactory, NULL, gamedir );
+	m_pHammer->InitFoundryMode( g_MainFactory, NULL, gameDirectory );
 	return true;
 }
 
@@ -1030,9 +1030,9 @@ void CFoundryTool::OnCommand( const char *cmd )
 		int idx = Q_atoi( pSuffix );
 		OpenFileFromHistory( idx );
 	}
-	else if ( const char *pSuffix = StringAfterPrefix( cmd, "OnTool" ) )
+	else if ( const char *pToolSuffix = StringAfterPrefix( cmd, "OnTool" ) )
 	{
-		int idx = Q_atoi( pSuffix );
+		int idx = Q_atoi( pToolSuffix );
 		enginetools->SwitchToTool( idx );
 	}
 	else if ( !V_stricmp( cmd, "OnUndo" ) )

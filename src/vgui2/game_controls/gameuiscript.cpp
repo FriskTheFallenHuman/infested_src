@@ -1,4 +1,4 @@
-//===== Copyright ©            Valve Corporation, All rights reserved. ======//
+//===== Copyright Â©            Valve Corporation, All rights reserved. ======//
 //
 // Purpose: Defines scripting system.
 //
@@ -206,13 +206,13 @@ bool CGameUIScript::Execute( KeyValues *pData, KeyValues **ppResult )
 	HSCRIPT hParams = CGameUIScriptInterface::ScriptTableFromKeyValues( m_pScriptVM, pData );
 	
 	ScriptVariant_t varParams = hParams, varResult;
-	ScriptStatus_t ret = m_pScriptVM->ExecuteFunction( ExecuteFuncProc, &varParams, 1, &varResult, m_Scope, true );
+	ScriptStatus_t executionStatus = m_pScriptVM->ExecuteFunction( ExecuteFuncProc, &varParams, 1, &varResult, m_Scope, true );
 
 	if ( hParams )
 	{
 		m_pScriptVM->ReleaseValue( varParams );
 	}
-	if ( ret == SCRIPT_DONE && varResult.m_type == FIELD_HSCRIPT && ppResult )
+	if ( executionStatus == SCRIPT_DONE && varResult.m_type == FIELD_HSCRIPT && ppResult )
 	{
 		Assert( !*ppResult );	// storing return value, might overwrite caller's keyvalues
 		*ppResult = CGameUIScriptInterface::ScriptVmKeyValueFromVariant( m_pScriptVM, varResult );

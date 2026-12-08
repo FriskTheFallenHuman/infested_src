@@ -1616,8 +1616,8 @@ void CStaticPropMgr::OutputLevelStats( void )
 			int model;
 			for( model = 0; model < pBodyPart->nummodels; model++ )
 			{
-				mstudiomodel_t *pModel = pBodyPart->pModel( model );
-				totalVerts += pModel->numvertices;
+				mstudiomodel_t *pBodyPartModel = pBodyPart->pModel( model );
+				totalVerts += pBodyPartModel->numvertices;
 			}
 		}
 	}

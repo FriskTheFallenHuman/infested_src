@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -370,8 +370,8 @@ HKeySymbol CKeyValuesSystem::GetSymbolForStringCaseSensitive( HKeySymbol &hCaseI
 			while ( int nAlternativeStringIndex = MEM_4BYTES_FROM_0_AND_3BYTES( *pnCaseResolveIndex ) )
 			{
 				pCompareString = (char *)m_Strings.GetBase() + nAlternativeStringIndex;
-				int iResult = strcmp( name, pCompareString );
-				if ( !iResult )
+				int alternativeCaseResult = strcmp( name, pCompareString );
+				if ( !alternativeCaseResult )
 				{
 					// found an exact match
 					return (HKeySymbol)nAlternativeStringIndex;

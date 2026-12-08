@@ -1386,8 +1386,8 @@ void C_OP_RenderSprites::Render( IMatRenderContext *pRenderContext, CParticleCol
 
 	if ( m_nOrientationType == 2 )
 	{
-		IMaterialVar* pVar = pMaterial->FindVarFast( "$orientationMatrix", &pCtx->m_nOrientationMatrixVarToken );
-		if ( pVar )
+		IMaterialVar* pOrientationMatrixVar = pMaterial->FindVarFast( "$orientationMatrix", &pCtx->m_nOrientationMatrixVarToken );
+		if ( pOrientationMatrixVar )
 		{
 			VMatrix mat;
 			if ( m_nOrientationControlPoint < 0 )
@@ -1398,7 +1398,7 @@ void C_OP_RenderSprites::Render( IMatRenderContext *pRenderContext, CParticleCol
 			{
 				pParticles->GetControlPointTransformAtCurrentTime( m_nOrientationControlPoint, &mat );
 			}
-			pVar->SetMatrixValue( mat );
+			pOrientationMatrixVar->SetMatrixValue( mat );
 		}
 	}
 
@@ -2759,21 +2759,21 @@ void C_OP_RenderRope::RenderSpriteCard_Internal( T *pVertices, CCachedParticleBa
 			nAlpha = FastFToC( vecEndPointColor.w );
 			vecNorm0 = vecNorm1;
 
-			const float *pRadius = pParticles->GetFloatAttributePtr( 
+			const float *pEndPointRadius = pParticles->GetFloatAttributePtr( 
 				PARTICLE_ATTRIBUTE_RADIUS, nPnt );
-			const float *pAlpha = pParticles->GetFloatAttributePtr( 
+			const float *pEndPointAlpha = pParticles->GetFloatAttributePtr( 
 				PARTICLE_ATTRIBUTE_ALPHA, nPnt -1 );
-			const float *pAlpha2 = pParticles->GetFloatAttributePtr( 
+			const float *pEndPointAlpha2 = pParticles->GetFloatAttributePtr( 
 				PARTICLE_ATTRIBUTE_ALPHA2, nPnt - 1 );
-			const float *pColor = pParticles->GetFloatAttributePtr( 
+			const float *pEndPointColor = pParticles->GetFloatAttributePtr( 
 				PARTICLE_ATTRIBUTE_TINT_RGB, nPnt - 1 );
-			vecEndPointColor.Init( pColor[0], pColor[4], pColor[8], pAlpha[0] * pAlpha2[0] );
+			vecEndPointColor.Init( pEndPointColor[0], pEndPointColor[4], pEndPointColor[8], pEndPointAlpha[0] * pEndPointAlpha2[0] );
 
 			if ( nPnt < nParticles )
 			{
 				pXYZ = pParticles->GetFloatAttributePtr( 
 					PARTICLE_ATTRIBUTE_XYZ, nPnt );
-				vecP3.Init( pXYZ[0], pXYZ[4], pXYZ[8], pRadius[0] );
+				vecP3.Init( pXYZ[0], pXYZ[4], pXYZ[8], pEndPointRadius[0] );
 				pNorm = pParticles->GetFloatAttributePtr( 
 					PARTICLE_ATTRIBUTE_NORMAL, nPnt );
 				vecNorm1.Init( pNorm[0], pNorm[4], pNorm[8] );

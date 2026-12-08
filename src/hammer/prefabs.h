@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -130,7 +130,7 @@ class CPrefabLibrary
 {
 public:
 	CPrefabLibrary();
-	~CPrefabLibrary();
+	virtual ~CPrefabLibrary();
 
 	virtual int Load(LPCTSTR pszFilename) = 0;
 	virtual bool DeleteFile(void) = 0;

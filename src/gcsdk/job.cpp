@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2004, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2004, Valve LLC, All rights reserved. ============
 //
 // Purpose:
 //
@@ -8,11 +8,7 @@
 
 #include "stdafx.h"
 
-#ifdef WIN32
-#include "typeinfo.h"
-#else
 #include <typeinfo>
-#endif
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"

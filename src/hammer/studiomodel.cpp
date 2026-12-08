@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -332,10 +332,10 @@ void CStudioFileChangeWatcher::OnFileChange( const char *pRelativeFilename, cons
 		
 		// Now it might have a "dx80" or "dx90" or some other extension. Get rid of that too.
 		const char *pTestFilename = V_UnqualifiedFileName( tempFilename );
-		const char *pExt = V_GetFileExtension( pTestFilename );
+		const char *pVariantExtension = V_GetFileExtension( pTestFilename );
 		char filename[MAX_PATH];
-		if ( pExt )
-			V_strncpy( filename, tempFilename, pExt - tempFilename );
+		if ( pVariantExtension )
+			V_strncpy( filename, tempFilename, pVariantExtension - tempFilename );
 		else
 			V_strncpy( filename, tempFilename, sizeof( filename ) );
 

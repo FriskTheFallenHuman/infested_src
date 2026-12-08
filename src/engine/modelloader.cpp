@@ -2370,9 +2370,9 @@ void Mod_LoadLeafs_Version_1( CMapLoadHelper &lh, CMapLoadHelper &ambientLightin
 			}
 			else
 			{
-				for ( int j = 0; j < 6; j++ )
+				for ( int grayCubeIndex = 0; grayCubeIndex < 6; grayCubeIndex++ )
 				{
-					pSamples[i].cube.m_Color[j] = grayColor;
+					pSamples[i].cube.m_Color[grayCubeIndex] = grayColor;
 				}
 			}
 		}
@@ -2718,10 +2718,10 @@ void Mod_LoadMarksurfaces( void )
 		int numMark = 0;
 		bool foundDetail = false;
 		int numMarkNode = 0;
-		for ( int j = 0; j < pLeaf[i].nummarksurfaces; j++ )
+		for ( int markSurfaceIndex = 0; markSurfaceIndex < pLeaf[i].nummarksurfaces; markSurfaceIndex++ )
 		{
 			// write a new copy of the mark surfaces for this leaf, strip out the nodraw & terrain
-			SurfaceHandle_t surfID = tempDiskData[pLeaf[i].firstmarksurface+j];
+			SurfaceHandle_t surfID = tempDiskData[pLeaf[i].firstmarksurface+markSurfaceIndex];
 			if ( !SurfaceHasDispInfo( surfID ) && !(MSurf_Flags(surfID) & SURFDRAW_NODRAW) )
 			{
 				surfList[outCount++] = surfID;
@@ -3102,12 +3102,12 @@ void CMDLCacheNotify::ComputeModelFlags( model_t* pModel, MDLHandle_t handle )
 		pModel->flags |= MODELFLAG_STUDIOHDR_DO_NOT_CAST_SHADOWS;
 	}
 
-	IMaterial *materials[ 128 ];
-	int materialCount = Mod_GetModelMaterials( pModel, ARRAYSIZE( materials ), materials );
+	IMaterial *modelMaterials[ 128 ];
+	int materialCount = Mod_GetModelMaterials( pModel, ARRAYSIZE( modelMaterials ), modelMaterials );
 
 	for ( int i = 0; i < materialCount; ++i )
 	{
-		IMaterial *pMaterial = materials[ i ];
+		IMaterial *pMaterial = modelMaterials[ i ];
 		if ( !pMaterial )
 			continue;
 
@@ -3978,9 +3978,9 @@ void CModelLoader::ReloadFilesInList( IFileList *pFilesToReload )
 					IMaterial *pMaterials[128];
 					int nMaterials = g_pStudioRender->GetMaterialList( pStudioHdr, ARRAYSIZE( pMaterials ), &pMaterials[0] );
 
-					for ( int i=0; i < nMaterials; i++ )
+					for ( int materialIndex=0; materialIndex < nMaterials; materialIndex++ )
 					{
-						if ( pMaterials[i] && pMaterials[i]->WasReloadedFromWhitelist() )
+						if ( pMaterials[materialIndex] && pMaterials[materialIndex]->WasReloadedFromWhitelist() )
 						{
 							g_pMDLCache->Flush( pModel->studio, MDLCACHE_FLUSH_STUDIOHWDATA );
 							break;
@@ -4384,9 +4384,9 @@ static void MarkWaterSurfaces_ProcessLeafNode( mleaf_t *pLeaf )
 
 	// If any portion of a displacement surface hits a water surface,
 	// I'm going to mark it as being in water, and vice versa.
-	for ( int i = 0; i < pLeaf->dispCount; i++ )
+	for ( int displacementIndex = 0; displacementIndex < pLeaf->dispCount; displacementIndex++ )
 	{
-		IDispInfo *pDispInfo = MLeaf_Disaplcement( pLeaf, i );
+		IDispInfo *pDispInfo = MLeaf_Disaplcement( pLeaf, displacementIndex );
 
 		SurfaceHandle_t parentSurfID = pDispInfo->GetParent();
 		MSurf_Flags( parentSurfID ) |= flags;

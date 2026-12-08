@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Client DLL VGUI2 Viewport
 //
@@ -856,9 +856,9 @@ void CBaseViewport::LoadHudLayout( void )
 		{
 			AddSubKeyNamed( pConditions, "if_split_screen_active" );
 
-			ConVarRef ss_verticalsplit( "ss_verticalsplit" );
+			ConVarRef ssVerticalSplit( "ss_verticalsplit" );
 			
-			if ( ss_verticalsplit.IsValid() && ss_verticalsplit.GetBool() )
+			if ( ssVerticalSplit.IsValid() && ssVerticalSplit.GetBool() )
 			{
 				AddSubKeyNamed( pConditions, "if_split_screen_vertical" );
 

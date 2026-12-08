@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Core of the GlaDOS computer.
 //
@@ -437,9 +437,9 @@ void CPropMonsterBox::AnimateThink()
 			GetVectors( NULL, NULL, &vecUp );
 
 			AngularImpulse angImpulse = RandomAngularImpulse( -0.5f, 0.5f );
-			Vector vecVelocity = vecUp + Vector( RandomFloat(-0.2f, 0.2f), RandomFloat(-0.2f, 0.2f), RandomFloat(1.7f, 2.0f) );
+			Vector vecLaunchVelocity = vecUp + Vector( RandomFloat(-0.2f, 0.2f), RandomFloat(-0.2f, 0.2f), RandomFloat(1.7f, 2.0f) );
 
-			vecVelocity = vecVelocity*sv_monster_turret_velocity.GetFloat();
+			vecLaunchVelocity = vecLaunchVelocity*sv_monster_turret_velocity.GetFloat();
 
 			SetGroundEntity( NULL );
 

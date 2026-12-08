@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -1569,9 +1569,9 @@ bool CDmeChannelRecordingMgr::ApplyRecordingLayer( CRecordingLayer &recordingLay
 		{
 			DmeLog_TimeSelection_t localTimeSelection = m_TimeSelection;
 			localTimeSelection.m_flIntensity = 1.0f;
-			for ( int i = 0; i < TS_TIME_COUNT; ++i )
+			for ( int timeIndex = 0; timeIndex < TS_TIME_COUNT; ++timeIndex )
 			{
-				localTimeSelection.m_nTimes[i] = channelInfo.m_ClipStack.ToChildMediaTime( localTimeSelection.m_nTimes[i], false );
+				localTimeSelection.m_nTimes[timeIndex] = channelInfo.m_ClipStack.ToChildMediaTime( localTimeSelection.m_nTimes[timeIndex], false );
 			}
 
 			pLog->BlendLayersUsingTimeSelection( pLog->GetLayer( channelInfo.m_BaseLayer ), channelInfo.m_hRawDataLayer, pNewLayer, localTimeSelection, true, true, true, DMETIME_ZERO );
@@ -3062,10 +3062,10 @@ void CDmeChannel::Record()
 					CDmeChannel* pRotChannel = pTransformControl->GetOrientationChannel();
 					if ( pRotChannel )
 					{
-						CDmeLog* pLog = pRotChannel->GetLog();
-						if ( pLog && pLog->GetDataType() == AT_QUATERNION )
+						CDmeLog* pRotationLog = pRotChannel->GetLog();
+						if ( pRotationLog && pRotationLog->GetDataType() == AT_QUATERNION )
 						{
-							transformParams.m_pRotationLog = static_cast< CDmeTypedLog< Quaternion >* >( pLog );
+							transformParams.m_pRotationLog = static_cast< CDmeTypedLog< Quaternion >* >( pRotationLog );
 						}
 					}
 				}

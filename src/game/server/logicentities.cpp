@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ====
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ====
 //
 // Purpose: Implements many of the entities that control logic flow within a map.
 //
@@ -1633,10 +1633,6 @@ void CMultiSource::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 	if ( IsTriggered( pActivator ) )
 	{
 		DevMsg( 2, "Multisource %s enabled (%d inputs)\n", GetDebugName(), m_iTotal );
-		USE_TYPE useType = USE_TOGGLE;
-		if ( m_globalstate != NULL_STRING )
-			useType = USE_ON;
-
 		m_OnTrigger.FireOutput(pActivator, this);
 	}
 }

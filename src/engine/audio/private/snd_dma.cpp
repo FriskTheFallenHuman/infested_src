@@ -1767,7 +1767,7 @@ channel_t *SND_PickStaticChannel(int soundsource, CSfxTable *pSfx)
 }
 
 // &7DL Re-enabled, called from snd_dev_sdl.cpp
-void S_SpatializeChannel( int nSlot, int volume[CCHANVOLUMES/2], int master_vol, const Vector *psourceDir, float gain, float mono )
+void S_SpatializeChannel( int nSlot, int channelVolumes[CCHANVOLUMES/2], int master_vol, const Vector *psourceDir, float gain, float mono )
 {
 	float lscale, rscale, scale;
 	vec_t dotRight;
@@ -1777,7 +1777,7 @@ void S_SpatializeChannel( int nSlot, int volume[CCHANVOLUMES/2], int master_vol,
 
 	// clear volumes
 	for (int i = 0; i < CCHANVOLUMES/2; i++)
-		volume[i] = 0;
+		channelVolumes[i] = 0;
 
 	if (mono > 0.0)
 	{
@@ -1796,13 +1796,13 @@ void S_SpatializeChannel( int nSlot, int volume[CCHANVOLUMES/2], int master_vol,
 
  // add in distance effect
 	scale = gain * rscale / 2;
-	volume[IFRONT_RIGHT] = (int) (master_vol * scale);
+	channelVolumes[IFRONT_RIGHT] = (int) (master_vol * scale);
 
 	scale = gain * lscale / 2;
-	volume[IFRONT_LEFT] = (int) (master_vol * scale);
+	channelVolumes[IFRONT_LEFT] = (int) (master_vol * scale);
 
-	volume[IFRONT_RIGHT] = clamp( volume[IFRONT_RIGHT], 0, 255 );
-	volume[IFRONT_LEFT] = clamp( volume[IFRONT_LEFT], 0, 255 );
+	channelVolumes[IFRONT_RIGHT] = clamp( channelVolumes[IFRONT_RIGHT], 0, 255 );
+	channelVolumes[IFRONT_LEFT] = clamp( channelVolumes[IFRONT_LEFT], 0, 255 );
 
 }
 
@@ -2422,8 +2422,8 @@ float SND_GetGain( int nSlot, gain_t *gs, const channel_t *ch, const Vector &vec
 
 		// Now get the goldsrc dist_mult and use the same calculation it uses in SND_Spatialize.
 		// Straight outta Goldsrc!!!
-		vec_t sound_nominal_clip_dist = 1000.0;
-		float flGoldsrcDistMult = flAttenuation / sound_nominal_clip_dist;
+		vec_t legacyNominalClipDistance = 1000.0;
+		float flGoldsrcDistMult = flAttenuation / legacyNominalClipDistance;
 		dist *= flGoldsrcDistMult;
 		float flReturnValue = 1.0f - dist;
 		flReturnValue = clamp( flReturnValue, 0, 1 );
@@ -2764,9 +2764,9 @@ float SND_GetGainObscured( int nSlot, gain_t *gs, const channel_t *ch, const Vec
 		{
 			// UNDONE: some endpoints are in walls - in this case, trace from the wall hit location
 
-			Ray_t ray;
-			ray.Init( MainViewOrigin( nSlot ), endpoints[i] );
-			g_pEngineTraceClient->TraceRay( ray, MASK_BLOCK_AUDIO, &filter, &tr );
+			Ray_t occlusionRay;
+			occlusionRay.Init( MainViewOrigin( nSlot ), endpoints[i] );
+			g_pEngineTraceClient->TraceRay( occlusionRay, MASK_BLOCK_AUDIO, &filter, &tr );
 
 			if (tr.DidHit() && tr.fraction < 0.99 && !tr.startsolid )
 			{
@@ -3686,7 +3686,7 @@ bool DAS_CalcRoomProps( das_room_t *proom )
 	{
 		// select pair with longer measured distance
 
-		int k = 0; // index to max dist
+		int maxDistanceIndex = 0; // index to max dist
 		int dmax = 0;
 
 		for (i = 0; i < 4; i++)
@@ -3694,11 +3694,11 @@ bool DAS_CalcRoomProps( das_room_t *proom )
 			if (dist[i] > dmax)
 			{
 				dmax = dist[i];
-				k = i;
+				maxDistanceIndex = i;
 			}
 		}
 
-		j = k > 1 ? 2 : 0;
+		j = maxDistanceIndex > 1 ? 2 : 0;
 	}
 
 	
@@ -5206,11 +5206,11 @@ void SND_Spatialize(channel_t *ch)
 			Vector nearPoint = ch->origin;		// default nearest sound approach point
 			if ( SND_GetClosestPoint( ch, listener_origin[ nSlot ], source_angles, nearPoint ) )
 			{
-				float dist = (nearPoint - listener_origin[nSlot]).Length();
-				if ( dist < bestDist )
+				float listenerDistance = (nearPoint - listener_origin[nSlot]).Length();
+				if ( listenerDistance < bestDist )
 				{
 					dopplerSlot = nSlot;
-					bestDist = dist;
+					bestDist = listenerDistance;
 					nearestPoint = nearPoint;
 				}
 			}
@@ -8067,32 +8067,32 @@ void S_Update( const CAudioState *pAudioState )
 
 		char nameBuf[ 256 ];
 
-		for ( int i = 0; i < list.Count(); i++ )
+		for ( int channelListIndex = 0; channelListIndex < list.Count(); channelListIndex++ )
 		{
-			channel_t *ch = list.GetChannel(i);
-			if ( !ch->sfx )
+			channel_t *listedChannel = list.GetChannel(channelListIndex);
+			if ( !listedChannel->sfx )
 				continue;
 
-			if( snd_show.GetInt() == 2 && ch->entchannel >= CHAN_STATIC )
+			if( snd_show.GetInt() == 2 && listedChannel->entchannel >= CHAN_STATIC )
 			{
 				continue;
 			}
-			else if( snd_show.GetInt() == 3 && ch->entchannel != CHAN_STATIC )
+			else if( snd_show.GetInt() == 3 && listedChannel->entchannel != CHAN_STATIC )
 			{
 				continue;
 			}
 
 			char nSoundEntryName[64] = "";
-			if( ch->m_nSoundScriptHash != SOUNDEMITTER_INVALID_HASH )
+			if( listedChannel->m_nSoundScriptHash != SOUNDEMITTER_INVALID_HASH )
 			{
-				const char *pSoundEntryName = g_pSoundEmitterSystem->GetSoundNameForHash( ch->m_nSoundScriptHash );
+				const char *pSoundEntryName = g_pSoundEmitterSystem->GetSoundNameForHash( listedChannel->m_nSoundScriptHash );
 				if( pSoundEntryName )
 				{
 					V_strncpy( nSoundEntryName, pSoundEntryName, sizeof(nSoundEntryName) );
 				}
 			}
 			np.index = total + 2;
-			if ( ch->flags.fromserver )
+			if ( listedChannel->flags.fromserver )
 			{
 				np.color[0] = 1.0;
 				np.color[1] = 0.8;
@@ -8105,49 +8105,49 @@ void S_Update( const CAudioState *pAudioState )
 				np.color[2] = 1.0;
 			}
 
-			unsigned int sampleCount = RemainingSamples( ch );
-			float timeleft = (float)sampleCount / (float)ch->sfx->pSource->SampleRate();
-			bool bLooping = ch->sfx->pSource->IsLooped();
+			unsigned int sampleCount = RemainingSamples( listedChannel );
+			float timeleft = (float)sampleCount / (float)listedChannel->sfx->pSource->SampleRate();
+			bool bLooping = listedChannel->sfx->pSource->IsLooped();
 
 			if ( sndsurround < 4 )
 			{
 				Con_NXPrintf ( &np, "%s %02i l(%03d) r(%03d) vol(%03d) ent(%03d) pos(%6d %6d %6d) timeleft(%f) looped(%d) %50s", 
 					nSoundEntryName,
 					total+ 1, 
-					(int)ch->fvolume[IFRONT_LEFT], 
-					(int)ch->fvolume[IFRONT_RIGHT], 
-					ch->master_vol,
-					ch->soundsource,
-					(int)ch->origin[0],
-					(int)ch->origin[1],
-					(int)ch->origin[2],
+					(int)listedChannel->fvolume[IFRONT_LEFT], 
+					(int)listedChannel->fvolume[IFRONT_RIGHT], 
+					listedChannel->master_vol,
+					listedChannel->soundsource,
+					(int)listedChannel->origin[0],
+					(int)listedChannel->origin[1],
+					(int)listedChannel->origin[2],
 					timeleft,
 					bLooping, 
-					ch->sfx->getname(nameBuf, sizeof(nameBuf)));
+					listedChannel->sfx->getname(nameBuf, sizeof(nameBuf)));
 			}
 			else
 			{
 				Con_NXPrintf ( &np, "%s %02i l(%03d) c(%03d) r(%03d) rl(%03d) rr(%03d) vol(%03d) ent(%03d) pos(%6d %6d %6d) timeleft(%f) looped(%d) %50s", 
 					nSoundEntryName,				
 					total+ 1, 
-					(int)ch->fvolume[IFRONT_LEFT], 
-					(int)ch->fvolume[IFRONT_CENTER],
-					(int)ch->fvolume[IFRONT_RIGHT], 
-					(int)ch->fvolume[IREAR_LEFT], 
-					(int)ch->fvolume[IREAR_RIGHT], 
-					ch->master_vol,
-					ch->soundsource,
-					(int)ch->origin[0],
-					(int)ch->origin[1],
-					(int)ch->origin[2],
+					(int)listedChannel->fvolume[IFRONT_LEFT], 
+					(int)listedChannel->fvolume[IFRONT_CENTER],
+					(int)listedChannel->fvolume[IFRONT_RIGHT], 
+					(int)listedChannel->fvolume[IREAR_LEFT], 
+					(int)listedChannel->fvolume[IREAR_RIGHT], 
+					listedChannel->master_vol,
+					listedChannel->soundsource,
+					(int)listedChannel->origin[0],
+					(int)listedChannel->origin[1],
+					(int)listedChannel->origin[2],
 					timeleft,
 					bLooping,
-					ch->sfx->getname(nameBuf, sizeof(nameBuf)));
+					listedChannel->sfx->getname(nameBuf, sizeof(nameBuf)));
 			}
 
 			if ( snd_visualize.GetInt() )
 			{
-				CDebugOverlay::AddTextOverlay( ch->origin, 0.05f, ch->sfx->getname(nameBuf, sizeof(nameBuf)) );
+				CDebugOverlay::AddTextOverlay( listedChannel->origin, 0.05f, listedChannel->sfx->getname(nameBuf, sizeof(nameBuf)) );
 			}
 
 			++total;

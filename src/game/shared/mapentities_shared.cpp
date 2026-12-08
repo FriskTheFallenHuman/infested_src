@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Controls the loading, parsing and creation of the entities from the BSP.
 //
@@ -123,9 +123,9 @@ const char *MapEntity_ParseToken( const char *data, char *newToken )
 
 		Q_memset( s_BraceCharacters, 0, sizeof(s_BraceCharacters) );
 
-		for ( const char *c = s_BraceChars; *c; c++ )
+		for ( const char *pBraceCharacter = s_BraceChars; *pBraceCharacter; pBraceCharacter++ )
 		{
-			s_BraceCharacters[*c] = true;
+			s_BraceCharacters[*pBraceCharacter] = true;
 		}
 	}
 		

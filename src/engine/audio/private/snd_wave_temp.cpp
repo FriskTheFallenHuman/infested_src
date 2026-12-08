@@ -15,7 +15,7 @@ extern IFileSystem *g_pFileSystem;
 extern bool COM_CopyFile( const char *netpath, const char *cachepath );
 
 // Create a wave file
-void WaveCreateTmpFile( const char *filename, int rate, int bits, int channels )
+void WaveCreateTmpFile( const char *filename, int rate, int bits, int nChannels )
 {
 	char tmpfilename[MAX_PATH];
 	Q_StripExtension( filename, tmpfilename, sizeof( tmpfilename ) );
@@ -37,10 +37,10 @@ void WaveCreateTmpFile( const char *filename, int rate, int bits, int channels )
 	// create a 16-bit PCM stereo output file
 	PCMWAVEFORMAT fmt = { 0 };
 	fmt.wf.wFormatTag = LittleWord( (short)WAVE_FORMAT_PCM );
-	fmt.wf.nChannels = LittleWord( (short)channels );
+	fmt.wf.nChannels = LittleWord( (short)nChannels );
 	fmt.wf.nSamplesPerSec = LittleDWord( rate );
-	fmt.wf.nAvgBytesPerSec = LittleDWord( rate * bits * channels / 8 );
-	fmt.wf.nBlockAlign = LittleWord( (short)( 2 * channels ) );
+	fmt.wf.nAvgBytesPerSec = LittleDWord( rate * bits * nChannels / 8 );
+	fmt.wf.nBlockAlign = LittleWord( (short)( 2 * nChannels ) );
 	fmt.wBitsPerSample = LittleWord( (short)bits );
 
 	chunkid = LittleLong( WAVE_FMT );

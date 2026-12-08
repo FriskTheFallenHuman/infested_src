@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2009, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2009, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Declares the base class for all paint power users.
 //
@@ -201,7 +201,7 @@ private:
 // OMFG HACK: A macro to individually add embedded types from arrays because the current macros don't handle arrays of embedded types properly
 // OMFG TODO: Write a generic macro to work with templatized classes.
 #define DEFINE_EMBEDDED_ARRAY_ELEMENT( elementType, arrayName, arrayIndex )						\
-	{ FIELD_EMBEDDED, #arrayName"["#arrayIndex"]", offsetof(classNameTypedef, arrayName[arrayIndex]), 1, FTYPEDESC_SAVE | FTYPEDESC_KEY, NULL, NULL, NULL, &elementType::m_PredMap }
+	{ FIELD_EMBEDDED, #arrayName"["#arrayIndex"]", static_cast<int>( offsetof(classNameTypedef, arrayName[arrayIndex]) ), 1, FTYPEDESC_SAVE | FTYPEDESC_KEY, NULL, NULL, NULL, &elementType::m_PredMap }
 
 
 // OMFG HACK: Define the prediction table. The current macros don't work with templatized classes.
@@ -308,18 +308,18 @@ void PaintPowerUser<BaseEntityType>::AddSurfacePaintPowerInfo( const PaintPowerI
 	else
 	{
 		// Search for context
-		int index = FindContextSurfacePaintPowerInfo( context );
+		int nContextIndex = FindContextSurfacePaintPowerInfo( context );
 
 		// If not found, create it first
-		if( index == m_ContextSurfacePaintPowerInfo.InvalidIndex() )
+		if( nContextIndex == m_ContextSurfacePaintPowerInfo.InvalidIndex() )
 		{
-			index = m_ContextSurfacePaintPowerInfo.Count();
-			m_ContextSurfacePaintPowerInfo.EnsureCount( index + 1 );
-			m_ContextSurfacePaintPowerInfo[index].context = AllocPooledString( context );
+			nContextIndex = m_ContextSurfacePaintPowerInfo.Count();
+			m_ContextSurfacePaintPowerInfo.EnsureCount( nContextIndex + 1 );
+			m_ContextSurfacePaintPowerInfo[nContextIndex].context = AllocPooledString( context );
 		}
 
 		// Add the new surface info
-		m_ContextSurfacePaintPowerInfo[index].paintPowerInfo.AddToTail( contact );
+		m_ContextSurfacePaintPowerInfo[nContextIndex].paintPowerInfo.AddToTail( contact );
 	}
 }
 
@@ -370,13 +370,13 @@ void PaintPowerUser<BaseEntityType>::UpdatePaintPowers()
 		{
 			// Set it as the current one
 			const PaintPowerInfo_t& newPower = *i;
-			const unsigned index = newPower.m_PaintPowerType;
-			m_PaintPowers[index] = newPower;
+			const unsigned nPowerIndex = newPower.m_PaintPowerType;
+			m_PaintPowers[nPowerIndex] = newPower;
 
 			// If the old power was active and roughly the same, keep it active. Otherwise, activate it.
-			const PaintPowerInfo_t& oldPower = cachedPowers[index];
+			const PaintPowerInfo_t& oldPower = cachedPowers[nPowerIndex];
 			const bool stayActive = IsActivePower( oldPower ) && AreSamePower( oldPower, newPower );
-			m_PaintPowers[index].m_State = stayActive ? ACTIVE_PAINT_POWER : ACTIVATING_PAINT_POWER;
+			m_PaintPowers[nPowerIndex].m_State = stayActive ? ACTIVE_PAINT_POWER : ACTIVATING_PAINT_POWER;
 		}
 
 		// Clear the surface information
@@ -497,18 +497,18 @@ template< typename BaseEntityType >
 int PaintPowerUser<BaseEntityType>::FindContextSurfacePaintPowerInfo( char const* context ) const
 {
 	AssertMsg( context, "Null pointers are bad, and you should feel bad." );
-	int index = m_ContextSurfacePaintPowerInfo.InvalidIndex();
+	int nContextIndex = m_ContextSurfacePaintPowerInfo.InvalidIndex();
 	const int count = m_ContextSurfacePaintPowerInfo.Count();
 	for( int i = 0; i < count; ++i )
 	{
 		if( !V_strncmp( STRING( m_ContextSurfacePaintPowerInfo[i].context ), context, MAX_PAINT_SURFACE_CONTEXT_LENGTH ) )
 		{
-			index = i;
+			nContextIndex = i;
 			break;
 		}
 	}
 
-	return index;
+	return nContextIndex;
 }
 
 

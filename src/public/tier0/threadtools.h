@@ -10,6 +10,7 @@
 #define THREADTOOLS_H
 
 #include <limits.h>
+#include <memory>
 
 #include "tier0/platform.h"
 #include "tier0/dbg.h"

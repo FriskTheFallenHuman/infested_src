@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -15,7 +15,7 @@
 #include "c_baseentity.h"
 #include <igameresources.h>
 
-#define TEAM_ARRAY( index, team )		(index + (team * MAX_CONTROL_POINTS))
+#define TEAM_ARRAY( nControlPointIndex, team )		(nControlPointIndex + (team * MAX_CONTROL_POINTS))
 
 //-----------------------------------------------------------------------------
 // Purpose: An entity that networks the state of the game's objectives.
@@ -36,103 +36,103 @@ public:
 	virtual void	OnPreDataChanged( DataUpdateType_t updateType );
 	virtual void	OnDataChanged( DataUpdateType_t updateType );
 
-	void	UpdateControlPoint( const char *pszEvent, int index = -1 );
-	float	GetCPCapPercentage( int index );
+	void	UpdateControlPoint( const char *pszEvent, int nControlPointIndex = -1 );
+	float	GetCPCapPercentage( int nControlPointIndex );
 	int		GetNumControlPoints( void ) { return m_iNumControlPoints; }
 	int		GetNumControlPointsOwned( void );
-	void	SetOwningTeam( int index, int team );
-	virtual void	SetCappingTeam( int index, int team );
+	void	SetOwningTeam( int nControlPointIndex, int team );
+	virtual void	SetCappingTeam( int nControlPointIndex, int team );
 	void	SetCapLayout( const char *pszLayout );
 
 	// Is the point visible in the objective display
-	bool	IsCPVisible( int index )
+	bool	IsCPVisible( int nControlPointIndex )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_bCPIsVisible[index];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_bCPIsVisible[nControlPointIndex];
 	}
 
-	bool	IsCPBlocked( int index )
+	bool	IsCPBlocked( int nControlPointIndex )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_bBlocked[index];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_bBlocked[nControlPointIndex];
 	}
 
 	// Get the world location of this control point
-	Vector& GetCPPosition( int index )
+	Vector& GetCPPosition( int nControlPointIndex )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_vCPPositions[index];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_vCPPositions[nControlPointIndex];
 	}
 
-	int GetOwningTeam( int index )
+	int GetOwningTeam( int nControlPointIndex )
 	{
-		if ( index >= m_iNumControlPoints )
+		if ( nControlPointIndex >= m_iNumControlPoints )
 			return TEAM_UNASSIGNED;
 
-		return m_iOwner[index];
+		return m_iOwner[nControlPointIndex];
 	}	
 
-	int GetCappingTeam( int index )
+	int GetCappingTeam( int nControlPointIndex )
 	{
-		if ( index >= m_iNumControlPoints )
+		if ( nControlPointIndex >= m_iNumControlPoints )
 			return TEAM_UNASSIGNED;
 
-		return m_iCappingTeam[index];
+		return m_iCappingTeam[nControlPointIndex];
 	}
 
-	int GetTeamInZone( int index )
+	int GetTeamInZone( int nControlPointIndex )
 	{
-		if ( index >= m_iNumControlPoints )
+		if ( nControlPointIndex >= m_iNumControlPoints )
 			return TEAM_UNASSIGNED;
 
-		return m_iTeamInZone[index];
+		return m_iTeamInZone[nControlPointIndex];
 	}
 
 	// Icons
-	int GetCPCurrentOwnerIcon( int index, int iOwner )
+	int GetCPCurrentOwnerIcon( int nControlPointIndex, int iOwner )
 	{
-		Assert( index < m_iNumControlPoints );
+		Assert( nControlPointIndex < m_iNumControlPoints );
 
-		return GetIconForTeam( index, iOwner );
+		return GetIconForTeam( nControlPointIndex, iOwner );
 	}
 
-	int GetCPCappingIcon( int index )
+	int GetCPCappingIcon( int nControlPointIndex )
 	{
-		Assert( index < m_iNumControlPoints );
+		Assert( nControlPointIndex < m_iNumControlPoints );
 
-		int iCapper = GetCappingTeam(index);
+		int iCapper = GetCappingTeam(nControlPointIndex);
 
 		Assert( iCapper != TEAM_UNASSIGNED );
 
-		return GetIconForTeam( index, iCapper );;
+		return GetIconForTeam( nControlPointIndex, iCapper );;
 	}
 
 	// Icon for the specified team
-	int GetIconForTeam( int index, int team )
+	int GetIconForTeam( int nControlPointIndex, int team )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_iTeamIcons[ TEAM_ARRAY(index,team) ];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_iTeamIcons[ TEAM_ARRAY(nControlPointIndex,team) ];
 	}
 
 	// Overlay for the specified team
-	int GetOverlayForTeam( int index, int team )
+	int GetOverlayForTeam( int nControlPointIndex, int team )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_iTeamOverlays[ TEAM_ARRAY(index,team) ];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_iTeamOverlays[ TEAM_ARRAY(nControlPointIndex,team) ];
 	}
 
 	// Number of players in the area
-	int GetNumPlayersInArea( int index, int team )
+	int GetNumPlayersInArea( int nControlPointIndex, int team )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_iNumTeamMembers[ TEAM_ARRAY(index,team) ];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_iNumTeamMembers[ TEAM_ARRAY(nControlPointIndex,team) ];
 	}
 	
 	// get the required cappers for the passed team
-	int GetRequiredCappers( int index, int team )
+	int GetRequiredCappers( int nControlPointIndex, int team )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_iTeamReqCappers[ TEAM_ARRAY(index,team) ];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_iTeamReqCappers[ TEAM_ARRAY(nControlPointIndex,team) ];
 	}
 
 	// Base Icon for the specified team
@@ -148,65 +148,65 @@ public:
 		return m_iBaseControlPoints[iTeam]; 
 	}
 
-	int GetPreviousPointForPoint( int index, int team, int iPrevIndex )
+	int GetPreviousPointForPoint( int nControlPointIndex, int team, int iPrevIndex )
 	{
-		Assert( index < m_iNumControlPoints );
+		Assert( nControlPointIndex < m_iNumControlPoints );
 		Assert( iPrevIndex >= 0 && iPrevIndex < MAX_PREVIOUS_POINTS );
-		int iIntIndex = iPrevIndex + (index * MAX_PREVIOUS_POINTS) + (team * MAX_CONTROL_POINTS * MAX_PREVIOUS_POINTS);
+		int iIntIndex = iPrevIndex + (nControlPointIndex * MAX_PREVIOUS_POINTS) + (team * MAX_CONTROL_POINTS * MAX_PREVIOUS_POINTS);
 		return m_iPreviousPoints[ iIntIndex ];
 	}
 
-	bool TeamCanCapPoint( int index, int team )
+	bool TeamCanCapPoint( int nControlPointIndex, int team )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_bTeamCanCap[ TEAM_ARRAY( index, team ) ];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_bTeamCanCap[ TEAM_ARRAY( nControlPointIndex, team ) ];
 	}
 
 	const char *GetCapLayoutInHUD( void ) { return m_pszCapLayoutInHUD; }
 
 	bool PlayingMiniRounds( void ){ return m_bPlayingMiniRounds; }
-	bool IsInMiniRound( int index ) { return m_bInMiniRound[index]; }
+	bool IsInMiniRound( int nControlPointIndex ) { return m_bInMiniRound[nControlPointIndex]; }
 
-	int GetCapWarningLevel( int index )
+	int GetCapWarningLevel( int nControlPointIndex )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_iWarnOnCap[index];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_iWarnOnCap[nControlPointIndex];
 	}
 
-	const char *GetWarnSound( int index )
+	const char *GetWarnSound( int nControlPointIndex )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_iszWarnSound[index];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_iszWarnSound[nControlPointIndex];
 	}
 
-	virtual const char *GetGameSpecificCPCappingSwipe( int index, int iCappingTeam )
+	virtual const char *GetGameSpecificCPCappingSwipe( int nControlPointIndex, int iCappingTeam )
 	{
 		// You need to implement this in your game's objective resource.
 		Assert(0);
 		return NULL;
 	}
-	virtual const char *GetGameSpecificCPBarFG( int index, int iOwningTeam )
+	virtual const char *GetGameSpecificCPBarFG( int nControlPointIndex, int iOwningTeam )
 	{
 		// You need to implement this in your game's objective resource.
 		Assert(0);
 		return NULL;
 	}
-	virtual const char *GetGameSpecificCPBarBG( int index, int iCappingTeam )
+	virtual const char *GetGameSpecificCPBarBG( int nControlPointIndex, int iCappingTeam )
 	{
 		// You need to implement this in your game's objective resource.
 		Assert(0);
 		return NULL;
 	}
 
-	bool CapIsBlocked( int index );
+	bool CapIsBlocked( int nControlPointIndex );
 
 	int		GetTimerToShowInHUD( void ) { return m_iTimerToShowInHUD; }
 	int		GetStopWatchTimer( void ) { return m_iStopWatchTimer; }
 
-	float GetPathDistance( int index )
+	float GetPathDistance( int nControlPointIndex )
 	{
-		Assert( index < m_iNumControlPoints );
-		return m_flPathDistance[index];
+		Assert( nControlPointIndex < m_iNumControlPoints );
+		return m_flPathDistance[nControlPointIndex];
 	}
 
 protected:

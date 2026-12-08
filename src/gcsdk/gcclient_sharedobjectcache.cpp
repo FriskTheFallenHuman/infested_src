@@ -1,4 +1,4 @@
-//====== Copyright ©, Valve Corporation, All rights reserved. =======
+//====== Copyright Â©, Valve Corporation, All rights reserved. =======
 //
 // Purpose: Extra functionality on top of CGCClientSharedObjectCache for GCClients
 //
@@ -379,7 +379,7 @@ bool CGCClientSharedObjectCache::BUpdateFromMsg( int nTypeID, const void *pvData
 
 // DEBUG!!!
 #ifdef _WIN32
-#include <typeinfo.h>
+#include <typeinfo>
 #endif
 //----------------------------------------------------------------------------
 // Purpose: Adds a listener object to be notified of object changes in this 

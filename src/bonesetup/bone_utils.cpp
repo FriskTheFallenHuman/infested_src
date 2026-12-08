@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -1193,24 +1193,24 @@ void SlerpBonesSpeedy(
 	// sweep forward through the array and determine where to corral each bone.
 	for ( i = 0 ; i < nBoneCount ; ++i )
 	{
-		float weight = pS2[i];
-		if (weight == 1.0f)
+		float flBoneWeight = pS2[i];
+		if (flBoneWeight == 1.0f)
 		{
 			q1[i] = q2[i];
 			pos1[i] = pos2[i];
 		}
-		else if (weight > 0.0f) // ignore small bones
+		else if (flBoneWeight > 0.0f) // ignore small bones
 		{	
 			if ( pStudioHdr->boneFlags(i) & BONE_FIXED_ALIGNMENT )
 			{
 				aBonesSlerpNoAlign[numBonesSlerpNoAlign] = i;
-				aBonesSlerpNoAlignWeights[numBonesSlerpNoAlign] = weight;
+				aBonesSlerpNoAlignWeights[numBonesSlerpNoAlign] = flBoneWeight;
 				++numBonesSlerpNoAlign;
 			}
 			else
 			{
 				aBonesSlerpAlign[numBonesSlerpAlign] = i;
-				aBonesSlerpAlignWeights[numBonesSlerpAlign] = weight;
+				aBonesSlerpAlignWeights[numBonesSlerpAlign] = flBoneWeight;
 				++numBonesSlerpAlign;
 			}
 		}
@@ -2872,9 +2872,9 @@ bool Studio_AnimPosition( mstudioanimdesc_t *panim, float flCycle, Vector &vecPo
 			vecAngle.y = vecAngle.y * (1 - f) + pmove->angle * f;
 			if (iLoops != 0)
 			{
-				mstudiomovement_t *pmove = panim->pMovement( panim->nummovements - 1 );
-				vecPos = vecPos + iLoops * pmove->position; 
-				vecAngle.y = vecAngle.y + iLoops * pmove->angle; 
+				mstudiomovement_t *pLastMovement = panim->pMovement( panim->nummovements - 1 );
+				vecPos = vecPos + iLoops * pLastMovement->position; 
+				vecAngle.y = vecAngle.y + iLoops * pLastMovement->angle; 
 			}
 			return true;
 		}

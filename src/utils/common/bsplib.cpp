@@ -1379,15 +1379,15 @@ void CGameLump::ParseGameLump( BSPHeader_t* pHeader )
 				g_Swap.SwapFieldsToTargetEndian( &pGameLump[i] );
 			}
 
-			int length = pGameLump[i].filelen;
-			GameLumpHandle_t lump = g_GameLumps.CreateGameLump( pGameLump[i].id, length, pGameLump[i].flags, pGameLump[i].version );
+			int gameLumpLength = pGameLump[i].filelen;
+			GameLumpHandle_t lump = g_GameLumps.CreateGameLump( pGameLump[i].id, gameLumpLength, pGameLump[i].flags, pGameLump[i].version );
 			if ( g_bSwapOnLoad )
 			{
-				SwapGameLump( pGameLump[i].id, pGameLump[i].version, (byte*)g_GameLumps.GetGameLump(lump), (byte *)pHeader + pGameLump[i].fileofs, length );
+				SwapGameLump( pGameLump[i].id, pGameLump[i].version, (byte*)g_GameLumps.GetGameLump(lump), (byte *)pHeader + pGameLump[i].fileofs, gameLumpLength );
 			}
 			else
 			{
-				memcpy( g_GameLumps.GetGameLump(lump), (byte *)pHeader + pGameLump[i].fileofs, length );
+				memcpy( g_GameLumps.GetGameLump(lump), (byte *)pHeader + pGameLump[i].fileofs, gameLumpLength );
 			}
 		}
 	}
@@ -3727,9 +3727,9 @@ void CalcFaceExtents(dface_t *s, int lightmapTextureMinsInLuxels[2], int lightma
 		if( lightmapTextureSizeInLuxels[i] > nMaxLightmapDim + 1 )
 		{
 			Vector point = vec3_origin;
-			for (int j=0 ; j<s->numedges ; j++)
+			for (int edgeIndex=0 ; edgeIndex<s->numedges ; edgeIndex++)
 			{
-				e = dsurfedges[s->firstedge+j];
+				e = dsurfedges[s->firstedge+edgeIndex];
 				v = (e<0)?dvertexes + dedges[-e].v[1] : dvertexes + dedges[e].v[0];
 				point += v->point;
 				Warning( "Bad surface extents point: %f %f %f\n", v->point.x, v->point.y, v->point.z );
@@ -5209,8 +5209,8 @@ bool CompressBSP( CUtlBuffer &inputBuffer, CUtlBuffer &outputBuffer, CompressFun
 			// only set by compressed lumps, hides the uncompressed size
 			*((unsigned int *)pOutBSPHeader->lumps[lumpNum].fourCC) = 0;
 
-			CUtlBuffer inputBuffer;
-			inputBuffer.SetExternalBuffer( ((byte *)pInBSPHeader) + pSortedLump->pLump->fileofs, pSortedLump->pLump->filelen, pSortedLump->pLump->filelen );
+			CUtlBuffer lumpInputBuffer;
+			lumpInputBuffer.SetExternalBuffer( ((byte *)pInBSPHeader) + pSortedLump->pLump->fileofs, pSortedLump->pLump->filelen, pSortedLump->pLump->filelen );
 
 			if ( lumpNum == LUMP_GAME_LUMP )
 			{
@@ -5221,16 +5221,16 @@ bool CompressBSP( CUtlBuffer &inputBuffer, CUtlBuffer &outputBuffer, CompressFun
 			{
 				// add as is, compression needs to occur in a seperate pass
 				pOutBSPHeader->lumps[lumpNum].fileofs = newOffset;
-				outputBuffer.Put( inputBuffer.Base(), inputBuffer.TellPut() );
+				outputBuffer.Put( lumpInputBuffer.Base(), lumpInputBuffer.TellPut() );
 			}
 			else
 			{
 				CUtlBuffer compressedBuffer;
-				bool bCompressed = pCompressFunc( inputBuffer, compressedBuffer );
+				bool bCompressed = pCompressFunc( lumpInputBuffer, compressedBuffer );
 				if ( bCompressed )
 				{
 					// placing the uncompressed size in the unused fourCC, will decode at runtime
-					*((unsigned int *)pOutBSPHeader->lumps[lumpNum].fourCC) = BigLong( inputBuffer.TellPut() );
+					*((unsigned int *)pOutBSPHeader->lumps[lumpNum].fourCC) = BigLong( lumpInputBuffer.TellPut() );
 					pOutBSPHeader->lumps[lumpNum].filelen = compressedBuffer.TellPut();
 					pOutBSPHeader->lumps[lumpNum].fileofs = newOffset;
 					outputBuffer.Put( compressedBuffer.Base(), compressedBuffer.TellPut() );
@@ -5240,7 +5240,7 @@ bool CompressBSP( CUtlBuffer &inputBuffer, CUtlBuffer &outputBuffer, CompressFun
 				{
 					// add as is
 					pOutBSPHeader->lumps[lumpNum].fileofs = newOffset;
-					outputBuffer.Put( inputBuffer.Base(), inputBuffer.TellPut() );
+					outputBuffer.Put( lumpInputBuffer.Base(), lumpInputBuffer.TellPut() );
 				}
 			}
 		}
@@ -5776,17 +5776,17 @@ bool GetBSPDependants( const char *pBSPFilename, CUtlVector< CUtlString > *pList
 	dphyslevelV0_t *pPhysLevelData = (dphyslevelV0_t *)g_pPhysLevel;
 	if ( g_PhysLevelSize && pPhysLevelData && pPhysLevelData->dataVersion == dphyslevelV0_t::DATA_VERSION )
 	{
-		char szFilename[MAX_PATH];
+		char szExcludedFilename[MAX_PATH];
 		for( int i = 0; i < pPhysLevelData->levelStaticModels.size; ++i )
 		{
 			const char *pPhz = pPhysLevelData->levelStaticModels[i];
 
 			// These MDLs need to exclude their PHZs
-			V_strncpy( szFilename, pPhz, sizeof( szFilename ) );		
-			V_SetExtension( szFilename, ".phz", sizeof( szFilename ) );
+			V_strncpy( szExcludedFilename, pPhz, sizeof( szExcludedFilename ) );		
+			V_SetExtension( szExcludedFilename, ".phz", sizeof( szExcludedFilename ) );
 
 			// add with prefix exclude token
-			pList->AddToTail( CFmtStr( "*%s", szFilename ).Access() );
+			pList->AddToTail( CFmtStr( "*%s", szExcludedFilename ).Access() );
 		}
 	}
 

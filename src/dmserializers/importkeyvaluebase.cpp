@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -245,8 +245,8 @@ void CImportKeyValueBase::RecursivelyResolveElement( CDmElement* pElement )
 		{
 		case AT_ELEMENT:
 			{
-				CDmElement *pElement = pAttribute->GetValueElement<CDmElement>();
-				RecursivelyResolveElement( pElement );
+				CDmElement *pChildElement = pAttribute->GetValueElement<CDmElement>();
+				RecursivelyResolveElement( pChildElement );
 			}
 			break;
 
@@ -256,8 +256,8 @@ void CImportKeyValueBase::RecursivelyResolveElement( CDmElement* pElement )
 				int nCount = array.Count();
 				for ( int i = 0; i < nCount; ++i )
 				{
-					CDmElement *pElement = array[ i ];
-					RecursivelyResolveElement( pElement );
+					CDmElement *pArrayElement = array[ i ];
+					RecursivelyResolveElement( pArrayElement );
 				}
 			}
 			break;

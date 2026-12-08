@@ -406,25 +406,25 @@ void CFoW_RadiusOccluder::ObstructViewerRadius( CFoW *pFoW, CFoW_Viewer *pViewer
 
 	for ( int i = nStartIndex; flCurrentDegree < flFinishDegree; i++, flCurrentDegree += flDegreeAmount )
 	{
-		Vector	vDelta;
+		Vector	rayDirection;
 
 		if ( i >= nUnits )
 		{
 			i = 0;
 		}
 
-		vDelta.x = TableSin( flCurrentDegree );
-		vDelta.y = TableCos( flCurrentDegree );
+		rayDirection.x = TableSin( flCurrentDegree );
+		rayDirection.y = TableCos( flCurrentDegree );
 
-		float flDistance = Plane.DistanceFromRay( vCenterLocation.x, vCenterLocation.y, vDelta.x, vDelta.y );
-		if ( flDistance >= 0.0f )
+		float rayDistance = Plane.DistanceFromRay( vCenterLocation.x, vCenterLocation.y, rayDirection.x, rayDirection.y );
+		if ( rayDistance >= 0.0f )
 		{
-			flDistance += flHorizontalGridSize * 1.1f;	// back off a bit
+			rayDistance += flHorizontalGridSize * 1.1f;	// back off a bit
 
-			flDistance *= flDistance;
-			if ( flDistance < pVisibility[ i ] )
+			rayDistance *= rayDistance;
+			if ( rayDistance < pVisibility[ i ] )
 			{
-				pVisibility[ i ] = flDistance;
+				pVisibility[ i ] = rayDistance;
 			}
 		}
 	}

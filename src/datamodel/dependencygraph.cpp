@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -333,5 +333,5 @@ CAttributeNode *CDependencyGraph::FindAttrNode( CDmAttribute *pAttr )
 void CDependencyGraph::DBG_PrintOperator( const char *pIndent, IDmeOperator *pOp )
 {
 	CDmElement *pElement = dynamic_cast< CDmElement* >( pOp );
-	Msg( "%s%s <%s> {\n", pIndent, pElement->GetName(), pElement->GetType() );
+	Msg( "%s%s <%s> {\n", pIndent, pElement->GetName(), pElement->GetType().String() );
 }

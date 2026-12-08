@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -126,20 +126,20 @@ int CDecalEmitterSystem::GetDecalIndexForName( char const *decalname )
 
 	for ( int i = 0; i < count; i++ )
 	{
-		int idx = e->indices[ i ];
-		DecalListEntry *item = &m_AllDecals[ idx ];
+		int nDecalIndex = e->indices[ i ];
+		DecalListEntry *item = &m_AllDecals[ nDecalIndex ];
 		Assert( item );
 		
 		if ( !totalweight )
 		{
-			slot = idx;
+			slot = nDecalIndex;
 		}
 
 		// Always assume very first slot will match
 		totalweight += item->weight;
 		if ( !totalweight || random->RandomFloat(0,totalweight) < item->weight )
 		{
-			slot = idx;
+			slot = nDecalIndex;
 		}
 	}
 

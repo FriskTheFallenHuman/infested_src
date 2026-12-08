@@ -3958,7 +3958,7 @@ void CShadowMgr::RenderFlashlights( bool bDoMasking, bool bDoSimpleProjections, 
 					CMeshBuilder meshBuilder;
 					meshBuilder.Begin( pMesh, MATERIAL_TRIANGLES, 0, batchPaintableSurfaceIndexCount[ nBatchIndex ] );
 
-					for ( int i = 0; i < nSurfaceCount; ++ i, ++ nSurfaceIndex )
+					for ( int nSurfaceInBatch = 0; nSurfaceInBatch < nSurfaceCount; ++nSurfaceInBatch, ++nSurfaceIndex )
 					{
 						BuildIndicesForWorldSurface( meshBuilder, paintableSurfaces[ nSurfaceIndex ], host_state.worldbrush );
 					}

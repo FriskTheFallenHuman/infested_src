@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -171,11 +171,11 @@ Vector SharedRandomVector( const char *sharedname, float minVal, float maxVal, i
 	RandomSeed( seed );
 	// HACK:  Can't call RandomVector/Angle because it uses rand() not vstlib Random*() functions!
 	// Get a random vector.
-	Vector random;
-	random.x = RandomFloat( minVal, maxVal );
-	random.y = RandomFloat( minVal, maxVal );
-	random.z = RandomFloat( minVal, maxVal );
-	return random;
+	Vector vecRandom;
+	vecRandom.x = RandomFloat( minVal, maxVal );
+	vecRandom.y = RandomFloat( minVal, maxVal );
+	vecRandom.z = RandomFloat( minVal, maxVal );
+	return vecRandom;
 }
 
 QAngle SharedRandomAngle( const char *sharedname, float minVal, float maxVal, int additionalSeed /*=0*/ )
@@ -187,11 +187,11 @@ QAngle SharedRandomAngle( const char *sharedname, float minVal, float maxVal, in
 
 	// HACK:  Can't call RandomVector/Angle because it uses rand() not vstlib Random*() functions!
 	// Get a random vector.
-	Vector random;
-	random.x = RandomFloat( minVal, maxVal );
-	random.y = RandomFloat( minVal, maxVal );
-	random.z = RandomFloat( minVal, maxVal );
-	return QAngle( random.x, random.y, random.z );
+	Vector vecRandom;
+	vecRandom.x = RandomFloat( minVal, maxVal );
+	vecRandom.y = RandomFloat( minVal, maxVal );
+	vecRandom.z = RandomFloat( minVal, maxVal );
+	return QAngle( vecRandom.x, vecRandom.y, vecRandom.z );
 }
 
 
@@ -1981,11 +1981,11 @@ int UTIL_CalcFrustumThroughConvexPolygon( const Vector *pPolyVertices, int iPoly
 			i3 = (iMinSideFirstPoint + 1)%(iOldVertCount);
 			i4 = (iMinSideFirstPoint + 2)%(iOldVertCount);
 
-			Vector *p1, *p2, *p3, *p4;
+			Vector *p1, *p2, *p3, *pVertex4;
 			p1 = &pClippedVerts[i1];
 			p2 = &pClippedVerts[i2];
 			p3 = &pClippedVerts[i3]; //this is the one we'll actually be dropping in the merge
-			p4 = &pClippedVerts[i4];
+			pVertex4 = &pClippedVerts[i4];
 
 
 			//now we know the two points that we have to merge to one, project and make a merged point from the surrounding lines
@@ -1993,7 +1993,7 @@ int UTIL_CalcFrustumThroughConvexPolygon( const Vector *pPolyVertices, int iPoly
 			{
 				//http://mathworld.wolfram.com/Line-LineIntersection.html (20)
 				Vector vA = *p2 - *p1;
-				Vector vB = *p4 - *p3;
+				Vector vB = *pVertex4 - *p3;
 				Vector vC = *p3 - *p1;
 				Vector vCxB = vC.Cross( vB );
 				Vector vAxB = vA.Cross( vB );
@@ -2004,14 +2004,14 @@ int UTIL_CalcFrustumThroughConvexPolygon( const Vector *pPolyVertices, int iPoly
 				fLineLengthSqr[i1] = (*p2 - *p1).LengthSqr();
 			}
 			
-			fLineLengthSqr[i2] = (*p4 - *p2).LengthSqr(); //must do this BEFORE possibly shifting points p4+ left
+			fLineLengthSqr[i2] = (*pVertex4 - *p2).LengthSqr(); //must do this BEFORE possibly shifting points p4+ left
 
 			if( i3 < i4 ) //not the last point in the array
 			{
 				int iElementShift = (iOldVertCount - i4);
 
 				//eliminate p3, we merged p2+p3 and already stored the result in p2
-				memmove( p3, p4, sizeof( Vector ) * iElementShift );
+				memmove( p3, pVertex4, sizeof( Vector ) * iElementShift );
 				memmove( &fLineLengthSqr[i3], &fLineLengthSqr[i4], sizeof( float ) * iElementShift );
 			}
 		}

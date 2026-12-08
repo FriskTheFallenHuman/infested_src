@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -576,16 +576,16 @@ bool CBaseFlex::HandleStartGestureSceneEvent( CSceneEventInfo *info, CChoreoScen
 		char szEndLoop[CEventAbsoluteTag::MAX_EVENTTAG_LENGTH] = { "end" };
 
 		// check in the tag indexes
-		KeyValues *pkvFaceposer;
-		for ( pkvFaceposer = pkvAllFaceposer->GetFirstSubKey(); pkvFaceposer; pkvFaceposer = pkvFaceposer->GetNextKey() )
+		KeyValues *pkvFaceposerTagKeyValues;
+		for ( pkvFaceposerTagKeyValues = pkvAllFaceposer->GetFirstSubKey(); pkvFaceposerTagKeyValues; pkvFaceposerTagKeyValues = pkvFaceposerTagKeyValues->GetNextKey() )
 		{
-			if (!stricmp( pkvFaceposer->GetName(), "startloop" ))
+			if (!stricmp( pkvFaceposerTagKeyValues->GetName(), "startloop" ))
 			{
-				strcpy( szStartLoop, pkvFaceposer->GetString() );
+				strcpy( szStartLoop, pkvFaceposerTagKeyValues->GetString() );
 			}
-			else if (!stricmp( pkvFaceposer->GetName(), "endloop" ))
+			else if (!stricmp( pkvFaceposerTagKeyValues->GetName(), "endloop" ))
 			{
-				strcpy( szEndLoop, pkvFaceposer->GetString() );
+				strcpy( szEndLoop, pkvFaceposerTagKeyValues->GetString() );
 			}
 		}
 
@@ -619,13 +619,13 @@ bool CBaseFlex::HandleStartGestureSceneEvent( CSceneEventInfo *info, CChoreoScen
 			mstudioanimdesc_t &animdesc = pstudiohdr->pAnimdesc( pstudiohdr->iRelativeAnim( info->m_nSequence, seqdesc.anim(0,0) ) );
 
 			// check in the tag indexes
-			KeyValues *pkvFaceposer;
-			for ( pkvFaceposer = pkvAllFaceposer->GetFirstSubKey(); pkvFaceposer; pkvFaceposer = pkvFaceposer->GetNextKey() )
+			KeyValues *pkvFaceposerTagsEntry;
+			for ( pkvFaceposerTagsEntry = pkvAllFaceposer->GetFirstSubKey(); pkvFaceposerTagsEntry; pkvFaceposerTagsEntry = pkvFaceposerTagsEntry->GetNextKey() )
 			{
-				if (!stricmp( pkvFaceposer->GetName(), "tags" ))
+				if (!stricmp( pkvFaceposerTagsEntry->GetName(), "tags" ))
 				{
 					KeyValues *pkvTags;
-					for ( pkvTags = pkvFaceposer->GetFirstSubKey(); pkvTags; pkvTags = pkvTags->GetNextKey() )
+					for ( pkvTags = pkvFaceposerTagsEntry->GetFirstSubKey(); pkvTags; pkvTags = pkvTags->GetNextKey() )
 					{
 						int maxFrame = animdesc.numframes - 2; // FIXME: this is off by one!
 
@@ -633,14 +633,14 @@ bool CBaseFlex::HandleStartGestureSceneEvent( CSceneEventInfo *info, CChoreoScen
 						{
 							float percentage = (float)pkvTags->GetInt() / maxFrame;
 
-							CEventAbsoluteTag *ptag = event->FindAbsoluteTag( CChoreoEvent::ORIGINAL, pkvTags->GetName() );
-							if (ptag)
+							CEventAbsoluteTag *pOriginalTag = event->FindAbsoluteTag( CChoreoEvent::ORIGINAL, pkvTags->GetName() );
+							if (pOriginalTag)
 							{
-								if (fabs(ptag->GetPercentage() - percentage) > 0.05)
+								if (fabs(pOriginalTag->GetPercentage() - percentage) > 0.05)
 								{
-									DevWarning("%s repositioned tag: %s : %.3f -> %.3f (%s:%s:%s)\n", scene->GetFilename(), pkvTags->GetName(), ptag->GetPercentage(), percentage, scene->GetFilename(), actor->GetName(), event->GetParameters() );
+									DevWarning("%s repositioned tag: %s : %.3f -> %.3f (%s:%s:%s)\n", scene->GetFilename(), pkvTags->GetName(), pOriginalTag->GetPercentage(), percentage, scene->GetFilename(), actor->GetName(), event->GetParameters() );
 									// reposition tag
-									ptag->SetPercentage( percentage );
+									pOriginalTag->SetPercentage( percentage );
 								}
 							}
 						}
@@ -1113,7 +1113,7 @@ public:
 
 			// Flex Settings
 			flexsetting_t *pFlexSetting = (flexsetting_t*)((byte*)pHdr + pHdr->flexsettingindex);
-			for ( int i = 0; i < pHdr->numflexsettings; ++i, ++pFlexSetting )
+			for ( int flexSettingIndex = 0; flexSettingIndex < pHdr->numflexsettings; ++flexSettingIndex, ++pFlexSetting )
 			{
 				swap.SwapFieldsToTargetEndian( pFlexSetting );
 				
@@ -2604,30 +2604,30 @@ void CFlexCycler::Think( void )
 			char szTemp[32];
 
 			Q_strncpy( szExpression, pszExpression ,sizeof(szExpression));
-			char *pszExpression = szExpression;
+			char *pszExpressionCursor = szExpression;
 
-			while (*pszExpression != '\0')
+			while (*pszExpressionCursor != '\0')
 			{
-				if (*pszExpression == '+')
-					*pszExpression = ' ';
+				if (*pszExpressionCursor == '+')
+					*pszExpressionCursor = ' ';
 				
-				pszExpression++;
+				pszExpressionCursor++;
 			}
 
-			pszExpression = szExpression;
+			pszExpressionCursor = szExpression;
 
-			while (*pszExpression)
+			while (*pszExpressionCursor)
 			{
-				if (*pszExpression != ' ')
+				if (*pszExpressionCursor != ' ')
 				{
-					if (*pszExpression == '-')
+					if (*pszExpressionCursor == '-')
 					{
 						for (LocalFlexController_t i = LocalFlexController_t(0); i < GetNumFlexControllers(); i++)
 						{
 							m_flextarget[i] = 0;
 						}
 					}
-					else if (*pszExpression == '?')
+					else if (*pszExpressionCursor == '?')
 					{
 						for (LocalFlexController_t i = LocalFlexController_t(0); i < GetNumFlexControllers(); i++)
 						{
@@ -2638,7 +2638,7 @@ void CFlexCycler::Think( void )
 					}
 					else
 					{
-						if (sscanf( pszExpression, "%31s", szTemp ) == 1)
+						if (sscanf( pszExpressionCursor, "%31s", szTemp ) == 1)
 						{
 							m_flexnum = LookupFlex( szTemp );
 
@@ -2647,11 +2647,11 @@ void CFlexCycler::Think( void )
 								m_flextarget[m_flexnum] = 1.0;
 								// SetFlexTarget( m_flexnum );
 							}
-							pszExpression += strlen( szTemp ) - 1;
+							pszExpressionCursor += strlen( szTemp ) - 1;
 						}
 					}
 				}
-				pszExpression++;
+				pszExpressionCursor++;
 			}
 		}
 		else if (m_flextime < gpGlobals->curtime)

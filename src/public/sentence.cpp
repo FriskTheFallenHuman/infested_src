@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -509,7 +509,7 @@ void CSentence::ParseWords( CUtlBuffer& buf )
 			// Parse phoneme
 			int code;
 			char phonemename[ 256 ];
-			float start, end;
+			float phonemeStart, phonemeEnd;
 			float volume;
 
 			code = atoi( token );
@@ -517,9 +517,9 @@ void CSentence::ParseWords( CUtlBuffer& buf )
 			buf.GetString( token );
 			Q_strncpy( phonemename, token, sizeof( phonemename ) );
 			buf.GetString( token );
-			start = atof( token );
+			phonemeStart = atof( token );
 			buf.GetString( token );
-			end = atof( token );
+			phonemeEnd = atof( token );
 			buf.GetString( token );
 			volume = atof( token );
 
@@ -527,8 +527,8 @@ void CSentence::ParseWords( CUtlBuffer& buf )
 			Assert( pt );
 			pt->SetPhonemeCode( code );
 			pt->SetTag( phonemename );
-			pt->SetStartTime( start );
-			pt->SetEndTime( end );
+			pt->SetStartTime( phonemeStart );
+			pt->SetEndTime( phonemeEnd );
 
 			AddPhonemeTag( wt, pt );
 		}
@@ -1373,9 +1373,9 @@ void CSentence::Append( float starttime, const CSentence& src )
 
 		// Offset times
 		int c = newWord->m_Phonemes.Count();
-		for ( int i = 0; i < c; ++i )
+		for ( int nPhonemeIndex = 0; nPhonemeIndex < c; ++nPhonemeIndex )
 		{
-			CPhonemeTag *tag = newWord->m_Phonemes[ i ];
+			CPhonemeTag *tag = newWord->m_Phonemes[ nPhonemeIndex ];
 			tag->AddStartTime( starttime );
 			tag->AddEndTime( starttime );
 		}

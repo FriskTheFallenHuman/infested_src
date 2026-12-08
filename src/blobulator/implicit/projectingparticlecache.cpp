@@ -1,4 +1,4 @@
-//==== Blobulator. Copyright © 2005-2006, Rosware LLC, All rights reserved. ====//
+//==== Blobulator. Copyright Â© 2005-2006, Rosware LLC, All rights reserved. ====//
 
 #include "blobulator/util/fasttrunc.h"
 #include "blobulator/implicit/projectingparticlecache.h"
@@ -272,7 +272,7 @@ void ProjectingParticleCache::insertIntoCache(int particleIndex, ImpParticle* p,
 					}
 					else
 					{
-						pcache_YZ_t e = {i,j};
+						pcache_YZ_t e = { static_cast<cube_index_t>( i ), static_cast<cube_index_t>( j ) };
 						clearList.pushAutoSize(e);
 					}
 					*planeElem = elem;

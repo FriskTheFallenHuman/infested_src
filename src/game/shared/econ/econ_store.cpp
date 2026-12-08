@@ -1,4 +1,4 @@
-//====== Copyright ©, Valve Corporation, All rights reserved. =================
+//====== Copyright Â©, Valve Corporation, All rights reserved. =================
 //
 // Purpose: Common objects and utilities related to the in-game item store
 //
@@ -630,9 +630,9 @@ void CEconStorePriceSheet::UpdatePricesForTimedSales( const RTime32 curTime )
 		// State transition?
 		if ( bSaleShouldBeActive != bSaleIsActive )
 		{
-			FOR_EACH_VEC( TimedSale.m_vecSaleItems, i )
+			FOR_EACH_VEC( TimedSale.m_vecSaleItems, saleItemIndex )
 			{
-				econ_store_entry_t *unSaleStoreEntry = GetEntryWriteable( TimedSale.m_vecSaleItems[i].m_unItemDef );
+				econ_store_entry_t *unSaleStoreEntry = GetEntryWriteable( TimedSale.m_vecSaleItems[saleItemIndex].m_unItemDef );
 				Assert( unSaleStoreEntry );
 
 				// We don't support items being on sale in multiple ways at the same time (ie., a
@@ -641,7 +641,7 @@ void CEconStorePriceSheet::UpdatePricesForTimedSales( const RTime32 curTime )
 				for ( int currency = 0; currency < k_ECurrencyMax; currency++ )
 				{
 					unSaleStoreEntry->SetSalePrice( (ECurrency)currency,
-													bSaleIsActive ? unSaleStoreEntry->GetBasePrice( (ECurrency)currency ) * TimedSale.m_vecSaleItems[i].m_fPricePercentage : 0 );
+													bSaleIsActive ? unSaleStoreEntry->GetBasePrice( (ECurrency)currency ) * TimedSale.m_vecSaleItems[saleItemIndex].m_fPricePercentage : 0 );
 				}
 			}
 
@@ -690,11 +690,11 @@ void CEconStorePriceSheet::DumpTimeSaleState( const RTime32 curTime ) const
 		{
 			GCSDK::EmitInfo( GCSDK::SPEW_GC, SPEW_ALWAYS, LOG_ALWAYS, "\tSale '%s' (active):\n", TimedSale.m_sIdentifier.Get() );
 
-			FOR_EACH_VEC( TimedSale.m_vecSaleItems, i )
+			FOR_EACH_VEC( TimedSale.m_vecSaleItems, saleLogItemIndex )
 			{
 				GCSDK::EmitInfo( GCSDK::SPEW_GC, SPEW_ALWAYS, LOG_ALWAYS, "\t\t%s is %.0f%% off\n",
-								 GetItemSchema()->GetItemDefinition( TimedSale.m_vecSaleItems[i].m_unItemDef )->GetDefinitionName(),
-								 TimedSale.m_vecSaleItems[i].m_fPricePercentage );
+								 GetItemSchema()->GetItemDefinition( TimedSale.m_vecSaleItems[saleLogItemIndex].m_unItemDef )->GetDefinitionName(),
+								 TimedSale.m_vecSaleItems[saleLogItemIndex].m_fPricePercentage );
 			}
 		}
 	}

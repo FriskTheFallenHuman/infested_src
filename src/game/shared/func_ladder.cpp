@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -326,11 +326,11 @@ int CFuncLadder::GetDismountCount() const
 // Input  : index - 
 // Output : CInfoLadderDismountHandle
 //-----------------------------------------------------------------------------
-CInfoLadderDismount *CFuncLadder::GetDismount( int index )
+CInfoLadderDismount *CFuncLadder::GetDismount( int nDismountIndex )
 {
-	if ( index < 0 || index >= m_Dismounts.Count() )
+	if ( nDismountIndex < 0 || nDismountIndex >= m_Dismounts.Count() )
 		return NULL;
-	return m_Dismounts[ index ];
+	return m_Dismounts[ nDismountIndex ];
 }
 
 //-----------------------------------------------------------------------------

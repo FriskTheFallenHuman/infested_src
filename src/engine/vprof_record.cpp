@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -571,21 +571,21 @@ public:
 
 		while ( 1 )
 		{
-			int token = Playback_ReadToken();
-			if ( token == Token_EndOfFrame )
+			int nPlaybackToken = Playback_ReadToken();
+			if ( nPlaybackToken == Token_EndOfFrame )
 				break;
 
-			if ( token == Token_AddBudgetGroup )
+			if ( nPlaybackToken == Token_AddBudgetGroup )
 			{
 				if ( !Playback_ReadAddBudgetGroup() )
 					return false;
 			}
-			else if ( token == Token_AddNode )
+			else if ( nPlaybackToken == Token_AddNode )
 			{
 				if ( !Playback_ReadAddNode() )
 					return false;
 			}
-			else if ( token == Token_Timings )
+			else if ( nPlaybackToken == Token_Timings )
 			{
 				if ( !Playback_ReadTimings_R( GetRoot() ) )
 					return false;

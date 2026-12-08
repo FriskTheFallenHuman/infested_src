@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -149,25 +149,25 @@ static FORCEINLINE unsigned int ReadPropIndex( bf_read *pBuf, bool bNewScheme )
 		}
 	}
 
-	int ret = pBuf->ReadUBitLong( 7 );
-	switch( ret & ( 32 | 64 ) )
+	int propertyIndex = pBuf->ReadUBitLong( 7 );
+	switch( propertyIndex & ( 32 | 64 ) )
 	{
 		case 32:
-			ret = ( ret &~96 ) | ( pBuf->ReadUBitLong( 2 ) << 5 );
-			Assert( ret >= 32);
+			propertyIndex = ( propertyIndex &~96 ) | ( pBuf->ReadUBitLong( 2 ) << 5 );
+			Assert( propertyIndex >= 32);
 			break;
 				
 		case 64:
-			ret = ( ret &~96 ) | ( pBuf->ReadUBitLong( 4 ) << 5 );
-			Assert( ret >= 128);
+			propertyIndex = ( propertyIndex &~96 ) | ( pBuf->ReadUBitLong( 4 ) << 5 );
+			Assert( propertyIndex >= 128);
 			break;
 		case 96:
-			ret = ( ret &~96 ) | ( pBuf->ReadUBitLong( 7 ) << 5 );
-			Assert( ret >= 512);
+			propertyIndex = ( propertyIndex &~96 ) | ( pBuf->ReadUBitLong( 7 ) << 5 );
+			Assert( propertyIndex >= 512);
 			break;
 	}
 
-	return ret;
+	return propertyIndex;
 }
 
 FORCEINLINE void WritePropIndex( bf_write *pBuf, unsigned int n, bool bNewScheme )

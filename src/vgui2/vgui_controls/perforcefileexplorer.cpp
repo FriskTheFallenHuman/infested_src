@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: Contains a list of files, determines their perforce status
 //
@@ -203,18 +203,18 @@ void PerforceFileExplorer::PopulateFileList()
 	int nCount = fileList.Count();
 	for ( int i = 0; i < nCount; ++i )
 	{
-		const char *pFileName = p4->String( fileList[i].m_sLocalFile );
-		if ( !pFileName[0] )
+		const char *pPerforceFileName = p4->String( fileList[i].m_sLocalFile );
+		if ( !pPerforceFileName[0] )
 			continue;
 
-		int nItemID = m_pFileList->FindFile( pFileName );
+		int nItemID = m_pFileList->FindFile( pPerforceFileName );
 		bool bFileExists = true;
 		if ( nItemID == m_pFileList->InvalidItemID() )
 		{
 			// If it didn't find it, the file must not exist 
 			// since it already would have added it above
 			bFileExists = false;
-			nItemID = m_pFileList->AddFile( pFileName, false, fileList[i].m_bDir );
+			nItemID = m_pFileList->AddFile( pPerforceFileName, false, fileList[i].m_bDir );
 		}
 		m_pFileList->RefreshPerforceState( nItemID, bFileExists, &fileList[i] );
 	}

@@ -500,8 +500,8 @@ void C_BasePlayer::Spawn( void )
 	ClearFlags();
 	AddFlag( FL_CLIENT );
 
-	int effects = GetEffects() & EF_NOSHADOW;
-	SetEffects( effects );
+	int nEffects = GetEffects() & EF_NOSHADOW;
+	SetEffects( nEffects );
 
 	m_iFOV	= 0;	// init field of view.
 
@@ -1688,11 +1688,11 @@ void C_BasePlayer::CalcRoamingView(Vector& eyeOrigin, QAngle& eyeAngles, float& 
 
 	if ( spec_track.GetInt() > 0 )
 	{
-		C_BaseEntity *target =  ClientEntityList().GetBaseEntity( spec_track.GetInt() );
+		C_BaseEntity *pSpectatedTarget =  ClientEntityList().GetBaseEntity( spec_track.GetInt() );
 
-		if ( target )
+		if ( pSpectatedTarget )
 		{
-			Vector v = target->GetAbsOrigin(); v.z += 54;
+			Vector v = pSpectatedTarget->GetAbsOrigin(); v.z += 54;
 			QAngle a; VectorAngles( v - eyeOrigin, a );
 
 			NormalizeAngles( a );
@@ -2193,11 +2193,11 @@ bool C_BasePlayer::Simulate()
 // Purpose: 
 // Output : CBaseViewModel
 //-----------------------------------------------------------------------------
-C_BaseViewModel *C_BasePlayer::GetViewModel( int index /*= 0*/ )
+C_BaseViewModel *C_BasePlayer::GetViewModel( int nViewModelIndex /*= 0*/ )
 {
-	Assert( index >= 0 && index < MAX_VIEWMODELS );
+	Assert( nViewModelIndex >= 0 && nViewModelIndex < MAX_VIEWMODELS );
 
-	C_BaseViewModel *vm = m_hViewModel[ index ];
+	C_BaseViewModel *vm = m_hViewModel[ nViewModelIndex ];
 	
 	if ( GetObserverMode() == OBS_MODE_IN_EYE )
 	{
@@ -2206,7 +2206,7 @@ C_BaseViewModel *C_BasePlayer::GetViewModel( int index /*= 0*/ )
 		// get the targets viewmodel unless the target is an observer itself
 		if ( target && target != this && !target->IsObserver() )
 		{
-			vm = target->GetViewModel( index );
+			vm = target->GetViewModel( nViewModelIndex );
 		}
 	}
 

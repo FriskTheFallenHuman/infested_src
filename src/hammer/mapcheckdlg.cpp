@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -247,10 +247,10 @@ void CMapCheckDlg::GotoSelectedErrors()
 	{
 		if (m_Errors.GetSel(i) > 0)
 		{
-			MapError *pError = (MapError *)m_Errors.GetItemDataPtr(i);
-			if (pError)
+			MapError *pSelectedMapError = (MapError *)m_Errors.GetItemDataPtr(i);
+			if (pSelectedMapError)
 			{
-				Objects.AddToTail(pError->pObjects[0]);
+				Objects.AddToTail(pSelectedMapError->pObjects[0]);
 			}
 		}
 	}
@@ -459,14 +459,14 @@ void CMapCheckDlg::OnFixall()
 	{
 		if (m_Errors.GetSel(i) > 0)
 		{
-			MapError *pError = (MapError *)m_Errors.GetItemDataPtr(i);
-			if ((pError) && (pError->Fix == NeedsFix))
+			MapError *pSelectedError = (MapError *)m_Errors.GetItemDataPtr(i);
+			if ((pSelectedError) && (pSelectedError->Fix == NeedsFix))
 			{
 				// Find and fix every error of the same type.
 				for (int j = 0; j < m_Errors.GetCount(); j++)
 				{
 					MapError *pError2 = (MapError *)m_Errors.GetItemDataPtr(j);
-					if ((pError2->Type != pError->Type) || (pError2->Fix != NeedsFix))
+					if ((pError2->Type != pSelectedError->Type) || (pError2->Fix != NeedsFix))
 					{
 						continue;
 					}
@@ -1523,8 +1523,8 @@ static void FixInvalidContents(MapError *pError)
 	int nFaces = pSolid->GetFaceCount();
 	for (int i = 1; i < nFaces; i++)
 	{
-		CMapFace *pFace = pSolid->GetFace(i);
-		pFace->texture.q2contents = dwContents;
+		CMapFace *pSolidFace = pSolid->GetFace(i);
+		pSolidFace->texture.q2contents = dwContents;
 	}
 }
 

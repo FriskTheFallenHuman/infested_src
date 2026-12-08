@@ -911,18 +911,18 @@ void CSGPlaneList( CUtlVector<Vector> &verts, CUtlVector<uint32> &index, CUtlVec
 		{
 			// Since this is a convex polygon, use the fan algorithm to create the triangles
 			int baseVertex = verts.Count();
-			for ( int j = 0; j < vertCount - 2; ++j )
+			for ( int nFanTriangle = 0; nFanTriangle < vertCount - 2; ++nFanTriangle )
 			{
 				trianglePlaneIndices.AddToTail(i);
 				index.AddToTail( baseVertex );
-				index.AddToTail( baseVertex + j + 1 );
-				index.AddToTail( baseVertex + j + 2 );
+				index.AddToTail( baseVertex + nFanTriangle + 1 );
+				index.AddToTail( baseVertex + nFanTriangle + 2 );
 			}
 
 			// Copy verts
-			for ( int j = 0; j < vertCount; ++j )
+			for ( int nPolygonVertex = 0; nPolygonVertex < vertCount; ++nPolygonVertex )
 			{
-				verts.AddToTail( vertsIn[j] + insidePoint );
+				verts.AddToTail( vertsIn[nPolygonVertex] + insidePoint );
 			}
 		}
 	}
@@ -1046,12 +1046,12 @@ void CSGPlaneList_SIMD( CUtlVector<fltx4> &verts, CUtlVector<uint32> &index, CUt
 			index.SetCountNonDestructively( nDestIndex + ( 3 * NUMBER_OF_TRIANGLES ) );
 
 			int nBaseVertex = verts.Count();
-			for ( int j = 0; j < NUMBER_OF_TRIANGLES; ++j )
+			for ( int nFanTriangle = 0; nFanTriangle < NUMBER_OF_TRIANGLES; ++nFanTriangle )
 			{
 				trianglePlaneIndices[nDestTrianglePlaneIndex] = i;
 				index[nDestIndex] = nBaseVertex;
-				index[nDestIndex + 1] = nBaseVertex + j + 1;
-				index[nDestIndex + 2] = nBaseVertex + j + 2;
+				index[nDestIndex + 1] = nBaseVertex + nFanTriangle + 1;
+				index[nDestIndex + 2] = nBaseVertex + nFanTriangle + 2;
 				++nDestTrianglePlaneIndex;
 				nDestIndex += 3;
 			}

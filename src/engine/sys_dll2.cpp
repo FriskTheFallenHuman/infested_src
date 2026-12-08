@@ -1518,39 +1518,39 @@ public:
 							if ( var->IsCommand() )
 								continue;
 
-							const ConVar *cvar = ( const ConVar * )var;
-							if ( cvar->GetFlags() & ( FCVAR_SERVER_CANNOT_QUERY | FCVAR_PROTECTED ) )
+							const ConVar *pReportedCvar = ( const ConVar * )var;
+							if ( pReportedCvar->GetFlags() & ( FCVAR_SERVER_CANNOT_QUERY | FCVAR_PROTECTED ) )
 								continue;
 
-							if ( !( cvar->GetFlags() & FCVAR_NEVER_AS_STRING ) )
+							if ( !( pReportedCvar->GetFlags() & FCVAR_NEVER_AS_STRING ) )
 							{
 								char var1[ MAX_OSPATH ];
 								char var2[ MAX_OSPATH ];
 
-								Q_strncpy( var1, Host_CleanupConVarStringValue( cvar->GetString() ), sizeof( var1 ) );
-								Q_strncpy( var2, Host_CleanupConVarStringValue( cvar->GetDefault() ), sizeof( var2 ) );
+								Q_strncpy( var1, Host_CleanupConVarStringValue( pReportedCvar->GetString() ), sizeof( var1 ) );
+								Q_strncpy( var2, Host_CleanupConVarStringValue( pReportedCvar->GetDefault() ), sizeof( var2 ) );
 
 								if ( !Q_stricmp( var1, var2 ) )
 									continue;
 							}
 							else
 							{
-								if ( cvar->GetFloat() == Q_atof( cvar->GetDefault() ) )
+								if ( pReportedCvar->GetFloat() == Q_atof( pReportedCvar->GetDefault() ) )
 									continue;
 							}
 
 							char cvarcmd[ MAX_OSPATH ];
 							
 							int add = 0;
-							if ( !( cvar->GetFlags() & FCVAR_NEVER_AS_STRING ) )
+							if ( !( pReportedCvar->GetFlags() & FCVAR_NEVER_AS_STRING ) )
 							{
 								add = Q_snprintf( cvarcmd, sizeof(cvarcmd),"%25.25s %25.25s %25.25s\n",
-									cvar->GetName(), Host_CleanupConVarStringValue( cvar->GetString() ), cvar->GetDefault() );
+									pReportedCvar->GetName(), Host_CleanupConVarStringValue( pReportedCvar->GetString() ), pReportedCvar->GetDefault() );
 							}
 							else
 							{
 								add = Q_snprintf( cvarcmd, sizeof(cvarcmd),"%25.25s %25.25f %25.25f\n",
-								cvar->GetName(), cvar->GetFloat(), Q_atof( cvar->GetDefault() ) );
+								pReportedCvar->GetName(), pReportedCvar->GetFloat(), Q_atof( pReportedCvar->GetDefault() ) );
 							}
 
 							int toCopy = MIN( add, remainder );

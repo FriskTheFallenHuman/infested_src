@@ -998,39 +998,39 @@ enum SyncCvarValueWithPlayerTitleDataPolicy_t
 	CVARWRITETD,
 	CVARREADTD
 };
-static void SyncCvarValueWithPlayerTitleData( IPlayerLocal *pPlayer, ConVar *cv, TitleDataFieldsDescription_t const *pField, SyncCvarValueWithPlayerTitleDataPolicy_t eCV )
+static void SyncCvarValueWithPlayerTitleData( IPlayerLocal *pPlayer, ConVar *pConVar, TitleDataFieldsDescription_t const *pField, SyncCvarValueWithPlayerTitleDataPolicy_t eCV )
 {
 	switch( pField->m_eDataType )
 	{
 	case TitleDataFieldsDescription_t::DT_float:
 		if ( eCV == CVARWRITETD )
-			TitleDataFieldsDescriptionSetValue<float>( pField, pPlayer, cv->GetFloat() );
+			TitleDataFieldsDescriptionSetValue<float>( pField, pPlayer, pConVar->GetFloat() );
 		else if ( eCV == CVARREADTD )
-			cv->SetValue( TitleDataFieldsDescriptionGetValue<float>( pField, pPlayer ) );
+			pConVar->SetValue( TitleDataFieldsDescriptionGetValue<float>( pField, pPlayer ) );
 		break;
 	case TitleDataFieldsDescription_t::DT_uint32:
 		if ( eCV == CVARWRITETD )
-			TitleDataFieldsDescriptionSetValue<int32>( pField, pPlayer, cv->GetInt() );
+			TitleDataFieldsDescriptionSetValue<int32>( pField, pPlayer, pConVar->GetInt() );
 		else if ( eCV == CVARREADTD )
-			cv->SetValue( TitleDataFieldsDescriptionGetValue<int32>( pField, pPlayer ) );
+			pConVar->SetValue( TitleDataFieldsDescriptionGetValue<int32>( pField, pPlayer ) );
 		break;
 	case TitleDataFieldsDescription_t::DT_uint16:
 		if ( eCV == CVARWRITETD )
-			TitleDataFieldsDescriptionSetValue<int16>( pField, pPlayer, cv->GetInt() );
+			TitleDataFieldsDescriptionSetValue<int16>( pField, pPlayer, pConVar->GetInt() );
 		else if ( eCV == CVARREADTD )
-			cv->SetValue( TitleDataFieldsDescriptionGetValue<int16>( pField, pPlayer ) );
+			pConVar->SetValue( TitleDataFieldsDescriptionGetValue<int16>( pField, pPlayer ) );
 		break;
 	case TitleDataFieldsDescription_t::DT_uint8:
 		if ( eCV == CVARWRITETD )
-			TitleDataFieldsDescriptionSetValue<int8>( pField, pPlayer, cv->GetInt() );
+			TitleDataFieldsDescriptionSetValue<int8>( pField, pPlayer, pConVar->GetInt() );
 		else if ( eCV == CVARREADTD )
-			cv->SetValue( TitleDataFieldsDescriptionGetValue<int8>( pField, pPlayer ) );
+			pConVar->SetValue( TitleDataFieldsDescriptionGetValue<int8>( pField, pPlayer ) );
 		break;
 	case TitleDataFieldsDescription_t::DT_BITFIELD:
 		if ( eCV == CVARWRITETD )
-			TitleDataFieldsDescriptionSetBit( pField, pPlayer, cv->GetBool() );
+			TitleDataFieldsDescriptionSetBit( pField, pPlayer, pConVar->GetBool() );
 		else if ( eCV == CVARREADTD )
-			cv->SetValue( !!TitleDataFieldsDescriptionGetBit( pField, pPlayer ) );
+			pConVar->SetValue( !!TitleDataFieldsDescriptionGetBit( pField, pPlayer ) );
 		break;
 	}
 }
@@ -1700,9 +1700,9 @@ void SetupNewBindings()
 			if ( !::Key_BindingForKey( bcCurButton ) )
 			{
 				// Yes - use it.
-				char szBindCmd[ 256 ];
-				V_snprintf( szBindCmd, sizeof( szBindCmd ), "bind \"%s\" \"%s\"", g_pInputSystem->ButtonCodeToString( bcCurButton ), pBinding );
-				Cbuf_AddText( Cbuf_GetCurrentPlayer(), szBindCmd );
+				char szFallbackBindCommand[ 256 ];
+				V_snprintf( szFallbackBindCommand, sizeof( szFallbackBindCommand ), "bind \"%s\" \"%s\"", g_pInputSystem->ButtonCodeToString( bcCurButton ), pBinding );
+				Cbuf_AddText( Cbuf_GetCurrentPlayer(), szFallbackBindCommand );
 				bFound = true;
 				break;
 			}
@@ -2361,13 +2361,13 @@ int Host_CountVariablesWithFlags( int flags, bool nonDefault )
 		if ( var->IsCommand() )
 			continue;
 
-		const ConVar *cvar = ( const ConVar * )var;
+		const ConVar *pConVar = ( const ConVar * )var;
 
-		if ( !cvar->IsFlagSet( flags ) )
+		if ( !pConVar->IsFlagSet( flags ) )
 			continue;
 
 		// It's == to the default value, don't count
-		if ( nonDefault && !Q_strcasecmp( cvar->GetDefault(), cvar->GetString() ) )
+		if ( nonDefault && !Q_strcasecmp( pConVar->GetDefault(), pConVar->GetString() ) )
 			continue;
 
 		++c;
@@ -2404,22 +2404,22 @@ void Host_BuildUserInfoUpdateMessage( int nSplitScreenSlot, CUtlVector< NetMessa
 		if ( var->IsCommand() )
 			continue;
 
-		const ConVar *cvar = ( const ConVar * )var;
+		const ConVar *pConVar = ( const ConVar * )var;
 
-		if ( !cvar->IsFlagSet( nRequiredFlags ) || cvar->IsFlagSet( nDisallowedFlags ) )
+		if ( !pConVar->IsFlagSet( nRequiredFlags ) || pConVar->IsFlagSet( nDisallowedFlags ) )
 			continue;
 
 		// It's == to the default value, don't count
-		if ( nonDefault && !Q_strcasecmp( cvar->GetDefault(), cvar->GetString() ) )
+		if ( nonDefault && !Q_strcasecmp( pConVar->GetDefault(), pConVar->GetString() ) )
 			continue;
 
-		if ( cvar->GetSplitScreenPlayerSlot() != nSplitScreenSlot )
+		if ( pConVar->GetSplitScreenPlayerSlot() != nSplitScreenSlot )
 			continue;
 
 		NetMessageCvar_t acvar;
 
-		Q_strncpy( acvar.name, cvar->GetBaseName(), MAX_OSPATH );
-		Q_strncpy( acvar.value, Host_CleanupConVarStringValue( cvar->GetString() ), MAX_OSPATH );
+		Q_strncpy( acvar.name, pConVar->GetBaseName(), MAX_OSPATH );
+		Q_strncpy( acvar.value, Host_CleanupConVarStringValue( pConVar->GetString() ), MAX_OSPATH );
 
 		rCvarList.AddToTail( acvar );
 	}
@@ -2461,19 +2461,19 @@ void Host_BuildConVarUpdateMessage( CUtlVector< NetMessageCvar_t > &rCvarList, i
 		if ( var->IsCommand() )
 			continue;
 
-		const ConVar *cvar = ( const ConVar * )var;
+		const ConVar *pConVar = ( const ConVar * )var;
 
-		if ( !cvar->IsFlagSet( flags ) )
+		if ( !pConVar->IsFlagSet( flags ) )
 			continue;
 
 		// It's == to the default value, don't count
-		if ( nonDefault && !Q_strcasecmp( cvar->GetDefault(), cvar->GetString() ) )
+		if ( nonDefault && !Q_strcasecmp( pConVar->GetDefault(), pConVar->GetString() ) )
 			continue;
 
 		NetMessageCvar_t acvar;
 
-		Q_strncpy( acvar.name, cvar->GetName(), MAX_OSPATH );
-		Q_strncpy( acvar.value, Host_CleanupConVarStringValue( cvar->GetString() ), MAX_OSPATH );
+		Q_strncpy( acvar.name, pConVar->GetName(), MAX_OSPATH );
+		Q_strncpy( acvar.value, Host_CleanupConVarStringValue( pConVar->GetString() ), MAX_OSPATH );
 
 		rCvarList.AddToTail( acvar );
 	}
@@ -2759,12 +2759,12 @@ void CFrameTimer::ComputeFrameVariability()
 	// Now compute variance/stddeviation
 	double sum = 0.0f;
 	int count =0;
-	for ( int i = 0; i < FRAME_HISTORY_COUNT; ++i )
+	for ( int historyVarianceIndex = 0; historyVarianceIndex < FRAME_HISTORY_COUNT; ++historyVarianceIndex )
 	{
-		if ( m_pFrameTimeHistory[ i ] == 0.0f )
+		if ( m_pFrameTimeHistory[ historyVarianceIndex ] == 0.0f )
 			continue;
 
-		double ft = MIN( m_pFrameTimeHistory[ i ], 0.25 );
+		double ft = MIN( m_pFrameTimeHistory[ historyVarianceIndex ], 0.25 );
 
 		sum += ft;
 		++count;
@@ -2778,12 +2778,12 @@ void CFrameTimer::ComputeFrameVariability()
 
 	double avg = sum / (double)count;
 	double devSquared = 0.0f;
-	for ( int i = 0; i < FRAME_HISTORY_COUNT; ++i )
+	for ( int historySumIndex = 0; historySumIndex < FRAME_HISTORY_COUNT; ++historySumIndex )
 	{
-		if ( m_pFrameTimeHistory[ i ] == 0.0f )
+		if ( m_pFrameTimeHistory[ historySumIndex ] == 0.0f )
 			continue;
 
-		double ft = MIN( m_pFrameTimeHistory[ i ], 0.25 );
+		double ft = MIN( m_pFrameTimeHistory[ historySumIndex ], 0.25 );
 
 		double dt = ft - avg;
 
@@ -3161,27 +3161,27 @@ void _Host_RunFrame_Render()
 #endif
 }
 
-void CL_FindInterpolatedAddAngle( float t, float& frac, AddAngle **prev, AddAngle **next )
+void CL_FindInterpolatedAddAngle( float t, float& frac, AddAngle **prev, AddAngle **pNextEntry )
 {
 #ifndef DEDICATED
 	int c = GetLocalClient().addangle.Count();
 
 	*prev = NULL;
-	*next = NULL;
+	*pNextEntry = NULL;
 
 	AddAngle *pentry = NULL;
 	for ( int i = 0; i < c; i++ )
 	{
 		AddAngle *entry = &GetLocalClient().addangle[ i ];
 
-		*next = entry;
+		*pNextEntry = entry;
 
 		// Time is earlier
 		if ( t < entry->starttime )
 		{
 			if ( i == 0 )
 			{
-				*prev = *next;
+				*prev = *pNextEntry;
 				frac = 0.0f;
 				return;
 			}
@@ -3199,7 +3199,7 @@ void CL_FindInterpolatedAddAngle( float t, float& frac, AddAngle **prev, AddAngl
 			return;
 		}
 
-		*prev = *next;
+		*prev = *pNextEntry;
 		pentry = entry;
 	}
 #endif
@@ -3236,16 +3236,16 @@ void CL_ApplyAddAngle()
 		ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
 		float curtime = GetBaseLocalClient().GetTime() - host_state.interval_per_tick;
 
-		AddAngle *prev = NULL, *next = NULL;
+		AddAngle *prev = NULL, *pNextAddAngle = NULL;
 		float frac = 0.0f;
 
 		float addangletotal = 0.0f;
 
-		CL_FindInterpolatedAddAngle( curtime, frac, &prev, &next );
+		CL_FindInterpolatedAddAngle( curtime, frac, &prev, &pNextAddAngle );
 
-		if ( prev && next )
+		if ( prev && pNextAddAngle )
 		{
-			addangletotal = prev->total + frac * ( next->total - prev->total );
+			addangletotal = prev->total + frac * ( pNextAddAngle->total - prev->total );
 		}
 		else
 		{ 

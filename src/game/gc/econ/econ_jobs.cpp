@@ -2084,8 +2084,8 @@ bool CGCJobPlaytestReportDemoSession::BYieldingRunJobFromMsg( IMsgNetPacket *pNe
 	else
 	{
 		// otherwise take the next sessionID in order
-		CSQLRecord record = sqlAccess.GetResultRecord( 0, 0 );
-		record.BGetUint32Value( 0, &nNewSessionID );
+		CSQLRecord previousSessionRecord = sqlAccess.GetResultRecord( 0, 0 );
+		previousSessionRecord.BGetUint32Value( 0, &nNewSessionID );
 		EmitInfo( SPEW_GC, SPEW_ALWAYS, LOG_ALWAYS, "CGCJobPlaytestReportDemoSession: Previous max session number: %u\n", nNewSessionID );
 		++nNewSessionID;
 	}

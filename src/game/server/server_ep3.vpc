@@ -350,6 +350,6 @@ $Project "Server (EP3)"
 	
 	$Folder	"Link Libraries" [$WIN32]
 	{
-		$File	"$SRCDIR\lib\common\blobulator.lib"
+		$Lib	"$LIBCOMMON\blobulator"
 	}
 }

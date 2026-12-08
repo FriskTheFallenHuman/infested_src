@@ -660,7 +660,7 @@ void CVGui::AddTickSignal(VPANEL panel, int intervalMilliseconds /*=0*/ )
 	int count = m_TickSignalVec.Count();
 	for (int i = 0; i < count; i++ )
 	{
-		Tick_t *t = m_TickSignalVec[i];
+		t = m_TickSignalVec[i];
 		if ( t->panel == (VPanel *)panel )
 		{
 			// Go ahead and update intervals

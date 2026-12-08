@@ -228,16 +228,16 @@ $Project
 	
 	$Folder	"Link Libraries"
 	{
-		$Lib	"$LIBPUBLIC\bitmap"
+		$Lib	"bitmap"
 		$Lib	"$LIBCOMMON\vc8\cryptlib"	[$WIN32||$WIN64]
-		$Lib	"$LIBPUBLIC\dmxloader"
-		$Lib	"$LIBCOMMON\jpeglib"		[$WIN32||$WIN64]
-		$Lib	"$LIBPUBLIC\mathlib"
-		$Lib	"$LIBPUBLIC\matsys_controls"
+		$Lib	"dmxloader"
+		$Lib	"jpeglib"		[$WIN32||$WIN64]
+		$Lib	"mathlib"
+		$Lib	"matsys_controls"
 		$Implib	"steam_api"					[($WIN32||$WIN64)&&!$NO_STEAM]
-		$Lib	"$LIBPUBLIC\tier2"
-		$Lib	"$LIBPUBLIC\tier3"
-		$Lib	"$LIBPUBLIC\vgui_controls"
-		$Lib	"$LIBPUBLIC\vtf"	
+		$Lib	"tier2"
+		$Lib	"tier3"
+		$Lib	"vgui_controls"
+		$Lib	"vtf"	
 	}
 }

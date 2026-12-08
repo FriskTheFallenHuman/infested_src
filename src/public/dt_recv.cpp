@@ -195,7 +195,7 @@ RecvProp RecvPropFloat(
 	RecvVarProxyFn varProxy
 	)
 {
-	RecvProp ret;
+	RecvProp recvProp;
 
 #ifdef _DEBUG
 	if ( varProxy == RecvProxy_FloatToFloat )
@@ -204,13 +204,13 @@ RecvProp RecvPropFloat(
 	}
 #endif
 
-	ret.m_pVarName = pVarName;
-	ret.SetOffset( offset );
-	ret.m_RecvType = DPT_Float;
-	ret.m_Flags = flags;
-	ret.SetProxyFn( varProxy );
+	recvProp.m_pVarName = pVarName;
+	recvProp.SetOffset( offset );
+	recvProp.m_RecvType = DPT_Float;
+	recvProp.m_Flags = flags;
+	recvProp.SetProxyFn( varProxy );
 
-	return ret;
+	return recvProp;
 }
 
 RecvProp RecvPropVector(
@@ -221,7 +221,7 @@ RecvProp RecvPropVector(
 	RecvVarProxyFn varProxy
 	)
 {
-	RecvProp ret;
+	RecvProp recvProp;
 
 #ifdef _DEBUG
 	if ( varProxy == RecvProxy_VectorToVector )
@@ -230,13 +230,13 @@ RecvProp RecvPropVector(
 	}
 #endif
 
-	ret.m_pVarName = pVarName;
-	ret.SetOffset( offset );
-	ret.m_RecvType = DPT_Vector;
-	ret.m_Flags = flags;
-	ret.SetProxyFn( varProxy );
+	recvProp.m_pVarName = pVarName;
+	recvProp.SetOffset( offset );
+	recvProp.m_RecvType = DPT_Vector;
+	recvProp.m_Flags = flags;
+	recvProp.SetProxyFn( varProxy );
 
-	return ret;
+	return recvProp;
 }
 
 RecvProp RecvPropVectorXY(
@@ -247,7 +247,7 @@ RecvProp RecvPropVectorXY(
 	RecvVarProxyFn varProxy
 	)
 {
-	RecvProp ret;
+	RecvProp recvProp;
 
 #ifdef _DEBUG
 	if ( varProxy == RecvProxy_VectorToVector )
@@ -256,13 +256,13 @@ RecvProp RecvPropVectorXY(
 	}
 #endif
 
-	ret.m_pVarName = pVarName;
-	ret.SetOffset( offset );
-	ret.m_RecvType = DPT_VectorXY;
-	ret.m_Flags = flags;
-	ret.SetProxyFn( varProxy );
+	recvProp.m_pVarName = pVarName;
+	recvProp.SetOffset( offset );
+	recvProp.m_RecvType = DPT_VectorXY;
+	recvProp.m_Flags = flags;
+	recvProp.SetProxyFn( varProxy );
 
-	return ret;
+	return recvProp;
 }
 
 #if 0 // We can't ship this since it changes the size of DTVariant to be 20 bytes instead of 16 and that breaks MODs!!!
@@ -302,7 +302,7 @@ RecvProp RecvPropInt(
 	RecvVarProxyFn varProxy
 	)
 {
-	RecvProp ret;
+	RecvProp recvProp;
 
 	// If they didn't specify a proxy, then figure out what type we're writing to.
 	if (varProxy == NULL)
@@ -330,13 +330,13 @@ RecvProp RecvPropInt(
 		}
 	}
 
-	ret.m_pVarName = pVarName;
-	ret.SetOffset( offset );
-	ret.m_RecvType = (sizeofVar == 8) ? DPT_Int64 : DPT_Int;
-	ret.m_Flags = flags;
-	ret.SetProxyFn( varProxy );
+	recvProp.m_pVarName = pVarName;
+	recvProp.SetOffset( offset );
+	recvProp.m_RecvType = (sizeofVar == 8) ? DPT_Int64 : DPT_Int;
+	recvProp.m_Flags = flags;
+	recvProp.SetProxyFn( varProxy );
 
-	return ret;
+	return recvProp;
 }
 
 RecvProp RecvPropString(
@@ -388,14 +388,14 @@ RecvProp RecvPropArray3(
 	DataTableRecvVarProxyFn varProxy						
 	)
 {
-	RecvProp ret;
+	RecvProp recvProp;
 
 	Assert( elements <= MAX_ARRAY_ELEMENTS );
 
-	ret.m_pVarName = pVarName;
-	ret.SetOffset( offset );
-	ret.m_RecvType = DPT_DataTable;
-	ret.SetDataTableProxyFn( varProxy );
+	recvProp.m_pVarName = pVarName;
+	recvProp.SetOffset( offset );
+	recvProp.m_RecvType = DPT_DataTable;
+	recvProp.SetDataTableProxyFn( varProxy );
 
 	RecvProp *pProps = new RecvProp[elements]; // TODO free that again
 
@@ -411,9 +411,9 @@ RecvProp RecvPropArray3(
 
 	RecvTable *pTable = new RecvTable( pProps, elements, pVarName ); // TODO free that again
 
-	ret.SetDataTable( pTable );
+	recvProp.SetDataTable( pTable );
 
-	return ret;
+	return recvProp;
 }
 
 RecvProp InternalRecvPropArray(

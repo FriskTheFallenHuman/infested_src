@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2001, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2001, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -561,9 +561,9 @@ void CDmePresetGroupEditorPanel::OnFileStateMachineFinished( KeyValues *pParams 
 	{
 		CPresetPickerFrame *pPresetPicker = new CPresetPickerFrame( this, "Select Preset(s) to Import" );
 		pPresetPicker->AddActionSignalTarget( this );
-		KeyValues *pContextKeyValues = new KeyValues( "ImportPicked" );
-		SetElementKeyValue( pContextKeyValues, "presets", pRoot );
-		pPresetPicker->DoModal( pRoot, true, pContextKeyValues );
+		KeyValues *pImportPickedContextKeyValues = new KeyValues( "ImportPicked" );
+		SetElementKeyValue( pImportPickedContextKeyValues, "presets", pRoot );
+		pPresetPicker->DoModal( pRoot, true, pImportPickedContextKeyValues );
 	}
 	else
 	{
@@ -635,11 +635,11 @@ bool CDmePresetGroupEditorPanel::OnReadFileFromDisk( const char *pFileName, cons
 
 		// TODO - make copy if shared bit is set?
 
-		CPresetGroupUndoScopeGuard sg( NOTIFY_SETDIRTYFLAG, "Import Preset Group" );
+		CPresetGroupUndoScopeGuard presetGroupUndo( NOTIFY_SETDIRTYFLAG, "Import Preset Group" );
 		pPresetGroup->SetFileId( pAnimSet->GetFileId(), TD_DEEP );
 		pAnimSet->RemovePresetGroup( pPresetGroup->GetName() );
 		pAnimSet->GetPresetGroups().AddToTail( pPresetGroup );
-		sg.Release();
+		presetGroupUndo.Release();
 
 		RefreshAnimationSet();
 		NotifyDataChanged();
@@ -849,8 +849,8 @@ void CDmePresetGroupEditorPanel::OnPresetPicked( KeyValues *pParams )
 		// Clean up the read-in file
 		{
 			CDisableUndoScopeGuard sg;
-			CDmElement *pRoot = GetElementKeyValue<CDmElement>( pContextKeyValues, "presets" );
-			g_pDataModel->RemoveFileId( pRoot->GetFileId() );
+			CDmElement *pPresetsFileRoot = GetElementKeyValue<CDmElement>( pContextKeyValues, "presets" );
+			g_pDataModel->RemoveFileId( pPresetsFileRoot->GetFileId() );
 			return;
 		}
 	}

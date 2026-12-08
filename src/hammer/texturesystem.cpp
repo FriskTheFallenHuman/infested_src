@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Texture management functions. Exposes a list of available textures,
 //			texture groups, and Most Recently Used textures.
@@ -645,11 +645,11 @@ void CTextureSystem::OnFileChange( const char *pFilename, int context, CTextureS
 		else
 		{
 			EnumMaterial( fixedSlashes, context );
-			IEditorTexture *pTex = FindActiveTexture( fixedSlashes, NULL, FALSE );
-			if ( pTex )
+			IEditorTexture *pReloadedTexture = FindActiveTexture( fixedSlashes, NULL, FALSE );
+			if ( pReloadedTexture )
 			{
-				GetMainWnd()->m_TextureBar.NotifyNewMaterial( pTex );
-				GetMainWnd()->GetFaceEditSheet()->NotifyNewMaterial( pTex );
+				GetMainWnd()->m_TextureBar.NotifyNewMaterial( pReloadedTexture );
+				GetMainWnd()->GetFaceEditSheet()->NotifyNewMaterial( pReloadedTexture );
 			}
 		}
 	}
@@ -844,9 +844,9 @@ void ScaleBitmap(CSize sizeSrc, CSize sizeDest, char *src, char *dest)
 			srclinep = src + (srcline * sizeSrc.cx);
 			destlinep = dest + (destline * sizeDest.cx);
 
-			int i;
+			int columnIndex;
 
-			for( i = 0; i < sizeDest.cx; i++ )
+			for( columnIndex = 0; columnIndex < sizeDest.cx; columnIndex++ )
 			{
 				*destlinep = *srclinep;
 

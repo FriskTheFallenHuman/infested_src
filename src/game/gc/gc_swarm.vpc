@@ -49,11 +49,4 @@ $Project "GC (Swarm)"
 			$File	"$SRCDIR\game\shared\swarm\swarm_gcschema.cpp"
 		}
 	}
-	
-	$Folder	"Link Libraries" [$WIN32]
-	{
-		$File	"$SRCDIR\lib\public\appframework.lib"
-		$File	"$SRCDIR\lib\public\mathlib.lib"
-		$File	"$SRCDIR\lib\public\tier2.lib"
-	}
 }

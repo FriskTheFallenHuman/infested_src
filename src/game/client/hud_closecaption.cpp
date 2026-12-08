@@ -2657,14 +2657,14 @@ void CHudCloseCaption::ProcessSentenceCaptionStream( const char *tokenstream )
 		}
 		else
 		{
-			CaptionRepeat &entry = m_CloseCaptionRepeats[ idx ];
-			if ( gpGlobals->curtime < ( entry.m_flLastEmitTime + entry.m_flInterval ) )
+			CaptionRepeat &repeatEntry = m_CloseCaptionRepeats[ idx ];
+			if ( gpGlobals->curtime < ( repeatEntry.m_flLastEmitTime + repeatEntry.m_flInterval ) )
 			{
 				return;
 			}
 
-			entry.m_flLastEmitTime = gpGlobals->curtime;
-			entry.m_nLastEmitTick = gpGlobals->tickcount;
+			repeatEntry.m_flLastEmitTime = gpGlobals->curtime;
+			repeatEntry.m_nLastEmitTick = gpGlobals->tickcount;
 		}
 	}
 
@@ -2708,26 +2708,26 @@ void CHudCloseCaption::_ProcessCaption( const wchar_t *caption, unsigned int has
 	}
 	else
 	{
-		CaptionRepeat &entry = m_CloseCaptionRepeats[ idx ];
+		CaptionRepeat &repeatEntry = m_CloseCaptionRepeats[ idx ];
 
 		// Interval of 0.0 means just don't double emit on same tick #
-		if ( entry.m_flInterval <= 0.0f )
+		if ( repeatEntry.m_flInterval <= 0.0f )
 		{
-			if ( gpGlobals->tickcount <= entry.m_nLastEmitTick )
+			if ( gpGlobals->tickcount <= repeatEntry.m_nLastEmitTick )
 			{
 				return;
 			}
 		}
 		else if ( hasnorepeat )
 		{
-			if ( gpGlobals->curtime < ( entry.m_flLastEmitTime + entry.m_flInterval ) )
+			if ( gpGlobals->curtime < ( repeatEntry.m_flLastEmitTime + repeatEntry.m_flInterval ) )
 			{
 				return;
 			}
 		}
 
-		entry.m_flLastEmitTime = gpGlobals->curtime;
-		entry.m_nLastEmitTick = gpGlobals->tickcount;
+		repeatEntry.m_flLastEmitTime = gpGlobals->curtime;
+		repeatEntry.m_nLastEmitTick = gpGlobals->tickcount;
 	}
 
 	Process( caption, duration, fromplayer, direct );

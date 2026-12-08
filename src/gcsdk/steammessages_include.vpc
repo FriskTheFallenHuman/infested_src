@@ -5,6 +5,19 @@ $Project
 	$Folder "Protobuf Files"
 	{
 		$File "$SRCDIR\gcsdk\steammessages.proto"
-		$DynamicFile "$GENERATED_PROTO_DIR\steammessages.pb.h"
+		$Folder "Generated Files"
+		{
+			$DynamicFile "$GENERATED_PROTO_DIR\steammessages.pb.h"
+			$DynamicFile "$GENERATED_PROTO_DIR\steammessages.pb.cc" [!$OSXALL]
+			{
+				$Configuration
+				{
+					$Compiler
+					{
+						$Create/UsePrecompiledHeader	"Not Using Precompiled Headers"
+					}
+				}
+			}
+		}
 	}
 }

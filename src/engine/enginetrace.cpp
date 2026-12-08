@@ -781,9 +781,9 @@ CPhysCollide* CEngineTrace::GetCollidableFromDisplacementsInAABB( const Vector& 
 		cleaf_t curLeaf = pBSPData->map_leafs[ pLeafList[i] ];
 
 		// Test box against all displacements in the leaf.
-		for( int i = 0; i < curLeaf.dispCount; i++ )
+		for( int iDisp = 0; iDisp < curLeaf.dispCount; iDisp++ )
 		{
-			int dispIndex = pBSPData->map_dispList[curLeaf.dispListStart + i];
+			int dispIndex = pBSPData->map_dispList[curLeaf.dispListStart + iDisp];
 			CDispCollTree *pDispTree = &g_pDispCollTrees[dispIndex];
 		
 			// make sure we only check this brush once per trace/stab
@@ -895,9 +895,9 @@ int CEngineTrace::GetMeshesFromDisplacementsInAABB( const Vector& vMins, const V
 		cleaf_t curLeaf = pBSPData->map_leafs[ pLeafList[i] ];
 
 		// Test box against all displacements in the leaf.
-		for( int i = 0; i < curLeaf.dispCount; i++ )
+		for( int iDisp = 0; iDisp < curLeaf.dispCount; iDisp++ )
 		{
-			int dispIndex = pBSPData->map_dispList[curLeaf.dispListStart + i];
+			int dispIndex = pBSPData->map_dispList[curLeaf.dispListStart + iDisp];
 			CDispCollTree *pDispTree = &g_pDispCollTrees[dispIndex];
 
 			// make sure we only check this brush once per trace/stab

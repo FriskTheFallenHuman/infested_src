@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -740,7 +740,7 @@ void DmeClipStack_t::Optimize() const
 
 	for ( int i = nClips - 2; i > 0; --i )
 	{
-		const CDmeClip *pClip = m_clips[ i ];
+		const CDmeClip *pNestedClip = m_clips[ i ];
 
 #ifdef TEST_CLIP_STACK_OPTIMIZER
 		DmeTime_t tOldStart = m_tStart;
@@ -748,39 +748,39 @@ void DmeClipStack_t::Optimize() const
 		DmeTime_t tOldDuration = m_tDuration;
 		float flOldScale = m_flScale;
 
-		DmeTime_t tClipStart = pClip->GetStartTime();
-		DmeTime_t tClipOffset = pClip->GetTimeOffset();
-		DmeTime_t tClipDuration = pClip->GetDuration();
-		float flClipSCale = pClip->GetTimeScale();
+		DmeTime_t tClipStart = pNestedClip->GetStartTime();
+		DmeTime_t tClipOffset = pNestedClip->GetTimeOffset();
+		DmeTime_t tClipDuration = pNestedClip->GetDuration();
+		float flClipSCale = pNestedClip->GetTimeScale();
 #endif
 
-		DmeTime_t tChildStartInParentTime = pClip->FromChildMediaTime( m_tStart, false );
-		DmeTime_t tChildOffsetInParentTime = pClip->FromChildMediaDuration( m_tOffset );
-		DmeTime_t tChildDurationInParentTime = pClip->FromChildMediaDuration( m_tDuration );
+		DmeTime_t tChildStartInParentTime = pNestedClip->FromChildMediaTime( m_tStart, false );
+		DmeTime_t tChildOffsetInParentTime = pNestedClip->FromChildMediaDuration( m_tOffset );
+		DmeTime_t tChildDurationInParentTime = pNestedClip->FromChildMediaDuration( m_tDuration );
 		DmeTime_t tChildEndInParentTime = tChildStartInParentTime + tChildDurationInParentTime;
-		m_flScale = pClip->GetTimeScale() * m_flScale;
+		m_flScale = pNestedClip->GetTimeScale() * m_flScale;
 
-		m_tStart = MAX( tChildStartInParentTime, pClip->GetStartTime() );
+		m_tStart = MAX( tChildStartInParentTime, pNestedClip->GetStartTime() );
 		DmeTime_t tDiff = tChildStartInParentTime - m_tStart;
 		m_tOffset = tChildOffsetInParentTime - tDiff;
-		DmeTime_t tEnd = MIN( tChildEndInParentTime, pClip->GetEndTime() );
+		DmeTime_t tEnd = MIN( tChildEndInParentTime, pNestedClip->GetEndTime() );
 		m_tDuration = MAX( DMETIME_ZERO, tEnd - m_tStart );
 
 #ifdef TEST_CLIP_STACK_OPTIMIZER
 		tOptimizedClamped0 = FromChildMediaTime( DMETIME_ZERO, true );
-		tTimeFrameClamped0 = pClip->FromChildMediaTime( tTimeFrameClamped0, true );
+		tTimeFrameClamped0 = pNestedClip->FromChildMediaTime( tTimeFrameClamped0, true );
 		Assert( tOptimizedClamped0 == tTimeFrameClamped0 );
 
 		tOptimizedUnclamped0 = FromChildMediaTime( DMETIME_ZERO, false );
-		tTimeFrameUnclamped0 = pClip->FromChildMediaTime( tTimeFrameUnclamped0, false );
+		tTimeFrameUnclamped0 = pNestedClip->FromChildMediaTime( tTimeFrameUnclamped0, false );
 		Assert( tOptimizedUnclamped0 == tTimeFrameUnclamped0 );
 
 		tOptimizedClamped1 = FromChildMediaTime( DmeTime_t( 10000 ), true );
-		tTimeFrameClamped1 = pClip->FromChildMediaTime( tTimeFrameClamped1, true );
+		tTimeFrameClamped1 = pNestedClip->FromChildMediaTime( tTimeFrameClamped1, true );
 		Assert( tOptimizedClamped1 == tTimeFrameClamped1 );
 
 		tOptimizedUnclamped1 = FromChildMediaTime( DmeTime_t( 10000 ), false );
-		tTimeFrameUnclamped1 = pClip->FromChildMediaTime( tTimeFrameUnclamped1, false );
+		tTimeFrameUnclamped1 = pNestedClip->FromChildMediaTime( tTimeFrameUnclamped1, false );
 		Assert( tOptimizedUnclamped1 == tTimeFrameUnclamped1 );
 #endif
 	}
@@ -935,9 +935,9 @@ bool IsParticleSystemChannelsClip( CDmeChannelsClip *pChannelsClip )
 		CUtlVector< CDmeDag* > dags;
 		FindAncestorsReferencingElement( pTransform, dags );
 		int nDags = dags.Count();
-		for ( int i = 0; i < nDags; ++i )
+		for ( int dagIndex = 0; dagIndex < nDags; ++dagIndex )
 		{
-			if ( !V_stricmp( dags[ i ]->GetTypeString(), "DmeGameParticleSystem" ) )
+			if ( !V_stricmp( dags[ dagIndex ]->GetTypeString(), "DmeGameParticleSystem" ) )
 				return true;
 		}
 	}
@@ -2201,9 +2201,9 @@ CDmeFilmClip *FindFilmClipContainingDag( CDmeDag *pDag )
 		if ( !pParent )
 			continue;
 
-		CDmeFilmClip *pFilmClip = FindFilmClipContainingDag( pParent );
-		if ( pFilmClip )
-			return pFilmClip;
+		CDmeFilmClip *pParentFilmClip = FindFilmClipContainingDag( pParent );
+		if ( pParentFilmClip )
+			return pParentFilmClip;
 	}
 
 	return NULL;

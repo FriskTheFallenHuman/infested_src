@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -885,10 +885,10 @@ void SewCorner_ResolveDisp( SewCornerData_t *pCornerData )
 	vAvgColor3 /= pCornerData->faceCount;
 	vAvgColor4 /= pCornerData->faceCount;
 
-	for( int i = 0; i < pCornerData->faceCount; i++ )
+	for ( int nFaceIndex = 0; nFaceIndex < pCornerData->faceCount; ++nFaceIndex )
 	{
 		// get the current corner face
-		CMapFace *pFace = pCornerData->pFaces[i];
+		CMapFace *pFace = pCornerData->pFaces[nFaceIndex];
 		if( !pFace )
 			continue;
 
@@ -900,7 +900,7 @@ void SewCorner_ResolveDisp( SewCornerData_t *pCornerData )
 		CMapDisp *pDisp = EditDispMgr()->GetDisp( dispHandle );
 
 		// get the corner index
-		int ndxPt = GetCornerPointIndex( pDisp, pCornerData->ndxCorners[i] );
+		int ndxPt = GetCornerPointIndex( pDisp, pCornerData->ndxCorners[nFaceIndex] );
 		if( ndxPt == -1 )
 			continue;
 

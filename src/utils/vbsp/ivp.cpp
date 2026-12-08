@@ -1598,7 +1598,7 @@ void EmitPhysCollision()
 	{
 		if ( pTextBuffer[i] )
 		{
-			int j;
+			int nSolidIndex;
 
 			dphysmodel_t model;
 
@@ -1606,9 +1606,9 @@ void EmitPhysCollision()
 			model.solidCount = collisionList[i].Count();
 			model.dataSize = sizeof(int) * model.solidCount;
 
-			for ( j = 0; j < model.solidCount; j++ )
+			for ( nSolidIndex = 0; nSolidIndex < model.solidCount; nSolidIndex++ )
 			{
-				model.dataSize += collisionList[i][j]->GetCollisionBinarySize();
+				model.dataSize += collisionList[i][nSolidIndex]->GetCollisionBinarySize();
 			}
 			model.keydataSize = pTextBuffer[i]->GetSize();
 
@@ -1616,16 +1616,16 @@ void EmitPhysCollision()
 			memcpy( ptr, &model, sizeof(model) );
 			ptr += sizeof(model);
 
-			for ( j = 0; j < model.solidCount; j++ )
+			for ( nSolidIndex = 0; nSolidIndex < model.solidCount; nSolidIndex++ )
 			{
-				int collideSize = collisionList[i][j]->GetCollisionBinarySize();
+				int collideSize = collisionList[i][nSolidIndex]->GetCollisionBinarySize();
 
 				// write size
 				memcpy( ptr, &collideSize, sizeof(int) );
 				ptr += sizeof(int);
 
 				// now write the collision model
-				collisionList[i][j]->WriteCollisionBinary( reinterpret_cast<char *>(ptr) );
+				collisionList[i][nSolidIndex]->WriteCollisionBinary( reinterpret_cast<char *>(ptr) );
 				ptr += collideSize;
 			}
 

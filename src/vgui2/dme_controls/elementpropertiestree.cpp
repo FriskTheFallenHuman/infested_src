@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======//
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======//
 //
 // Purpose: 
 //
@@ -1246,9 +1246,9 @@ void CElementPropertiesTreeInternal::OnEstimateMemory()
 			}
 			else
 			{
-				for ( int i = 0; i < n; ++i )
+				for ( int iElement = 0; iElement < n; ++iElement )
 				{
-					CDmElement *pElement = array[ i ];
+					CDmElement *pElement = array[ iElement ];
 					if ( pElement )
 					{
 						Msg( "memory for %s\n", pElement->GetName() );
@@ -1312,9 +1312,9 @@ int CElementPropertiesTreeInternal::OpenPath( const CUtlVector< TreeItem_t > &pa
 		bFound = false;
 
 		int nChildren = m_pTree->GetTree()->GetNumChildren( itemIndex );
-		for ( int i = 0; i < nChildren; ++i )
+		for ( int iChild = 0; iChild < nChildren; ++iChild )
 		{
-			int nChildIndex = m_pTree->GetTree()->GetChild( itemIndex, i );
+			int nChildIndex = m_pTree->GetTree()->GetChild( itemIndex, iChild );
 			KeyValues *childData = m_pTree->GetTree()->GetItemData( nChildIndex );
 
 			bool isArrayElement = !childData->IsEmpty( "arrayIndex" );
@@ -1768,9 +1768,9 @@ void CElementPropertiesTreeInternal::OnSortByName()
 
 		bRefreshNeeded = true;
 		sortedElements.EnsureCapacity( nCount );
-		for ( int i = 0; i < nCount; ++i )
+		for ( int iElement = 0; iElement < nCount; ++iElement )
 		{
-			sortedElements.AddToTail( elementArray[i] );
+			sortedElements.AddToTail( elementArray[iElement] );
 		}
 
 		qsort( sortedElements.Base(), nCount, sizeof( CDmElement* ), ElementNameSortFunc );
@@ -1778,9 +1778,9 @@ void CElementPropertiesTreeInternal::OnSortByName()
 		elementArray.RemoveAll();
 		elementArray.AddMultipleToTail( nCount );
 
-		for ( int i = 0; i < nCount; ++i )
+		for ( int iElement = 0; iElement < nCount; ++iElement )
 		{
-			elementArray.Set( i, sortedElements[i] );
+			elementArray.Set( iElement, sortedElements[iElement] );
 		}
 	}
 
@@ -1992,8 +1992,8 @@ bool CElementPropertiesTreeInternal::BuildExpansionListToFindElement_R(
 			int idx = nAttributes - 1;
 			for ( CDmAttribute *attribute = element->FirstAttribute(); attribute; attribute = attribute->NextAttribute(), --idx )
 			{
-				const char *attributeName = attribute->GetName();
-				if ( !Q_stricmp( attributeName, sr.attributeName.Get() ) )
+				const char *pCurrentAttributeName = attribute->GetName();
+				if ( !Q_stricmp( pCurrentAttributeName, sr.attributeName.Get() ) )
 				{
 					expandIndices.AddToTail( idx );
 					break;
@@ -2006,10 +2006,10 @@ bool CElementPropertiesTreeInternal::BuildExpansionListToFindElement_R(
 	int idx = nAttributes - 1;
 	for ( CDmAttribute *attribute = element->FirstAttribute(); attribute; attribute = attribute->NextAttribute(), --idx )
 	{
-		const char *attributeName = attribute->GetName();
+		const char *pCurrentAttributeName = attribute->GetName();
 		if ( attribute->GetType() == AT_ELEMENT )
 		{
-			if ( !BuildExpansionListToFindElement_R( visited, depth + 1, sr, element, attribute->GetValueElement<CDmElement>(), attributeName, -1, expandIndices ) )
+			if ( !BuildExpansionListToFindElement_R( visited, depth + 1, sr, element, attribute->GetValueElement<CDmElement>(), pCurrentAttributeName, -1, expandIndices ) )
 			{
 				expandIndices.AddToTail( idx );
 				return false;
@@ -2022,7 +2022,7 @@ bool CElementPropertiesTreeInternal::BuildExpansionListToFindElement_R(
 			int c = elementArray.Count();
 			for ( int i = 0; i < c; ++i )
 			{
-				if ( !BuildExpansionListToFindElement_R( visited, depth + 1, sr, element, elementArray[ i ], attributeName, i, expandIndices ) )
+				if ( !BuildExpansionListToFindElement_R( visited, depth + 1, sr, element, elementArray[ i ], pCurrentAttributeName, i, expandIndices ) )
 				{
 					expandIndices.AddToTail( i );
 					expandIndices.AddToTail( idx );
@@ -2408,8 +2408,8 @@ void CElementPropertiesTreeInternal::PopulateHistoryMenu( int whichMenu, Menu *m
 		break;
 	case DME_PROPERTIESTREE_MENU_SEARCHHSITORY:
 		{
-			int c = m_SearchHistory.Count();
-			for ( int i = 0; i < c; ++i )
+			int nSearchHistoryCount = m_SearchHistory.Count();
+			for ( int i = 0; i < nSearchHistoryCount; ++i )
 			{
 				CUtlString& str = m_SearchHistory[ i ];
                 menu->AddMenuItem( "search", str.Get(), new KeyValues( "OnNavSearch", "text", str.Get() ), this );
@@ -2418,8 +2418,8 @@ void CElementPropertiesTreeInternal::PopulateHistoryMenu( int whichMenu, Menu *m
 		break;
 	case DME_PROPERTIESTREE_MENU_UP:
 		{
-			int c = m_vecDmeReferencesToObject.Count();
-			for ( int i = 0; i < c; ++i )
+			int nReferencedObjectCount = m_vecDmeReferencesToObject.Count();
+			for ( int i = 0; i < nReferencedObjectCount; ++i )
 			{
 				CDmElement *element = m_vecDmeReferencesToObject[ i ];
 				if ( element )
@@ -2913,11 +2913,11 @@ void CElementPropertiesTreeInternal::OnSetShared( KeyValues *params )
 		int nCount = array.Count();
 		for ( int j = 0; j < nCount; ++j )
 		{
-			CDmElement *pElement = array[ j ];
-			if ( !pElement )
+			CDmElement *pArrayElement = array[ j ];
+			if ( !pArrayElement )
 				continue;
 
-			pElement->SetShared( bShared );
+			pArrayElement->SetShared( bShared );
 		}
 	}
 
@@ -3493,36 +3493,36 @@ void CElementPropertiesTreeInternal::GenerateContextMenu( int itemIndex, int x, 
 		for ( int i = 0; i < nSelected; ++i )
 		{
 			KeyValues *kv = selected[ i ];
-			CDmElement *pElement = GetElementKeyValue<CDmElement>( kv, "dmeelement" );
+			CDmElement *pSelectedElement = GetElementKeyValue<CDmElement>( kv, "dmeelement" );
 
 			// element attribute or element array item
-			if ( pElement )
+			if ( pSelectedElement )
 			{
 				++nElements;
-				if ( pElement->IsShared() )
+				if ( pSelectedElement->IsShared() )
 				{
 					++nShared;
 				}
 				continue;
 			}
 
-			CDmElement *pOwner = GetElementKeyValue< CDmElement >( kv, "ownerelement" );
-			const char *pAttributeName = kv->GetString( "attributeName" );
+			CDmElement *pSelectedOwner = GetElementKeyValue< CDmElement >( kv, "ownerelement" );
+			const char *pSelectedAttributeName = kv->GetString( "attributeName" );
 
-			const CDmrElementArray<> array( pOwner, pAttributeName );
-			if ( !array.IsValid() )
+			const CDmrElementArray<> selectedElementArray( pSelectedOwner, pSelectedAttributeName );
+			if ( !selectedElementArray.IsValid() )
 				continue; // value attribute, value array item, or value array
 
 			// element array attribute
-			int nCount = array.Count();
+			int nCount = selectedElementArray.Count();
 			for ( int j = 0; j < nCount; ++j )
 			{
-				CDmElement *pElement = array[ j ];
-				if ( !pElement )
+				CDmElement *pSelectedArrayElement = selectedElementArray[ j ];
+				if ( !pSelectedArrayElement )
 					continue;
 
 				++nElements;
-				if ( pElement->IsShared() )
+				if ( pSelectedArrayElement->IsShared() )
 				{
 					++nShared;
 				}
@@ -4250,13 +4250,13 @@ void CElementPropertiesTreeInternal::ExpandOpenItems( OpenItemTree_t &tree, int 
 			if ( info.m_nFlags & EP_SELECTED )
 			{
 				// Look for preserved item
-				int nChildIndex = FindTreeItem( nItemIndex, info.m_Preserved );
-				if ( nChildIndex != -1 )
+				int nPreservedChildIndex = FindTreeItem( nItemIndex, info.m_Preserved );
+				if ( nPreservedChildIndex != -1 )
 				{
-					m_pTree->GetTree()->AddSelectedItem( nChildIndex, false, false );
+					m_pTree->GetTree()->AddSelectedItem( nPreservedChildIndex, false, false );
 					if ( makeVisible )
 					{
-						m_pTree->GetTree()->MakeItemVisible( nChildIndex );
+						m_pTree->GetTree()->MakeItemVisible( nPreservedChildIndex );
 					}
 				}
 			}

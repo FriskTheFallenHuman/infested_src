@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -283,8 +283,8 @@ void CNavArea::Save( CUtlBuffer &fileBuffer, unsigned int version ) const
 	//
 	{
 		// save number of encounter paths for this area
-		unsigned int count = m_spotEncounters.Count();
-		fileBuffer.PutUnsignedInt( count );
+		unsigned int nSpotEncounterCount = m_spotEncounters.Count();
+		fileBuffer.PutUnsignedInt( nSpotEncounterCount );
 
 		SpotEncounter *e;
 		FOR_EACH_VEC( m_spotEncounters, it )
@@ -348,8 +348,8 @@ void CNavArea::Save( CUtlBuffer &fileBuffer, unsigned int version ) const
 	for ( i=0; i<CNavLadder::NUM_LADDER_DIRECTIONS; ++i )
 	{
 		// save number of encounter paths for this area
-		unsigned int count = m_ladder[i].Count();
-		fileBuffer.PutUnsignedInt( count );
+		unsigned int nLadderCount = m_ladder[i].Count();
+		fileBuffer.PutUnsignedInt( nLadderCount );
 
 		NavLadderConnect ladder;
 		FOR_EACH_VEC( m_ladder[i], it )

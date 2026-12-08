@@ -1,4 +1,4 @@
-//========= Copyright © 2009, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 2009, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Implements the regular grid nav as required by DOTA. Builds, renders,
 //				and saves out the nav. Traversable edges and cells are determined by
@@ -68,13 +68,13 @@ void CGridNav::Render( CRender3D *pRender, const Vector &vViewPos, const Vector 
 		const Vector p1( vCenter.x - d, vCenter.y - d, vCenter.z );
 		const Vector p2( vCenter.x + d, vCenter.y - d, vCenter.z );
 		const Vector p3( vCenter.x + d, vCenter.y + d, vCenter.z );
-		const Vector p4( vCenter.x - d, vCenter.y + d, vCenter.z );
+		const Vector vecCorner4( vCenter.x - d, vCenter.y + d, vCenter.z );
 
 		pRender->SetDrawColor( drawColor );
 		pRender->DrawLine( p1, p2 );
 		pRender->DrawLine( p2, p3 );
-		pRender->DrawLine( p3, p4 );
-		pRender->DrawLine( p4, p1 );
+		pRender->DrawLine( p3, vecCorner4 );
+		pRender->DrawLine( vecCorner4, p1 );
 	}
 
 	pRender->SetRenderMode( oldRenderMode );

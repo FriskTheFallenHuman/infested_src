@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -787,9 +787,9 @@ void CAttributeSlider::AcceptTextEntryValue()
 			StampValueIntoLogs( ANIM_CONTROL_VALUE_LEFT, flLeftValue );
 
 			// Get the value in the text entry field
-			char buf[ 64 ];
-			m_pRightTextField->GetText( buf, sizeof( buf ) );
-			float flRightValue = Q_atof( buf );
+			char rightValueBuffer[ 64 ];
+			m_pRightTextField->GetText( rightValueBuffer, sizeof( rightValueBuffer ) );
+			float flRightValue = Q_atof( rightValueBuffer );
 
 			// Hide the text entry
 			m_pRightTextField->SetVisible( false );

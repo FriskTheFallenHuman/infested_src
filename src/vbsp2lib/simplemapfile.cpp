@@ -734,9 +734,9 @@ void CSimpleMapFile::PreLoadInstances( GameData *pGD )
 
 		if ( pEntClass )
 		{
-			for( int i = 0; i < pEntClass->GetVariableCount(); i++ )
+			for( int nVariableIndex = 0; nVariableIndex < pEntClass->GetVariableCount(); nVariableIndex++ )
 			{
-				GDinputvariable *pEntityGDVariable = pEntClass->GetVariableAt( i );
+				GDinputvariable *pEntityGDVariable = pEntClass->GetVariableAt( nVariableIndex );
 				MapEntityKeyValuePair_t *pRemappedPair = FindPair( pEntityGDVariable->GetName(), pEntityPairs, pEntity->m_nNumKVPairs );
 				const char *pVariableValue = GetPairValue( pRemappedPair );
 				char remappedValue[MAX_KEYVALUE_LEN];

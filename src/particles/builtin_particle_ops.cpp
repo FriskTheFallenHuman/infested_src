@@ -139,16 +139,16 @@ void C_OP_BasicMovement::Operate( CParticleCollection *pParticles, float flStren
 		// now, call all force accumulators
 		for(int i=0;i < nAccumulators ; i++ )
 		{
-			float flStrength;
+			float flOperatorStrength;
 			CParticleOperatorInstance *pOp = pParticles->m_pDef->m_ForceGenerators[i];
-			if ( pParticles->CheckIfOperatorShouldRun( pOp, &flStrength ))
+			if ( pParticles->CheckIfOperatorShouldRun( pOp, &flOperatorStrength ))
 			{
 				START_OP;
 				pParticles->m_pDef->m_ForceGenerators[i]->AddForces(
 					PerParticleForceAccumulator,
 					pParticles,
 					nblocks,
-					flStrength,
+					flOperatorStrength,
 					pParticles->m_pOperatorContextData + 
 					pParticles->m_pDef->m_nForceGeneratorsCtxOffsets[i] );
 				END_OP;
@@ -169,17 +169,17 @@ void C_OP_BasicMovement::Operate( CParticleCollection *pParticles, float flStren
 	FourVectors *pAccIn = PerParticleForceAccumulator;
 	do
 	{
-		fltx4 accFactorX = MulSIMD( pAccIn->x, DtSquared );
-		fltx4 accFactorY = MulSIMD( pAccIn->y, DtSquared );
-		fltx4 accFactorZ = MulSIMD( pAccIn->z, DtSquared );
+		fltx4 scaledAccFactorX = MulSIMD( pAccIn->x, DtSquared );
+		fltx4 scaledAccFactorY = MulSIMD( pAccIn->y, DtSquared );
+		fltx4 scaledAccFactorZ = MulSIMD( pAccIn->z, DtSquared );
 		
 		// we will write prev xyz, and swap prev and cur at the end
 		prev_xyz->x = AddSIMD( xyz->x,
-							   AddSIMD( accFactorX, MulSIMD( adj_dt, SubSIMD( xyz->x, prev_xyz->x ) ) ) );
+							   AddSIMD( scaledAccFactorX, MulSIMD( adj_dt, SubSIMD( xyz->x, prev_xyz->x ) ) ) );
 		prev_xyz->y = AddSIMD( xyz->y,
-							   AddSIMD( accFactorY, MulSIMD( adj_dt, SubSIMD( xyz->y, prev_xyz->y ) ) ) );
+							   AddSIMD( scaledAccFactorY, MulSIMD( adj_dt, SubSIMD( xyz->y, prev_xyz->y ) ) ) );
 		prev_xyz->z = AddSIMD( xyz->z,
-							   AddSIMD( accFactorZ, MulSIMD( adj_dt, SubSIMD( xyz->z, prev_xyz->z ) ) ) );
+							   AddSIMD( scaledAccFactorZ, MulSIMD( adj_dt, SubSIMD( xyz->z, prev_xyz->z ) ) ) );
 		CHECKSYSTEM( pParticles );
 		++prev_xyz;
 		++xyz;
@@ -215,8 +215,8 @@ void C_OP_BasicMovement::Operate( CParticleCollection *pParticles, float flStren
 				{
 					CParticleOperatorInstance *pOp = pParticles->m_pDef->m_Constraints[i];
 					bConstraintSatisfied[i] = true;
-					float flStrength;
-					if ( ( !bFinalConstraint[i] ) && ( pParticles->CheckIfOperatorShouldRun( pOp, &flStrength ) ) )
+					float flConstraintStrength;
+					if ( ( !bFinalConstraint[i] ) && ( pParticles->CheckIfOperatorShouldRun( pOp, &flConstraintStrength ) ) )
 					{
 						START_OP;
 						bool bDidSomething = pOp->EnforceConstraint(
@@ -246,9 +246,9 @@ void C_OP_BasicMovement::Operate( CParticleCollection *pParticles, float flStren
 		for(int i=0;i<nConstraints; i++)
 		{
 			CParticleOperatorInstance *pOp = pParticles->m_pDef->m_Constraints[i];
-			float flStrength;
+			float flFinalConstraintStrength;
 			if ( ( bFinalConstraint[i] ) &&
-				 ( pParticles->CheckIfOperatorShouldRun( pOp, &flStrength ) ) )
+				 ( pParticles->CheckIfOperatorShouldRun( pOp, &flFinalConstraintStrength ) ) )
 			{
 				START_OP;
 				pOp->EnforceConstraint(
@@ -1726,12 +1726,12 @@ void C_OP_OscillateVectorSimple::Operate( CParticleCollection *pParticles, float
 	{
 		do 
 		{
-			FourVectors fvOscVal = *pOscField;
-			fvOscVal += fvOscillateAmt;
+			FourVectors fvClampedOscValue = *pOscField;
+			fvClampedOscValue += fvOscillateAmt;
 
-			pOscField->x = MaxSIMD( MinSIMD( fvOscVal.x, Four_Ones), Four_Zeros );
-			pOscField->y = MaxSIMD( MinSIMD( fvOscVal.y, Four_Ones), Four_Zeros );
-			pOscField->z = MaxSIMD( MinSIMD( fvOscVal.z, Four_Ones), Four_Zeros );
+			pOscField->x = MaxSIMD( MinSIMD( fvClampedOscValue.x, Four_Ones), Four_Zeros );
+			pOscField->y = MaxSIMD( MinSIMD( fvClampedOscValue.y, Four_Ones), Four_Zeros );
+			pOscField->z = MaxSIMD( MinSIMD( fvClampedOscValue.z, Four_Ones), Four_Zeros );
 
 			++pOscField;
 		} while (--nCtr );
@@ -8654,7 +8654,7 @@ void C_OP_RemapDotProductToScalar::Operate( CParticleCollection *pParticles, flo
 			vecInput1 = vecXYZ - vecPXYZ;
 			VectorNormalizeFast( vecInput1 );
 
-			float flInput = DotProduct( vecInput1, vecInput2 );
+			flInput = DotProduct( vecInput1, vecInput2 );
 
 			// only use within start/end time frame and, if set, active input range
 			if ( ( m_bActiveRange && ( flInput < m_flInputMin || flInput > m_flInputMax ) ) )

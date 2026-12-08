@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -315,8 +315,8 @@ void CTorusDlg::DrawTorusCrossSection(CDC* pDC )
 	float fArc, fStartAngle;
 
 	int i;
-	float fOuterPoints[ARC_MAX_POINTS][2];
-	float fInnerPoints[ARC_MAX_POINTS][2];
+	float outerCrossSectionPoints[ARC_MAX_POINTS][2];
+	float innerCrossSectionPoints[ARC_MAX_POINTS][2];
 
 	float fScaleX;
 	float fScaleY;
@@ -366,11 +366,11 @@ void CTorusDlg::DrawTorusCrossSection(CDC* pDC )
 
 	MakeArcCenterRadius(0, 0,
 		flTorusRadius + iWallWidth, flTorusRadius + iWallWidth, 
-		iSides, fStartAngle, fArc, fOuterPoints);
+		iSides, fStartAngle, fArc, outerCrossSectionPoints);
 
 	MakeArcCenterRadius(0, 0, 
 		flTorusRadius, flTorusRadius, 
-		iSides, fStartAngle, fArc, fInnerPoints);
+		iSides, fStartAngle, fArc, innerCrossSectionPoints);
 
 	// check wall width - if it's half or more of the total,
 	//  set the inner poinst to the center point of the box
@@ -385,17 +385,17 @@ void CTorusDlg::DrawTorusCrossSection(CDC* pDC )
 			iNextPoint = 0;
 		}
 
-		points[0][0] = fOuterPoints[i][0];
-		points[0][1] = fOuterPoints[i][1];
+		points[0][0] = outerCrossSectionPoints[i][0];
+		points[0][1] = outerCrossSectionPoints[i][1];
 
-		points[1][0] = fOuterPoints[iNextPoint][0];
-		points[1][1] = fOuterPoints[iNextPoint][1];
+		points[1][0] = outerCrossSectionPoints[iNextPoint][0];
+		points[1][1] = outerCrossSectionPoints[iNextPoint][1];
 
-		points[2][0] = fInnerPoints[iNextPoint][0];
-		points[2][1] = fInnerPoints[iNextPoint][1];
+		points[2][0] = innerCrossSectionPoints[iNextPoint][0];
+		points[2][1] = innerCrossSectionPoints[iNextPoint][1];
 
-		points[3][0] = fInnerPoints[i][0];
-		points[3][1] = fInnerPoints[i][1];
+		points[3][0] = innerCrossSectionPoints[i][0];
+		points[3][1] = innerCrossSectionPoints[i][1];
 
 		for (int j = 0; j < 4; j++)
 		{
@@ -422,8 +422,8 @@ void CTorusDlg::DrawTorusCrossSection(CDC* pDC )
 void CTorusDlg::DrawTorusTopView( CDC* pDC )
 {
 	int i;
-	float fOuterPoints[ARC_MAX_POINTS][2];
-	float fInnerPoints[ARC_MAX_POINTS][2];
+	float outerTopViewPoints[ARC_MAX_POINTS][2];
+	float innerTopViewPoints[ARC_MAX_POINTS][2];
 
 	float fScaleX;
 	float fScaleY;
@@ -484,10 +484,10 @@ void CTorusDlg::DrawTorusTopView( CDC* pDC )
 	}
 
 	MakeArcCenterRadius(xCenter, yCenter, xRad + iWallWidth, yRad + iWallWidth, 
-		iSides,	fStartAngle, fArc, fOuterPoints);
+		iSides,	fStartAngle, fArc, outerTopViewPoints);
 
 	MakeArcCenterRadius(xCenter, yCenter, xRad, yRad,
-		iSides, fStartAngle, fArc, fInnerPoints);
+		iSides, fStartAngle, fArc, innerTopViewPoints);
 	
 	Vector vecCenter;
 	VectorLerp( bmins, bmaxs, 0.5f, vecCenter );
@@ -501,17 +501,17 @@ void CTorusDlg::DrawTorusTopView( CDC* pDC )
 			iNextPoint = 0;
 		}
 
-		points[0][0] = fOuterPoints[i][0];
-		points[0][1] = fOuterPoints[i][1];
+		points[0][0] = outerTopViewPoints[i][0];
+		points[0][1] = outerTopViewPoints[i][1];
 
-		points[1][0] = fOuterPoints[iNextPoint][0];
-		points[1][1] = fOuterPoints[iNextPoint][1];
+		points[1][0] = outerTopViewPoints[iNextPoint][0];
+		points[1][1] = outerTopViewPoints[iNextPoint][1];
 
-		points[2][0] = fInnerPoints[iNextPoint][0];
-		points[2][1] = fInnerPoints[iNextPoint][1];
+		points[2][0] = innerTopViewPoints[iNextPoint][0];
+		points[2][1] = innerTopViewPoints[iNextPoint][1];
 
-		points[3][0] = fInnerPoints[i][0];
-		points[3][1] = fInnerPoints[i][1];
+		points[3][0] = innerTopViewPoints[i][0];
+		points[3][1] = innerTopViewPoints[i][1];
 
 		for (int j = 0; j < 4; j++)
 		{

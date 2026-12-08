@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -37,7 +37,7 @@ CSubRectImage::CSubRectImage( const char *filename, bool hardwareFiltered, int s
 
 	Q_snprintf( _filename, size, "vgui/%s", filename );
 
-	_id = -1;
+	_id = static_cast<vgui::HTexture>( -1 );
 	_uploaded = false;
 	_color = Color(255, 255, 255, 255);
 	_pos[0] = _pos[1] = 0;
@@ -52,7 +52,7 @@ CSubRectImage::~CSubRectImage()
 	if ( vgui::surface() && _id != -1 )
 	{
 		vgui::surface()->DestroyTextureID( _id );
-		_id = -1;
+		_id = static_cast<vgui::HTexture>( -1 );
 	}
 
 	if ( _filename )

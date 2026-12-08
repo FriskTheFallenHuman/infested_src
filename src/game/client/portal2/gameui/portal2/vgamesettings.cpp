@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2008, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2008, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -1020,7 +1020,7 @@ void GameSettings::OnCommand(const char *command)
 					imgLevelImage->SetImage( buffer );
 				}
 
-				KeyValues *pSettings = KeyValues::FromString(
+				KeyValues *pSessionSettingsUpdate = KeyValues::FromString(
 					"update",
 					" update { "
 						" game { "
@@ -1029,12 +1029,12 @@ void GameSettings::OnCommand(const char *command)
 						" } "
 					" } "
 					);
-				KeyValues::AutoDelete autodelete( pSettings );
+				KeyValues::AutoDelete autoDeleteSessionSettingsUpdate( pSessionSettingsUpdate );
 
 				m_drpChapter->SetEnabled( false );
 				m_drpChapter->SetCurrentSelection( "   " );
 	
-				UpdateSessionSettings( pSettings );
+				UpdateSessionSettings( pSessionSettingsUpdate );
 			}
 			else
 			{

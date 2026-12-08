@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -78,26 +78,26 @@ void LaunchSelfViaSteam(const char *params)
 	::GetModuleFileName((HINSTANCE)GetModuleHandle(NULL), appPath, sizeof(appPath));
 
 	// strip out the exe name
-	char *slash = strrchr(appPath, '\\');
-	if (slash)
+	char *appPathSeparator = strrchr(appPath, '\\');
+	if (appPathSeparator)
 	{
-		*slash = 0;
+		*appPathSeparator = 0;
 	}
 
 	// save out our details to the registry
-	HKEY hKey;
-	if (ERROR_SUCCESS == RegOpenKey(HKEY_CURRENT_USER, "Software\\Valve\\Steam", &hKey)) 
+	HKEY steamRegistryKey;
+	if (ERROR_SUCCESS == RegOpenKey(HKEY_CURRENT_USER, "Software\\Valve\\Steam", &steamRegistryKey)) 
 	{
 		DWORD dwType = REG_SZ;
 		DWORD dwSize = static_cast<DWORD>( strlen(appPath) + 1 );
-		RegSetValueEx(hKey, "TempAppPath", NULL, dwType, (LPBYTE)appPath, dwSize);
+		RegSetValueEx(steamRegistryKey, "TempAppPath", NULL, dwType, (LPBYTE)appPath, dwSize);
 		dwSize = static_cast<DWORD>( strlen(params) + 1 );
-		RegSetValueEx(hKey, "TempAppCmdLine", NULL, dwType, (LPBYTE)params, dwSize);
+		RegSetValueEx(steamRegistryKey, "TempAppCmdLine", NULL, dwType, (LPBYTE)params, dwSize);
 		// clear out the appID (since we don't know it yet)
 		dwType = REG_DWORD;
 		int appID = -1;
-		RegSetValueEx(hKey, "TempAppID", NULL, dwType, (LPBYTE)&appID, sizeof(appID));
-		RegCloseKey(hKey);
+		RegSetValueEx(steamRegistryKey, "TempAppID", NULL, dwType, (LPBYTE)&appID, sizeof(appID));
+		RegCloseKey(steamRegistryKey);
 	}
 
 	// search for an active steam instance
@@ -116,12 +116,12 @@ void LaunchSelfViaSteam(const char *params)
 		char dir[MAX_PATH];
 		if (::GetCurrentDirectoryA(sizeof(dir), dir))
 		{
-			char *slash = strrchr(dir, '\\');
-			while (slash)
+			char *directorySeparator = strrchr(dir, '\\');
+			while (directorySeparator)
 			{
 				// see if steam_dev.exe is in the directory first
-				slash[1] = 0;
-				strcat(slash, "steam_dev.exe");
+				directorySeparator[1] = 0;
+				strcat(directorySeparator, "steam_dev.exe");
 				FILE *f = fopen(dir, "rb");
 				if (f)
 				{
@@ -132,8 +132,8 @@ void LaunchSelfViaSteam(const char *params)
 				}
 
 				// see if steam.exe is in the directory
-				slash[1] = 0;
-				strcat(slash, "steam.exe");
+				directorySeparator[1] = 0;
+				strcat(directorySeparator, "steam.exe");
 				f = fopen(dir, "rb");
 				if (f)
 				{
@@ -143,24 +143,24 @@ void LaunchSelfViaSteam(const char *params)
 					break;
 				}
 
-				// kill the string at the slash
-				slash[0] = 0;
+				// kill the string at the directorySeparator
+				directorySeparator[0] = 0;
 
-				// move to the previous slash
-				slash = strrchr(dir, '\\');
+				// move to the previous directorySeparator
+				directorySeparator = strrchr(dir, '\\');
 			}
 		}
 
 		if (!steamExe[0])
 		{
 			// still not found, use the one in the registry
-			HKEY hKey;
-			if (ERROR_SUCCESS == RegOpenKey(HKEY_CURRENT_USER, "Software\\Valve\\Steam", &hKey)) 
+			HKEY steamExeRegistryKey;
+			if (ERROR_SUCCESS == RegOpenKey(HKEY_CURRENT_USER, "Software\\Valve\\Steam", &steamExeRegistryKey)) 
 			{
 				DWORD dwType;
 				DWORD dwSize = sizeof(steamExe);
-				RegQueryValueEx( hKey, "SteamExe", NULL, &dwType, (LPBYTE)steamExe, &dwSize);
-				RegCloseKey( hKey );
+				RegQueryValueEx( steamExeRegistryKey, "SteamExe", NULL, &dwType, (LPBYTE)steamExe, &dwSize);
+				RegCloseKey( steamExeRegistryKey );
 			}
 		}
 		
@@ -172,11 +172,11 @@ void LaunchSelfViaSteam(const char *params)
 		}
 
 		// fix any slashes
-		for (char *slash = steamExe; *slash; slash++)
+		for (char *pSteamExeChar = steamExe; *pSteamExeChar; pSteamExeChar++)
 		{
-			if (*slash == '/')
+			if (*pSteamExeChar == '/')
 			{
-				*slash = '\\';
+				*pSteamExeChar = '\\';
 			}
 		}
 

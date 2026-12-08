@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -173,18 +173,18 @@ void TE_BloodStream( IRecipientFilter& filter, float delay,
 			// 'chunkier' appearance.
 			for (count2 = 0; count2 < 2; count2++)
 			{
-				StandardParticle_t *p = pRen->AddParticle();
-				if(p)
+				StandardParticle_t *pBloodParticle = pRen->AddParticle();
+				if(pBloodParticle)
 				{
-					pRen->SetParticleLifetime(p, 3);
-					p->SetColor(random->RandomFloat(0.7, 1.0), g, b);
-					p->SetAlpha(a);
-					p->m_Pos.Init(
+					pRen->SetParticleLifetime(pBloodParticle, 3);
+					pBloodParticle->SetColor(random->RandomFloat(0.7, 1.0), g, b);
+					pBloodParticle->SetAlpha(a);
+					pBloodParticle->m_Pos.Init(
 						(*org)[0] + random->RandomFloat(-1,1),
 						(*org)[1] + random->RandomFloat(-1,1),
 						(*org)[2] + random->RandomFloat(-1,1));
 					
-					pRen->SetParticleType(p, pt_vox_slowgrav);
+					pRen->SetParticleType(pBloodParticle, pt_vox_slowgrav);
 					
 					VectorCopy (dir, dirCopy);
 					
@@ -192,7 +192,7 @@ void TE_BloodStream( IRecipientFilter& filter, float delay,
 					
 					VectorScale (dirCopy, num, dirCopy);// randomize a bit
 					
-					p->m_Velocity = dirCopy * speedCopy;
+					pBloodParticle->m_Velocity = dirCopy * speedCopy;
 				}
 			}
 		}

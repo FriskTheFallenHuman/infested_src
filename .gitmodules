@@ -1,6 +1,6 @@
 [submodule "src/lib"]
 	path = src/lib
-	url = ../portal2_src_lib.git
+	url = https://github.com/FriskTheFallenHuman/infested_src_lib
 [submodule "src/thirdparty"]
 	path = src/thirdparty
-	url = ../portal2_src_thirdparty.git
+	url = https://github.com/FriskTheFallenHuman/infested_src_thirdparty

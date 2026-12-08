@@ -43,7 +43,7 @@ $Configuration
 							"$CRCCHECK" "\n"
 	}
 
-	$PreLinkEvent
+	$PreLinkEvent [!$NO_CEG]
 	{
 		$CommandLine		"call $SRCDIR\vpc_scripts\valve_p4_edit.cmd $OUTLIBDIR\$(TargetName).lib $SRCDIR"
 	}

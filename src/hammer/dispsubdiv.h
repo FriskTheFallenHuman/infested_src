@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -18,6 +18,7 @@ class CMapDisp;
 class IEditDispSubdivMesh
 {
 public:
+	virtual ~IEditDispSubdivMesh() {}
 
 	virtual void Init( void ) = 0;
 	virtual void Shutdown( void ) = 0;

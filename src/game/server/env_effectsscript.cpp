@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -386,20 +386,20 @@ void CEnvEffectsScript::ParseScriptFile( void )
 	memset( name, 0, 256 );
 
 
-	unsigned char *buffer = (unsigned char *)UTIL_LoadFileForMe( pScriptName, &length );
-	if ( length <= 0 || !buffer )
+	unsigned char *pLoadedScriptBuffer = (unsigned char *)UTIL_LoadFileForMe( pScriptName, &length );
+	if ( length <= 0 || !pLoadedScriptBuffer )
 	{
 		DevMsg( 1, "CEnvEffectsScript:  failed to load %s\n", pScriptName );
 		return;
 	}
 
-	currenttoken = (const char *)buffer;
-	LoadFromBuffer( pScriptName, (const char *)buffer );
+	currenttoken = (const char *)pLoadedScriptBuffer;
+	LoadFromBuffer( pScriptName, (const char *)pLoadedScriptBuffer );
 
-	UTIL_FreeFile( buffer );
+	UTIL_FreeFile( pLoadedScriptBuffer );
 }
 
-void CEnvEffectsScript::LoadFromBuffer( const char *scriptfile, const char *buffer )
+void CEnvEffectsScript::LoadFromBuffer( const char *scriptfile, const char *pScriptBuffer )
 {
 	while ( 1 )
 	{

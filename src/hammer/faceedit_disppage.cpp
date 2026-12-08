@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -1224,11 +1224,11 @@ void CFaceEditDispPage::OnSelectAdjacent()
 				continue;
 
 			// Get its map face and solid.
-			CMapFace *pFace = dynamic_cast< CMapFace* >( pNeighbor->GetParent() );
-			if ( !pFace || pFace->GetSelectionState() != SELECT_NONE )
+			CMapFace *pNeighborFace = dynamic_cast< CMapFace* >( pNeighbor->GetParent() );
+			if ( !pNeighborFace || pNeighborFace->GetSelectionState() != SELECT_NONE )
 				continue;
 
-			CMapSolid *pSolid = dynamic_cast< CMapSolid* >( pFace->GetParent() );
+			CMapSolid *pSolid = dynamic_cast< CMapSolid* >( pNeighborFace->GetParent() );
 			if ( !pSolid || !pSolid->IsVisible() )
 				continue;
 

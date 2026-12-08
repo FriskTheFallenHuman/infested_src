@@ -1796,14 +1796,14 @@ void CSaveRestore::RestoreClientState( char const *fileName, bool adjacent )
 
 	if ( sections.symbolsize > 0 )
 	{
-		void *pSaveMemory = SaveAllocMemory( sections.symbolcount, sizeof(char *), true );
-		if ( !pSaveMemory )
+		void *pSymbolTableMemory = SaveAllocMemory( sections.symbolcount, sizeof(char *), true );
+		if ( !pSymbolTableMemory )
 		{
 			SaveFreeMemory( pSaveData );
 			return;
 		}
 
-		pSaveData->InitSymbolTable( (char**)pSaveMemory, sections.symbolcount );
+		pSaveData->InitSymbolTable( (char**)pSymbolTableMemory, sections.symbolcount );
 
 		// Make sure the token strings pointed to by the pToken hashtable.
 		for( int i=0; i<sections.symbolcount; i++ )
@@ -1970,14 +1970,14 @@ bool CSaveRestore::SaveClientState( const char *name )
 	sections.decalsize = pSaveData->AccessCurPos() - sections.decaldata;
 
 	// Ask sound system for channels with save/restore enabled
-	ChannelSaveVector channels;
-	S_GetActiveSaveRestoreChannels( channels );
-	sections.channelcount = channels.Count();
+	ChannelSaveVector saveRestoreChannels;
+	S_GetActiveSaveRestoreChannels( saveRestoreChannels );
+	sections.channelcount = saveRestoreChannels.Count();
 
 	sections.channeldata = pSaveData->AccessCurPos();
 	for( i = 0; i < sections.channelcount; ++i )
 	{
-		channelsave* channel = &channels[i];
+		channelsave* channel = &saveRestoreChannels[i];
 
 		g_ClientDLL->SaveWriteFields( pSaveData, "CHANNELLIST", channel, NULL, channelsave::m_DataMap.dataDesc, channelsave::m_DataMap.dataNumFields );
 	}

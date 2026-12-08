@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: DLL interface for low-level sound utilities
 //
@@ -147,8 +147,8 @@ void CSoundSystem::Shutdown()
 
 	if ( m_pAudioDevice )
 	{
-		m_pAudioDevice->Shutdown();
-		delete m_pAudioDevice;
+		Audio_DestroyWaveDevice( m_pAudioDevice );
+		m_pAudioDevice = NULL;
 	}
 
 	BaseClass::Shutdown();

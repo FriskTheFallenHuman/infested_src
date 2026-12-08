@@ -1318,12 +1318,12 @@ void CPortalSimulator::AddCarvedEntity( CBaseEntity *pEntity )
 				ICollideable *pProp = CarvedRepresentation.pSourceEntity->GetCollideable();
 
 				// Create the physics object
-				objectparams_t params = g_PhysDefaultObjectParams;
-				params.pGameData = m_InternalData.Simulation.hCollisionEntity;
+				objectparams_t carvedPhysicsParams = g_PhysDefaultObjectParams;
+				carvedPhysicsParams.pGameData = m_InternalData.Simulation.hCollisionEntity;
 
 				//add to the collision entity
 				//CarvedRepresentation.pPhysicsObject = m_InternalData.Simulation.pPhysicsEnvironment->CreatePolyObject( CarvedRepresentation.pCollide, physprops->GetSurfaceIndex( "default" ), pProp->GetCollisionOrigin(), pProp->GetCollisionAngles(), &params );
-				CarvedRepresentation.pPhysicsObject = m_InternalData.Simulation.pPhysicsEnvironment->CreatePolyObjectStatic( CarvedRepresentation.pCollide, m_InternalData.Simulation.Static.SurfaceProperties.surface.surfaceProps, pProp->GetCollisionOrigin(), pProp->GetCollisionAngles(), &params );
+				CarvedRepresentation.pPhysicsObject = m_InternalData.Simulation.pPhysicsEnvironment->CreatePolyObjectStatic( CarvedRepresentation.pCollide, m_InternalData.Simulation.Static.SurfaceProperties.surface.surfaceProps, pProp->GetCollisionOrigin(), pProp->GetCollisionAngles(), &carvedPhysicsParams );
 			}
 #endif
 		}
@@ -2389,7 +2389,7 @@ void CPortalSimulator::CreateLocalPhysics( void )
 
 		if( m_InternalData.Simulation.Dynamic.CarvedEntities.CarvedRepresentations.Count() != 0 )
 		{
-			objectparams_t params = g_PhysDefaultObjectParams;
+			objectparams_t dynamicCarvedObjectParams = g_PhysDefaultObjectParams;
 
 			Assert( m_InternalData.Simulation.Dynamic.CarvedEntities.bCollisionExists );
 			for( int i = m_InternalData.Simulation.Dynamic.CarvedEntities.CarvedRepresentations.Count(); --i >= 0; )
@@ -2400,11 +2400,11 @@ void CPortalSimulator::CreateLocalPhysics( void )
 					Assert( Representation.pPhysicsObject == NULL );
 
 					ICollideable *pProp = Representation.pSourceEntity->GetCollideable();
-					params.pGameData = m_InternalData.Simulation.hCollisionEntity;
+					dynamicCarvedObjectParams.pGameData = m_InternalData.Simulation.hCollisionEntity;
 
 					//add to the collision entity
-					//Representation.pPhysicsObject = m_InternalData.Simulation.pPhysicsEnvironment->CreatePolyObject( Representation.pCollide, physprops->GetSurfaceIndex( "default" ), pProp->GetCollisionOrigin(), pProp->GetCollisionAngles(), &params );
-					Representation.pPhysicsObject = m_InternalData.Simulation.pPhysicsEnvironment->CreatePolyObjectStatic( Representation.pCollide, m_InternalData.Simulation.Static.SurfaceProperties.surface.surfaceProps, pProp->GetCollisionOrigin(), pProp->GetCollisionAngles(), &params );
+					//Representation.pPhysicsObject = m_InternalData.Simulation.pPhysicsEnvironment->CreatePolyObject( Representation.pCollide, physprops->GetSurfaceIndex( "default" ), pProp->GetCollisionOrigin(), pProp->GetCollisionAngles(), &dynamicCarvedObjectParams );
+					Representation.pPhysicsObject = m_InternalData.Simulation.pPhysicsEnvironment->CreatePolyObjectStatic( Representation.pCollide, m_InternalData.Simulation.Static.SurfaceProperties.surface.surfaceProps, pProp->GetCollisionOrigin(), pProp->GetCollisionAngles(), &dynamicCarvedObjectParams );
 					Assert( Representation.pPhysicsObject != NULL );
 					Representation.pPhysicsObject->RecheckCollisionFilter(); //some filters only work after the variable is stored in the class
 				}
@@ -3661,9 +3661,9 @@ void CPortalSimulator::CreatePolyhedrons( void )
 								{
 									CPhysConvex *ConvexesArray[1024];
 									int iConvexCount = 0;
-									for( int i = 0; i != pCollide->solidCount; ++i )
+									for( int solidIndex = 0; solidIndex != pCollide->solidCount; ++solidIndex )
 									{
-										iConvexCount += physcollision->GetConvexesUsedInCollideable( pCollide->solids[i], ConvexesArray, 1024 - iConvexCount );
+										iConvexCount += physcollision->GetConvexesUsedInCollideable( pCollide->solids[solidIndex], ConvexesArray, 1024 - iConvexCount );
 									}
 
 									for( int j = 0; j != iConvexCount; ++j )
@@ -4718,10 +4718,10 @@ public:
 		for( int i = s_PortalSimulators.Count(); --i >= 0; )
 		{
 #if defined( DBGFLAG_ASSERT )
-			CPortalSimulator *pSimulator = s_PortalSimulators[i];
-			for( int j = pSimulator->GetInternalData().Simulation.Dynamic.OwnedEntities.Count(); --j >= 0; )
+			CPortalSimulator *pActiveSimulator = s_PortalSimulators[i];
+			for( int j = pActiveSimulator->GetInternalData().Simulation.Dynamic.OwnedEntities.Count(); --j >= 0; )
 			{
-				Assert( pSimulator->GetInternalData().Simulation.Dynamic.OwnedEntities[j] != pEntity );
+				Assert( pActiveSimulator->GetInternalData().Simulation.Dynamic.OwnedEntities[j] != pEntity );
 			}
 #endif
 			s_PortalSimulators[i]->ReleaseCarvedEntity( pEntity );

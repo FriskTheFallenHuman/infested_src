@@ -2080,7 +2080,7 @@ void CL_TakeSnapshotAndSwap()
 }
 
 static float s_flPreviousHostFramerate = 0;
-void CL_StartMovie( const char *filename, int flags, int nWidth, int nHeight, float flFrameRate, int jpeg_quality )
+void CL_StartMovie( const char *filename, int flags, int nWidth, int nHeight, float flFrameRate, int nJpegQuality )
 {
 	Assert( g_hCurrentAVI == AVIHANDLE_INVALID );
 
@@ -2091,7 +2091,7 @@ void CL_StartMovie( const char *filename, int flags, int nWidth, int nHeight, fl
 	cl_movieinfo.Reset();
 	Q_strncpy( cl_movieinfo.moviename, filename, sizeof( cl_movieinfo.moviename ) );
 	cl_movieinfo.type = flags;
-	cl_movieinfo.jpeg_quality = jpeg_quality;
+	cl_movieinfo.jpeg_quality = nJpegQuality;
 
 	if ( cl_movieinfo.DoAVI() || cl_movieinfo.DoAVISound() )
 	{
@@ -2190,7 +2190,7 @@ CON_COMMAND_F( startmovie, "Start recording movie frames.", FCVAR_DONTRECORD )
 	}
 
 	int flags = MovieInfo_t::FMOVIE_TGA | MovieInfo_t::FMOVIE_WAV;
-	int jpeg_quality = DEFAULT_JPEG_QUALITY;
+	int nJpegQualityOption = DEFAULT_JPEG_QUALITY;
 
 	if ( args.ArgC() > 2 )
 	{
@@ -2216,7 +2216,7 @@ CON_COMMAND_F( startmovie, "Start recording movie frames.", FCVAR_DONTRECORD )
 			}
 			if ( !Q_stricmp( args[ i ], "jpeg_quality" ) )
 			{
-				jpeg_quality = clamp( Q_atoi( args[ ++i ] ), 1, 100 );
+				nJpegQualityOption = clamp( Q_atoi( args[ ++i ] ), 1, 100 );
 			}
 			if ( !Q_stricmp( args[ i ], "wav" ) )
 			{
@@ -2237,7 +2237,7 @@ CON_COMMAND_F( startmovie, "Start recording movie frames.", FCVAR_DONTRECORD )
 	{
 		flFrameRate = 30.0f;
 	}
-	CL_StartMovie( args[ 1 ], flags, videomode->GetModeWidth(), videomode->GetModeHeight(), flFrameRate, jpeg_quality );
+	CL_StartMovie( args[ 1 ], flags, videomode->GetModeWidth(), videomode->GetModeHeight(), flFrameRate, nJpegQualityOption );
 	ConMsg( "Started recording movie, frames will record after console is cleared...\n" );
 }
 
@@ -3473,7 +3473,7 @@ CON_COMMAND_F( setinfo, "Adds a new user info value", FCVAR_CLIENTCMD_CAN_EXECUT
 
 	ConCommandBase *pCommand = g_pCVar->FindCommandBase( name );
 
-	ConVarRef sv_cheats( "sv_cheats" );
+	ConVarRef svCheatsRef( "sv_cheats" );
 
 
 	if ( pCommand )
@@ -3499,7 +3499,7 @@ CON_COMMAND_F( setinfo, "Adds a new user info value", FCVAR_CLIENTCMD_CAN_EXECUT
 #endif 
 		}
 
-		if ( pCommand->IsFlagSet( FCVAR_CHEAT ) && sv_cheats.GetBool() == 0  )
+		if ( pCommand->IsFlagSet( FCVAR_CHEAT ) && svCheatsRef.GetBool() == 0  )
 		{
 			Msg("Convar %s is marked as cheat and cheats are off\n", name );
 			return;

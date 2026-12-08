@@ -338,13 +338,13 @@ const char *GetSuggestedBinding( const char *command, KeyValues *defaults )
 	// If no exact match, scan for substring matches
 	for ( KeyValues *keybind = defaults->GetFirstSubKey(); keybind != NULL; keybind = keybind->GetNextKey() )
 	{
-		const char *suggestedKeyString = keybind->GetString();
+		const char *pSuggestedKeyString = keybind->GetString();
 		const char *suggestedCommand = keybind->GetName();
 
 		const char *subStr = V_stristr( suggestedCommand, command );
 		if ( subStr != NULL )
 		{
-			return suggestedKeyString;
+			return pSuggestedKeyString;
 		}
 	}
 
@@ -507,9 +507,9 @@ void Key_WriteBindings( CUtlBuffer &buf, const int iSplitscreenSlot /*= -1*/ )
 	for ( int nSlot = 1; nSlot < host_state.max_splitscreen_players; ++nSlot )
 	{
 		int c = deferred[ nSlot ].Count();
-		for ( int i = 0; i < c; ++i )
+		for ( int nDeferredCommandIndex = 0; nDeferredCommandIndex < c; ++nDeferredCommandIndex )
 		{
-			buf.Printf( "%s", deferred[ nSlot ][ i ].String() );
+			buf.Printf( "%s", deferred[ nSlot ][ nDeferredCommandIndex ].String() );
 		}
 	}
 }

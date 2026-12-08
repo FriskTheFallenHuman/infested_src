@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Voice / Sentence streaming & parsing code
 //
@@ -2101,18 +2101,18 @@ void VOX_TouchSound( const char *pszin, CUtlDict< int, int >& filelist, CUtlRBTr
 		char outbuf[ 1024 ];
 		// Build representative text
 		outbuf[ 0 ] = 0;
-		for ( int i = 0; i < rep.Count(); ++i )
+		for ( int nRepresentativeIndex = 0; nRepresentativeIndex < rep.Count(); ++nRepresentativeIndex )
 		{
 			/*
-			if ( !Q_stricmp( rep[ i ].word, "_comma" ) )
+			if ( !Q_stricmp( rep[ nRepresentativeIndex ].word, "_comma" ) )
 			{
-				if ( i != 0 && Q_strlen( outbuf ) >= 1 )
+				if ( nRepresentativeIndex != 0 && Q_strlen( outbuf ) >= 1 )
 				{
 					outbuf[ Q_strlen( outbuf ) - 1 ] =0;
 				}
 
 				// Don't end sentence with comma..
-				if ( i != rep.Count() - 1 )
+				if ( nRepresentativeIndex != rep.Count() - 1 )
 				{
 					Q_strncat( outbuf, ", ", sizeof( outbuf ), COPY_ALL_CHARACTERS );
 				}
@@ -2120,8 +2120,8 @@ void VOX_TouchSound( const char *pszin, CUtlDict< int, int >& filelist, CUtlRBTr
 			}
 			*/
 
-			Q_strncat( outbuf, rep[ i ].word, sizeof( outbuf ), COPY_ALL_CHARACTERS );
-			if ( i != rep.Count() - 1 )
+			Q_strncat( outbuf, rep[ nRepresentativeIndex ].word, sizeof( outbuf ), COPY_ALL_CHARACTERS );
+			if ( nRepresentativeIndex != rep.Count() - 1 )
 			{
 				Q_strncat( outbuf, " ", sizeof( outbuf ), COPY_ALL_CHARACTERS );
 			}

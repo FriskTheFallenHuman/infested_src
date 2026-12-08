@@ -2160,9 +2160,9 @@ void PaintBlobUpdate( const PaintBlobVector_t& blobList )
 		CUtlVector< std::pair< float, float > > beamBadSectionList;
 		Ray_t invBlobRay;
 		invBlobRay.Init( vecBeamEnd, vecBeamStart, -vBeamExtents, vBeamExtents );
-		for ( int i=0; i<entEnum.GetCount(); ++i )
+		for ( int iEntityIndex=0; iEntityIndex<entEnum.GetCount(); ++iEntityIndex )
 		{
-			CBaseEntity *pHitEntity = ppEntities[i];
+			CBaseEntity *pHitEntity = ppEntities[iEntityIndex];
 
 			if ( pHitEntity == pBeam || FClassnameIs( pHitEntity, "physicsclonearea" ) )
 			{
@@ -2198,9 +2198,9 @@ void PaintBlobUpdate( const PaintBlobVector_t& blobList )
 		{
 			Vector vecDir = vecBeamEnd - vecBeamStart;
 			
-			for ( int i=0; i<beamBadSectionList.Count(); ++i )
+			for ( int iEntityIndex=0; iEntityIndex<beamBadSectionList.Count(); ++iEntityIndex )
 			{
-				const std::pair< float, float >& badSection = beamBadSectionList[i];
+				const std::pair< float, float >& badSection = beamBadSectionList[iEntityIndex];
 				Vector vStart = vecBeamStart + badSection.first * vecDir;
 				Vector vEnd = vecBeamStart + badSection.second * vecDir;
 				NDebugOverlay::Line( vStart, vEnd, 255, 255, 0, true, 0.1f );

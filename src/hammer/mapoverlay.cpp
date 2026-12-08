@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -2734,23 +2734,23 @@ ChunkFileResult_t CMapOverlay::SaveDataToVMF( CChunkFile *pFile, CSaveInfo *pSav
 
 	if ( eResult == ChunkFile_Ok )
 	{
-		Vector vecTmp( m_Handles.m_vecBasisCoords[0].x, m_Handles.m_vecBasisCoords[0].y, ( float )m_Basis.m_nAxesFlip[0] );
-		eResult = pFile->WriteKeyValueVector3( "uv0", vecTmp );
+		Vector vecUV0( m_Handles.m_vecBasisCoords[0].x, m_Handles.m_vecBasisCoords[0].y, ( float )m_Basis.m_nAxesFlip[0] );
+		eResult = pFile->WriteKeyValueVector3( "uv0", vecUV0 );
 	}
 	if ( eResult == ChunkFile_Ok )
 	{
-		Vector vecTmp( m_Handles.m_vecBasisCoords[1].x, m_Handles.m_vecBasisCoords[1].y, ( float )m_Basis.m_nAxesFlip[1] );
-		eResult = pFile->WriteKeyValueVector3( "uv1", vecTmp );
+		Vector vecUV1( m_Handles.m_vecBasisCoords[1].x, m_Handles.m_vecBasisCoords[1].y, ( float )m_Basis.m_nAxesFlip[1] );
+		eResult = pFile->WriteKeyValueVector3( "uv1", vecUV1 );
 	}
 	if ( eResult == ChunkFile_Ok ) 
 	{
-		Vector vecTmp( m_Handles.m_vecBasisCoords[2].x, m_Handles.m_vecBasisCoords[2].y, ( float )m_Basis.m_nAxesFlip[2] );
-		eResult = pFile->WriteKeyValueVector3( "uv2", vecTmp );
+		Vector vecUV2( m_Handles.m_vecBasisCoords[2].x, m_Handles.m_vecBasisCoords[2].y, ( float )m_Basis.m_nAxesFlip[2] );
+		eResult = pFile->WriteKeyValueVector3( "uv2", vecUV2 );
 	}
 	if ( eResult == ChunkFile_Ok )
 	{
-		Vector vecTmp( m_Handles.m_vecBasisCoords[3].x, m_Handles.m_vecBasisCoords[3].y, 0.0f );
-		eResult = pFile->WriteKeyValueVector3( "uv3", vecTmp );
+		Vector vecUV3( m_Handles.m_vecBasisCoords[3].x, m_Handles.m_vecBasisCoords[3].y, 0.0f );
+		eResult = pFile->WriteKeyValueVector3( "uv3", vecUV3 );
 	}
  
 	// Sidelist.

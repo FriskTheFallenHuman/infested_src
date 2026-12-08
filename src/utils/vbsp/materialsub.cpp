@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: This file loads a KeyValues file containing material name mappings.
 //			When the bsp is compiled, all materials listed in the file will
@@ -20,7 +20,7 @@ static KeyValues *curMapKeys	= 0;
 //-----------------------------------------------------------------------------
 // Purpose: Loads the KeyValues file for materials replacements
 //-----------------------------------------------------------------------------
-void LoadMaterialReplacementKeys( const char *gamedir, const char *mapname )
+void LoadMaterialReplacementKeys( const char *pGameDirectory, const char *mapname )
 {
 	// Careful with static variables
 	if( kv )
@@ -37,7 +37,7 @@ void LoadMaterialReplacementKeys( const char *gamedir, const char *mapname )
 
 	// Attach the path to the keyValues file
 	char path[1024];
-	Q_snprintf( path, sizeof( path ), "%scfg\\materialsub.cfg", gamedir );
+	Q_snprintf( path, sizeof( path ), "%scfg\\materialsub.cfg", pGameDirectory );
 	
 	// Load the keyvalues file
 	kv = new KeyValues( "MaterialReplacements" );

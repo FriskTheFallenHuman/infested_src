@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -571,12 +571,12 @@ void CInventoryManager::LevelInitPreEntity( void )
 		pData->GeneratePrecacheModelStrings( bDynamicLoad, &vecPrecacheModelStrings );
 
 		// Precache the models and the gibs for everything the definition requested.
-		FOR_EACH_VEC( vecPrecacheModelStrings, i )
+		FOR_EACH_VEC( vecPrecacheModelStrings, nPrecacheIndex )
 		{
 			// Ignore any objects which requested an empty precache string for whatever reason.
-			if ( vecPrecacheModelStrings[i] && vecPrecacheModelStrings[i][0] )
+			if ( vecPrecacheModelStrings[nPrecacheIndex] && vecPrecacheModelStrings[nPrecacheIndex][0] )
 			{
-				int iModelIndex = CBaseEntity::PrecacheModel( vecPrecacheModelStrings[i] );
+				int iModelIndex = CBaseEntity::PrecacheModel( vecPrecacheModelStrings[nPrecacheIndex] );
 				PrecacheGibsForModel( iModelIndex );
 			}
 		}
@@ -1892,9 +1892,9 @@ const CEconCraftingRecipeDefinition *CPlayerInventory::GetRecipeDefByDefIndex( u
 	// ...and SO recipes
 	if ( m_pRecipeCache )
 	{
-		for ( int i = 0; i < (int)m_pRecipeCache->GetCount(); i++ )
+		for ( int iRecipeIndex = 0; iRecipeIndex < (int)m_pRecipeCache->GetCount(); iRecipeIndex++ )
 		{
-			CEconCraftingRecipe *pRecipe = (CEconCraftingRecipe *)m_pRecipeCache->GetObject(i);
+			CEconCraftingRecipe *pRecipe = (CEconCraftingRecipe *)m_pRecipeCache->GetObject(iRecipeIndex);
 			if ( pRecipe && pRecipe->GetDefinition()->GetDefinitionIndex() == iDefIndex )
 				return pRecipe->GetDefinition();
 		}

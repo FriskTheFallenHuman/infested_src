@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -713,10 +713,10 @@ void CMasterMulticastThread::TCP_SendNextChunk( CMulticastFile *pFile, CClientFi
 
 	int chunkLengths[5] =
 	{
-		sizeof( cPacket ),
-		sizeof( pFile->m_Info ),
-		sizeof( m_iCurActiveChunk ),
-		strlen( pFile->GetFilename() ) + 1,
+		static_cast<int>( sizeof( cPacket ) ),
+		static_cast<int>( sizeof( pFile->m_Info ) ),
+		static_cast<int>( sizeof( m_iCurActiveChunk ) ),
+		static_cast<int>( strlen( pFile->GetFilename() ) + 1 ),
 		iEndByte - iStartByte
 	};
 	

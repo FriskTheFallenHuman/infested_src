@@ -69,7 +69,7 @@ $Configuration
 							"$CRCCHECK" "\n" 			
 	}
 
-	$PostBuildEvent
+	$PostBuildEvent [!$NO_CEG]
 	{
 		$CommandLine			"call $SRCDIR\vpc_scripts\valve_p4_edit.cmd $OUTBINDIR\$(TargetFileName) $SRCDIR" "\n" \
 								"copy $(TargetDir)$(TargetName)_converted.dll $OUTBINDIR\$(TargetFileName)" "\n" \
@@ -125,10 +125,10 @@ $Project
 
 	$Folder	"Link Libraries"
 	{
-		$ImpLib "$LIBPUBLIC\tier0"
-		$Lib	"$LIBPUBLIC\tier1"
-		$Implib "$LIBPUBLIC\vstdlib"
-		$Lib	"$LIBPUBLIC\interfaces"
+		$ImpLib "tier0"
+		$Lib	"tier1"
+		$Implib "vstdlib"
+		$Lib	"interfaces"
 	}
 }
 

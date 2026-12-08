@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Entity that propagates general data needed by clients for every player.
 //
@@ -179,9 +179,9 @@ int C_PlayerResource::GetTeam(int iIndex )
 	}
 }
 
-const char * C_PlayerResource::GetTeamName(int index)
+const char * C_PlayerResource::GetTeamName(int nPlayerOrTeamIndex)
 {
-	C_Team *team = GetGlobalTeam( index );
+	C_Team *team = GetGlobalTeam( nPlayerOrTeamIndex );
 
 	if ( !team )
 		return "Unknown";
@@ -189,9 +189,9 @@ const char * C_PlayerResource::GetTeamName(int index)
 	return team->Get_Name();
 }
 
-int C_PlayerResource::GetTeamScore(int index)
+int C_PlayerResource::GetTeamScore(int nPlayerOrTeamIndex)
 {
-	C_Team *team = GetGlobalTeam( index );
+	C_Team *team = GetGlobalTeam( nPlayerOrTeamIndex );
 
 	if ( !team )
 		return 0;
@@ -199,30 +199,30 @@ int C_PlayerResource::GetTeamScore(int index)
 	return team->Get_Score();
 }
 
-int C_PlayerResource::GetFrags(int index )
+int C_PlayerResource::GetFrags(int nPlayerOrTeamIndex )
 {
 	return 666;
 }
 
-bool C_PlayerResource::IsLocalPlayer(int index)
+bool C_PlayerResource::IsLocalPlayer(int nPlayerOrTeamIndex)
 {
 	C_BasePlayer *pPlayer =	C_BasePlayer::GetLocalPlayer();
 
 	if ( !pPlayer )
 		return false;
 
-	return ( index == pPlayer->entindex() );
+	return ( nPlayerOrTeamIndex == pPlayer->entindex() );
 }
 
 
-bool C_PlayerResource::IsHLTV(int index)
+bool C_PlayerResource::IsHLTV(int nPlayerOrTeamIndex)
 {
-	if ( !IsConnected( index ) )
+	if ( !IsConnected( nPlayerOrTeamIndex ) )
 		return false;
 
 	player_info_t sPlayerInfo;
 	
-	if ( engine->GetPlayerInfo( index, &sPlayerInfo ) )
+	if ( engine->GetPlayerInfo( nPlayerOrTeamIndex, &sPlayerInfo ) )
 	{
 		return sPlayerInfo.ishltv;
 	}
@@ -322,9 +322,9 @@ int	C_PlayerResource::GetHealth( int iIndex )
 	return m_iHealth[iIndex];
 }
 
-const Color &C_PlayerResource::GetTeamColor(int index )
+const Color &C_PlayerResource::GetTeamColor(int nPlayerOrTeamIndex )
 {
-	if ( index < 0 || index >= MAX_TEAMS )
+	if ( nPlayerOrTeamIndex < 0 || nPlayerOrTeamIndex >= MAX_TEAMS )
 	{
 		Assert( false );
 		static Color blah;
@@ -332,7 +332,7 @@ const Color &C_PlayerResource::GetTeamColor(int index )
 	}
 	else
 	{
-		return m_Colors[index];
+		return m_Colors[nPlayerOrTeamIndex];
 	}
 }
 

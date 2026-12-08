@@ -70,7 +70,7 @@ void ReleaseInstancedRegistry( IRegistry *reg )
 	}
 
 	reg->Shutdown();
-	delete reg;
+	delete static_cast<CRegistry *>( reg );
 }
 
 // Expose to launcher

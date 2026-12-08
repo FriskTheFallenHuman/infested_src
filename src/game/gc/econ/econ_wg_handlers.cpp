@@ -2106,9 +2106,9 @@ bool CJobWG_Rollback::BYieldingRunJobFromRequest( KeyValues *pkvRequest, KeyValu
 		if( itemWork.m_unNewQuantity != 0 )
 		{
 			uint32 unOldQuantity = 0;
-			FOR_EACH_VEC( vecItemQty, nItem )
+			FOR_EACH_VEC( vecItemQty, nItemIndex )
 			{
-				const CSchItem & item = vecItemQty[nItem];
+				const CSchItem & item = vecItemQty[nItemIndex];
 				if( item.m_ulID == itemWork.m_ulItemID )
 				{
 					unOldQuantity = item.m_unQuantity;

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -302,23 +302,23 @@ public:
 				if ( !m_pParent->IsWithin( screenx, screeny ) )
 				{
 					Panel *page = reinterpret_cast< Panel * >( data->GetPtr( "propertypage" ) );
-					PropertySheet *sheet = reinterpret_cast< PropertySheet * >( data->GetPtr( "propertysheet" ) );
+					PropertySheet *pDraggedSheet = reinterpret_cast< PropertySheet * >( data->GetPtr( "propertysheet" ) );
 					char const *title = data->GetString( "tabname", "" );
-					if ( !page || !sheet )
+					if ( !page || !pDraggedSheet )
 						return;
 					
 					// Can only create if sheet was part of a ToolWindow derived object
-					ToolWindow *tw = dynamic_cast< ToolWindow * >( sheet->GetParent() );
+					ToolWindow *tw = dynamic_cast< ToolWindow * >( pDraggedSheet->GetParent() );
 					if ( tw )
 					{
 						IToolWindowFactory *factory = tw->GetToolWindowFactory();
 						if ( factory )
 						{
-							bool hasContextMenu = sheet->PageHasContextMenu( page );
-							sheet->RemovePage( page );
-							factory->InstanceToolWindow( tw->GetParent(), sheet->ShouldShowContextButtons(), page, title, hasContextMenu );
+							bool hasContextMenu = pDraggedSheet->PageHasContextMenu( page );
+							pDraggedSheet->RemovePage( page );
+							factory->InstanceToolWindow( tw->GetParent(), pDraggedSheet->ShouldShowContextButtons(), page, title, hasContextMenu );
 
-							if ( sheet->GetNumPages() == 0 )
+							if ( pDraggedSheet->GetNumPages() == 0 )
 							{
 								tw->MarkForDeletion();
 							}
@@ -1168,30 +1168,30 @@ void PropertySheet::LayoutTabs()
 			{
 				continue;
 			}
-			int width, tall;
-			m_PageTabs[i]->GetSize(width, tall);
+			int tabWide, tabTall;
+			m_PageTabs[i]->GetSize(tabWide, tabTall);
 
 			if ( m_bTabFitText )
 			{
 				m_PageTabs[i]->SizeToContents();
-				width = m_PageTabs[i]->GetWide();
+				tabWide = m_PageTabs[i]->GetWide();
 
 				int iXInset, iYInset;
 				m_PageTabs[i]->GetTextInset( &iXInset, &iYInset );
-				width += (iXInset * 2);
+				tabWide += (iXInset * 2);
 			}
 			
 			if (m_PageTabs[i] == pActive)
 			{
 				// active tab is taller
-				pActive->SetBounds(xtab, 2, width, tabHeight);
+				pActive->SetBounds(xtab, 2, tabWide, tabHeight);
 			}
 			else
 			{
-				m_PageTabs[i]->SetBounds(xtab, 4, width, tabHeight - 2);
+				m_PageTabs[i]->SetBounds(xtab, 4, tabWide, tabHeight - 2);
 			}
 			m_PageTabs[i]->SetVisible(true);
-			xtab += (width + 1) + m_iTabXDelta;
+			xtab += (tabWide + 1) + m_iTabXDelta;
 		}
 	}
 	else

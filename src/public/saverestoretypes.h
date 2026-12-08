@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose:
 //
@@ -225,13 +225,13 @@ public:
 		MEM_ALLOC_CREDIT();
 		new (&m_EntityToIndex) CEntityToIndexHash( 1024 );
 		int i;
-		entitytable_t *pTable;
+		entitytable_t *pEntityInfo;
 		int nEntities = NumEntities();
 
 		for ( i = 0; i < nEntities; i++ )
 		{
-			pTable = GetEntityInfo( i );
-			m_EntityToIndex.Insert(  CHashElement( pTable->hEnt.Get(), i ) );
+			pEntityInfo = GetEntityInfo( i );
+			m_EntityToIndex.Insert(  CHashElement( pEntityInfo->hEnt.Get(), i ) );
 		}
 #endif
 	}
@@ -258,14 +258,14 @@ public:
 			else
 			{
 				int i;
-				entitytable_t *pTable;
+				entitytable_t *pEntityTable;
 
 				int nEntities = NumEntities();
 				for ( i = 0; i < nEntities; i++ )
 				{
-					pTable = GetEntityInfo( i );
-					if ( pTable->hEnt == pEntity )
-						return pTable->id;
+					pEntityTable = GetEntityInfo( i );
+					if ( pEntityTable->hEnt == pEntity )
+						return pEntityTable->id;
 				}
 			}
 		}

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Implements a decal helper. The decal attaches itself to nearby
 //			solids, dynamically creating decal faces as necessary.
@@ -97,8 +97,8 @@ void CMapDecal::CalcBounds(BOOL bFullUpdate)
 
 	if (m_Faces.Count() > 0)
 	{
-		Vector Mins;
-		Vector Maxs;
+		Vector faceBoundsMins;
+		Vector faceBoundsMaxs;
 
 		FOR_EACH_OBJ( m_Faces, pos )
 		{
@@ -106,9 +106,9 @@ void CMapDecal::CalcBounds(BOOL bFullUpdate)
 
 			if ((pDecalFace != NULL) && (pDecalFace->pFace != NULL))
 			{
-				pDecalFace->pFace->GetFaceBounds(Mins, Maxs);
+				pDecalFace->pFace->GetFaceBounds(faceBoundsMins, faceBoundsMaxs);
 
-				m_CullBox.UpdateBounds(Mins, Maxs);
+				m_CullBox.UpdateBounds(faceBoundsMins, faceBoundsMaxs);
 			}
 		}
 

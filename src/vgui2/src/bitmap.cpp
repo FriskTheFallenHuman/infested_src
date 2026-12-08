@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -41,7 +41,7 @@ Bitmap::Bitmap(const char *filename, bool hardwareFiltered)
 		_bProcedural = true;
 	}
 
-	_id = -1;
+	_id = static_cast<HTexture>( -1 );
 	_uploaded = false;
 	_color = Color(255, 255, 255, 255);
 	_pos[0] = _pos[1] = 0;
@@ -141,7 +141,7 @@ void Bitmap::Paint()
 		return;
 
 	// if we don't have an _id then lets make one
-	if ( _id == -1 )
+	if ( _id == static_cast<HTexture>( -1 ) )
 	{
 		_id = g_pSurface->CreateNewTextureID();
 	}
@@ -213,7 +213,7 @@ void Bitmap::ForceUpload()
 	if ( !_valid || _uploaded )
 		return;
 
-	if ( _id == -1 )
+	if ( _id == static_cast<HTexture>( -1 ) )
 	{
 		_id = g_pSurface->CreateNewTextureID( _bProcedural );
 	}
@@ -237,12 +237,12 @@ HTexture Bitmap::GetID()
 
 bool Bitmap::Evict()
 {
-	if ( _id != -1 )
+	if ( _id != static_cast<HTexture>( -1 ) )
 	{
 		g_pSurface->DestroyTextureID( _id );
 		// purposely not resetting _valid to match existing silly logic
 		// either a Paint() or ForceUpload() will re-establish
-		_id = -1;
+		_id = static_cast<HTexture>( -1 );
 		_uploaded = false;
 		return true;
 	}

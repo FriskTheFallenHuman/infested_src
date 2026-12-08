@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -111,8 +111,8 @@ int SortByWUCount( const void *elem1, const void *elem2 )
 
 void PrepareDistributeWorkHeader( MessageBuffer *pBuf, unsigned char cSubpacketID )
 {
-	char cPacketID[2] = { g_DSInfo.m_cPacketID, cSubpacketID };
-	pBuf->write( cPacketID, 2 );
+	unsigned char packetID[2] = { static_cast<unsigned char>( g_DSInfo.m_cPacketID ), cSubpacketID };
+	pBuf->write( reinterpret_cast<const char *>( packetID ), sizeof( packetID ) );
 	pBuf->write( &g_iCurDSInfo, sizeof( g_iCurDSInfo ) );
 }
 

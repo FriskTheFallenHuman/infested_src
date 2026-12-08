@@ -3075,21 +3075,21 @@ void CBaseEntity::VPhysicsUpdatePusher( IPhysicsObject *pPhysics )
 					}
 					else
 					{
-						Vector origin = GetLocalOrigin();
-						QAngle angles = GetLocalAngles();
+						Vector blockedOrigin = GetLocalOrigin();
+						QAngle blockedAngles = GetLocalAngles();
 
 						if ( checkmove )
 						{
-							origin -= GetLocalVelocity() * moveback;
+							blockedOrigin -= GetLocalVelocity() * moveback;
 						}
 						if ( checkrot )
 						{
 							// BUGBUG: This is pretty hack-tastic!
-							angles -= GetLocalAngularVelocity() * moveback;
+							blockedAngles -= GetLocalAngularVelocity() * moveback;
 						}
 
-						SetLocalOrigin( origin );
-						SetLocalAngles( angles );
+						SetLocalOrigin( blockedOrigin );
+						SetLocalAngles( blockedAngles );
 					}
 
 					if ( pBlocked )

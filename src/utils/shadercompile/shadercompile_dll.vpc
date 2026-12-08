@@ -57,8 +57,8 @@ $Project "Shadercompile_dll"
 
 	$Folder	"Link Libraries"
 	{
-		$File	"$SRCDIR\lib\public\tier2.lib"
-		$File	"$SRCDIR\lib\public\vmpi.lib"
-		$File	"$LIBCOMMON\lzma.lib"
+		$Lib	"tier2"
+		$Lib	"vmpi"
+		$Lib	"$LIBCOMMON\lzma"
 	}
 }

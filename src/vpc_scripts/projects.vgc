@@ -570,9 +570,24 @@ $Project "ivp_physics"
 	"ivp/ivp_physics/ivp_physics.vpc" [$WIN32 || $X360 || $DEDICATED || $PS3 || $POSIX]
 }
 
+$Project "libprotobuf"
+{
+	"utils/libprotobuf/libprotobuf.vpc" [$WIN32 || $WIN64]
+}
+
+$Project "zlib"
+{
+	"utils/zlib/zlib.vpc" [$WIN32 || $WIN64]
+}
+
 $Project "jpeglib"
 {
 	"utils/jpeglib/jpeglib.vpc" [$WIN32 || $POSIX ]
+}
+
+$Project "libpng"
+{
+	"utils/libpng/libpng.vpc" [$WIN32 || $POSIX ]
 }
 
 $Project "job_benchmark"

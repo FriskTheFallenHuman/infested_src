@@ -18,10 +18,10 @@ $Project "Dmxconvert"
 
 	$Folder	"Link Libraries"
 	{
-		$File	"$SRCDIR\lib\public\appframework.lib"
-		$File	"$SRCDIR\lib\public\datamodel.lib"
-		$File	"$SRCDIR\lib\public\dmserializers.lib"
-		$File	"$SRCDIR\lib\public\mathlib.lib"
-		$File	"$SRCDIR\lib\public\tier2.lib"
+		$Lib	"appframework"
+		$Lib	"datamodel"
+		$Lib	"dmserializers"
+		$Lib	"mathlib"
+		$Lib	"tier2"
 	}
 }

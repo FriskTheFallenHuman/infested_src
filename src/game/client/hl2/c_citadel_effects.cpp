@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -348,12 +348,12 @@ void C_CitadelEnergyCore::UpdateDischarging( void )
 		sParticle->m_flRoll			= Helper_RandomInt( 0, 360 );
 		sParticle->m_flRollDelta	= 0.0f;
 
-		float alpha = 100;
+		float nParticleAlpha = 100;
 
-		sParticle->m_uchColor[0]	= alpha;
-		sParticle->m_uchColor[1]	= alpha;
-		sParticle->m_uchColor[2]	= alpha;
-		sParticle->m_uchStartAlpha	= alpha;
+		sParticle->m_uchColor[0]	= nParticleAlpha;
+		sParticle->m_uchColor[1]	= nParticleAlpha;
+		sParticle->m_uchColor[2]	= nParticleAlpha;
+		sParticle->m_uchStartAlpha	= nParticleAlpha;
 		sParticle->m_uchEndAlpha	= 0;
 
 		if ( i < 1 )
@@ -411,12 +411,12 @@ void C_CitadelEnergyCore::UpdateDischarging( void )
 		sParticle->m_flRoll			= Helper_RandomInt( 0, 360 );
 		sParticle->m_flRollDelta	= 0.0f;
 
-		float alpha = 255;
+		float nParticleAlpha = 255;
 
-		sParticle->m_uchColor[0]	= alpha;
-		sParticle->m_uchColor[1]	= alpha;
-		sParticle->m_uchColor[2]	= alpha;
-		sParticle->m_uchStartAlpha	= alpha;
+		sParticle->m_uchColor[0]	= nParticleAlpha;
+		sParticle->m_uchColor[1]	= nParticleAlpha;
+		sParticle->m_uchColor[2]	= nParticleAlpha;
+		sParticle->m_uchStartAlpha	= nParticleAlpha;
 		sParticle->m_uchEndAlpha	= 0;
 
 		sParticle->m_uchStartSize	= 1;

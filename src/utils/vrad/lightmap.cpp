@@ -3225,10 +3225,10 @@ void BuildFacelights (int iThread, int facenum)
 		FourVectors positions;
 		FourVectors normals;
 
-		for ( int i = 0; i < 4; i++ )
+		for ( int nLaneIndex = 0; nLaneIndex < 4; nLaneIndex++ )
 		{
-			v[i] = ( i < numSamples ) ? sample[i].pos : sample[numSamples - 1].pos;
-			n[i] = ( i < numSamples ) ? sample[i].normal : sample[numSamples - 1].normal;
+			v[nLaneIndex] = ( nLaneIndex < numSamples ) ? sample[nLaneIndex].pos : sample[numSamples - 1].pos;
+			n[nLaneIndex] = ( nLaneIndex < numSamples ) ? sample[nLaneIndex].normal : sample[numSamples - 1].normal;
 		}
 		positions.LoadAndSwizzle( v[0], v[1], v[2], v[3] );
 		normals.LoadAndSwizzle( n[0], n[1], n[2], n[3] );
@@ -3238,8 +3238,8 @@ void BuildFacelights (int iThread, int facenum)
 		// Fixup sample normals in case of smooth faces
 		if ( !l.isflat )
 		{
-			for ( int i = 0; i < numSamples; i++ )
-				sample[i].normal = sampleInfo.m_PointNormals[0].Vec( i );
+			for ( int nSampleIndex = 0; nSampleIndex < numSamples; nSampleIndex++ )
+				sample[nSampleIndex].normal = sampleInfo.m_PointNormals[0].Vec( nSampleIndex );
 		}
 
 		// Iterate over all the lights and add their contribution to this group of spots

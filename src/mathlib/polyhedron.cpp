@@ -2310,8 +2310,8 @@ CPolyhedron *ClipLinkedGeometry( GeneratePolyhedronFromPlanes_UnorderedPolygonLL
 					if( &pPolygonWalk->polygon != control.pNewPolygon )
 					{
 						bool bDead = true;
-						GeneratePolyhedronFromPlanes_LineLL *pStartLine = pPolygonWalk->polygon.pLines;
-						GeneratePolyhedronFromPlanes_LineLL *pWalkLine = pStartLine;
+						GeneratePolyhedronFromPlanes_LineLL *pPolygonStartLine = pPolygonWalk->polygon.pLines;
+						GeneratePolyhedronFromPlanes_LineLL *pWalkLine = pPolygonStartLine;
 						do 
 						{
 							Assert( pWalkLine->pLine->pPolygons[pWalkLine->iReferenceIndex] == &pPolygonWalk->polygon );
@@ -2321,7 +2321,7 @@ CPolyhedron *ClipLinkedGeometry( GeneratePolyhedronFromPlanes_UnorderedPolygonLL
 								break;
 							}
 							pWalkLine = pWalkLine->pNext;
-						} while ( pWalkLine != pStartLine );
+						} while ( pWalkLine != pPolygonStartLine );
 						if( bDead )
 						{
 							pPolygonWalk->polygon.bDead = true;

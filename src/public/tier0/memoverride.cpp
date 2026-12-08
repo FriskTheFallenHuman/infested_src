@@ -366,6 +366,7 @@ extern "C" void __cxa_pure_virtual() { VPurecallHandler(); }
 #include "tier0/dbg.h"
 #include "tier0/memalloc.h"
 #include <string.h>
+#include <errno.h>
 #include <stdio.h>
 #include "memdbgoff.h"
 
@@ -519,12 +520,23 @@ void *_realloc_base( void *pMem, size_t nSize )
 	return ReallocUnattributed( pMem, nSize );
 }
 
-void *_recalloc_base( void *pMem, size_t nSize )
+#if ( defined ( _MSC_VER ) && _MSC_VER >= 1900 )
+_CRTRESTRICT
+#endif
+void *_recalloc_base( void *pMem, size_t nCount, size_t nSize )
 {
-	void *pMemOut = ReallocUnattributed( pMem, nSize );
-	if (!pMem)
+	if ( nCount != 0 && nSize > static_cast<size_t>( -1 ) / nCount )
 	{
-		memset(pMemOut, 0, nSize);
+		errno = ENOMEM;
+		return NULL;
+	}
+
+	const size_t nNewSize = nCount * nSize;
+	const size_t nOldSize = pMem ? g_pMemAlloc->GetSize( pMem ) : 0;
+	void *pMemOut = ReallocUnattributed( pMem, nNewSize );
+	if ( pMemOut && nOldSize < nNewSize )
+	{
+		memset( static_cast<unsigned char *>( pMemOut ) + nOldSize, 0, nNewSize - nOldSize );
 	}
 	return pMemOut;
 }
@@ -566,20 +578,15 @@ void * __cdecl _realloc_crt(void *ptr, size_t size)
 
 void * __cdecl _recalloc_crt(void *ptr, size_t count, size_t size)
 {
-	return _recalloc_base( ptr, size * count );
+	return _recalloc_base( ptr, count, size );
 }
 
 ALLOC_CALL void * __cdecl _recalloc ( void * memblock, size_t count, size_t size )
 {
-	void *pMem = ReallocUnattributed( memblock, size * count );
-	if (!memblock)
-	{
-		memset(pMem, 0, size * count);
-	}
-	return pMem;
+	return _recalloc_base( memblock, count, size );
 }
 
-size_t _msize_base( void *pMem )
+size_t _msize_base( void *pMem ) noexcept
 {
 	return g_pMemAlloc->GetSize(pMem);
 }
@@ -781,6 +788,7 @@ void __cdecl operator delete[] ( void *pMem ) throw()
 
 
 //-----------------------------------------------------------------------------
+#if !defined(NO_CRT_DEBUG_HEAP_OVERRIDES)
 // Override some debugging allocation methods in MSVC
 // NOTE: These have to be here for release + debug builds in case we
 // link to a debug static lib!!!
@@ -1245,6 +1253,8 @@ int __cdecl _CrtReportBlockType(const void * pUserData)
 
 #endif
 
+#endif // NO_CRT_DEBUG_HEAP_OVERRIDES
+
 // Extras added prevent dbgheap.obj from being included - DAL
 #ifdef _WIN32
 
@@ -1292,11 +1302,13 @@ void __cdecl _free_dbg_nolock( void * pUserData, int nBlockUse)
         _free_dbg(pUserData, 0);
 }
 
+#if !defined(NO_CRT_DEBUG_HEAP_OVERRIDES)
 _CRT_ALLOC_HOOK __cdecl _CrtGetAllocHook ( void)
 {
 		Assert(0); 
         return NULL;
 }
+#endif // NO_CRT_DEBUG_HEAP_OVERRIDES
 
 static int __cdecl CheckBytes( unsigned char * pb, unsigned char bCheck, size_t nSize)
 {
@@ -1305,11 +1317,13 @@ static int __cdecl CheckBytes( unsigned char * pb, unsigned char bCheck, size_t 
 }
 
 
+#if !defined(NO_CRT_DEBUG_HEAP_OVERRIDES)
 _CRT_DUMP_CLIENT __cdecl _CrtGetDumpClient ( void)
 {
 		Assert(0); 
         return NULL;
 }
+#endif // NO_CRT_DEBUG_HEAP_OVERRIDES
 
 #if _MSC_VER >= 1400
 static void __cdecl _printMemBlockData( _locale_t plocinfo, _CrtMemBlockHeader * pHead)
@@ -1320,6 +1334,7 @@ static void __cdecl _CrtMemDumpAllObjectsSince_stat( const _CrtMemState * state,
 {
 }
 #endif
+#if !defined(NO_CRT_DEBUG_HEAP_OVERRIDES)
 void * __cdecl _aligned_malloc_dbg( size_t size, size_t align, const char * f_name, int line_n)
 {
     return _aligned_malloc(size, align);
@@ -1348,6 +1363,7 @@ void __cdecl _aligned_free_dbg( void * memblock)
     _aligned_free(memblock);
 }
 
+#endif // NO_CRT_DEBUG_HEAP_OVERRIDES
 #if _MSC_VER < 1900
 size_t __cdecl _CrtSetDebugFillThreshold( size_t _NewDebugFillThreshold)
 {

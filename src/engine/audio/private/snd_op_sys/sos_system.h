@@ -156,8 +156,8 @@ public:
 		}
 		else if ( pStartParams )
 		{
-			char m_emitterInfoSoundName[MAX_PATH];	
-			pStartParams->pSfx ? pStartParams->pSfx->getname( m_emitterInfoSoundName, sizeof( m_emitterInfoSoundName ) ) : "";
+			char szEmitterInfoSoundName[MAX_PATH];	
+			pStartParams->pSfx ? pStartParams->pSfx->getname( szEmitterInfoSoundName, sizeof( szEmitterInfoSoundName ) ) : "";
 			// MORASKY: handle emitter angles throughout scratchpad
 			//VectorCopy( pStartParams.direction, g_scratchpad.m_vEmitterInfoAngle );
 			VectorCopy( pStartParams->origin, m_vEmitterInfoOrigin );

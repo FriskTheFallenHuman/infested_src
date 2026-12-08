@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -510,9 +510,9 @@ CSmartPtr<CSimpleEmitter> FX_Smoke( const Vector &origin, const Vector &velocity
 		pParticle->m_flLifetime = 0.0f;
 		pParticle->m_flDieTime = flDietime;
 		pParticle->m_vecVelocity = velocity;
-		for( int i = 0; i < 3; ++i )
+		for( int nColorComponent = 0; nColorComponent < 3; ++nColorComponent )
 		{
-			pParticle->m_uchColor[i] = pColor[i];
+			pParticle->m_uchColor[nColorComponent] = pColor[nColorComponent];
 		}
 		pParticle->m_uchStartAlpha	= iAlpha;
 		pParticle->m_uchEndAlpha	= 0;
@@ -663,10 +663,10 @@ public:
 
 			// Randomize the color a little
 			int color[3][2];
-			for( int i = 0; i < 3; ++i )
+			for( int nColorChannel = 0; nColorChannel < 3; ++nColorChannel )
 			{
-				color[i][0] = MAX( 0, m_SpurtColor[i] - 64 );
-				color[i][1] = MIN( 255, m_SpurtColor[i] + 64 );
+				color[nColorChannel][0] = MAX( 0, m_SpurtColor[nColorChannel] - 64 );
+				color[nColorChannel][1] = MIN( 255, m_SpurtColor[nColorChannel] + 64 );
 			}
 			pParticle->m_uchColor[0] = random->RandomInt( color[0][0], color[0][1] );
 			pParticle->m_uchColor[1] = random->RandomInt( color[1][0], color[1][1] );
@@ -1078,11 +1078,11 @@ void FX_Tesla( const CTeslaInfo &teslaInfo )
 				int nSlot = GET_ACTIVE_SPLITSCREEN_SLOT();
 				// Move it towards the camera
 				Vector vecFlash = tr.endpos;
-				Vector vecForward;
-				AngleVectors( MainViewAngles(nSlot), &vecForward );
-				vecFlash -= (vecForward * 8);
+				Vector vecViewForward;
+				AngleVectors( MainViewAngles(nSlot), &vecViewForward );
+				vecFlash -= (vecViewForward * 8);
 
-				g_pEffects->EnergySplash( vecFlash, -vecForward, false );
+				g_pEffects->EnergySplash( vecFlash, -vecViewForward, false );
 
 				// End glow
 				CSmartPtr<CSimpleEmitter> pSimple = CSimpleEmitter::Create( "dust" );

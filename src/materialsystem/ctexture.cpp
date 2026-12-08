@@ -2117,12 +2117,8 @@ int CTexture::ComputeActualMipCount() const
 		bForceTextureAllMips  = true;
 	}
 
-	bool bIsFlashlightTextureOnMac = false;
-#ifdef PLATFORM_OSX
-	 // Hack to only recognize the border bit (for the purposes of truncating the mip chain) on "flashlight" textures on Mac
-	const char *pTexName = m_Name.String();
-	bIsFlashlightTextureOnMac =  ( m_nFlags & TEXTUREFLAGS_BORDER ) && V_stristr( pTexName, "flashlight" );
-#endif
+	// The former macOS-only flashlight mip workaround is disabled with the
+// corresponding border-texture logic below, so no platform-local state is needed.
 	
 	// If we are not loading all mips, then count the number of mips we want to load
 // LINUXTODO : Check this....... Clamp border textures on Posix to fix L4D2 flashlight cookie issue
@@ -4649,7 +4645,7 @@ CON_COMMAND_F( mat_texture_list_txlod_sync, "'reset' - resets all run-time chang
 				
 				CUtlBuffer bufTxtFileBuffer( 0, 0, CUtlBuffer::TEXT_BUFFER );
 				g_pFullFileSystem->ReadFile( szTextureContentPath, 0, bufTxtFileBuffer );
-				for ( int k = 0; k < 1024; ++ k ) bufTxtFileBuffer.PutChar( 0 );
+				for ( int terminatorIndex = 0; terminatorIndex < 1024; ++terminatorIndex ) bufTxtFileBuffer.PutChar( 0 );
 
 				// Now fix maxwidth/maxheight settings
 				SetBufferValue( ( char * ) bufTxtFileBuffer.Base(), "maxwidth", chMaxWidth );
@@ -4688,7 +4684,7 @@ CON_COMMAND_F( mat_texture_list_txlod_sync, "'reset' - resets all run-time chang
 
 				CUtlBuffer bufTxtFileBuffer( 0, 0, CUtlBuffer::TEXT_BUFFER );
 				g_pFullFileSystem->ReadFile( szTxtFileName, 0, bufTxtFileBuffer );
-				for ( int k = 0; k < 1024; ++ k ) bufTxtFileBuffer.PutChar( 0 );
+				for ( int terminatorIndex = 0; terminatorIndex < 1024; ++terminatorIndex ) bufTxtFileBuffer.PutChar( 0 );
 
 				// Now fix maxwidth/maxheight settings
 				SetBufferValue( ( char * ) bufTxtFileBuffer.Base(), "maxwidth", chMaxWidth );

@@ -1,4 +1,4 @@
-//==== Blobulator. Copyright © 2005-2006, Rosware LLC, All rights reserved. ====//
+//==== Blobulator. Copyright Â© 2005-2006, Rosware LLC, All rights reserved. ====//
 
 #pragma once
 
@@ -71,8 +71,8 @@ class PhysParticleCache
 	//void generate_check_list2(float cutoff_r, float cube_width);
 
 	void setCacheParams(float interactionRadius, float cubeWidth = 0.0f);
-	void setInteractionRadius(float interactionRadius) { setCacheParams(interactionRadius); }
-	void setCubeWidth(float cubeWidth) { setCacheParams(-1.0f, cubeWidth); }
+	void setInteractionRadius(float newInteractionRadius) { setCacheParams(newInteractionRadius); }
+	void setCubeWidth(float newCubeWidth) { setCacheParams(-1.0f, newCubeWidth); }
 	void setOffset(Point3D const& offset);
 
 	void beginFrame();

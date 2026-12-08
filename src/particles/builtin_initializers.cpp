@@ -6555,9 +6555,9 @@ void C_INIT_LifespanFromVelocity::InitNewParticlesBlock( CParticleCollection *pP
 			fl4Velocity = AddSIMD( fl4Velocity, Four_Epsilons );
 
 			//Divide by Velocity to get Lifespan
-			fltx4 fl4Life = DivSIMD( fl4Dist, fl4Velocity );
-			fl4Life = MaskedAssign( fl4InvalidMask, Four_Zeros, fl4Life );
-			*pLifespan = MaskedAssign( fl4PassMask, fl4Life, *pLifespan );
+			fltx4 fl4ParticleLifespan = DivSIMD( fl4Dist, fl4Velocity );
+			fl4ParticleLifespan = MaskedAssign( fl4InvalidMask, Four_Zeros, fl4ParticleLifespan );
+			*pLifespan = MaskedAssign( fl4PassMask, fl4ParticleLifespan, *pLifespan );
 		}
 		pXYZ += attr_stride;
 		pPrev_XYZ += attr_stride;

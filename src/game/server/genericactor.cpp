@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -344,30 +344,30 @@ void CFlextalkActor::ProcessSceneEvents( void )
 			char szTemp[32];
 
 			Q_strncpy( szExpression, pszExpression ,sizeof(szExpression));
-			char *pszExpression = szExpression;
+			char *pExpressionCursor = szExpression;
 
-			while (*pszExpression != '\0')
+			while (*pExpressionCursor != '\0')
 			{
-				if (*pszExpression == '+')
-					*pszExpression = ' ';
+				if (*pExpressionCursor == '+')
+					*pExpressionCursor = ' ';
 				
-				pszExpression++;
+				pExpressionCursor++;
 			}
 
-			pszExpression = szExpression;
+			pExpressionCursor = szExpression;
 
-			while (*pszExpression)
+			while (*pExpressionCursor)
 			{
-				if (*pszExpression != ' ')
+				if (*pExpressionCursor != ' ')
 				{
-					if (*pszExpression == '-')
+					if (*pExpressionCursor == '-')
 					{
 						for (LocalFlexController_t i = LocalFlexController_t(0); i < GetNumFlexControllers(); i++)
 						{
 							m_flextarget[i] = 0;
 						}
 					}
-					else if (*pszExpression == '?')
+					else if (*pExpressionCursor == '?')
 					{
 						for (LocalFlexController_t i = LocalFlexController_t(0); i < GetNumFlexControllers(); i++)
 						{
@@ -378,7 +378,7 @@ void CFlextalkActor::ProcessSceneEvents( void )
 					}
 					else
 					{
-						if (sscanf( pszExpression, "%31s", szTemp ) == 1)
+						if (sscanf( pExpressionCursor, "%31s", szTemp ) == 1)
 						{
 							m_flexnum = LookupFlex( szTemp );
 
@@ -387,11 +387,11 @@ void CFlextalkActor::ProcessSceneEvents( void )
 								m_flextarget[m_flexnum] = 1.0;
 								// SetFlexTarget( m_flexnum );
 							}
-							pszExpression += strlen( szTemp ) - 1;
+							pExpressionCursor += strlen( szTemp ) - 1;
 						}
 					}
 				}
-				pszExpression++;
+				pExpressionCursor++;
 			}
 		} 
 		else if (m_flextime < gpGlobals->curtime)

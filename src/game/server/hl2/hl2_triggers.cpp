@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -240,9 +240,9 @@ void CTriggerWeaponDissolve::DissolveThink( void )
 			//FIXME: Make them do this on a stagger!
 
 			// All conduits send power to the weapon
-			for ( int i = 0; i < m_pConduitPoints.Count(); i++ )
+			for ( int nConduitIndex = 0; nConduitIndex < m_pConduitPoints.Count(); nConduitIndex++ )
 			{
-				CreateBeam( m_pConduitPoints[i]->GetAbsOrigin(), pWeapon, 4.0f );
+				CreateBeam( m_pConduitPoints[nConduitIndex]->GetAbsOrigin(), pWeapon, 4.0f );
 			}
 
 			PhysCannonBeginUpgrade( pWeapon );

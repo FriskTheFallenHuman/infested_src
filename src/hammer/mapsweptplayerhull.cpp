@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: A helper that repesents a player hull swept through space between a
 //			start and end point. It writes out both points as keyvalues to the entity.
@@ -432,7 +432,8 @@ void CMapSweptPlayerHull::OnParentKeyChanged(const char *szKey, const char *szVa
 	if (!stricmp(szKey, "point0"))
 	{
 		Vector vecOrigin;
-		sscanf(szValue, "%f %f %f, %f %f %f", &vecOrigin.x, &vecOrigin.y, &vecOrigin.z );
+		if ( sscanf( szValue, "%f %f %f", &vecOrigin.x, &vecOrigin.y, &vecOrigin.z ) != 3 )
+			return;
 
 		vecOrigin += playerFixup;
 
@@ -442,7 +443,8 @@ void CMapSweptPlayerHull::OnParentKeyChanged(const char *szKey, const char *szVa
 	else if (!stricmp(szKey, "point1"))
 	{
 		Vector vecOrigin;
-		sscanf(szValue, "%f %f %f, %f %f %f", &vecOrigin.x, &vecOrigin.y, &vecOrigin.z );
+		if ( sscanf( szValue, "%f %f %f", &vecOrigin.x, &vecOrigin.y, &vecOrigin.z ) != 3 )
+			return;
 
 		vecOrigin += playerFixup;
 

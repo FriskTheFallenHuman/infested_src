@@ -329,16 +329,16 @@ void MaterialSystem_RegisterLightmapSurfaces( void )
 	surfID = SURFACE_HANDLE_INVALID;
 	for (int i = surfaces.FirstInorder(); i != surfaces.InvalidIndex(); i = surfaces.NextInorder(i) )
 	{
-		SurfaceHandle_t surfID = surfaces[i];
+		SurfaceHandle_t sortedSurfaceId = surfaces[i];
 
-		bool hasLightmap = ( MSurf_Flags( surfID ) & SURFDRAW_NOLIGHT) == 0;
+		bool hasLightmap = ( MSurf_Flags( sortedSurfaceId ) & SURFDRAW_NOLIGHT) == 0;
 		if ( hasLightmap )
 		{
-			RegisterLightmappedSurface( surfID );
+			RegisterLightmappedSurface( sortedSurfaceId );
 		}
 		else
 		{
-			RegisterUnlightmappedSurface( surfID );
+			RegisterUnlightmappedSurface( sortedSurfaceId );
 		}
 	}
 	materials->EndLightmapAllocation();
@@ -906,8 +906,8 @@ void CMSurfaceSortList::AddSurfaceToTail( msurface2_t *pSurface, int sortGroup, 
 		{
 			// UNDONE: This should really be sorted by sortID would help reduce state changes
 			// NOTE: Doesn't seem to help much in benchmarks to sort this vector
-			int index = m_sortGroupLists[sortGroup].AddToTail( (surfacesortgroup_t *) pGroup);
-			pGroup->groupListIndex = index;
+			int nGroupListIndex = m_sortGroupLists[sortGroup].AddToTail( (surfacesortgroup_t *) pGroup);
+			pGroup->groupListIndex = nGroupListIndex;
 			pGroup->listHead = nextBlock;
 		}
 		pList = &m_list[nextBlock];

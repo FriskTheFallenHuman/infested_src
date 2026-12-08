@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -3026,12 +3026,12 @@ void ExtendRadiusThroughPortals( const Vector &vecOrigin, const QAngle &vecAngle
 					UTIL_Portal_AngleTransform( matThisToLinked, vecAngles, vecTransformedAngles );
 
 					//Extend the radius through this portal
-					PortalRadiusExtension_t extension;
-					extension.pPortalFrom = pPortal;
-					extension.pPortalTo = pPortal->m_hLinkedPortal.Get();
-					extension.vecOrigin = vecTransformedOrigin;
-					extension.vecAngles = vecTransformedAngles;
-					portalRadiusExtensions.AddToTail( extension );
+					PortalRadiusExtension_t portalRadiusExtension;
+					portalRadiusExtension.pPortalFrom = pPortal;
+					portalRadiusExtension.pPortalTo = pPortal->m_hLinkedPortal.Get();
+					portalRadiusExtension.vecOrigin = vecTransformedOrigin;
+					portalRadiusExtension.vecAngles = vecTransformedAngles;
+					portalRadiusExtensions.AddToTail( portalRadiusExtension );
 
 					//Add this portal to the list of tested portals
 					testedPortals.AddToTail( pPortal );

@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -1787,9 +1787,9 @@ void CBaseAnimSetControlGroupPanel::ExpandItems( const CUtlVector< ElementExpans
 				continue;
 
 			int nChildren = m_hGroups->GetNumChildren( nItemIndex );
-			for ( int i = 0; i < nChildren; ++i )
+			for ( int nChild = 0; nChild < nChildren; ++nChild )
 			{
-				int nChildIndex = m_hGroups->GetChild( nItemIndex, i );
+				int nChildIndex = m_hGroups->GetChild( nItemIndex, nChild );
 
 				AnimTreeItemType_t childItemType;
 				m_hGroups->GetTreeItemData( nChildIndex, &childItemType );

@@ -787,14 +787,14 @@ void DrawSurfaceRectToAtlasedTexture( float left, float top, float right, float 
 
 		int nDispIndex = DispInfo_ComputeIndex( host_state.worldbrush->hDispInfos, surfID->pDispInfo );
 		int nStartVert = dispData.m_nDispStartVert[ nDispIndex ];
-		Vector4D vColor(1,1,1,0);
+		Vector4D vVertexColor(1,1,1,0);
 		for ( int i = 0; i < pDispInfo->m_Verts.Count(); i++ )
 		{
 			// Need to figure out what the world position is of vecPageCoord.
 			CDispRenderVert *pVert = &pDispInfo->m_Verts[i];
 
 			const CDispVert *pDiskVert = &dispData.m_dispVerts[ nStartVert + i];
-			vColor.w = pDiskVert->m_flAlpha * (1.0f / 255.0f);
+			vVertexColor.w = pDiskVert->m_flAlpha * (1.0f / 255.0f);
 
 			Vector2D uv = pVert->m_LMCoords;
 			uv -= vOffset;
@@ -806,7 +806,7 @@ void DrawSurfaceRectToAtlasedTexture( float left, float top, float right, float 
 //			Vector2D vLuxel( flLeftSnapped + uv.x * (flRightSnapped-flLeftSnapped), flTopSnapped + uv.y * (flBottomSnapped-flTopSnapped) );
 			Vector2D vLuxel( lightmapLeft + uv.x * (lightmapRight-lightmapLeft), lightmapTop + uv.y * (lightmapBottom-lightmapTop) );
 			builder.Position3fv( vPos.Base() ); 		
-			builder.Color4fv( vColor.Base() );
+			builder.Color4fv( vVertexColor.Base() );
 
 			builder.TexCoord2fv( 0, pVert->m_vTexCoord.Base() );
 			builder.TexCoord2fv( 1, vLuxel.Base() );//pVert->m_LMCoords.Base() );

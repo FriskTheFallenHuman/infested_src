@@ -271,9 +271,9 @@ void CEmbeddedItemModelPanel::Paint( void )
 		if ( flRatio != ((float)iWidth / (float)iHeight) )
 		{
 			// Fit to the height
-			int iCenter = x + (iWidth * 0.5);
+			int nPreviewCenterX = x + (iWidth * 0.5);
 			iWidth = iHeight * flRatio;
-			x = iCenter - (iWidth * 0.5);
+			x = nPreviewCenterX - (iWidth * 0.5);
 		}
 	}
 

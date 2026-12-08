@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Dme version of a skeletal model (gets compiled into a MDL)
 //
@@ -519,9 +519,9 @@ void CDmeModel::RemoveJoints( int nNewJointCount, const int *pInvJointRemap )
 		}
 
 		pList->m_Transforms.RemoveAll();
-		for ( int i = 0; i < nStateJointCount; ++i )
+		for ( int nTransformIndex = 0; nTransformIndex < nStateJointCount; ++nTransformIndex )
 		{
-			pList->m_Transforms.AddToTail( transforms[i] );
+			pList->m_Transforms.AddToTail( transforms[nTransformIndex] );
 		}
 	}
 }

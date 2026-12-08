@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2009, Valve Corporation, All rights reserved. ======//
+//===== Copyright ï¿½ 1996-2009, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -20,11 +20,17 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
+static int TitleDataSizeToInt( size_t nValue )
+{
+	Assert( nValue <= static_cast<size_t>( 0x7fffffff ) );
+	return static_cast<int>( nValue );
+}
+
 static TitleDataFieldsDescription_t const * PrepareTitleDataStorageDescription()
 {
 #define TD_ENTRY( szName, nTD, eDataType, numBytesOffset ) \
 	{ \
-		TitleDataFieldsDescription_t aTDFD = { szName, TitleDataFieldsDescription_t::nTD, TitleDataFieldsDescription_t::eDataType, numBytesOffset }; \
+		TitleDataFieldsDescription_t aTDFD = { szName, TitleDataFieldsDescription_t::nTD, TitleDataFieldsDescription_t::eDataType, TitleDataSizeToInt( numBytesOffset ) }; \
 		s_tdfd.AddToTail( aTDFD ); \
 	}
 
@@ -68,7 +74,7 @@ static TitleDataFieldsDescription_t const * PrepareTitleDataStorageDescription()
 #define CFG( name, compcount, ... ) \
 	{ \
 		COMPILE_TIME_ASSERT( (compcount == 0) || (compcount > 1) ); \
-		int numAchNameChars = Q_strlen( "ACH." #name ); \
+		int numAchNameChars = TitleDataSizeToInt( Q_strlen( "ACH." #name ) ); \
 		for ( int iComponent = 0; iComponent < compcount; ++ iComponent ) \
 		{ \
 			char *pszComponentName = new char[ numAchNameChars + 10 ]; \
@@ -91,7 +97,7 @@ static TitleDataFieldsDescription_t const * PrepareTitleDataStorageDescription()
 	// Custom achievements data
 	{
 		char const *szAch = "ACH.SPREAD_THE_LOVE";
-		int numAchNameChars = Q_strlen( szAch );
+		int numAchNameChars = TitleDataSizeToInt( Q_strlen( szAch ) );
 		for ( int iComponent = 0; iComponent < TitleData2::kAchievement_SpreadTheLove_FriendsHuggedCount; ++ iComponent )
 		{
 			char *pszComponentName = new char[ numAchNameChars + 10 ];
@@ -198,10 +204,13 @@ TitleAvatarAwardsDescription_t const * CMatchTitle::DescribeTitleAvatarAwards()
 
 TitleDlcDescription_t const * CMatchTitle::DescribeTitleDlcs()
 {
+	static const int nRetailDlc1UnknownId = nRetailDlc1UnknownId;
+	static const int nRetailDlc2UnknownId = nRetailDlc2UnknownId;
+
 	static TitleDlcDescription_t tdlcs[] =
 	{
-		{ PORTAL2_DLCID_RETAIL_DLC1,		0x80000001,							0x80000001,							DLC_ALL_PLATFORMS,		"DLC.0x01" },
-		{ PORTAL2_DLCID_RETAIL_DLC2,		0x80000002,							0x80000002,							DLC_POSIX,				"DLC.0x02" },
+		{ PORTAL2_DLCID_RETAIL_DLC1,		nRetailDlc1UnknownId,				nRetailDlc1UnknownId,				DLC_ALL_PLATFORMS,		"DLC.0x01" },
+		{ PORTAL2_DLCID_RETAIL_DLC2,		nRetailDlc2UnknownId,				nRetailDlc2UnknownId,				DLC_POSIX,				"DLC.0x02" },
 		{ PORTAL2_DLCID_COOP_BOT_SKINS,		PORTAL2_DLC_APPID_COOP_BOT_SKINS,	PORTAL2_DLC_PKGID_COOP_BOT_SKINS,	DLC_ALL_PLATFORMS,		"DLC.0x12" },
 		{ PORTAL2_DLCID_COOP_BOT_HELMETS,	PORTAL2_DLC_APPID_COOP_BOT_HELMETS,	PORTAL2_DLC_PKGID_COOP_BOT_HELMETS,	DLC_ALL_PLATFORMS,		"DLC.0x13" },
 		{ PORTAL2_DLCID_COOP_BOT_ANTENNA,	PORTAL2_DLC_APPID_COOP_BOT_ANTENNA,	PORTAL2_DLC_PKGID_COOP_BOT_ANTENNA,	DLC_ALL_PLATFORMS,		"DLC.0x14" },

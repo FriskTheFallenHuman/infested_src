@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -821,13 +821,13 @@ void StatsDB_InitStatsDatabase(
 	{
 		// Wait to get DB info so we can connect to the MySQL database.
 		CDBInfo dbInfo;
-		unsigned long jobPrimaryID;
-		RecvDBInfo( &dbInfo, &jobPrimaryID );
+		unsigned long workerJobPrimaryID;
+		RecvDBInfo( &dbInfo, &workerJobPrimaryID );
 		
 		if ( dbInfo.m_HostName[0] != 0 )
 		{
-			if ( !VMPI_Stats_Init_Worker( dbInfo.m_HostName, dbInfo.m_DBName, dbInfo.m_UserName, jobPrimaryID ) )
-				Error( "VMPI_Stats_Init_Worker( %s, %s, %d ) failed.\n", dbInfo.m_HostName, dbInfo.m_DBName, dbInfo.m_UserName, jobPrimaryID );
+			if ( !VMPI_Stats_Init_Worker( dbInfo.m_HostName, dbInfo.m_DBName, dbInfo.m_UserName, workerJobPrimaryID ) )
+				Error( "VMPI_Stats_Init_Worker( %s, %s, %s, %lu ) failed.\n", dbInfo.m_HostName, dbInfo.m_DBName, dbInfo.m_UserName, workerJobPrimaryID );
 		}
 	}
 }

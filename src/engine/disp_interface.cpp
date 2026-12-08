@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2007, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2007, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -529,18 +529,18 @@ struct VisitedNodeData_t
 void CDispInfo::FindNodesInShadowFrustum( const Frustum_t& frustum, unsigned short* pNodeArray, int* pNumNodes, int iNodeBit, int iLevel )
 {
 	VisitedNodeData_t nodeList[85];
-	nodeList[0].iNodeBit = 0;
-	nodeList[0].iLevel = 0;
+	nodeList[0].nQueuedNodeBit = 0;
+	nodeList[0].nQueuedNodeLevel = 0;
 	int listIndex = 0;
 	int maxIndex = 0;
 
 	while ( listIndex <= maxIndex )
 	{
-		int iNodeBit = nodeList[listIndex].iNodeBit;
-		int iLevel = nodeList[listIndex].iLevel;
+		int nQueuedNodeBit = nodeList[listIndex].nQueuedNodeBit;
+		int nQueuedNodeLevel = nodeList[listIndex].nQueuedNodeLevel;
 		++listIndex;
 
-		DispNodeInfo_t& nodeInfo = m_pNodeInfo[iNodeBit];
+		DispNodeInfo_t& nodeInfo = m_pNodeInfo[nQueuedNodeBit];
 
 		if ( nodeInfo.m_mins.x == FLT_MAX )
 		{
@@ -554,23 +554,23 @@ void CDispInfo::FindNodesInShadowFrustum( const Frustum_t& frustum, unsigned sho
 			continue;
 		}
 
-		if ( iLevel+1 < m_Power )
+		if ( nQueuedNodeLevel+1 < m_Power )
 		{
 			// Need to check child nodes. put them at end of list
-			int iChildNodeBit = iNodeBit + 1;
+			int iChildNodeBit = nQueuedNodeBit + 1;
 			for( int iChild=0; iChild < 4; iChild++ )
 			{
 				++maxIndex;
-				nodeList[maxIndex].iNodeBit = iChildNodeBit;
-				nodeList[maxIndex].iLevel = iLevel + 1;
-				iChildNodeBit += m_pPowerInfo->m_NodeIndexIncrements[iLevel];
+				nodeList[maxIndex].nQueuedNodeBit = iChildNodeBit;
+				nodeList[maxIndex].nQueuedNodeLevel = nQueuedNodeLevel + 1;
+				iChildNodeBit += m_pPowerInfo->m_NodeIndexIncrements[nQueuedNodeLevel];
 			}
 		}
 		else
 		{
 			// leaf node
 			//CDebugOverlay::AddBoxOverlay( Vector( 0.0f, 0.0f, 0.0f ), nodeInfo.m_mins, nodeInfo.m_maxs, QAngle( 0, 0, 0 ), 255, 255, 255, 0, 0.0f );
-			pNodeArray[*pNumNodes] = iNodeBit;
+			pNodeArray[*pNumNodes] = nQueuedNodeBit;
 			++(*pNumNodes);
 		}
 	}

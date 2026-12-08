@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -177,8 +177,8 @@ void RebuildControlList( CUtlVector< T* > &controlList, CDmeFilmClip *pFilmClip 
 	while ( CDmeAnimationSet *pAnimSet = traversal.Next() )
 	{
 		CDmaElementArray< CDmElement > &controls = pAnimSet->GetControls();
-		int nControls = controls.Count();
-		for ( int i = 0; i < nControls; ++i )
+		int nAnimSetControls = controls.Count();
+		for ( int i = 0; i < nAnimSetControls; ++i )
 		{
 			CDmElement *pControl = controls[ i ];
 			if ( !pControl )

@@ -44,7 +44,7 @@ $Configuration
 							"$CRCCHECK" "\n"
 	}
 
-	$PostBuildEvent
+	$PostBuildEvent [!$NO_CEG]
 	{
 		$CommandLine			"call $SRCDIR\vpc_scripts\valve_p4_edit.cmd $OUTBINDIR\$(TargetName).xex $SRCDIR" "\n" \
 								"copy $(TargetDir)$(TargetName).xex $OUTBINDIR\$(TargetName).xex" "\n" \

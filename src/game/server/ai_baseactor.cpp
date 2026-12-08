@@ -294,14 +294,14 @@ bool CAI_BaseActor::StartSceneEvent( CSceneEventInfo *info, CChoreoScene *scene,
 			}	
 			else if (stricmp( event->GetParameters(), "AI_IGNORECOLLISION") == 0)
 			{
-				CBaseEntity *pTarget = FindNamedEntity( event->GetParameters2( ) );
+				CBaseEntity *pIgnoreCollisionTarget = FindNamedEntity( event->GetParameters2( ) );
 
-				if (pTarget)
+				if (pIgnoreCollisionTarget)
 				{
 					info->m_nType = SCENE_AI_IGNORECOLLISION;
-					info->m_hTarget = pTarget;
+					info->m_hTarget = pIgnoreCollisionTarget;
 					float remaining = event->GetEndTime() - scene->GetTime();
-					NPCPhysics_CreateSolver( this, pTarget, true, remaining );
+					NPCPhysics_CreateSolver( this, pIgnoreCollisionTarget, true, remaining );
 					info->m_flNext = gpGlobals->curtime + remaining;
 					return true;
 				}

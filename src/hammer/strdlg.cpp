@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -55,11 +55,11 @@ END_MESSAGE_MAP()
 /////////////////////////////////////////////////////////////////////////////
 // CStrDlg message handlers
 
-void CStrDlg::SetRange(int iLow, int iHigh, int iIncrement)
+void CStrDlg::SetRange(int iLow, int iHigh, int iIncrementValue)
 {
 	iRangeLow = iLow;
 	iRangeHigh = iHigh;
-	this->iIncrement = 1;
+	this->iIncrement = iIncrementValue;
 }
 
 BOOL CStrDlg::OnInitDialog() 

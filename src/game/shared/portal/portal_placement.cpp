@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -721,10 +721,10 @@ bool FitPortalOnSurface( const CProp_Portal *pIgnorePortal, Vector &vOrigin, con
 
 			if ( sv_portal_placement_debug.GetBool() )
 			{
-				for ( int iIntersection = 0; iIntersection < 4; ++iIntersection )
+				for ( int iFitIntersection = 0; iFitIntersection < 4; ++iFitIntersection )
 				{
-					NDebugOverlay::Line( sFitData[ iIntersection ].ptIntersectionPoint - sFitData[ iIntersection ].vIntersectionDirection * 32.0f, 
-						sFitData[ iIntersection ].ptIntersectionPoint + sFitData[ iIntersection ].vIntersectionDirection * 32.0f, 
+					NDebugOverlay::Line( sFitData[ iFitIntersection ].ptIntersectionPoint - sFitData[ iFitIntersection ].vIntersectionDirection * 32.0f, 
+						sFitData[ iFitIntersection ].ptIntersectionPoint + sFitData[ iFitIntersection ].vIntersectionDirection * 32.0f, 
 						0, 0, 255, true, 0.5f );
 				}
 			}

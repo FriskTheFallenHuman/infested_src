@@ -40,13 +40,13 @@ $Project $PROJNAME
 
 	$Folder "Link Libraries" [$WIN32]
 	{
-		$Lib "$SRCDIR\lib\common\blobulator"
-		$Lib "$SRCDIR\lib\public\bitmap"
+		$Lib "$LIBCOMMON\blobulator"
+		$Lib "bitmap"
 	}
 	
 	$Folder "Link Libraries" [$X360]
 	{
-		$Lib "$SRCDIR\lib\public\bitmap"
+		$Lib "bitmap"
 	}
 
 }

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -130,9 +130,9 @@ void virtualmodel_t::AppendModels( int group, const studiohdr_t *pStudioHdr )
 		for (j = 0; j < nValidIncludes; j++)
 		{
 			MEM_ALLOC_CREDIT();
-			int group = m_group.AddToTail();
-			m_group[group].cache = list[j].handle;
-			AppendModels( group, list[j].pHdr );
+			int nGroupIndex = m_group.AddToTail();
+			m_group[nGroupIndex].cache = list[j].handle;
+			AppendModels( nGroupIndex, list[j].pHdr );
 		}
 	}
 

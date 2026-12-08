@@ -21,7 +21,8 @@ $Configuration	"Debug"
 {
 	$General
 	{
-		$OutputDirectory			".\Debug_matchmakingbase_ds"			[$WIN32||$POSIX]
+		$OutputDirectory			"$OUTLIBDIR"			[$WIN32]
+		$OutputDirectory			".\Debug_matchmakingbase_ds"		[$POSIX]
 		$IntermediateDirectory		".\Debug_matchmakingbase_ds"			[$WIN32||$POSIX]
 
 		$OutputDirectory			".\Debug_matchmakingbase_ds_360"		[$X360]
@@ -33,7 +34,8 @@ $Configuration	"Release"
 {
 	$General
 	{
-		$OutputDirectory			".\Release_matchmakingbase_ds"		[$WIN32||$POSIX]
+		$OutputDirectory			"$OUTLIBDIR"		[$WIN32]
+		$OutputDirectory			".\Release_matchmakingbase_ds"	[$POSIX]
 		$IntermediateDirectory		".\Release_matchmakingbase_ds"		[$WIN32||$POSIX]
 
 		$OutputDirectory			".\Release_matchmakingbase_ds_360"	[$X360]

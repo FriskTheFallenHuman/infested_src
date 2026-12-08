@@ -464,9 +464,9 @@ bool CLocalize::ReadLocalizationFile( const char *pRelativePath, const char *pPa
 					if ( !bQuoted && (strstr( cond, "[$" )||strstr( cond, "[!$" )) )
 					{
 						// Evaluate the conditional tag
-						char cond[MAX_LOCALIZED_CHARS];
-						ConvertUCS2ToANSI( conditional, cond, sizeof( cond ) );
-						ExpressionHandler.Evaluate( bAccepted, cond );
+						char conditionalExpression[MAX_LOCALIZED_CHARS];
+						ConvertUCS2ToANSI( conditional, conditionalExpression, sizeof( conditionalExpression ) );
+						ExpressionHandler.Evaluate( bAccepted, conditionalExpression );
 						data = tempData;
 					}
 					if ( bAccepted && bEnoughCapacity )

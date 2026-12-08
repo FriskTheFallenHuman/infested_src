@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2008, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2008, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -338,30 +338,30 @@ void Multiplayer::OnCommand(const char *command)
 		snd_surround_speakers.SetValue( "0" );
 	}
 	
-	else if ( char const *sz = StringAfterPrefix( command, "#GameUI_DownloadFilter_" ) )
+	else if ( char const *downloadFilterValue = StringAfterPrefix( command, "#GameUI_DownloadFilter_" ) )
 	{
 		CGameUIConVarRef  cl_downloadfilter( "cl_downloadfilter" );
-		cl_downloadfilter.SetValue( sz );
+		cl_downloadfilter.SetValue( downloadFilterValue );
 	}
-	else if ( char const *sz = StringAfterPrefix( command, "ColorBlind" ) )
+	else if ( char const *colorBlindValue = StringAfterPrefix( command, "ColorBlind" ) )
 	{
 		CGameUIConVarRef cl_colorblind( "cl_colorblind" );
-		cl_colorblind.SetValue( sz );
+		cl_colorblind.SetValue( colorBlindValue );
 	}
-	else if ( char const *sz = StringAfterPrefix( command, "GameInstructor" ) )
+	else if ( char const *gameInstructorValue = StringAfterPrefix( command, "GameInstructor" ) )
 	{
 		CGameUIConVarRef gameinstructor_enable( "gameinstructor_enable" );
-		gameinstructor_enable.SetValue( !Q_stricmp( sz, "Enabled" ) );
+		gameinstructor_enable.SetValue( !Q_stricmp( gameInstructorValue, "Enabled" ) );
 	}
-	else if ( char const *sz = StringAfterPrefix( command, "AllowFreeLook" ) )
+	else if ( char const *freeLookValue = StringAfterPrefix( command, "AllowFreeLook" ) )
 	{
 		CGameUIConVarRef spec_allowroaming( "spec_allowroaming" );
-		spec_allowroaming.SetValue( !Q_stricmp( sz, "Enabled" ) );
+		spec_allowroaming.SetValue( !Q_stricmp( freeLookValue, "Enabled" ) );
 	}
-	else if ( char const *sz = StringAfterPrefix( command, "MpLanGames" ) )
+	else if ( char const *lanGamesValue = StringAfterPrefix( command, "MpLanGames" ) )
 	{
 		CGameUIConVarRef net_allow_multicast( "net_allow_multicast" );
-		net_allow_multicast.SetValue( !Q_stricmp( sz, "Enabled" ) );
+		net_allow_multicast.SetValue( !Q_stricmp( lanGamesValue, "Enabled" ) );
 	}
 
 	else if ( StringHasPrefix( command, "_spraypaint" ) )

@@ -1238,15 +1238,15 @@ void SplitBrush( bspbrush_t *brush, int planenum, bspbrush_t **front, bspbrush_t
 
 {
 	vec_t	v1;
-	int		i;
+	int		nBrushIndex;
 
-	for (i=0 ; i<2 ; i++)
+	for (nBrushIndex=0 ; nBrushIndex<2 ; nBrushIndex++)
 	{
-		v1 = BrushVolume (b[i]);
+		v1 = BrushVolume (b[nBrushIndex]);
 		if (v1 < 1.0)
 		{
-			FreeBrush (b[i]);
-			b[i] = NULL;
+			FreeBrush (b[nBrushIndex]);
+			b[nBrushIndex] = NULL;
 //			qprintf ("tiny volume after clip\n");
 		}
 	}

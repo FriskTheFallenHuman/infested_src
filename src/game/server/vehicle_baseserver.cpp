@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -1598,8 +1598,8 @@ void CBaseServerVehicle::ProcessMovement( CBasePlayer *pPlayer, CMoveData *pMove
 	UTIL_TraceLine( pPlayer->GetAbsOrigin(), pPlayer->GetAbsOrigin() - Vector( 0, 0, 256 ), MASK_PLAYERSOLID, GetVehicleEnt(), COLLISION_GROUP_NONE, &tr );
 
 	// If our gamematerial has changed, tell any player surface triggers that are watching
-	IPhysicsSurfaceProps *physprops = MoveHelper()->GetSurfaceProps();
-	const surfacedata_t *pSurfaceProp = physprops->GetSurfaceData( tr.surface.surfaceProps );
+	IPhysicsSurfaceProps *pSurfaceProps = MoveHelper()->GetSurfaceProps();
+	const surfacedata_t *pSurfaceProp = pSurfaceProps->GetSurfaceData( tr.surface.surfaceProps );
 	char cCurrGameMaterial = pSurfaceProp->game.material;
 
 	// Changed?

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -240,10 +240,10 @@ void CHitArea::UpdateRenderData( color32 parentColor, CUtlVector< RenderGeometry
 		CRenderGeometry &renderGeometry = renderGeometryLists[firstListIndex][i];
 
 		int nCount = m_Geometry.m_RelativePositions.Count();
-		for ( int i = 0; i < nCount; ++i )
+		for ( int nPositionIndex = 0; nPositionIndex < nCount; ++nPositionIndex )
 		{
 			// Position
-			Vector relativePosition( m_Geometry.m_RelativePositions[i].x, m_Geometry.m_RelativePositions[i].y, 0 );
+			Vector relativePosition( m_Geometry.m_RelativePositions[nPositionIndex].x, m_Geometry.m_RelativePositions[nPositionIndex].y, 0 );
 			Vector screenpos;
 			VectorTransform( relativePosition, m_Geometry.m_RenderToScreen, screenpos );
 			renderGeometry.m_Positions.AddToTail( Vector2D( screenpos.x, screenpos.y ) );;
@@ -266,9 +266,9 @@ void CHitArea::UpdateRenderData( color32 parentColor, CUtlVector< RenderGeometry
 
 		// Triangles
 		nCount = m_Geometry.m_Triangles.Count();
-		for ( int i = 0; i < nCount; ++i )
+		for ( int nTriangleIndex = 0; nTriangleIndex < nCount; ++nTriangleIndex )
 		{
-			renderGeometry.m_Triangles.AddToTail( m_Geometry.m_Triangles[i] );	
+			renderGeometry.m_Triangles.AddToTail( m_Geometry.m_Triangles[nTriangleIndex] );	
 		}
 
 		// Anim Info	

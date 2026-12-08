@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -22,6 +22,7 @@ class IAudioDevice;
 // Creates a device that mixes WAVs using windows
 //-----------------------------------------------------------------------------
 IAudioDevice *Audio_CreateWaveDevice( void );
+void Audio_DestroyWaveDevice( IAudioDevice *pDevice );
 
 
 #endif // SND_DEV_WAVE_H

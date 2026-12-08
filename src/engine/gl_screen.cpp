@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: master for refresh, status bar, console, chat, notify, etc
 //
@@ -275,8 +275,8 @@ void SCR_UpdateScreen( void )
 	EngineVGui()->Simulate();
 
 	{
-		CMatRenderContextPtr pRenderContext( materials );
-		PIXEVENT( pRenderContext, "framestagenotify" );
+		CMatRenderContextPtr pFrameStageRenderContext( materials );
+		PIXEVENT( pFrameStageRenderContext, "framestagenotify" );
 		ClientDLL_FrameStageNotify( FRAME_RENDER_START );
 	}
 

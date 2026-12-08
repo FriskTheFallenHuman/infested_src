@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -65,9 +65,9 @@ BEGIN_VS_SHADER_FLAGS( Downsample_nohdr, "Help for Downsample_nohdr", SHADER_NOT
 			pShaderShadow->EnableTexture( SHADER_SAMPLER0, true );
 
 			// Render targets are pegged as sRGB on OSX, so just force these reads and writes
-			bool bForceSRGBReadAndWrite = IsOSX() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
-			pShaderShadow->EnableSRGBRead( SHADER_SAMPLER0, bForceSRGBReadAndWrite );
-			pShaderShadow->EnableSRGBWrite( bForceSRGBReadAndWrite );
+			bool bShadowForceSRGBReadAndWrite = IsOSX() && g_pHardwareConfig->CanDoSRGBReadFromRTs();
+			pShaderShadow->EnableSRGBRead( SHADER_SAMPLER0, bShadowForceSRGBReadAndWrite );
+			pShaderShadow->EnableSRGBWrite( bShadowForceSRGBReadAndWrite );
 
 			pShaderShadow->VertexShaderVertexFormat( VERTEX_POSITION, 1, 0, 0 );
 
@@ -77,7 +77,7 @@ BEGIN_VS_SHADER_FLAGS( Downsample_nohdr, "Help for Downsample_nohdr", SHADER_NOT
 			{
 				DECLARE_STATIC_PIXEL_SHADER( downsample_nohdr_ps20b );
 				SET_STATIC_PIXEL_SHADER_COMBO( BLOOMTYPE, params[BLOOMTYPE]->GetIntValue() );
-				SET_STATIC_PIXEL_SHADER_COMBO( SRGB_INPUT_ADAPTER, bForceSRGBReadAndWrite );
+				SET_STATIC_PIXEL_SHADER_COMBO( SRGB_INPUT_ADAPTER, bShadowForceSRGBReadAndWrite );
 				SET_STATIC_PIXEL_SHADER_COMBO( PS3REGCOUNT48, 0 );
 				SET_STATIC_PIXEL_SHADER( downsample_nohdr_ps20b );
 			}
@@ -86,7 +86,7 @@ BEGIN_VS_SHADER_FLAGS( Downsample_nohdr, "Help for Downsample_nohdr", SHADER_NOT
 				DECLARE_STATIC_PIXEL_SHADER( downsample_nohdr_ps20 );
 				SET_STATIC_PIXEL_SHADER_COMBO( BLOOMTYPE, params[BLOOMTYPE]->GetIntValue() );
 #ifdef _GAMECONSOLE
-				SET_STATIC_PIXEL_SHADER_COMBO( SRGB_INPUT_ADAPTER, bForceSRGBReadAndWrite );
+				SET_STATIC_PIXEL_SHADER_COMBO( SRGB_INPUT_ADAPTER, bShadowForceSRGBReadAndWrite );
 #endif
 				SET_STATIC_PIXEL_SHADER_COMBO( PS3REGCOUNT48, 0 );
 				SET_STATIC_PIXEL_SHADER( downsample_nohdr_ps20 );

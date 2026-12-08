@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: Model loading / unloading interface
 //
@@ -2054,16 +2054,16 @@ void Overlay_TriTLToBR(
 			}
 			else
 			{
-				int nIndices[3];
-				nIndices[0] = nSnapV * nWidth + nSnapU;
-				nIndices[1] = nNextV * nWidth + nSnapU;
-				nIndices[2] = nSnapV * nWidth + nNextU;
+				int nFallbackTriangleIndicesA[3];
+				nFallbackTriangleIndicesA[0] = nSnapV * nWidth + nSnapU;
+				nFallbackTriangleIndicesA[1] = nNextV * nWidth + nSnapU;
+				nFallbackTriangleIndicesA[2] = nSnapV * nWidth + nNextU;
 				
 				for( int iVert = 0; iVert < 3; ++iVert )
 				{
-					vecVerts[iVert] = GetOverlayPos( pReader, nIndices[iVert] );
-					vecFlatVerts[iVert] = pDisp->GetFlatVert( nIndices[iVert] );
-					pReader->Normal(  nIndices[iVert], vecNormals[iVert] );
+					vecVerts[iVert] = GetOverlayPos( pReader, nFallbackTriangleIndicesA[iVert] );
+					vecFlatVerts[iVert] = pDisp->GetFlatVert( nFallbackTriangleIndicesA[iVert] );
+					pReader->Normal(  nFallbackTriangleIndicesA[iVert], vecNormals[iVert] );
 				}
 				
 				if ( nSnapU == nNextU )
@@ -2096,10 +2096,10 @@ void Overlay_TriTLToBR(
 				}
 				else
 				{
-					float flCfs[3];
-					CalcBarycentricCooefs( vecFlatVerts[0], vecFlatVerts[1], vecFlatVerts[2], vecIntersectPoint, flCfs[0], flCfs[1], flCfs[2] );
-					vecWorld = ( vecVerts[0] * flCfs[0] ) + ( vecVerts[1] * flCfs[1] ) + ( vecVerts[2] * flCfs[2] );
-					vecWorldNormal = ( vecNormals[0] * flCfs[0] ) + ( vecNormals[1] * flCfs[1] ) + ( vecNormals[2] * flCfs[2] );
+					float fallbackBarycentricCoefficientsA[3];
+					CalcBarycentricCooefs( vecFlatVerts[0], vecFlatVerts[1], vecFlatVerts[2], vecIntersectPoint, fallbackBarycentricCoefficientsA[0], fallbackBarycentricCoefficientsA[1], fallbackBarycentricCoefficientsA[2] );
+					vecWorld = ( vecVerts[0] * fallbackBarycentricCoefficientsA[0] ) + ( vecVerts[1] * fallbackBarycentricCoefficientsA[1] ) + ( vecVerts[2] * fallbackBarycentricCoefficientsA[2] );
+					vecWorldNormal = ( vecNormals[0] * fallbackBarycentricCoefficientsA[0] ) + ( vecNormals[1] * fallbackBarycentricCoefficientsA[1] ) + ( vecNormals[2] * fallbackBarycentricCoefficientsA[2] );
 				}
 			}
 		}
@@ -2156,16 +2156,16 @@ void Overlay_TriTLToBR(
 			}
 			else
 			{
-				int nIndices[3];
-				nIndices[0] = nNextV * nWidth + nSnapU;
-				nIndices[1] = nNextV * nWidth + nNextU;
-				nIndices[2] = nSnapV * nWidth + nNextU;
+				int nFallbackTriangleIndicesB[3];
+				nFallbackTriangleIndicesB[0] = nNextV * nWidth + nSnapU;
+				nFallbackTriangleIndicesB[1] = nNextV * nWidth + nNextU;
+				nFallbackTriangleIndicesB[2] = nSnapV * nWidth + nNextU;
 				
 				for( int iVert = 0; iVert < 3; ++iVert )
 				{
-					vecVerts[iVert] = GetOverlayPos( pReader, nIndices[iVert] );
-					vecFlatVerts[iVert] = pDisp->GetFlatVert( nIndices[iVert] );
-					pReader->Normal(  nIndices[iVert], vecNormals[iVert] );
+					vecVerts[iVert] = GetOverlayPos( pReader, nFallbackTriangleIndicesB[iVert] );
+					vecFlatVerts[iVert] = pDisp->GetFlatVert( nFallbackTriangleIndicesB[iVert] );
+					pReader->Normal(  nFallbackTriangleIndicesB[iVert], vecNormals[iVert] );
 				}
 				
 				if ( nSnapU == nNextU )
@@ -2198,10 +2198,10 @@ void Overlay_TriTLToBR(
 				}
 				else
 				{
-					float flCfs[3];
-					CalcBarycentricCooefs( vecFlatVerts[0], vecFlatVerts[1], vecFlatVerts[2], vecIntersectPoint, flCfs[0], flCfs[1], flCfs[2] );
-					vecWorld = ( vecVerts[0] * flCfs[0] ) + ( vecVerts[1] * flCfs[1] ) + ( vecVerts[2] * flCfs[2] );
-					vecWorldNormal = ( vecNormals[0] * flCfs[0] ) + ( vecNormals[1] * flCfs[1] ) + ( vecNormals[2] * flCfs[2] );
+					float fallbackBarycentricCoefficientsB[3];
+					CalcBarycentricCooefs( vecFlatVerts[0], vecFlatVerts[1], vecFlatVerts[2], vecIntersectPoint, fallbackBarycentricCoefficientsB[0], fallbackBarycentricCoefficientsB[1], fallbackBarycentricCoefficientsB[2] );
+					vecWorld = ( vecVerts[0] * fallbackBarycentricCoefficientsB[0] ) + ( vecVerts[1] * fallbackBarycentricCoefficientsB[1] ) + ( vecVerts[2] * fallbackBarycentricCoefficientsB[2] );
+					vecWorldNormal = ( vecNormals[0] * fallbackBarycentricCoefficientsB[0] ) + ( vecNormals[1] * fallbackBarycentricCoefficientsB[1] ) + ( vecNormals[2] * fallbackBarycentricCoefficientsB[2] );
 				}
 			}
 		}
@@ -2288,16 +2288,16 @@ void Overlay_TriBLToTR(
 			}
 			else
 			{
-				int nIndices[3];
-				nIndices[0] = nSnapV * nWidth + nSnapU;
-				nIndices[1] = nNextV * nWidth + nNextU;
-				nIndices[2] = nSnapV * nWidth + nNextU;
+				int nFallbackTriangleIndicesC[3];
+				nFallbackTriangleIndicesC[0] = nSnapV * nWidth + nSnapU;
+				nFallbackTriangleIndicesC[1] = nNextV * nWidth + nNextU;
+				nFallbackTriangleIndicesC[2] = nSnapV * nWidth + nNextU;
 				
 				for( int iVert = 0; iVert < 3; ++iVert )
 				{
-					vecVerts[iVert] = GetOverlayPos( pReader, nIndices[iVert] );
-					vecFlatVerts[iVert] = pDisp->GetFlatVert( nIndices[iVert] );
-					pReader->Normal( nIndices[iVert], vecNormals[iVert] );
+					vecVerts[iVert] = GetOverlayPos( pReader, nFallbackTriangleIndicesC[iVert] );
+					vecFlatVerts[iVert] = pDisp->GetFlatVert( nFallbackTriangleIndicesC[iVert] );
+					pReader->Normal( nFallbackTriangleIndicesC[iVert], vecNormals[iVert] );
 				}
 				
 				if ( nSnapU == nNextU )
@@ -2330,10 +2330,10 @@ void Overlay_TriBLToTR(
 				}
 				else
 				{
-					float flCfs[3];
-					CalcBarycentricCooefs( vecFlatVerts[0], vecFlatVerts[1], vecFlatVerts[2], vecIntersectPoint, flCfs[0], flCfs[1], flCfs[2] );
-					vecWorld = ( vecVerts[0] * flCfs[0] ) + ( vecVerts[1] * flCfs[1] ) + ( vecVerts[2] * flCfs[2] );
-					vecWorldNormal = ( vecNormals[0] * flCfs[0] ) + ( vecNormals[1] * flCfs[1] ) + ( vecNormals[2] * flCfs[2] );
+					float fallbackBarycentricCoefficientsC[3];
+					CalcBarycentricCooefs( vecFlatVerts[0], vecFlatVerts[1], vecFlatVerts[2], vecIntersectPoint, fallbackBarycentricCoefficientsC[0], fallbackBarycentricCoefficientsC[1], fallbackBarycentricCoefficientsC[2] );
+					vecWorld = ( vecVerts[0] * fallbackBarycentricCoefficientsC[0] ) + ( vecVerts[1] * fallbackBarycentricCoefficientsC[1] ) + ( vecVerts[2] * fallbackBarycentricCoefficientsC[2] );
+					vecWorldNormal = ( vecNormals[0] * fallbackBarycentricCoefficientsC[0] ) + ( vecNormals[1] * fallbackBarycentricCoefficientsC[1] ) + ( vecNormals[2] * fallbackBarycentricCoefficientsC[2] );
 				}
 			}
 		}
@@ -2390,16 +2390,16 @@ void Overlay_TriBLToTR(
 			}
 			else
 			{
-				int nIndices[3];
-				nIndices[0] = nSnapV * nWidth + nSnapU;
-				nIndices[1] = nNextV * nWidth + nSnapU;
-				nIndices[2] = nNextV * nWidth + nNextU;
+				int nFallbackTriangleIndicesD[3];
+				nFallbackTriangleIndicesD[0] = nSnapV * nWidth + nSnapU;
+				nFallbackTriangleIndicesD[1] = nNextV * nWidth + nSnapU;
+				nFallbackTriangleIndicesD[2] = nNextV * nWidth + nNextU;
 				
 				for( int iVert = 0; iVert < 3; ++iVert )
 				{
-					vecVerts[iVert] = GetOverlayPos( pReader, nIndices[iVert] );
-					vecFlatVerts[iVert] = pDisp->GetFlatVert( nIndices[iVert] );
-					pReader->Normal( nIndices[iVert], vecNormals[iVert] );
+					vecVerts[iVert] = GetOverlayPos( pReader, nFallbackTriangleIndicesD[iVert] );
+					vecFlatVerts[iVert] = pDisp->GetFlatVert( nFallbackTriangleIndicesD[iVert] );
+					pReader->Normal( nFallbackTriangleIndicesD[iVert], vecNormals[iVert] );
 				}
 				
 				if ( nSnapU == nNextU )
@@ -2432,10 +2432,10 @@ void Overlay_TriBLToTR(
 				}
 				else
 				{
-					float flCfs[3];
-					CalcBarycentricCooefs( vecFlatVerts[0], vecFlatVerts[1], vecFlatVerts[2], vecIntersectPoint, flCfs[0], flCfs[1], flCfs[2] );
-					vecWorld = ( vecVerts[0] * flCfs[0] ) + ( vecVerts[1] * flCfs[1] ) + ( vecVerts[2] * flCfs[2] );
-					vecWorldNormal = ( vecNormals[0] * flCfs[0] ) + ( vecNormals[1] * flCfs[1] ) + ( vecNormals[2] * flCfs[2] );
+					float fallbackBarycentricCoefficientsD[3];
+					CalcBarycentricCooefs( vecFlatVerts[0], vecFlatVerts[1], vecFlatVerts[2], vecIntersectPoint, fallbackBarycentricCoefficientsD[0], fallbackBarycentricCoefficientsD[1], fallbackBarycentricCoefficientsD[2] );
+					vecWorld = ( vecVerts[0] * fallbackBarycentricCoefficientsD[0] ) + ( vecVerts[1] * fallbackBarycentricCoefficientsD[1] ) + ( vecVerts[2] * fallbackBarycentricCoefficientsD[2] );
+					vecWorldNormal = ( vecNormals[0] * fallbackBarycentricCoefficientsD[0] ) + ( vecNormals[1] * fallbackBarycentricCoefficientsD[1] ) + ( vecNormals[2] * fallbackBarycentricCoefficientsD[2] );
 				}
 			}
 		}

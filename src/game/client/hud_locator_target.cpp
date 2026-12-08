@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2008, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2008, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: See header file
 //
@@ -624,7 +624,7 @@ void CLocatorTarget::SetBinding( const char *pszBinding )
 			{
 				EControllerActionOrigin eOrigins[STEAM_CONTROLLER_MAX_ORIGINS];
 				memset( eOrigins, k_EControllerActionOrigin_None, sizeof( eOrigins ) );
-				int nNumOrigins = steamapicontext->SteamController()->GetDigitalActionOrigins( nController, g_pInputSystem->GetActionSetHandle( GAME_ACTION_SET_FPSCONTROLS ), hDigitalAction, eOrigins );
+				(void)steamapicontext->SteamController()->GetDigitalActionOrigins( nController, g_pInputSystem->GetActionSetHandle( GAME_ACTION_SET_FPSCONTROLS ), hDigitalAction, eOrigins );
 				SetSteamControllerBindingToOrigin( eOrigins, nOriginalToken, pszSearchToken );
 			}
 			else

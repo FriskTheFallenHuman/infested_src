@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -460,8 +460,8 @@ void CPortalRenderable_FlatBasic::RenderPortalViewToBackBuffer( CViewRender *pVi
 	{
 		ViewCustomVisibility_t customVisibility;
 		m_pLinkedPortal->AddToVisAsExitPortal( &customVisibility );
-		CMatRenderContextPtr pRenderContext( materials );
-		render->Push3DView( pRenderContext, portalView, 0, NULL, pViewRender->GetFrustum() );		
+		CMatRenderContextPtr pPortalRenderContext( materials );
+		render->Push3DView( pPortalRenderContext, portalView, 0, NULL, pViewRender->GetFrustum() );		
 		{
 			if( bUseSeeThroughFrustum)
 				memcpy( pViewRender->GetFrustum(), seeThroughFrustum, sizeof( Frustum ) );
@@ -475,7 +475,7 @@ void CPortalRenderable_FlatBasic::RenderPortalViewToBackBuffer( CViewRender *pVi
 
 			//DRAW!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 			{
-				PIXEVENT( pRenderContext, "PortalRender" );
+				PIXEVENT( pPortalRenderContext, "PortalRender" );
 				ViewDrawScene_PortalStencil( pViewRender, portalView, &customVisibility );
 			}
 
@@ -486,12 +486,12 @@ void CPortalRenderable_FlatBasic::RenderPortalViewToBackBuffer( CViewRender *pVi
 				//save the view matrix for usage with the depth doubler. 
 				//It's important that we do this AFTER using the depth doubler this frame to compensate for the fact that the front buffer is 1 frame behind the current view matrix
 				//otherwise we get a lag effect when the player changes their viewing angles
-				pRenderContext->GetMatrix( MATERIAL_VIEW, &m_InternallyMaintainedData.m_DepthDoublerTextureView[GET_ACTIVE_SPLITSCREEN_SLOT()] );
+				pPortalRenderContext->GetMatrix( MATERIAL_VIEW, &m_InternallyMaintainedData.m_DepthDoublerTextureView[GET_ACTIVE_SPLITSCREEN_SLOT()] );
 			}
 
 			SetViewRecursionLevel( g_pPortalRender->GetViewRecursionLevel() - 1 );
 		}
-		render->PopView( pRenderContext, pViewRender->GetFrustum() );
+		render->PopView( pPortalRenderContext, pViewRender->GetFrustum() );
 
 		//restore old frustum
 		memcpy( pViewRender->GetFrustum(), FrustumBackup, sizeof( Frustum ) );
@@ -1296,8 +1296,8 @@ void CPortalRenderable_FlatBasic::DrawSimplePortalMesh( IMatRenderContext *pRend
 	{
 		pRenderContext->Bind( (IMaterial *)(const IMaterial *)g_pPortalRender->m_MaterialsAccess.m_Wireframe, (CPortalRenderable*)this );
 
-		IMesh* pMesh = pRenderContext->GetDynamicMesh( false );
-		meshBuilder.Begin( pMesh, MATERIAL_TRIANGLE_STRIP, 2 );
+		IMesh* pWireframeMesh = pRenderContext->GetDynamicMesh( false );
+		meshBuilder.Begin( pWireframeMesh, MATERIAL_TRIANGLE_STRIP, 2 );
 
 		meshBuilder.Position3fv( &verts[0].x );
 		meshBuilder.TexCoord2f( 0, 0.0f, 1.0f );
@@ -1320,7 +1320,7 @@ void CPortalRenderable_FlatBasic::DrawSimplePortalMesh( IMatRenderContext *pRend
 		meshBuilder.AdvanceVertex();
 
 		meshBuilder.End();
-		pMesh->Draw();
+		pWireframeMesh->Draw();
 	}
 
 	pRenderContext->MatrixMode( MATERIAL_MODEL );

@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -1153,14 +1153,14 @@ bool CDemoSmootherPanel::GetInterpolatedOriginAndAngles( int nSlot, bool readonl
 		if ( TICKS_TO_TIME( endsample->frametick ) >= time )
 		{
 			// Found a spot
-			float dt = TICKS_TO_TIME( endsample->frametick - startsample->frametick );
+			float fFrameDelta = TICKS_TO_TIME( endsample->frametick - startsample->frametick );
 			// Should never occur!!!
-			if ( dt <= 0.0f )
+			if ( fFrameDelta <= 0.0f )
 			{
 				return false;
 			}
 
-			float frac = (float)( time - TICKS_TO_TIME(startsample->frametick) ) / dt;
+			float frac = (float)( time - TICKS_TO_TIME(startsample->frametick) ) / fFrameDelta;
 
 			frac = clamp( frac, 0.0f, 1.0f );
 

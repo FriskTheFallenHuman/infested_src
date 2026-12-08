@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2010, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2010, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Manages damage information.
 //
@@ -117,13 +117,13 @@ void DamageDatabase::PrecacheAssets() const
 }
 #endif
 
-bool ReadDamageCutoutDataFromFile( DamageInfoVector &damageInfoArray, IFileSystem* filesystem, const char *szCutoutDataFilename, const unsigned char *pICEKey )
+bool ReadDamageCutoutDataFromFile( DamageInfoVector &damageInfoArray, IFileSystem* pFileSystem, const char *szCutoutDataFilename, const unsigned char *pICEKey )
 {
 	if( damageInfoArray.Count() > 0 )
 		return false;
 
 	MEM_ALLOC_CREDIT();
-	KeyValues *pKV = ReadEncryptedKVFile( filesystem, szCutoutDataFilename, pICEKey );
+	KeyValues *pKV = ReadEncryptedKVFile( pFileSystem, szCutoutDataFilename, pICEKey );
 	if ( !pKV )
 		return false;
 

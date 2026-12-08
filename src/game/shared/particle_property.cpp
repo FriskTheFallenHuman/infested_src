@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -692,13 +692,13 @@ void CParticleProperty::UpdateControlPoint( ParticleEffectList_t *pEffect, int i
 		{
 			matrix3x4_t mat;
 			MatrixMultiply( pPoint->hEntity->RenderableToWorldTransform(), pPoint->matOffset, mat );
-			Vector vecForward, vecRight, vecUp;
-			MatrixVectors( mat, &vecForward, &vecRight, &vecUp );
+			Vector vecControlForward, vecControlRight, vecControlUp;
+			MatrixVectors( mat, &vecControlForward, &vecControlRight, &vecControlUp );
 			MatrixPosition( mat, vecOrigin );
 			pEffect->pParticleEffect->SetControlPointEntity( pPoint->iControlPoint, pPoint->hEntity );
 			pEffect->pParticleEffect->SetControlPoint( pPoint->iControlPoint, vecOrigin );
 			pEffect->pParticleEffect->SetSortOrigin( vecOrigin );
-			pEffect->pParticleEffect->SetControlPointOrientation( pPoint->iControlPoint, vecForward, vecRight, vecUp );
+			pEffect->pParticleEffect->SetControlPointOrientation( pPoint->iControlPoint, vecControlForward, vecControlRight, vecControlUp );
 			return;
 		}
 		break;

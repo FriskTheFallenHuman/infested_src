@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ====
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ====
 //
 // Purpose: 
 //
@@ -173,8 +173,8 @@ CArchDlg::~CArchDlg()
 void CArchDlg::DrawArch(CDC* pDC)
 {
 	int i;
-	float fOuterPoints[ARC_MAX_POINTS][2];
-	float fInnerPoints[ARC_MAX_POINTS][2];
+	float outerArchPoints[ARC_MAX_POINTS][2];
+	float innerArchPoints[ARC_MAX_POINTS][2];
 
 	float fScaleX;
 	float fScaleY;
@@ -214,13 +214,13 @@ void CArchDlg::DrawArch(CDC* pDC)
 
 	MakeArc(bmins[0], bmins[1],
 		bmaxs[0], bmaxs[1], iSides,
-		fStartAngle, fArc, fOuterPoints);
+		fStartAngle, fArc, outerArchPoints);
 
 	MakeArc(bmins[0] + iWallWidth, 
 		bmins[1] + iWallWidth, 
 		bmaxs[0] - iWallWidth, 
 		bmaxs[1] - iWallWidth, iSides, 
-		fStartAngle, fArc, fInnerPoints);
+		fStartAngle, fArc, innerArchPoints);
 
 
 	// check wall width - if it's half or more of the total,
@@ -235,10 +235,10 @@ void CArchDlg::DrawArch(CDC* pDC)
 	if((iWallWidth*2+8)  >= (bmaxs[0] - bmins[0]) ||
 		(iWallWidth*2+8) >= (bmaxs[1] - bmins[1]))
 	{
-		for(int i = 0; i < ARC_MAX_POINTS; i++)
+		for ( int nPointIndex = 0; nPointIndex < ARC_MAX_POINTS; ++nPointIndex )
 		{
-			fInnerPoints[i][0] = fCenter[0];
-			fInnerPoints[i][1] = fCenter[1];
+			innerArchPoints[nPointIndex][0] = fCenter[0];
+			innerArchPoints[nPointIndex][1] = fCenter[1];
 		}
 		bCreateSouthFace = FALSE;
 	}
@@ -251,17 +251,17 @@ void CArchDlg::DrawArch(CDC* pDC)
 
 		Vector points[4];	
 
-		points[0][0] = fOuterPoints[i][0];
-		points[0][1] = fOuterPoints[i][1];
+		points[0][0] = outerArchPoints[i][0];
+		points[0][1] = outerArchPoints[i][1];
 
-		points[1][0] = fOuterPoints[iNextPoint][0];
-		points[1][1] = fOuterPoints[iNextPoint][1];
+		points[1][0] = outerArchPoints[iNextPoint][0];
+		points[1][1] = outerArchPoints[iNextPoint][1];
 
-		points[2][0] = fInnerPoints[iNextPoint][0];
-		points[2][1] = fInnerPoints[iNextPoint][1];
+		points[2][0] = innerArchPoints[iNextPoint][0];
+		points[2][1] = innerArchPoints[iNextPoint][1];
 
-		points[3][0] = fInnerPoints[i][0];
-		points[3][1] = fInnerPoints[i][1];
+		points[3][0] = innerArchPoints[i][0];
+		points[3][1] = innerArchPoints[i][1];
 
 		for (int j = 0; j < 4; j++)
 		{

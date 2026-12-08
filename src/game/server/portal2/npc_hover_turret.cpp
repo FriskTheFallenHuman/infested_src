@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -335,10 +335,10 @@ void CHoverTurretTether::PullThink( void )
 
 		// check to see if we should break.
 		{
-			Vector vecStart = GetAbsOrigin();
+			Vector vecTurretTraceStart = GetAbsOrigin();
 
 			Ray_t ray;
-			ray.Init( vecStart, pTurret->GetAbsOrigin() );
+			ray.Init( vecTurretTraceStart, pTurret->GetAbsOrigin() );
 
 			trace_t tr;
 			UTIL_TraceRay( ray, MASK_SOLID_BRUSHONLY, NULL, COLLISION_GROUP_NONE, &tr );

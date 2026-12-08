@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -113,10 +113,10 @@ public:
 	NET_SetConVar() {}
 	NET_SetConVar( const char * name, const char * value)
 	{
-		NetMessageCvar_t cvar;
-		Q_strncpy( cvar.name, name, MAX_OSPATH );
-		Q_strncpy( cvar.value, value, MAX_OSPATH );
-		m_ConVars.AddToTail( cvar );	
+		NetMessageCvar_t netMessageCvar;
+		Q_strncpy( netMessageCvar.name, name, MAX_OSPATH );
+		Q_strncpy( netMessageCvar.value, value, MAX_OSPATH );
+		m_ConVars.AddToTail( netMessageCvar );	
 	}
 
 public:	
@@ -154,12 +154,12 @@ public:
 		m_flHostFrameTimeStdDeviation	= 0;
 	};
 
-	NET_Tick( int tick, float host_frametime, float host_frametime_stddeviation ) 
+	NET_Tick( int tick, float flHostFrameTime, float flHostFrameTimeStdDeviation ) 
 	{ 
 		m_bReliable = false; 
 		m_nTick = tick; 
-		m_flHostFrameTime			= host_frametime;
-		m_flHostFrameTimeStdDeviation	= host_frametime_stddeviation;
+		m_flHostFrameTime			= flHostFrameTime;
+		m_flHostFrameTimeStdDeviation	= flHostFrameTimeStdDeviation;
 	};
 	
 public:

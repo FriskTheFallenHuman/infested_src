@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2008, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2008, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -1055,10 +1055,10 @@ void FoundGames::OnCommand( const char *command )
 	}
 	else if ( V_strcmp( command, "PlayerDropDown" ) == 0 )
 	{
-		DropDownMenu *pDrpPlayer = dynamic_cast< DropDownMenu * > ( FindChildByName( "DrpSelectedPlayerName" ) );
-		if ( pDrpPlayer )
+		DropDownMenu *pSelectedPlayerDropdown = dynamic_cast< DropDownMenu * > ( FindChildByName( "DrpSelectedPlayerName" ) );
+		if ( pSelectedPlayerDropdown )
 		{
-			BaseModHybridButton *pBtnPlayerGamerTag = dynamic_cast< BaseModHybridButton * > ( pDrpPlayer->FindChildByName( "BtnSelectedPlayerName" ) );
+			BaseModHybridButton *pBtnPlayerGamerTag = dynamic_cast< BaseModHybridButton * > ( pSelectedPlayerDropdown->FindChildByName( "BtnSelectedPlayerName" ) );
 			if ( pBtnPlayerGamerTag )
 			{
 				int x, y;
@@ -1867,12 +1867,12 @@ void FoundGames::OnItemSelected( const char* panelName )
 		{
 			if ( bChangedSelection )
 			{
-				DropDownMenu *pDrpPlayer = dynamic_cast< DropDownMenu * > ( FindChildByName( "DrpSelectedPlayerName" ) );
-				if ( pDrpPlayer )
+				DropDownMenu *pSelectedPlayerDropdown = dynamic_cast< DropDownMenu * > ( FindChildByName( "DrpSelectedPlayerName" ) );
+				if ( pSelectedPlayerDropdown )
 				{
-					pDrpPlayer->SetVisible( true );
+					pSelectedPlayerDropdown->SetVisible( true );
 
-					BaseModHybridButton *pBtnPlayerGamerTag = dynamic_cast< BaseModHybridButton * > ( pDrpPlayer->FindChildByName( "BtnSelectedPlayerName" ) );
+					BaseModHybridButton *pBtnPlayerGamerTag = dynamic_cast< BaseModHybridButton * > ( pSelectedPlayerDropdown->FindChildByName( "BtnSelectedPlayerName" ) );
 					if ( pBtnPlayerGamerTag )
 					{
 						pBtnPlayerGamerTag->SetText( fi.Name );

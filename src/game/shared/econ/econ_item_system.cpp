@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -632,8 +632,8 @@ public:
 				{
 					// We must be a game server.  Request the direct data.
 					Msg( "ISteamHTTP not available to update item schema, requesting direct data for version %08X\n", m_nExpectedVersion );
-					GCSDK::CProtoBufMsg< CMsgRequestItemSchemaData > msg( k_EMsgGCRequestItemSchemaData );
-					GCClientSystem()->BSendMessage( msg );
+					GCSDK::CProtoBufMsg< CMsgRequestItemSchemaData > pSchemaRequestMessage( k_EMsgGCRequestItemSchemaData );
+					GCClientSystem()->BSendMessage( pSchemaRequestMessage );
 					//Warning( "Can't get ISteamHTTP to update item schema\n");
 					return true;
 				}

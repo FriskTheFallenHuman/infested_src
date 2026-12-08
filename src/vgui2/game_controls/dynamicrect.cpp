@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -101,32 +101,32 @@ void CDynamicRect::UpdateRenderData( color32 parentColor, CUtlVector< RenderGeom
 	
 	m_Geometry.SetResultantColor( parentColor );
 
-	int i = renderGeometryLists[firstListIndex].AddToTail();
-	CRenderGeometry &renderGeometry = renderGeometryLists[firstListIndex][i];
+	int renderGeometryIndex = renderGeometryLists[firstListIndex].AddToTail();
+	CRenderGeometry &renderGeometry = renderGeometryLists[firstListIndex][renderGeometryIndex];
 
 	// Now transform our array of positions into local graphic coord system.
 	int nCount = m_Geometry.m_RelativePositions.Count();
-	for ( int i = 0; i < nCount; ++i )
+	for ( int positionIndex = 0; positionIndex < nCount; ++positionIndex )
 	{
 		// Position
-		Vector relativePosition( m_Geometry.m_RelativePositions[i].x, m_Geometry.m_RelativePositions[i].y, 0 );
+		Vector relativePosition( m_Geometry.m_RelativePositions[positionIndex].x, m_Geometry.m_RelativePositions[positionIndex].y, 0 );
 		Vector screenpos;
 		VectorTransform( relativePosition, m_Geometry.m_RenderToScreen, screenpos );
 		renderGeometry.m_Positions.AddToTail( Vector2D( screenpos.x, screenpos.y ) );;
 		// TexCoord
 		Vector2D sheetTexCoords;
-		g_pGameUISystemMgrImpl->TexCoordsToSheetTexCoords( m_ImageAlias, m_Geometry.m_TextureCoords[i], sheetTexCoords );
+		g_pGameUISystemMgrImpl->TexCoordsToSheetTexCoords( m_ImageAlias, m_Geometry.m_TextureCoords[positionIndex], sheetTexCoords );
 		renderGeometry.m_TextureCoords.AddToTail( sheetTexCoords );
 		
 		// Vertex Color
-		renderGeometry.m_VertexColors.AddToTail( m_Geometry.m_VertexColors[i] );
+		renderGeometry.m_VertexColors.AddToTail( m_Geometry.m_VertexColors[positionIndex] );
 	}
 
 	// Triangles
 	nCount = m_Geometry.m_Triangles.Count();
-	for ( int i = 0; i < nCount; ++i )
+	for ( int triangleIndex = 0; triangleIndex < nCount; ++triangleIndex )
 	{
-		renderGeometry.m_Triangles.AddToTail( m_Geometry.m_Triangles[i] );	
+		renderGeometry.m_Triangles.AddToTail( m_Geometry.m_Triangles[triangleIndex] );	
 	}
 
 	// Anim Info														   
@@ -144,10 +144,10 @@ void CDynamicRect::UpdateRenderData( color32 parentColor, CUtlVector< RenderGeom
 	// Now transform our array of positions into local graphic coord system.
 	nCount = m_Geometry.m_RelativePositions.Count();
 	m_ScreenPositions.RemoveAll();
-	for ( int i = 0; i < nCount; ++i )
+	for ( int screenPositionIndex = 0; screenPositionIndex < nCount; ++screenPositionIndex )
 	{
 		// Position
-		Vector relativePosition( m_Geometry.m_RelativePositions[i].x, m_Geometry.m_RelativePositions[i].y, 0 );
+		Vector relativePosition( m_Geometry.m_RelativePositions[screenPositionIndex].x, m_Geometry.m_RelativePositions[screenPositionIndex].y, 0 );
 		Vector screenpos;
 		VectorTransform( relativePosition, m_Geometry.m_RenderToScreen, screenpos );
 		m_ScreenPositions.AddToTail( Vector2D( screenpos.x, screenpos.y ) );

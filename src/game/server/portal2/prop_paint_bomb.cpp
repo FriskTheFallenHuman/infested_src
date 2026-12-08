@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2009, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2009, Valve Corporation, All rights reserved. ============//
 //
 //=============================================================================//
 #include "cbase.h"
@@ -278,13 +278,13 @@ void CreatePaintBombExplosion( PaintPowerType paintType, const Vector& vecExplos
 
 		// check if bomb hits paint cleanser
 		float flCleanserFraction = 1.f;
-		for ( int i=0; i<intersectingCleansers.Count(); ++i )
+		for ( int nCleanserIndex = 0; nCleanserIndex < intersectingCleansers.Count(); ++nCleanserIndex )
 		{
 			
 
 			trace_t cleanserTrace;
 			UTIL_ClearTrace( cleanserTrace );
-			enginetrace->ClipRayToEntity( ray, MASK_SHOT, (CBaseEntity*)intersectingCleansers[i], &cleanserTrace );
+			enginetrace->ClipRayToEntity( ray, MASK_SHOT, (CBaseEntity*)intersectingCleansers[nCleanserIndex], &cleanserTrace );
 			if ( cleanserTrace.fraction < flCleanserFraction )
 			{
 				flCleanserFraction = cleanserTrace.fraction;

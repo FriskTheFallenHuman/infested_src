@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -519,9 +519,9 @@ void EmitFace( face_t *f, qboolean onNode )
 		int nStart = dfacebrushes.Count();
 		dfacebrushlists[nOut].m_nFaceBrushStart = nStart;
 		dfacebrushes.AddMultipleToTail( brushList.Count() );
-		for ( int i = 0; i < brushList.Count(); i++ )
+		for ( int nBrushListIndex = 0; nBrushListIndex < brushList.Count(); nBrushListIndex++ )
 		{
-			dfacebrushes[nStart+i] = brushList[i];
+			dfacebrushes[nStart+nBrushListIndex] = brushList[nBrushListIndex];
 		}
 	}
 

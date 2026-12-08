@@ -1992,9 +1992,9 @@ bool CEconItemDefinition::BInitFromKV( KeyValues *pKVItem, CEconItemSchema &psch
 	if ( pBundleDataKV )
 	{
 		m_BundleInfo = new bundleinfo_t();
-		FOR_EACH_SUBKEY( pBundleDataKV, m_pKVItem )
+		FOR_EACH_SUBKEY( pBundleDataKV, pBundleItemKV )
 		{
-			m_BundleInfo->vecItemNames.AddToTail( m_pKVItem->GetName() );
+			m_BundleInfo->vecItemNames.AddToTail( pBundleItemKV->GetName() );
 		}
 	}
 

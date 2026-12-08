@@ -1277,37 +1277,37 @@ void C_BaseAnimating::ParseModelEffects( KeyValues *modelKeyValues )
 				for ( KeyValues *pSingleCP = pkvAllControlPoints->GetFirstSubKey(); pSingleCP; pSingleCP = pSingleCP->GetNextKey() )
 				{
 					const char *pszControlPoint = pSingleCP->GetString( "cp_number", "" );
-					const char *pszAttachment = pSingleCP->GetString( "attachment_point", "" );
-					const char *pszAttachType = pSingleCP->GetString( "attachment_type", "" );
-					const char *pszAttachOffset = pSingleCP->GetString( "attachment_offset", "" );
+					const char *pszParticleAttachment = pSingleCP->GetString( "attachment_point", "" );
+					const char *pszParticleAttachType = pSingleCP->GetString( "attachment_type", "" );
+					const char *pszParticleAttachOffset = pSingleCP->GetString( "attachment_offset", "" );
 
 					// Convert control point
 					int iControlPoint = atoi(pszControlPoint);
 
 					// Convert attach type
-					int iAttachType = GetAttachTypeFromString( pszAttachType );
-					if ( iAttachType == -1 )
+					int nParticleAttachType = GetAttachTypeFromString( pszParticleAttachType );
+					if ( nParticleAttachType == -1 )
 					{
-						Warning("Invalid attach type specified for particle effect in model '%s' keyvalues section. Trying to spawn effect '%s' with attach type of '%s'\n", GetModelName(), pszParticleEffect, pszAttachType );
+						Warning("Invalid attach type specified for particle effect in model '%s' keyvalues section. Trying to spawn effect '%s' with attach type of '%s'\n", GetModelName(), pszParticleEffect, pszParticleAttachType );
 						return;
 					}
 
-					Vector vecOffset = vec3_origin;
+					Vector vecParticleOffset = vec3_origin;
 
-					if ( pszAttachOffset )
+					if ( pszParticleAttachOffset )
 					{
 						float flVec[3];
-						UTIL_StringToVector( flVec, pszAttachOffset );
-						vecOffset = Vector( flVec[0], flVec[1], flVec[2] );
+						UTIL_StringToVector( flVec, pszParticleAttachOffset );
+						vecParticleOffset = Vector( flVec[0], flVec[1], flVec[2] );
 					}
 
 					// Add the control point if we already have the effect
 					if ( hModelEffect )
 					{
-						if ( iAttachType == PATTACH_WORLDORIGIN )
-							ParticleProp()->AddControlPoint( hModelEffect, iControlPoint, NULL, (ParticleAttachment_t)iAttachType, NULL, vecOffset );
+						if ( nParticleAttachType == PATTACH_WORLDORIGIN )
+							ParticleProp()->AddControlPoint( hModelEffect, iControlPoint, NULL, (ParticleAttachment_t)nParticleAttachType, NULL, vecParticleOffset );
 						else
-							ParticleProp()->AddControlPoint( hModelEffect, iControlPoint, this, (ParticleAttachment_t)iAttachType, pszAttachment, vecOffset );
+							ParticleProp()->AddControlPoint( hModelEffect, iControlPoint, this, (ParticleAttachment_t)nParticleAttachType, pszParticleAttachment, vecParticleOffset );
 					}
 
 				}
@@ -2562,15 +2562,15 @@ void C_BaseAnimating::CalculateIKLocks( float currentTime )
 	::partition->SuppressLists( curSuppressed, true );
 }
 
-bool C_BaseAnimating::GetPoseParameterRange( int index, float &minValue, float &maxValue )
+bool C_BaseAnimating::GetPoseParameterRange( int nPoseParameterIndex, float &minValue, float &maxValue )
 {
 	CStudioHdr *pStudioHdr = GetModelPtr();
 
 	if (pStudioHdr)
 	{
-		if (index >= 0 && index < pStudioHdr->GetNumPoseParameters())
+		if (nPoseParameterIndex >= 0 && nPoseParameterIndex < pStudioHdr->GetNumPoseParameters())
 		{
-			const mstudioposeparamdesc_t &pose = pStudioHdr->pPoseParameter( index );
+			const mstudioposeparamdesc_t &pose = pStudioHdr->pPoseParameter( nPoseParameterIndex );
 			minValue = pose.start;
 			maxValue = pose.end;
 			return true;
@@ -2593,9 +2593,9 @@ void C_BaseAnimating::ControlMouth( CStudioHdr *pstudiohdr )
 	if ( !pstudiohdr )
 		  return;
 
-	int index = LookupPoseParameter( pstudiohdr, LIPSYNC_POSEPARAM_NAME );
+	int nPoseParameterIndex = LookupPoseParameter( pstudiohdr, LIPSYNC_POSEPARAM_NAME );
 
-	if ( index != -1 )
+	if ( nPoseParameterIndex != -1 )
 	{
 		float value = GetMouth()->mouthopen / 64.0;
 
@@ -2605,15 +2605,15 @@ void C_BaseAnimating::ControlMouth( CStudioHdr *pstudiohdr )
 			 value = 1.0;
 
 		float start, end;
-		GetPoseParameterRange( index, start, end );
+		GetPoseParameterRange( nPoseParameterIndex, start, end );
 
 		value = (1.0 - value) * start + value * end;
 
 		//Adrian - Set the pose parameter value. 
 		//It has to be called "mouth".
-		SetPoseParameter( pstudiohdr, index, value ); 
+		SetPoseParameter( pstudiohdr, nPoseParameterIndex, value ); 
 		// Reset interpolation here since the client is controlling this rather than the server...
-		m_iv_flPoseParameter.SetHistoryValuesForItem( index, raw );
+		m_iv_flPoseParameter.SetHistoryValuesForItem( nPoseParameterIndex, raw );
 	}
 }
 
@@ -3499,9 +3499,9 @@ void C_BaseAnimating::DoInternalDrawModel( IMatRenderContext *pRenderContext, Cl
 				if ( VPhysicsGetObject() )
 				{
 					static color32 debugColorPhys = {255,0,0,0};
-					matrix3x4_t matrix;
-					VPhysicsGetObject()->GetPositionMatrix( &matrix );
-					engine->DebugDrawPhysCollide( pCollide->solids[0], NULL, matrix, debugColorPhys );
+					matrix3x4_t physicsMatrix;
+					VPhysicsGetObject()->GetPositionMatrix( &physicsMatrix );
+					engine->DebugDrawPhysCollide( pCollide->solids[0], NULL, physicsMatrix, debugColorPhys );
 				}
 			}
 		}
@@ -4349,20 +4349,20 @@ void C_BaseAnimating::FireEvent( const Vector& origin, const QAngle& angles, int
 
 	case AE_CL_ENABLE_BODYGROUP:
 		{
-			int index = FindBodygroupByName( options );
-			if ( index >= 0 )
+			int nBodyGroupIndex = FindBodygroupByName( options );
+			if ( nBodyGroupIndex >= 0 )
 			{
-				SetBodygroup( index, 1 );
+				SetBodygroup( nBodyGroupIndex, 1 );
 			}
 		}
 		break;
 
 	case AE_CL_DISABLE_BODYGROUP:
 		{
-			int index = FindBodygroupByName( options );
-			if ( index >= 0 )
+			int nBodyGroupIndex = FindBodygroupByName( options );
+			if ( nBodyGroupIndex >= 0 )
 			{
-				SetBodygroup( index, 0 );
+				SetBodygroup( nBodyGroupIndex, 0 );
 			}
 		}
 		break;
@@ -4390,10 +4390,10 @@ void C_BaseAnimating::FireEvent( const Vector& origin, const QAngle& angles, int
 				value = atoi( token );
 			}
 
-			int index = FindBodygroupByName( szBodygroupName );
-			if ( index >= 0 )
+			int nBodyGroupIndex = FindBodygroupByName( szBodygroupName );
+			if ( nBodyGroupIndex >= 0 )
 			{
-				SetBodygroup( index, value );
+				SetBodygroup( nBodyGroupIndex, value );
 			}
 		}
 		break;
@@ -5065,8 +5065,8 @@ C_BaseAnimating *C_BaseAnimating::CreateRagdollCopy()
 
 	TermRopes();
 
-	const model_t *model = GetModel();
-	const char *pModelName = modelinfo->GetModelName( model );
+	const model_t *pModel = GetModel();
+	const char *pModelName = modelinfo->GetModelName( pModel );
 
 	if ( pRagdoll->InitializeAsClientEntity( pModelName, false ) == false )
 	{

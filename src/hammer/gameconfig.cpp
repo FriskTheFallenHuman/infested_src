@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ====
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ====
 //
 // Purpose: 
 //
@@ -427,9 +427,9 @@ void CGameConfig::CopyFrom(CGameConfig *pConfig)
 //			pGD - 
 // Output : Returns TRUE to keep enumerating.
 //-----------------------------------------------------------------------------
-static BOOL UpdateClassPointer(CMapEntity *pEntity, GameData *pGD)
+static BOOL UpdateClassPointer(CMapEntity *pEntity, GameData *pGameData)
 {
-	GDclass *pClass = pGD->ClassForName(pEntity->GetClassName());
+	GDclass *pClass = pGameData->ClassForName(pEntity->GetClassName());
 	pEntity->SetClass(pClass);
 	return(TRUE);
 }

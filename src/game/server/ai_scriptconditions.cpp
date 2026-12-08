@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose:
 //
@@ -537,14 +537,14 @@ void CAI_ScriptConditions::EvaluationThink()
 			m_hTarget.Get()
 		};
 
-		for ( int i = 0; i < nEvaluators; ++i )
+		for ( int nEvaluatorIndex = 0; nEvaluatorIndex < nEvaluators; ++nEvaluatorIndex )
 		{
-			if ( !(this->*gm_Evaluators[i].pfnEvaluator)( args ) )
+			if ( !(this->*gm_Evaluators[nEvaluatorIndex].pfnEvaluator)( args ) )
 			{
 				pConditionElement->GetTimer()->Reset();
 				result = false;
 
-				ScrCondDbgMsg( ( "%s failed on: %s\n", GetDebugName(), gm_Evaluators[ i ].pszName ) );
+				ScrCondDbgMsg( ( "%s failed on: %s\n", GetDebugName(), gm_Evaluators[ nEvaluatorIndex ].pszName ) );
 
 				break;
 			}

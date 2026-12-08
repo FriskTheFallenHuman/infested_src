@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -209,12 +209,12 @@ bool CImportVMF::SerializeEntityEditorKey( CUtlBuffer &buf, DmElementHandle_t hE
 	PrintBoolAttribute( pEditorElement, buf, "visgroupshown" );
 	PrintBoolAttribute( pEditorElement, buf, "visgroupautoshown" );
 
-	for ( CDmAttribute *pAttribute = pEditorElement->FirstAttribute(); pAttribute != NULL; pAttribute = pAttribute->NextAttribute() )
+	for ( CDmAttribute *pCustomAttribute = pEditorElement->FirstAttribute(); pCustomAttribute != NULL; pCustomAttribute = pCustomAttribute->NextAttribute() )
 	{
-		if ( pAttribute->IsStandard() || pAttribute->IsFlagSet( FATTRIB_DONTSAVE ) )
+		if ( pCustomAttribute->IsStandard() || pCustomAttribute->IsFlagSet( FATTRIB_DONTSAVE ) )
 			continue;
 
-		const char *pKeyName = pAttribute->GetName();
+		const char *pKeyName = pCustomAttribute->GetName();
 		if ( Q_stricmp( pKeyName, "color" ) && Q_stricmp( pKeyName, "id" ) && 
 			Q_stricmp( pKeyName, "comments" ) && Q_stricmp( pKeyName, "visgroupshown" ) &&
 			Q_stricmp( pKeyName, "visgroupautoshown" ) )

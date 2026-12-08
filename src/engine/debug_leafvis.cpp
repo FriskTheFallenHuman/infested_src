@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -515,12 +515,12 @@ void RecomputeClipbrushes( bool bEnabled )
 				if ( pBrush->IsBox() )
 				{
 					cboxbrush_t *pBox = &pBSP->map_boxbrushes[pBrush->GetBox()];
-					for ( int i = 0; i < 3; i++ )
+					for ( int nAxisIndex = 0; nAxisIndex < 3; ++nAxisIndex )
 					{
 						Vector normal = vec3_origin;
-						normal[i] = 1.0f;
-						AddPlaneToList( planeList, normal, pBox->maxs[i], true );
-						AddPlaneToList( planeList, -normal, -pBox->mins[i], true );
+						normal[nAxisIndex] = 1.0f;
+						AddPlaneToList( planeList, normal, pBox->maxs[nAxisIndex], true );
+						AddPlaneToList( planeList, -normal, -pBox->mins[nAxisIndex], true );
 					}
 				}
 				else

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -99,16 +99,16 @@ int CBaseViewModel::ShouldTransmit( const CCheckTransmitInfo *pInfo )
 
 		for ( int i = 0; i < checkList.Count(); ++i )
 		{
-			CBasePlayer *pPlayer = checkList[ i ];
-			if ( !pPlayer )
+			CBasePlayer *pCheckPlayer = checkList[ i ];
+			if ( !pCheckPlayer )
 				continue;
 
-			if ( pPlayer->IsHLTV() || pPlayer->IsReplay() )
+			if ( pCheckPlayer->IsHLTV() || pCheckPlayer->IsReplay() )
 			{
 				// if this is the HLTV or Replay client, transmit all viewmodels in our PVS
 				return FL_EDICT_PVSCHECK;
 			}
-			if ( (pPlayer->GetObserverMode() == OBS_MODE_IN_EYE)  && (pPlayer->GetObserverTarget() == pOwner) )
+			if ( (pCheckPlayer->GetObserverMode() == OBS_MODE_IN_EYE)  && (pCheckPlayer->GetObserverTarget() == pOwner) )
 			{
 				return FL_EDICT_ALWAYS;
 			}

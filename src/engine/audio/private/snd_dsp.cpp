@@ -3869,9 +3869,9 @@ rva_t * RVA_Alloc ( int *D, int *a, int *b, int m, flt_t *pflt, int fparallel, f
 
 		for (i = 0; i < m; i++)
 		{
-			int D = prva->pdlys[i]->D;
+			int nDelaySamples = prva->pdlys[i]->D;
 
-			modtime = (float)D / (float)(SOUND_DMA_SPEED);	// seconds per delay
+			modtime = (float)nDelaySamples / (float)(SOUND_DMA_SPEED);	// seconds per delay
 			depth = (fmoddly / 1000.0) / modtime;								// convert milliseconds to 'depth' %
 			depth = clamp (depth, 0.01, 0.99);
 			modtime = modtime * fmodrate;										// modulate every N delay passes
@@ -7981,9 +7981,9 @@ pset_t * PSET_Alloc ( int ipsettemplate )
 	if (das_debug.GetInt())
 	{
 		int j = 0;
-		for (int i = 0; i < CPSETS; i++)
+		for (int iPreset = 0; iPreset < CPSETS; iPreset++)
 		{
-			if ( psets[i].fused )
+			if ( psets[iPreset].fused )
 				j++;
 		}
 		DevMsg("total preset slots used: %d \n", j);
@@ -10468,7 +10468,7 @@ inline void DSP_ProcessQuadToStereo(dsp_t *pdsp, portable_samplepair_t *pbfront,
 	if ( bcrossfading )
 	{
 		int r;
-		int fl, fr, rl, rr;
+		int fadeFrontLeft, fadeFrontRight, fadeRearLeft, fadeRearRight;
 		int flp, frp, rlp, rrp;
 		int xf_fl, xf_fr, xf_rl, xf_rr;
 		int avl, avr;
@@ -10492,15 +10492,15 @@ inline void DSP_ProcessQuadToStereo(dsp_t *pdsp, portable_samplepair_t *pbfront,
 				
 				if ( pdsp->ipset )
 				{
-					rl = fl = PSET_GetNext( pdsp->ppset[0], avl );
-					rr = fr = PSET_GetNext( pdsp->ppset[0], avr );
+					fadeRearLeft = fadeFrontLeft = PSET_GetNext( pdsp->ppset[0], avl );
+					fadeRearRight = fadeFrontRight = PSET_GetNext( pdsp->ppset[0], avr );
 				}
 				else
 				{
-					fl = pbf->left;
-					fr = pbf->right;
-					rl = pbr->left;
-					rr = pbr->right;
+					fadeFrontLeft = pbf->left;
+					fadeFrontRight = pbf->right;
+					fadeRearLeft = pbr->left;
+					fadeRearRight = pbr->right;
 				}
 				
 				// get previous preset values
@@ -10518,12 +10518,12 @@ inline void DSP_ProcessQuadToStereo(dsp_t *pdsp, portable_samplepair_t *pbfront,
 					rrp = pbr->right;
 				}
 				
-				fl = CLIP_DSP(fl);
-				fr = CLIP_DSP(fr);
+				fadeFrontLeft = CLIP_DSP(fadeFrontLeft);
+				fadeFrontRight = CLIP_DSP(fadeFrontRight);
 				flp = CLIP_DSP(flp);
 				frp = CLIP_DSP(frp);
-				rl = CLIP_DSP(rl);
-				rr = CLIP_DSP(rr);
+				fadeRearLeft = CLIP_DSP(fadeRearLeft);
+				fadeRearRight = CLIP_DSP(fadeRearRight);
 				rlp = CLIP_DSP(rlp);
 				rrp = CLIP_DSP(rrp);
 
@@ -10535,17 +10535,17 @@ inline void DSP_ProcessQuadToStereo(dsp_t *pdsp, portable_samplepair_t *pbfront,
 				
 				if (!bexp)
 				{
-					xf_fl = XFADE(fl, flp, r);	// crossfade front left previous to front left
-					xf_fr = XFADE(fr, frp, r);	// crossfade front left previous to front left
-					xf_rl = XFADE(rl, rlp, r);	// crossfade front left previous to front left
-					xf_rr = XFADE(rr, rrp, r);	// crossfade front left previous to front left
+					xf_fl = XFADE(fadeFrontLeft, flp, r);	// crossfade front left previous to front left
+					xf_fr = XFADE(fadeFrontRight, frp, r);	// crossfade front left previous to front left
+					xf_rl = XFADE(fadeRearLeft, rlp, r);	// crossfade front left previous to front left
+					xf_rr = XFADE(fadeRearRight, rrp, r);	// crossfade front left previous to front left
 				}
 				else
 				{
-					xf_fl = XFADE_EXP(fl, flp, r);	// crossfade front left previous to front left
-					xf_fr = XFADE_EXP(fr, frp, r);	// crossfade front left previous to front left
-					xf_rl = XFADE_EXP(rl, rlp, r);	// crossfade front left previous to front left
-					xf_rr = XFADE_EXP(rr, rrp, r);	// crossfade front left previous to front left
+					xf_fl = XFADE_EXP(fadeFrontLeft, flp, r);	// crossfade front left previous to front left
+					xf_fr = XFADE_EXP(fadeFrontRight, frp, r);	// crossfade front left previous to front left
+					xf_rl = XFADE_EXP(fadeRearLeft, rlp, r);	// crossfade front left previous to front left
+					xf_rr = XFADE_EXP(fadeRearRight, rrp, r);	// crossfade front left previous to front left
 				}
 
 				pbf->left =  xf_fl;			
@@ -10567,8 +10567,8 @@ inline void DSP_ProcessQuadToStereo(dsp_t *pdsp, portable_samplepair_t *pbfront,
 
 			// get current preset values
 
-			fl = PSET_GetNext( pdsp->ppset[0], avl );
-			fr = PSET_GetNext( pdsp->ppset[1], avr );
+			fadeFrontLeft = PSET_GetNext( pdsp->ppset[0], avl );
+			fadeFrontRight = PSET_GetNext( pdsp->ppset[1], avr );
 			
 			// get previous preset values
 
@@ -10576,8 +10576,8 @@ inline void DSP_ProcessQuadToStereo(dsp_t *pdsp, portable_samplepair_t *pbfront,
 			frp = PSET_GetNext( pdsp->ppsetprev[1], avr );
 			
 
-			fl = CLIP_DSP( fl );
-			fr = CLIP_DSP( fr );
+			fadeFrontLeft = CLIP_DSP( fadeFrontLeft );
+			fadeFrontRight = CLIP_DSP( fadeFrontRight );
 			
 			// get previous preset values
 
@@ -10591,13 +10591,13 @@ inline void DSP_ProcessQuadToStereo(dsp_t *pdsp, portable_samplepair_t *pbfront,
 			// crossfade from previous to current preset
 			if (!bexp)
 			{
-				xf_fl = XFADE(fl, flp, r);	// crossfade front left previous to front left
-				xf_fr = XFADE(fr, frp, r);
+				xf_fl = XFADE(fadeFrontLeft, flp, r);	// crossfade front left previous to front left
+				xf_fr = XFADE(fadeFrontRight, frp, r);
 			}
 			else
 			{
-				xf_fl = XFADE_EXP(fl, flp, r);	// crossfade front left previous to front left
-				xf_fr = XFADE_EXP(fr, frp, r);
+				xf_fl = XFADE_EXP(fadeFrontLeft, flp, r);	// crossfade front left previous to front left
+				xf_fr = XFADE_EXP(fadeFrontRight, frp, r);
 			}
 			
 			pbf->left =  xf_fl;			// crossfaded front left
@@ -10664,7 +10664,7 @@ inline void DSP_ProcessQuadToQuad(dsp_t *pdsp, portable_samplepair_t *pbfront, p
 	if ( bcrossfading )
 	{
 		int r;
-		int fl, fr, rl, rr;
+		int fadeFrontLeft, fadeFrontRight, fadeRearLeft, fadeRearRight;
 		int flp, frp, rlp, rrp;
 		int xf_fl, xf_fr, xf_rl, xf_rr;
 		bool bexp = pdsp->bexpfade;
@@ -10673,10 +10673,10 @@ inline void DSP_ProcessQuadToQuad(dsp_t *pdsp, portable_samplepair_t *pbfront, p
 		{
 			// get current preset values
 
-			fl = PSET_GetNext( pdsp->ppset[0], pbf->left );
-			fr = PSET_GetNext( pdsp->ppset[1], pbf->right );
-			rl = PSET_GetNext( pdsp->ppset[2], pbr->left );
-			rr = PSET_GetNext( pdsp->ppset[3], pbr->right );
+			fadeFrontLeft = PSET_GetNext( pdsp->ppset[0], pbf->left );
+			fadeFrontRight = PSET_GetNext( pdsp->ppset[1], pbf->right );
+			fadeRearLeft = PSET_GetNext( pdsp->ppset[2], pbr->left );
+			fadeRearRight = PSET_GetNext( pdsp->ppset[3], pbr->right );
 
 			// get previous preset values
 
@@ -10692,17 +10692,17 @@ inline void DSP_ProcessQuadToQuad(dsp_t *pdsp, portable_samplepair_t *pbfront, p
 			// crossfade from previous to current preset
 			if (!bexp)
 			{
-				xf_fl = XFADE(fl, flp, r);	// crossfade front left previous to front left
-				xf_fr = XFADE(fr, frp, r);
-				xf_rl = XFADE(rl, rlp, r);
-				xf_rr = XFADE(rr, rrp, r);
+				xf_fl = XFADE(fadeFrontLeft, flp, r);	// crossfade front left previous to front left
+				xf_fr = XFADE(fadeFrontRight, frp, r);
+				xf_rl = XFADE(fadeRearLeft, rlp, r);
+				xf_rr = XFADE(fadeRearRight, rrp, r);
 			}
 			else
 			{
-				xf_fl = XFADE_EXP(fl, flp, r);	// crossfade front left previous to front left
-				xf_fr = XFADE_EXP(fr, frp, r);
-				xf_rl = XFADE_EXP(rl, rlp, r);
-				xf_rr = XFADE_EXP(rr, rrp, r);
+				xf_fl = XFADE_EXP(fadeFrontLeft, flp, r);	// crossfade front left previous to front left
+				xf_fr = XFADE_EXP(fadeFrontRight, frp, r);
+				xf_rl = XFADE_EXP(fadeRearLeft, rlp, r);
+				xf_rr = XFADE_EXP(fadeRearRight, rrp, r);
 			}
 			
 			pbf->left =  CLIP_DSP(xf_fl);			// crossfaded front left
@@ -10999,7 +10999,7 @@ inline void DSP_Process5To5(dsp_t *pdsp, portable_samplepair_t *pbfront, portabl
 	if ( bcrossfading )
 	{
 		int r;
-		int fl, fr, rl, rr, fc;
+		int fadeFrontLeft, fadeFrontRight, fadeRearLeft, fadeRearRight, fadeCenter;
 		int flp, frp, rlp, rrp, fcp;
 		int xf_fl, xf_fr, xf_rl, xf_rr, xf_fc;
 		bool bexp = pdsp->bexpfade;
@@ -11008,11 +11008,11 @@ inline void DSP_Process5To5(dsp_t *pdsp, portable_samplepair_t *pbfront, portabl
 		{
 			// get current preset values
 
-			fl = PSET_GetNext( pdsp->ppset[0], pbf->left );
-			fr = PSET_GetNext( pdsp->ppset[1], pbf->right );
-			rl = PSET_GetNext( pdsp->ppset[2], pbr->left );
-			rr = PSET_GetNext( pdsp->ppset[3], pbr->right );
-			fc = PSET_GetNext( pdsp->ppset[4], pbc->left );
+			fadeFrontLeft = PSET_GetNext( pdsp->ppset[0], pbf->left );
+			fadeFrontRight = PSET_GetNext( pdsp->ppset[1], pbf->right );
+			fadeRearLeft = PSET_GetNext( pdsp->ppset[2], pbr->left );
+			fadeRearRight = PSET_GetNext( pdsp->ppset[3], pbr->right );
+			fadeCenter = PSET_GetNext( pdsp->ppset[4], pbc->left );
 
 			// get previous preset values
 
@@ -11029,19 +11029,19 @@ inline void DSP_Process5To5(dsp_t *pdsp, portable_samplepair_t *pbfront, portabl
 			// crossfade from previous to current preset
 			if (!bexp)
 			{
-				xf_fl = XFADE(fl, flp, r);	// crossfade front left previous to front left
-				xf_fr = XFADE(fr, frp, r);
-				xf_rl = XFADE(rl, rlp, r);
-				xf_rr = XFADE(rr, rrp, r);
-				xf_fc = XFADE(fc, fcp, r);
+				xf_fl = XFADE(fadeFrontLeft, flp, r);	// crossfade front left previous to front left
+				xf_fr = XFADE(fadeFrontRight, frp, r);
+				xf_rl = XFADE(fadeRearLeft, rlp, r);
+				xf_rr = XFADE(fadeRearRight, rrp, r);
+				xf_fc = XFADE(fadeCenter, fcp, r);
 			}
 			else
 			{
-				xf_fl = XFADE_EXP(fl, flp, r);	// crossfade front left previous to front left
-				xf_fr = XFADE_EXP(fr, frp, r);
-				xf_rl = XFADE_EXP(rl, rlp, r);
-				xf_rr = XFADE_EXP(rr, rrp, r);
-				xf_fc = XFADE_EXP(fc, fcp, r);
+				xf_fl = XFADE_EXP(fadeFrontLeft, flp, r);	// crossfade front left previous to front left
+				xf_fr = XFADE_EXP(fadeFrontRight, frp, r);
+				xf_rl = XFADE_EXP(fadeRearLeft, rlp, r);
+				xf_rr = XFADE_EXP(fadeRearRight, rrp, r);
+				xf_fc = XFADE_EXP(fadeCenter, fcp, r);
 			}
 			
 			pbf->left =  CLIP_DSP(xf_fl);			// crossfaded front left

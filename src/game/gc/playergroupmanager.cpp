@@ -1,4 +1,4 @@
-//====== Copyright ©, Valve Corporation, All rights reserved. =======
+//====== Copyright Â©, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -502,15 +502,15 @@ void CPlayerGroupManager::YldDoFindGroupFromMemcached( const CSteamID &memberSte
 		// It's ok to add the Nth steam id even with the yield in this loop,
 		// because the group is locked. Any player that stops playing will be
 		// blocked on this group id.
-		CSteamID memberSteamID = pPlayerGroup->GetMember(i);
-		m_mapMemberToGroup.InsertOrReplace( memberSteamID, pPlayerGroup );
+		CSteamID groupMemberSteamID = pPlayerGroup->GetMember(i);
+		m_mapMemberToGroup.InsertOrReplace( groupMemberSteamID, pPlayerGroup );
 
-		CGCSharedObjectCache *pCache = GGCBase()->YieldingGetLockedSOCache( memberSteamID );
+		CGCSharedObjectCache *pCache = GGCBase()->YieldingGetLockedSOCache( groupMemberSteamID );
 		if ( pCache )
 		{
 			pCache->AddObject( pPlayerGroup->GetSharedObject() );
 		}
-		GGCBase()->UnlockSteamID( memberSteamID );
+		GGCBase()->UnlockSteamID( groupMemberSteamID );
 	}
 
 	YldOnGroupLoadedFromMemcached( pPlayerGroup );

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: static_prop - don't move, don't animate, don't do anything.
 //			physics_prop - move, take damage, but don't animate
@@ -1070,10 +1070,10 @@ void PropBreakableCreateAll( int modelindex, IPhysicsObject *pPhysics, const bre
 				break;
 
 			CStudioHdr studioHdr;
-			const model_t *model = modelinfo->GetModel( modelIndex );
-			if ( model )
+			const model_t *pStudioModel = modelinfo->GetModel( modelIndex );
+			if ( pStudioModel )
 			{
-				studioHdr.Init( modelinfo->GetStudiomodel( model ) );
+				studioHdr.Init( modelinfo->GetStudiomodel( pStudioModel ) );
 			}
 
 			// Increment the number of breakable props this frame.
@@ -1245,10 +1245,10 @@ void PropBreakableCreateAll( int modelindex, IPhysicsObject *pPhysics, const bre
 					Vector vecBreakableObbSize = pBreakable->CollisionProp()->OBBSize();
 
 					// Try to align the gibs along the original axis 
-					matrix3x4_t matrix;
-					AngleMatrix( vecAngles, matrix );
-					AlignBoxes( &matrix, vecObbSize, vecBreakableObbSize );
-					MatrixAngles( matrix, vecAngles );
+					matrix3x4_t matBreakable;
+					AngleMatrix( vecAngles, matBreakable );
+					AlignBoxes( &matBreakable, vecObbSize, vecBreakableObbSize );
+					MatrixAngles( matBreakable, vecAngles );
 
 					if ( pBreakable->VPhysicsGetObject() )
 					{
@@ -1456,11 +1456,11 @@ CBaseEntity *CreateGibsFromList( CUtlVector<breakmodel_t> &list, int modelindex,
 			matrix3x4_t matrix;
 			AngleMatrix( params.angles, params.origin, matrix );
 
-			CStudioHdr studioHdr;
-			const model_t *model = modelinfo->GetModel( modelIndex );
-			if ( model )
+			CStudioHdr studioHeader;
+			const model_t *pStudioModel = modelinfo->GetModel( modelIndex );
+			if ( pStudioModel )
 			{
-				studioHdr.Init( modelinfo->GetStudiomodel( model ) );
+				studioHeader.Init( modelinfo->GetStudiomodel( pStudioModel ) );
 			}
 
 			// Increment the number of breakable props this frame.
@@ -1481,7 +1481,7 @@ CBaseEntity *CreateGibsFromList( CUtlVector<breakmodel_t> &list, int modelindex,
 				}
 				else
 				{
-					int attachmentIndex = Studio_FindAttachment( &studioHdr, list[i].placementName ) + 1;
+					int attachmentIndex = Studio_FindAttachment( &studioHeader, list[i].placementName ) + 1;
 					if ( attachmentIndex > 0 )
 					{
 						pOwnerAnim->GetAttachment( attachmentIndex, matrix );
@@ -1491,11 +1491,11 @@ CBaseEntity *CreateGibsFromList( CUtlVector<breakmodel_t> &list, int modelindex,
 			}
 			else
 			{
-				int placementIndex = Studio_FindAttachment( &studioHdr, "placementOrigin" ) + 1;
+				int placementIndex = Studio_FindAttachment( &studioHeader, "placementOrigin" ) + 1;
 				Vector placementOrigin = parentOrigin;
 				if ( placementIndex > 0 )
 				{
-					GetAttachmentLocalSpace( &studioHdr, placementIndex-1, localToWorld );
+					GetAttachmentLocalSpace( &studioHeader, placementIndex-1, localToWorld );
 					MatrixGetColumn( localToWorld, 3, placementOrigin );
 					placementOrigin -= parentOrigin;
 				}
@@ -1517,7 +1517,7 @@ CBaseEntity *CreateGibsFromList( CUtlVector<breakmodel_t> &list, int modelindex,
 			}
 
 			int nActualSkin = nSkin;
-			if ( nActualSkin > studioHdr.numskinfamilies() )
+			if ( nActualSkin > studioHeader.numskinfamilies() )
 				nActualSkin = 0;
 
 			CBaseEntity *pBreakable = NULL;

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -211,7 +211,7 @@ bool CMapSolid::Carve(CMapObjectList *pInside, CMapObjectList *pOutside, CMapSol
 //			b - Returns the part of the solid that was in back of the clipping
 //				face (in the opposite direction of the face normal).
 //-----------------------------------------------------------------------------
-void CMapSolid::ClipByFace(const CMapFace *fa, CMapSolid **f, CMapSolid **b)
+void CMapSolid::ClipByFace(const CMapFace *fa, CMapSolid **f, CMapSolid **backSolidOutput)
 {
 	CMapSolid *front = new CMapSolid;
 	CMapSolid *back = new CMapSolid;
@@ -254,9 +254,9 @@ void CMapSolid::ClipByFace(const CMapFace *fa, CMapSolid **f, CMapSolid **b)
 		delete front;
 	}
 
-	if (b != NULL)
+	if (backSolidOutput != NULL)
 	{
-		*b = back;
+		*backSolidOutput = back;
 	}
 	else
 	{
@@ -1216,8 +1216,8 @@ void CMapSolid::OnAddToWorld(CMapWorld *pWorld)
 				CUtlRBTree<int,int> faceIDs;
 				SetDefLessFunc( faceIDs );
 
-				int nFaceCount = GetFaceCount();
-				for (int nFace = 0; nFace < nFaceCount; nFace++)
+				int nExistingFaceCount = GetFaceCount();
+				for (int nFace = 0; nFace < nExistingFaceCount; nFace++)
 				{	
 					CMapFace *pFace = GetFace(nFace);
 					faceIDs.Insert( pFace->GetFaceID() );

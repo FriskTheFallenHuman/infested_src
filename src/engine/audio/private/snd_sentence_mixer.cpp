@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Sentence Mixing
 //
@@ -274,8 +274,8 @@ CAudioMixer *CSentenceMixer::LoadWord( int nWord )
 		if ( pSource )
 		{
 			pSource->SetSentenceWord( true );
-			SoundError soundError;
-			pMixer = pSource->CreateMixer( 0, 0, false, soundError );
+			SoundError mixerSoundError;
+			pMixer = pSource->CreateMixer( 0, 0, false, mixerSoundError );
 		}
 	}
 

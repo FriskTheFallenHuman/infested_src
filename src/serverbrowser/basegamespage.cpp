@@ -478,10 +478,10 @@ void CBaseGamesPage::PrepareQuickListMap( const char *pMapName, int iListID )
 			servermap.pFriendlyName = CloneString( szFriendlyName );
 			servermap.pOriginalName = CloneString( szMapName );
 
-			char path[ 512 ];
-			Q_snprintf( path, sizeof( path ), "maps/%s.bsp", szMapName );
+			char mapFilePath[ 512 ];
+			Q_snprintf( mapFilePath, sizeof( mapFilePath ), "maps/%s.bsp", szMapName );
 
-			servermap.bOnDisk = g_pFullFileSystem->FileExists( path, "MOD" );
+			servermap.bOnDisk = g_pFullFileSystem->FileExists( mapFilePath, "MOD" );
 
 			CQuickListPanel *pQuickListPanel = new CQuickListPanel( m_pQuickList, "QuickListPanel");
 
@@ -748,13 +748,13 @@ void CBaseGamesPage::ServerResponded( int iServer, gameserveritem_t *pServerItem
 		if ( iServerIP != m_mapServerIP.InvalidIndex() )
 		{
 			// if we already had this entry under another index remove the old entry
-			int iServerMap = m_mapServers.Find( m_mapServerIP[ iServerIP ] );
-			if ( iServerMap != m_mapServers.InvalidIndex() )
+			int previousServerMapIndex = m_mapServers.Find( m_mapServerIP[ iServerIP ] );
+			if ( previousServerMapIndex != m_mapServers.InvalidIndex() )
 			{
-				serverdisplay_t &server = m_mapServers[ iServerMap ];
+				serverdisplay_t &server = m_mapServers[ previousServerMapIndex ];
 				if ( m_pGameList->IsValidItemID( server.m_iListID ) )
 					m_pGameList->RemoveItem( server.m_iListID );
-				m_mapServers.RemoveAt( iServerMap );
+				m_mapServers.RemoveAt( previousServerMapIndex );
 			}
 			m_mapServerIP.RemoveAt( iServerIP );
 		}
@@ -851,10 +851,10 @@ void CBaseGamesPage::ServerResponded( int iServer, gameserveritem_t *pServerItem
 		struct tm now;
 		Plat_ConvertToLocalTime( pServerItem->m_ulTimeLastPlayed, &now );
 
-		char buf[64];
-		strftime(buf, sizeof(buf), "%a %d %b %I:%M%p", &now);
-		Q_strlower(buf + strlen(buf) - 4);
-		kv->SetString("LastPlayed", buf);
+		char lastPlayedBuffer[64];
+		strftime(lastPlayedBuffer, sizeof(lastPlayedBuffer), "%a %d %b %I:%M%p", &now);
+		Q_strlower(lastPlayedBuffer + strlen(lastPlayedBuffer) - 4);
+		kv->SetString("LastPlayed", lastPlayedBuffer);
 	}
 
 	if ( pServer->m_bDoNotRefresh )
@@ -1052,35 +1052,35 @@ void CBaseGamesPage::ApplyGameFilters()
 		{
 			// server passed filters, so it can be refreshed again
 			server.m_bDoNotRefresh = false;
-			gameserveritem_t *pServer = steamapicontext->SteamMatchmakingServers()->GetServerDetails( m_hRequest, server.m_iServerID );
+			gameserveritem_t *refreshedServer = steamapicontext->SteamMatchmakingServers()->GetServerDetails( m_hRequest, server.m_iServerID );
 
 			// re-add item to list
 			if ( !m_pGameList->IsValidItemID( server.m_iListID ) )
 			{
 				KeyValues *kv = new KeyValues("Server");
-				kv->SetString("name", pServer->GetName());
-				kv->SetString("map", pServer->m_szMap);
-				kv->SetString("GameDir", pServer->m_szGameDir);
-				kv->SetString( "GameTags", pServer->m_szGameTags );
-				if ( pServer->m_szGameDescription[0] )
+				kv->SetString("name", refreshedServer->GetName());
+				kv->SetString("map", refreshedServer->m_szMap);
+				kv->SetString("GameDir", refreshedServer->m_szGameDir);
+				kv->SetString( "GameTags", refreshedServer->m_szGameTags );
+				if ( refreshedServer->m_szGameDescription[0] )
 				{
-					kv->SetString("GameDesc", pServer->m_szGameDescription );
+					kv->SetString("GameDesc", refreshedServer->m_szGameDescription );
 				}
 				else
 				{
 					kv->SetWString("GameDesc", g_pVGuiLocalize->Find("#ServerBrowser_PendingPing"));
 				}
 
-				int nAdjustedForBotsPlayers = MAX( 0, pServer->m_nPlayers - pServer->m_nBotPlayers );
-				int nAdjustedForBotsMaxPlayers = MAX( 0, pServer->m_nMaxPlayers - pServer->m_nBotPlayers );
+				int nAdjustedForBotsPlayers = MAX( 0, refreshedServer->m_nPlayers - refreshedServer->m_nBotPlayers );
+				int nAdjustedForBotsMaxPlayers = MAX( 0, refreshedServer->m_nMaxPlayers - refreshedServer->m_nBotPlayers );
 
 				char buf[256];
 				Q_snprintf(buf, sizeof(buf), "%d / %d", nAdjustedForBotsPlayers, nAdjustedForBotsMaxPlayers);
 				kv->SetString( "Players", buf);
-				kv->SetInt( "Ping", pServer->m_nPing );
-				kv->SetBool( "password", pServer->m_bPassword);
-				if ( pServer->m_nBotPlayers > 0 )
-					kv->SetInt("bots", pServer->m_nBotPlayers);
+				kv->SetInt( "Ping", refreshedServer->m_nPing );
+				kv->SetBool( "password", refreshedServer->m_bPassword);
+				if ( refreshedServer->m_nBotPlayers > 0 )
+					kv->SetInt("bots", refreshedServer->m_nBotPlayers);
 				else
 					kv->SetString("bots", "");
 				
@@ -1652,16 +1652,17 @@ void CBaseGamesPage::RemoveServer( serverdisplay_t &server )
 //-----------------------------------------------------------------------------
 void CBaseGamesPage::OnRefreshServer( int serverID )
 {
+	(void)serverID;
 	if ( !steamapicontext->SteamMatchmakingServers() )
 		return;
 
 	// walk the list of selected servers refreshing them
 	for (int i = 0; i < m_pGameList->GetSelectedItemsCount(); i++)
 	{
-		int serverID = m_pGameList->GetItemUserData(m_pGameList->GetSelectedItem(i));
+		int selectedServerID = m_pGameList->GetItemUserData(m_pGameList->GetSelectedItem(i));
 
 		// refresh this server
-		steamapicontext->SteamMatchmakingServers()->RefreshServer( m_hRequest, serverID );
+		steamapicontext->SteamMatchmakingServers()->RefreshServer( m_hRequest, selectedServerID );
 	}
 
 	SetRefreshing(IsRefreshing());

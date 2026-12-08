@@ -269,11 +269,11 @@ float CResponseSystem::LookupEnumeration( const char *name, bool& found )
 // Purpose: 
 // Input  : matcher - 
 //-----------------------------------------------------------------------------
-void CResponseSystem::ResolveToken( Matcher& matcher, char *token, size_t bufsize, char const *rawtoken )
+void CResponseSystem::ResolveToken( Matcher& matcher, char *pTokenBuffer, size_t bufsize, char const *rawtoken )
 {
 	if ( rawtoken[0] != '[' )
 	{
-		Q_strncpy( token, rawtoken, bufsize );
+		Q_strncpy( pTokenBuffer, rawtoken, bufsize );
 		return;
 	}
 
@@ -282,12 +282,12 @@ void CResponseSystem::ResolveToken( Matcher& matcher, char *token, size_t bufsiz
 	float f = LookupEnumeration( rawtoken, found );
 	if ( !found )
 	{
-		Q_strncpy( token, rawtoken, bufsize );
-		ResponseWarning( "No such enumeration '%s'\n", token );
+		Q_strncpy( pTokenBuffer, rawtoken, bufsize );
+		ResponseWarning( "No such enumeration '%s'\n", pTokenBuffer );
 		return;
 	}
 
-	Q_snprintf( token, bufsize, "%f", f );
+	Q_snprintf( pTokenBuffer, bufsize, "%f", f );
 }
 
 
@@ -319,10 +319,10 @@ void CResponseSystem::ComputeMatcher( Criteria *c, Matcher& matcher )
 
 	const char *in = s;
 
-	char token[ 128 ];
+	char tokenBuffer[ 128 ];
 	char rawtoken[ 128 ];
 
-	token[ 0 ] = 0;
+	tokenBuffer[ 0 ] = 0;
 	rawtoken[ 0 ] = 0;
 
 	int n = 0;
@@ -360,15 +360,15 @@ void CResponseSystem::ComputeMatcher( Criteria *c, Matcher& matcher )
 				rawtoken[ n ] = 0;
 				n = 0;
 
-				// Convert raw token to real token in case token is an enumerated type specifier
-				ResolveToken( matcher, token, sizeof( token ), rawtoken );
+				// Convert raw tokenBuffer to real tokenBuffer in case tokenBuffer is an enumerated type specifier
+				ResolveToken( matcher, tokenBuffer, sizeof( tokenBuffer ), rawtoken );
 
 				// Fill in first data set
 				if ( gt )
 				{
 					matcher.usemin = true;
 					matcher.minequals = eq;
-					matcher.minval = (float)atof( token );
+					matcher.minval = (float)atof( tokenBuffer );
 
 					matcher.isnumeric = true;
 				}
@@ -376,7 +376,7 @@ void CResponseSystem::ComputeMatcher( Criteria *c, Matcher& matcher )
 				{
 					matcher.usemax = true;
 					matcher.maxequals = eq;
-					matcher.maxval = (float)atof( token );
+					matcher.maxval = (float)atof( tokenBuffer );
 
 					matcher.isnumeric = true;
 				}
@@ -390,7 +390,7 @@ void CResponseSystem::ComputeMatcher( Criteria *c, Matcher& matcher )
 
 					matcher.notequal = nt;
 
-					matcher.isnumeric = AppearsToBeANumber( token );
+					matcher.isnumeric = AppearsToBeANumber( tokenBuffer );
 				}
 
 				gt = lt = eq = nt = false;
@@ -412,7 +412,7 @@ void CResponseSystem::ComputeMatcher( Criteria *c, Matcher& matcher )
 		in++;
 	}
 
-	matcher.SetToken( token );
+	matcher.SetToken( tokenBuffer );
 	matcher.SetRaw( rawtoken );
 	matcher.valid = true;
 }
@@ -1849,10 +1849,10 @@ int CResponseSystem::ParseOneCriterion( const char *criterionName )
 					break;
 
 				// Look up subcriteria index
-				int idx = m_Criteria.Find( token );
-				if ( idx != m_Criteria.InvalidIndex() )
+				int nSubcriteriaIndex = m_Criteria.Find( token );
+				if ( nSubcriteriaIndex != m_Criteria.InvalidIndex() )
 				{
-					pNewCriterion->subcriteria.AddToTail( idx );
+					pNewCriterion->subcriteria.AddToTail( nSubcriteriaIndex );
 				}
 				else
 				{

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -4355,16 +4355,16 @@ bool CChoreoEvent::RestoreFromBuffer( CUtlBuffer& buf, CChoreoScene *pScene, ICh
 		char cctoken[ 256 ];
 		pStringPool->GetString( buf.GetShort(), cctoken, sizeof( cctoken ) );
 		SetCloseCaptionToken( cctoken );
-		int flags = buf.GetChar();
-		if ( flags & ( 1<<0 ) )
+		int nCloseCaptionFlags = buf.GetChar();
+		if ( nCloseCaptionFlags & ( 1<<0 ) )
 		{
 			SetUsingCombinedFile( true );
 		}
-		if ( flags & ( 1<<1 ) )
+		if ( nCloseCaptionFlags & ( 1<<1 ) )
 		{
 			SetCombinedUsingGenderToken( true );
 		}
-		if ( flags & ( 1<<2 ) )
+		if ( nCloseCaptionFlags & ( 1<<2 ) )
 		{
 			SetSuppressingCaptionAttenuation( true );
 		}
@@ -4497,8 +4497,8 @@ bool CChoreoEvent::RestoreFlexAnimationsFromBuffer( CUtlBuffer& buf, IChoreoStri
 
 		if ( track->IsComboType() )
 		{
-			int s = buf.GetUnsignedShort();
-			for ( int j = 0; j < s; ++j )
+			int nComboSampleCount = buf.GetUnsignedShort();
+			for ( int j = 0; j < nComboSampleCount; ++j )
 			{
 				float t, v;
 				t = buf.GetFloat();

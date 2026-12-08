@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -588,14 +588,14 @@ void CSoundPickerFrame::OnCommand( const char *pCommand )
 				{
 					char pBuf[32];
 					Q_snprintf( pBuf, sizeof(pBuf), "%d", i );
-					const char *pSoundName = pPicker->GetSelectedSoundName( i );
+					const char *pSelectedSoundName = pPicker->GetSelectedSoundName( i );
 
-					int len = V_strlen( pSoundName );
-					char *soundname = ( char* )stackalloc( len + 2 );
-					soundname[ 0 ] = '#'; // mark sound to bypass the dsp
-					V_strncpy( soundname + 1, pSoundName, len + 1 );
+					int selectedSoundNameLength = V_strlen( pSelectedSoundName );
+					char *selectedSound = ( char* )stackalloc( selectedSoundNameLength + 2 );
+					selectedSound[ 0 ] = '#'; // mark sound to bypass the dsp
+					V_strncpy( selectedSound + 1, pSelectedSoundName, selectedSoundNameLength + 1 );
 
-					pSoundList->SetString( pBuf, soundname );
+					pSoundList->SetString( pBuf, selectedSound );
 				}
 			}
 

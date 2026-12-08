@@ -69,6 +69,9 @@
 
 #ifdef VPROF_ENABLED
 
+#define VPROF_CONCAT_IMPL( name, line ) name##line
+#define VPROF_CONCAT( name, line ) VPROF_CONCAT_IMPL( name, line )
+
 #define VPROF_VTUNE_GROUP
 
 #define	VPROF( name )						VPROF_(name, 1, VPROF_BUDGETGROUP_OTHER_UNACCOUNTED, false, 0)
@@ -77,6 +80,7 @@
 
 #define VPROF_BUDGET( name, group )					VPROF_BUDGET_FLAGS(name, group, BUDGETFLAG_OTHER)
 #define VPROF_BUDGET_FLAGS( name, group, flags )	VPROF_(name, 0, group, false, flags)
+#define VPROF_BUDGET_NAMED( name, group, scopeName )	CVProfScope scopeName( name, 0, group, false, BUDGETFLAG_OTHER )
 
 #define VPROF_SCOPE_BEGIN( tag )	do { VPROF( tag )
 #define VPROF_SCOPE_END()			} while (0)
@@ -160,43 +164,43 @@
 #define VPROF_SN_LEVEL 0
 #endif
 
-#define	VPROF_0(name,group,assertAccounted,budgetFlags)	CVProfScope VProf_(name, 0, group, assertAccounted, budgetFlags);
+#define	VPROF_0(name,group,assertAccounted,budgetFlags)	CVProfScope VPROF_CONCAT( VProf_, __LINE__ )(name, 0, group, assertAccounted, budgetFlags);
 
 #if VPROF_LEVEL > 0 
-#  define	VPROF_1(name,group,assertAccounted,budgetFlags)	CVProfScope VProf_(name, 1, group, assertAccounted, budgetFlags);
+#  define	VPROF_1(name,group,assertAccounted,budgetFlags)	CVProfScope VPROF_CONCAT( VProf_, __LINE__ )(name, 1, group, assertAccounted, budgetFlags);
 #else
 #  if VPROF_SN_LEVEL > 0 && defined( _PS3 )
-#	 define	VPROF_1(name,group,assertAccounted,budgetFlags)	CVProfSnMarkerScope VProfSn_( name )
+#	 define	VPROF_1(name,group,assertAccounted,budgetFlags)	CVProfSnMarkerScope VPROF_CONCAT( VProfSn_, __LINE__ )( name )
 #  else
 #    define	VPROF_1(name,group,assertAccounted,budgetFlags)	((void)0)
 #  endif
 #endif
 
 #if VPROF_LEVEL > 1 
-#define	VPROF_2(name,group,assertAccounted,budgetFlags)	CVProfScope VProf_(name, 2, group, assertAccounted, budgetFlags);
+#define	VPROF_2(name,group,assertAccounted,budgetFlags)	CVProfScope VPROF_CONCAT( VProf_, __LINE__ )(name, 2, group, assertAccounted, budgetFlags);
 #else
 #  if VPROF_SN_LEVEL > 1 && defined( _PS3 )
-#	 define	VPROF_2(name,group,assertAccounted,budgetFlags)	CVProfSnMarkerScope VProfSn_( name )
+#	 define	VPROF_2(name,group,assertAccounted,budgetFlags)	CVProfSnMarkerScope VPROF_CONCAT( VProfSn_, __LINE__ )( name )
 #  else
 #    define	VPROF_2(name,group,assertAccounted,budgetFlags)	((void)0)
 #  endif
 #endif
 
 #if VPROF_LEVEL > 2 
-#define	VPROF_3(name,group,assertAccounted,budgetFlags)	CVProfScope VProf_(name, 3, group, assertAccounted, budgetFlags);
+#define	VPROF_3(name,group,assertAccounted,budgetFlags)	CVProfScope VPROF_CONCAT( VProf_, __LINE__ )(name, 3, group, assertAccounted, budgetFlags);
 #else
 #  if VPROF_SN_LEVEL > 2 && defined( _PS3 )
-#	 define	VPROF_3(name,group,assertAccounted,budgetFlags)	CVProfSnMarkerScope VProfSn_( name )
+#	 define	VPROF_3(name,group,assertAccounted,budgetFlags)	CVProfSnMarkerScope VPROF_CONCAT( VProfSn_, __LINE__ )( name )
 #  else
 #    define	VPROF_3(name,group,assertAccounted,budgetFlags)	((void)0)
 #  endif
 #endif
 
 #if VPROF_LEVEL > 3 
-#define	VPROF_4(name,group,assertAccounted,budgetFlags)	CVProfScope VProf_(name, 4, group, assertAccounted, budgetFlags);
+#define	VPROF_4(name,group,assertAccounted,budgetFlags)	CVProfScope VPROF_CONCAT( VProf_, __LINE__ )(name, 4, group, assertAccounted, budgetFlags);
 #else
 #  if VPROF_SN_LEVEL > 3 && defined( _PS3 )
-#	 define	VPROF_4(name,group,assertAccounted,budgetFlags)	CVProfSnMarkerScope VProfSn_( name )
+#	 define	VPROF_4(name,group,assertAccounted,budgetFlags)	CVProfSnMarkerScope VPROF_CONCAT( VProfSn_, __LINE__ )( name )
 #  else
 #    define	VPROF_4(name,group,assertAccounted,budgetFlags)	((void)0)
 #  endif
@@ -235,12 +239,13 @@
 #else
 
 #  if defined( VPROF_SN_LEVEL ) && ( VPROF_SN_LEVEL >= 0 )
-#    define	VPROF( name )									CVProfSnMarkerScope VProfSn_( name )
+#    define	VPROF( name )									CVProfSnMarkerScope VPROF_CONCAT( VProfSn_, __LINE__ )( name )
 #    define	VPROF_ASSERT_ACCOUNTED( name )					VPROF( name )
 #    define	VPROF_( name, detail, group, bAssertAccounted, budgetFlags )	VPROF_##detail( name, group, bAssertAccounted, budgetFlags )
 #	 define	VPROF_0(name,group,assertAccounted,budgetFlags)	VPROF( name )
 #    define VPROF_BUDGET( name, group )						VPROF( name )
 #    define VPROF_BUDGET_FLAGS( name, group, flags )		VPROF( name )
+#    define VPROF_BUDGET_NAMED( name, group, scopeName )	CVProfSnMarkerScope scopeName( name )
 
 #    define VPROF_SCOPE_BEGIN( tag )	do { VPROF( tag )
 #    define VPROF_SCOPE_END()			} while (0)
@@ -256,6 +261,7 @@
 #    define	VPROF_0(name,group,assertAccounted,budgetFlags)	((void)0)
 #    define VPROF_BUDGET( name, group )						((void)0)
 #    define VPROF_BUDGET_FLAGS( name, group, flags )		((void)0)
+#    define VPROF_BUDGET_NAMED( name, group, scopeName )	((void)0)
 
 #    define VPROF_SCOPE_BEGIN( tag )	do {
 #    define VPROF_SCOPE_END()			} while (0)

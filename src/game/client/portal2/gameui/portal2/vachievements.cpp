@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2008, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2008, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -116,8 +116,8 @@ void AchievementListItem::SetAchievementProgress(int progress)
 	{
 		fProgress *= 100.0f;
 
-		char buffer[8];
-		Q_snprintf(buffer, 7, "%2.0f%%", fProgress);
+		char percentBuffer[8];
+		Q_snprintf(percentBuffer, 7, "%2.0f%%", fProgress);
 	}
 
 	// For achievements that don't have multiple steps do not display progress bar or progress label
@@ -217,32 +217,32 @@ void AchievementListItem::ApplySchemeSettings(IScheme *pScheme)
 
 		int iNumRows = 0;
 
-		for ( int i = 0, iNumComponents = m_pAchievement->GetNumComponents(); i < iNumComponents; i++ )
+		for ( int iComponent = 0; iComponent < iNumComponents; ++iComponent )
 		{
 			vgui::Label *pLabel = vgui::SETUP_PANEL( new vgui::Label( this, NULL, "" ) );
 			if ( !pLabel )
 				continue;
 
-			pLabel->ApplySettings( (i%2) == 0 ? pLeftTemplate : pRightTemplate );
-			pLabel->SetName( CFmtStr( "comp%d", i ) );
-			pLabel->SetText( g_pVGuiLocalize->FindSafe( m_pAchievement->GetComponentDisplayString(i) ) );
+			pLabel->ApplySettings( (iComponent%2) == 0 ? pLeftTemplate : pRightTemplate );
+			pLabel->SetName( CFmtStr( "comp%d", iComponent ) );
+			pLabel->SetText( g_pVGuiLocalize->FindSafe( m_pAchievement->GetComponentDisplayString(iComponent) ) );
 			pLabel->SetVisible( false );	//start out hidden
 
-			pLabel->SetEnabled( ( iComponentBits & ((uint64) 1 << i) ) );
+			pLabel->SetEnabled( ( iComponentBits & ((uint64) 1 << iComponent) ) );
 
-			if ( iComponentBits & ((uint64) 1 << i) )
+			if ( iComponentBits & ((uint64) 1 << iComponent) )
 			{
 				// show a checkmark next to this component
 				vgui::ImagePanel *pCheckmark = vgui::SETUP_PANEL( new vgui::ImagePanel( this, NULL ) );
 				if ( pCheckmark )
 				{
-					pCheckmark->ApplySettings( (i%2) == 0 ? pLeftCheckmarkTemplate : pRightCheckmarkTemplate );
-					pCheckmark->SetName( CFmtStr( "check%d", i ) );
+					pCheckmark->ApplySettings( (iComponent%2) == 0 ? pLeftCheckmarkTemplate : pRightCheckmarkTemplate );
+					pCheckmark->SetName( CFmtStr( "check%d", iComponent ) );
 					pCheckmark->SetVisible( false );					
 				}
 			}
 
-			if ( (i%2) == 0 )
+			if ( (iComponent%2) == 0 )
 			{
 				iNumRows++;
 			}

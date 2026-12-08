@@ -530,7 +530,7 @@ void DumpCollideToGlView( vcollide_t *pCollide, const char *pFilename )
 		float fg = g / 255.0f;
 		float fb = b / 255.0f;
 
-		for ( int i = 0; i < triCount; i++ )
+		for ( int triangleIndex = 0; triangleIndex < triCount; triangleIndex++ )
 		{
 			fprintf( fp, "3\n" );
 			fprintf( fp, "%6.3f %6.3f %6.3f %.2f %.3f %.3f\n", 
@@ -655,16 +655,16 @@ public:
 							unsigned char *pImageBits = LoadVTFRGB8888( pBaseTextureName, &w, &h, &bClampU, &bClampV );
 							if ( pImageBits )
 							{
-								int index = m_Textures.Insert( pMaterialName );
-								m_Textures[index].InitFromRGB8888( w, h, pImageBits );
-								*pIndex = index;
+								int textureIndex = m_Textures.Insert( pMaterialName );
+								m_Textures[textureIndex].InitFromRGB8888( w, h, pImageBits );
+								*pIndex = textureIndex;
 								if ( pVMT->FindKey("$nocull") )
 								{
 									// UNDONE: Support this? Do we need to emit two triangles?
-									m_Textures[index].allowBackface = true;
+									m_Textures[textureIndex].allowBackface = true;
 								}
-								m_Textures[index].clampU = bClampU;
-								m_Textures[index].clampV = bClampV;
+								m_Textures[textureIndex].clampU = bClampU;
+								m_Textures[textureIndex].clampV = bClampV;
 								delete[] pImageBits;
 							}
 						}
@@ -1888,14 +1888,14 @@ void CVradStaticPropMgr::AddPolysForRayTrace( void )
 								int vertex3 = pStripGroup->pVertex( i3 )->origMeshVertID;
 
 								// transform position into world coordinate system
-								matrix3x4_t	matrix;
-								AngleMatrix( prop.m_Angles, prop.m_Origin, matrix );
+								matrix3x4_t	propTransformMatrix;
+								AngleMatrix( prop.m_Angles, prop.m_Origin, propTransformMatrix );
 								Vector position1;
 								Vector position2;
 								Vector position3;
-								VectorTransform( *vertData->Position( vertex1 ), matrix, position1 );
-								VectorTransform( *vertData->Position( vertex2 ), matrix, position2 );
-								VectorTransform( *vertData->Position( vertex3 ), matrix, position3 );
+								VectorTransform( *vertData->Position( vertex1 ), propTransformMatrix, position1 );
+								VectorTransform( *vertData->Position( vertex2 ), propTransformMatrix, position2 );
+								VectorTransform( *vertData->Position( vertex3 ), propTransformMatrix, position3 );
 								unsigned short flags = 0;
 								int materialIndex = -1;
 								Vector color = vec3_origin;

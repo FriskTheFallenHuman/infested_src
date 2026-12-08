@@ -33,7 +33,7 @@ $Project "Hammer_launcher"
 	
 	$Folder	"Link Libraries"
 	{
-		$File	"$SRCDIR\lib\public\appframework.lib"
-		$File	"$SRCDIR\lib\common\Steam.lib"
+		$Lib	"appframework"
+		$Lib	"$LIBCOMMON\Steam"
 	}
 }

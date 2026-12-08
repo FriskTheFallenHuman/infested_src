@@ -151,7 +151,7 @@ $Project "vmpi_transfer"
 
 	$Folder	"Link Libraries"
 	{
-		$File	"$SRCDIR\lib\public\tier2.lib"
-		$File	"$SRCDIR\lib\public\vmpi.lib"
+		$Lib	"tier2.lib"
+		$Lib	"vmpi.lib"
 	}
 }

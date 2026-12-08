@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: A special kind of beam effect that traces from its start position to
 //			its end position and stops if it hits anything.
@@ -471,11 +471,11 @@ void CPortalLaser::BeamDamage( trace_t *ptr )
 				// HACK: Die when taking hitbox damage.
 				if( hitbox_damage_enabled.GetBool() )
 				{
-					CTakeDamageInfo	info;
-					info.SetDamage( 1 );
-					info.SetDamageType( DMG_CRUSH );
+					CTakeDamageInfo	turretDamageInfo;
+					turretDamageInfo.SetDamage( 1 );
+					turretDamageInfo.SetDamageType( DMG_CRUSH );
 					CNPC_Portal_FloorTurret* pTurret = assert_cast<CNPC_Portal_FloorTurret*>(pAnim);
-					pTurret->Event_Killed( info );
+					pTurret->Event_Killed( turretDamageInfo );
 					pTurret->DisabledThink();
 					pTurret->ThinkSet( static_cast <void (CBaseEntity::*)(void)>(0), 0, NULL );
 				}
@@ -1492,13 +1492,13 @@ void CPortalLaser::FireLaser( const Vector &vecStart, const Vector &vecDirection
 			// Transform the ray into the new portal's space
 			Ray_t rayTransformed;
 			UTIL_Portal_RayTransform( pFirstPortal->MatrixThisToLinked(), ray, rayTransformed );
-			Vector vecDirection = rayTransformed.m_Delta;
-			VectorNormalize( vecDirection );
+			Vector vecTransformedRayDirection = rayTransformed.m_Delta;
+			VectorNormalize( vecTransformedRayDirection );
 
 			Vector vecStartPos;
 			UTIL_Portal_PointTransform( pFirstPortal->MatrixThisToLinked(), tr.endpos, vecStartPos );
 
-			UpdateNextLaser( vecStartPos, vecDirection );
+			UpdateNextLaser( vecStartPos, vecTransformedRayDirection );
 
 			return;
 		}

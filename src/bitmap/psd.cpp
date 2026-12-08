@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -262,12 +262,12 @@ static void PSDConvertToRGBA8888( int nChannelsCount, PSDMode_t mode, PSDPalette
 	if ( bShouldFillInAlpha )
 	{
 		// No alpha channel, fill in white
-		unsigned char *pDest = bitmap.GetBits();
+		unsigned char *pAlphaDest = bitmap.GetBits();
 		for( int j=0; j < bitmap.Height(); ++j )
 		{
-			for ( int k = 0; k < bitmap.Width(); ++k, pDest += 4 )
+			for ( int k = 0; k < bitmap.Width(); ++k, pAlphaDest += 4 )
 			{
-				pDest[3] = 0xFF;
+				pAlphaDest[3] = 0xFF;
 			}
 		}
 	}

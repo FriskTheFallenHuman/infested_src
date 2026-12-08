@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2006, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2006, Valve Corporation, All rights reserved. =======
 //
 // Serialize and Unserialize Wavefront OBJ <-> DME Data
 //
@@ -878,8 +878,8 @@ void CDmObjSerializer::MeshToObj(
 		}
 
 		const int nIndices( pFaceSet->NumIndices() );
-		const int *pIndex( pFaceSet->GetIndices() );
-		const int *const pEnd( pIndex + nIndices );
+		const int *pFaceIndices( pFaceSet->GetIndices() );
+		const int *const pEnd( pFaceIndices + nIndices );
 		int fIndex;
 
 		const char *const pFaceStart( "f " );
@@ -890,11 +890,11 @@ void CDmObjSerializer::MeshToObj(
 		{
 			const CUtlVector< int > &pIndices( *ppIndices );
 			const CUtlVector< int > &uvIndices( *puvIndices );
-			const CUtlVector< int > &nIndices( *pnIndices );
+			const CUtlVector< int > &normalIndices( *pnIndices );
 
-			while ( pIndex < pEnd )
+			while ( pFaceIndices < pEnd )
 			{
-				fIndex = *pIndex++;
+				fIndex = *pFaceIndices++;
 				if ( fIndex < 0 )
 				{
 					b << "\n";
@@ -902,7 +902,7 @@ void CDmObjSerializer::MeshToObj(
 					continue;
 				}
 
-				b << pFaceSep << ( pIndices[ fIndex ] + m_nPositionOffset ) << '/' << ( uvIndices[ fIndex ] + m_nTextureOffset ) << '/' << ( nIndices[ fIndex ] + m_nNormalOffset );
+				b << pFaceSep << ( pIndices[ fIndex ] + m_nPositionOffset ) << '/' << ( uvIndices[ fIndex ] + m_nTextureOffset ) << '/' << ( normalIndices[ fIndex ] + m_nNormalOffset );
 				pFaceSep = pFaceNext;
 			}
 		}
@@ -911,9 +911,9 @@ void CDmObjSerializer::MeshToObj(
 			const CUtlVector< int > &pIndices( *ppIndices );
 			const CUtlVector< int > &uvIndices( *puvIndices );
 
-			while ( pIndex < pEnd )
+			while ( pFaceIndices < pEnd )
 			{
-				fIndex = *pIndex++;
+				fIndex = *pFaceIndices++;
 				if ( fIndex < 0 )
 				{
 					b << "\n";
@@ -928,11 +928,11 @@ void CDmObjSerializer::MeshToObj(
 		else if ( pCount == nCount )
 		{
 			const CUtlVector< int > &pIndices( *ppIndices );
-			const CUtlVector< int > &nIndices( *pnIndices );
+			const CUtlVector< int > &normalIndices( *pnIndices );
 
-			while ( pIndex < pEnd )
+			while ( pFaceIndices < pEnd )
 			{
-				fIndex = *pIndex++;
+				fIndex = *pFaceIndices++;
 				if ( fIndex < 0 )
 				{
 					b << "\n";
@@ -940,7 +940,7 @@ void CDmObjSerializer::MeshToObj(
 					continue;
 				}
 
-				b << pFaceSep << ( pIndices[ fIndex ] + m_nPositionOffset ) << "//" << ( nIndices[ fIndex ] + m_nNormalOffset );
+				b << pFaceSep << ( pIndices[ fIndex ] + m_nPositionOffset ) << "//" << ( normalIndices[ fIndex ] + m_nNormalOffset );
 				pFaceSep = pFaceNext;
 			}
 		}
@@ -948,9 +948,9 @@ void CDmObjSerializer::MeshToObj(
 		{
 			const CUtlVector< int > &pIndices( *ppIndices );
 
-			while ( pIndex < pEnd )
+			while ( pFaceIndices < pEnd )
 			{
-				fIndex = *pIndex++;
+				fIndex = *pFaceIndices++;
 				if ( fIndex < 0 )
 				{
 					b << "\n";

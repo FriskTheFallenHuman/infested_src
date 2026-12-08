@@ -1542,7 +1542,7 @@ bool CMapDoc::CheckOut( )
 		{
 			char szMessage[MAX_PATH+MAX_PATH+256];
 
-			sprintf( szMessage, "The map is not at the head revision!  The file needs to be at the head revision in order to be checked out.  Do you want to sync to the head revision?\n\n%s\n\nLocal Revision: %d  Head Revision: %d", GetPathName(), FileInfo.m_iHaveRevision, FileInfo.m_iHeadRevision );
+			sprintf( szMessage, "The map is not at the head revision!  The file needs to be at the head revision in order to be checked out.  Do you want to sync to the head revision?\n\n%s\n\nLocal Revision: %d  Head Revision: %d", static_cast<LPCSTR>( GetPathName() ), FileInfo.m_iHaveRevision, FileInfo.m_iHeadRevision );
 			if ( AfxMessageBox( szMessage, MB_ICONHAND | MB_YESNO ) == IDYES )
 			{			
 				if ( SyncToHeadRevision() == false )
@@ -1594,7 +1594,7 @@ bool CMapDoc::CheckOutBsp( )
 	{
 		CUtlString message;
 
-		sprintf( message.Get(), "The BSP is not at the head revision!  The file needs to be at the head revision in order to be checked out.  Do you want to sync to the head revision?\n\n%s\n\nLocal Revision: %d  Head Revision: %d", GetPathName(), FileInfo.m_iHaveRevision, FileInfo.m_iHeadRevision );
+		sprintf( message.Get(), "The BSP is not at the head revision!  The file needs to be at the head revision in order to be checked out.  Do you want to sync to the head revision?\n\n%s\n\nLocal Revision: %d  Head Revision: %d", static_cast<LPCSTR>( GetPathName() ), FileInfo.m_iHaveRevision, FileInfo.m_iHeadRevision );
 		if ( AfxMessageBox( message, MB_ICONHAND | MB_YESNO ) == IDNO )
 			return false;
 
@@ -3049,7 +3049,7 @@ void CMapDoc::PopulateInstanceParms( CMapEntity *pEntity )
 				{
 					char	tempValue[ MAX_KEYVALUE_LEN ];
 
-					sprintf( tempValue, "%s string", ParmList[ i ] );
+					sprintf( tempValue, "%s string", static_cast<LPCSTR>( ParmList[ i ] ) );
 					pEntity->SetKeyValue( tempKey, tempValue );
 					break;
 				}
@@ -6756,13 +6756,13 @@ void CMapDoc::OnFileSaveAs(void)
 			if (access(str, 2) == -1)
 			{
 				// The file is read-only
-				wsprintf(szConfirm, "The file %s is read-only. You must change the file's attributes to overwrite it.", str);
+				wsprintf(szConfirm, "The file %s is read-only. You must change the file's attributes to overwrite it.", static_cast<LPCSTR>( str ) );
 				AfxMessageBox(szConfirm, MB_OK | MB_ICONEXCLAMATION);
 				bSave = false;
 			}
 			else
 			{
-				wsprintf(szConfirm, "Overwrite existing file %s?", str);
+				wsprintf(szConfirm, "Overwrite existing file %s?", static_cast<LPCSTR>( str ) );
 				if (AfxMessageBox(szConfirm, MB_YESNO | MB_ICONQUESTION) != IDYES)
 				{
 					bSave = false;
@@ -7219,20 +7219,20 @@ void CMapDoc::OnFileRunmap(void)
 
 			if (strSteamAppID.GetLength() != 0)
 			{
-				sprintf(cmd.szParms, "-applaunch %s -game $gamedir %s +map $file", strSteamAppID, dlg.m_strQuakeParms);
+				sprintf(cmd.szParms, "-applaunch %s -game $gamedir %s +map $file", static_cast<LPCSTR>( strSteamAppID ), static_cast<LPCSTR>( dlg.m_strQuakeParms ) );
 			}
 			else
 			{
 				// If the appid can't be found for whatever reason just launch normally. *sigh*
 				strcpy(cmd.szRun, "$game_exe");
-				sprintf(cmd.szParms, "-game $gamedir %s +map $file", dlg.m_strQuakeParms);
+				sprintf(cmd.szParms, "-game $gamedir %s +map $file", static_cast<LPCSTR>( dlg.m_strQuakeParms ) );
 			}
 
 		}
 		else
 		{
 			strcpy(cmd.szRun, "$game_exe");
-			sprintf(cmd.szParms, "-game $gamedir %s +map $file", dlg.m_strQuakeParms);
+			sprintf(cmd.szParms, "-game $gamedir %s +map $file", static_cast<LPCSTR>( dlg.m_strQuakeParms ) );
 		}
 
 		cmds.Add(cmd);
@@ -7912,10 +7912,10 @@ void CMapDoc::OnToolsHollow(void)
 		CMapClass *pChild = pObject->GetFirstDescendent(pos2);
 		while (pChild != NULL)
 		{
-			CMapSolid *pSolid = dynamic_cast <CMapSolid *> (pChild);
-			if (pSolid != NULL)
+			CMapSolid *pDescendantSolid = dynamic_cast <CMapSolid *> (pChild);
+			if (pDescendantSolid != NULL)
 			{
-				SelectedSolids.AddToTail(pSolid);
+				SelectedSolids.AddToTail(pDescendantSolid);
 			}
 			pChild = pObject->GetNextDescendent(pos2);
 		}
@@ -8781,8 +8781,8 @@ bool CMapDoc::GetChildrenToHide(CMapClass *pObject, bool bSelected, CMapObjectLi
 		{
 			if (pChild->IsVisible())
 			{
-				CMapEntity *pEntity = dynamic_cast<CMapEntity *>(pChild);
-				if (pGroup || (pEntity && pEntity->IsSolidClass()))
+				CMapEntity *pChildEntity = dynamic_cast<CMapEntity *>(pChild);
+				if (pGroup || (pChildEntity && pChildEntity->IsSolidClass()))
 				{
 					// This child is a group or a solid entity -- check all its children.
 					CMapObjectList ChildList;
@@ -10728,7 +10728,7 @@ void CMapDoc::OnMapLoadportalfile(void)
 	SetFilenameExtension( m_pPortalFile->fileName, ".prt" );
 
 	CString str;
-	str.Format("Load default portal file?\n(%s)", m_pPortalFile->fileName);
+	str.Format("Load default portal file?\n(%s)", static_cast<LPCSTR>( m_pPortalFile->fileName ) );
 	if(GetFileAttributes(m_pPortalFile->fileName) == 0xFFFFFFFF ||
 		AfxMessageBox(str, MB_ICONQUESTION | MB_YESNO) == IDNO)
 	{
@@ -10763,7 +10763,7 @@ void CMapDoc::OnMapLoadportalfile(void)
 				{
 					m_pPortalFile->vertCount.AddToTail( pointCount );
 					m_pPortalFile->totalVerts += pointCount;
-					for ( int i = 0; i < pointCount; i++ )
+					for ( int pointIndex = 0; pointIndex < pointCount; pointIndex++ )
 					{
 						Vector v;
 						if ( fscanf (fp, "(%f %f %f ) ", &v[0], &v[1], &v[2]) == 3 )
@@ -10822,7 +10822,7 @@ void CMapDoc::OnMapLoadpointfile(void)
 	}
 
 	CString str;
-	str.Format("Load default pointfile?\n(%s)", m_strLastPointFile);
+	str.Format("Load default pointfile?\n(%s)", static_cast<LPCSTR>( m_strLastPointFile ) );
 	if(GetFileAttributes(m_strLastPointFile) == 0xFFFFFFFF ||
 		AfxMessageBox(str, MB_ICONQUESTION | MB_YESNO) == IDNO)
 	{

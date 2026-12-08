@@ -707,9 +707,9 @@ void ByteswapRLEAnimData( mstudioanimdesc_t *pAnimDesc, int section, byte *&pDat
 
 			if ( pAnimation->flags & STUDIO_ANIM_ANIMPOS )
 			{
-				int offset = (byte*)pAnimation->pPosV() - (byte*)pAnimation;
-				pDataSrc = (byte*)pAnimationSrc + offset;
-				pDataDest = (byte*)pAnimationDest + offset;
+				int positionOffset = (byte*)pAnimation->pPosV() - (byte*)pAnimation;
+				pDataSrc = (byte*)pAnimationSrc + positionOffset;
+				pDataDest = (byte*)pAnimationDest + positionOffset;
 
 				mstudioanim_valueptr_t *posvptr	= (mstudioanim_valueptr_t*)pDataSrc;
 				WriteObjects<mstudioanim_valueptr_t>( &pDataDest, &pDataSrc );
@@ -1085,10 +1085,10 @@ int ByteswapANI( studiohdr_t* pHdr, void *pDestBase, int destBaseSize, const voi
 		{
 			int numsections = pAnimDesc->numframes / pAnimDesc->sectionframes + 2;
 
-			for ( int i = 0; i < numsections; ++i )
+			for ( int sectionIndex = 0; sectionIndex < numsections; ++sectionIndex )
 			{
-				int block = pAnimDesc->pSection( i )->animblock;
-				int index = pAnimDesc->pSection( i )->animindex;
+				int block = pAnimDesc->pSection( sectionIndex )->animblock;
+				int index = pAnimDesc->pSection( sectionIndex )->animindex;
 
 				if ( block != 0 )
 				{
@@ -1386,23 +1386,23 @@ int ByteswapMDL( void *pDestBase, int destBaseSize, const void *pSrcBase, const 
 				}
 				else
 				{
-					for ( int i = 0; i < numsections; ++i )
+					for ( int sectionIndex = 0; sectionIndex < numsections; ++sectionIndex )
 					{
-						if ( pAnimDesc->pSection( i )->animblock == 0 )
+						if ( pAnimDesc->pSection( sectionIndex )->animblock == 0 )
 						{
-							int index = pAnimDesc->pSection( i )->animindex;
+							int index = pAnimDesc->pSection( sectionIndex )->animindex;
 
 							// Base address of the animation in the animblock
-							byte *pDataSrc = (byte *)pAnimDescSrc + index;
-							byte *pDataDest = (byte *)pAnimDescDest + index;
+							byte *pSectionDataSrc = (byte *)pAnimDescSrc + index;
+							byte *pSectionDataDest = (byte *)pAnimDescDest + index;
 
 							if ( pAnimDesc->flags & STUDIO_FRAMEANIM )
 							{
-								ByteswapFrameAnimData( pHdrSrc, pAnimDesc, i, pDataSrc, pDataDest );
+								ByteswapFrameAnimData( pHdrSrc, pAnimDesc, sectionIndex, pSectionDataSrc, pSectionDataDest );
 							}
 							else
 							{
-								ByteswapRLEAnimData( pAnimDesc, i, pDataSrc, pDataDest );
+								ByteswapRLEAnimData( pAnimDesc, sectionIndex, pSectionDataSrc, pSectionDataDest );
 							}
 
 						}

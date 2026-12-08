@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -460,9 +460,9 @@ void CAssetBuilder::BuildFileIDList( CDmeMakefile *pMakeFile, CUtlVector<DmFileI
 	}
 
 	int nSourceCount = pMakeFile->GetSourceCount();
-	for ( int i = 0; i < nSourceCount; ++i )
+	for ( int sourceIndex = 0; sourceIndex < nSourceCount; ++sourceIndex )
 	{
-		CDmeSource *pSource = pMakeFile->GetSource(i);
+		CDmeSource *pSource = pMakeFile->GetSource(sourceIndex);
 		BuildFileIDList( pSource->GetDependentMakefile(), fileIds );
 	}
 }
@@ -1063,8 +1063,8 @@ void CAssetBuilder::OnOpenContextMenu( KeyValues *kv )
 	bool bHasValidSourceFile = false;
 	if ( nCount == 1 && nItemID != -1 )
 	{
-		KeyValues *kv = m_pSourcesList->GetItem( nItemID );
-		CDmeSource *pSource = GetElementKeyValue< CDmeSource >( kv, "dmeSource" );
+		KeyValues *pSelectedSourceKeyValues = m_pSourcesList->GetItem( nItemID );
+		CDmeSource *pSource = GetElementKeyValue< CDmeSource >( pSelectedSourceKeyValues, "dmeSource" );
 		if ( pSource )
 		{
 			bHasValidSourceFile = pSource->GetRelativeFileName()[0] != 0;

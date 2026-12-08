@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Implements the entity/prefab placement tool.
 //
@@ -520,9 +520,9 @@ void CToolEntitySprinkle::RemoveMapObjects( Vector &vOrigin, KeyValues *pSprinkl
 			continue;
 		}
 
-		Vector	vOrigin;
-		pEntity->GetOrigin( vOrigin );
-		Vector	vDelta = vOrigin - m_CheckOrigin;
+		Vector vecEntityOrigin;
+		pEntity->GetOrigin( vecEntityOrigin );
+		Vector vecDelta = vecEntityOrigin - m_CheckOrigin;
 		if ( vDelta.LengthSqr() > flCheckSizeSq )
 		{
 			continue;

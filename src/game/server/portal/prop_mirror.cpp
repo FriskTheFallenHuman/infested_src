@@ -402,9 +402,9 @@ void CProp_Mirror::ComputeSubVisibility( CPVS_Extender **pExtenders, int iExtend
 			}
 		}
 
-		Vector vForward;
-		AngleVectors( m_CachedReflectedData.qAttachmentAngle, &vForward, NULL, NULL );
-		engine->AddOriginToPVS( m_CachedReflectedData.vAttachmentOrigin + vForward );
+		Vector vecReflectedForward;
+		AngleVectors( m_CachedReflectedData.qAttachmentAngle, &vecReflectedForward, NULL, NULL );
+		engine->AddOriginToPVS( m_CachedReflectedData.vAttachmentOrigin + vecReflectedForward );
 		m_pExtenderData->bAddedToPVSAlready = true;
 	}
 

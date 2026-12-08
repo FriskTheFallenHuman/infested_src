@@ -765,7 +765,7 @@ void CNetGraphPanel::DrawTextFields( int graphvalue, int x, int y, int w, netban
 
 	Q_snprintf( sz, sizeof( sz ), "lerp: %5.1f ms", GetClientInterpAmount() * 1000.0f );
 
-	int interpcolor[ 3 ] = { GRAPH_RED, GRAPH_GREEN, GRAPH_BLUE }; 
+	int interpcolor[ 3 ] = { static_cast<int>( GRAPH_RED ), static_cast<int>( GRAPH_GREEN ), static_cast<int>( GRAPH_BLUE ) }; 
 	float flInterp = GetClientInterpAmount();
 	if ( flInterp > 0.001f )
 	{
@@ -821,7 +821,7 @@ void CNetGraphPanel::DrawTextFields( int graphvalue, int x, int y, int w, netban
 		{
 			Q_snprintf( sz, sizeof( sz ), "sv  : %5.1f   var: %4.2f msec", m_flServerFramerate, m_flServerFramerateStdDeviation * 1000.0f );
 
-			int servercolor[ 3 ] = { GRAPH_RED, GRAPH_GREEN, GRAPH_BLUE };
+			int servercolor[ 3 ] = { static_cast<int>( GRAPH_RED ), static_cast<int>( GRAPH_GREEN ), static_cast<int>( GRAPH_BLUE ) };
 
 			if ( m_flServerFramerate < 10.0f )
 			{
@@ -845,9 +845,9 @@ void CNetGraphPanel::DrawTextFields( int graphvalue, int x, int y, int w, netban
 	// Draw legend
 	if ( graphvalue >= 3 )
 	{
-		int textTall = g_pMatSystemSurface->GetFontTall( m_hFontSmall );
+		int nLegendTextHeight = g_pMatSystemSurface->GetFontTall( m_hFontSmall );
 
-		y = saveY - textTall - 5;
+		y = saveY - nLegendTextHeight - 5;
 		int cw, ch;
 		g_pMatSystemSurface->GetTextSize( m_hFontSmall, L"otherplayersWWW", cw, ch );
 		if ( x - cw < 0 )
@@ -860,27 +860,27 @@ void CNetGraphPanel::DrawTextFields( int graphvalue, int x, int y, int w, netban
 		}
 
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 0, 0, 255, 255, "localplayer" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 0, 255, 0, 255, "otherplayers" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 255, 0, 0, 255, "entities" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 255, 255, 0, 255, "sounds" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 0, 255, 255, 255, "events" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 255, 0, 255, 255, "tempents" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 128, 128, 0, 255, "usermessages" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 0, 128, 128, 255, "entmessages" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 128, 0, 0, 255, "stringcmds" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 0, 128, 0, 255, "stringtables" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 		g_pMatSystemSurface->DrawColoredText( m_hFontSmall, x, y, 0, 0, 128, 255, "voice" );
-		y -= textTall;
+		y -= nLegendTextHeight;
 	}
 }
 

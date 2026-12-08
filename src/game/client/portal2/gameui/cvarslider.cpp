@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -262,10 +262,10 @@ void CCvarSlider::Reset()
 	    m_iLastSliderValue = m_iStartValue;
 		return;
 	}
-	float m_fStartValue = var.GetFloat();
-    m_fCurrentValue = m_fStartValue;
+	float flStartValue = var.GetFloat();
+    m_fCurrentValue = flStartValue;
 
-    int value = (int)( CVARSLIDER_SCALE_FACTOR * m_fStartValue );
+    int value = (int)( CVARSLIDER_SCALE_FACTOR * flStartValue );
 	SetValue( value );
 
 	m_iStartValue = GetValue();

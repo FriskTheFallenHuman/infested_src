@@ -900,8 +900,8 @@ $Project "Server (Infested)"
 	
 	$Folder	"Link Libraries" [$WIN32]
 	{
-		$File	"$SRCDIR\lib\common\blobulator.lib"
-		$File	"$SRCDIR\lib\public\fgdlib.lib"
-		$File	"$SRCDIR\lib\public\meshutils.lib"
+		$Lib	"$LIBCOMMON\blobulator"
+		$Lib	"fgdlib"
+		$Lib	"meshutils"
 	}
 }

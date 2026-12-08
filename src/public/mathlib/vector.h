@@ -1619,9 +1619,9 @@ inline float ComputeVolume( const Vector &vecMins, const Vector &vecMaxs )
 // Get a random vector.
 inline Vector RandomVector( float minVal, float maxVal )
 {
-	Vector random;
-	random.Random( minVal, maxVal );
-	return random;
+	Vector vecRandom;
+	vecRandom.Random( minVal, maxVal );
+	return vecRandom;
 }
 
 #endif //slow
@@ -2149,9 +2149,9 @@ inline void QAngle::Random( vec_t minVal, vec_t maxVal )
 
 inline QAngle RandomAngle( float minVal, float maxVal )
 {
-	Vector random;
-	random.Random( minVal, maxVal );
-	QAngle ret( random.x, random.y, random.z );
+	Vector vecRandom;
+	vecRandom.Random( minVal, maxVal );
+	QAngle ret( vecRandom.x, vecRandom.y, vecRandom.z );
 	return ret;
 }
 

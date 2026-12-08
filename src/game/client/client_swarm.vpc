@@ -1065,8 +1065,8 @@ $Project "Client (Swarm)"
 	$Folder	"Link Libraries"
 	{
 		$Lib "$LIBCOMMON\blobulator" [$X360]
-		$Lib "$LIBCOMMON\jpeglib" [$WIN32]
-		$Lib "$LIBPUBLIC\vpklib" [$WIN32]
+		$Lib "jpeglib" [$WIN32]
+		$Lib "vpklib" [$WIN32]
 	}
 }
 

@@ -179,9 +179,9 @@ bool CFontTextureCache::GetTextureForChars( FontHandle_t hFont, FontDrawType_t t
 				index = m_FontPages.Insert( hFont );
 				pPage = &m_FontPages.Element( index );
 
-				for (int type = 0; type < FONT_DRAW_TYPE_COUNT; ++type )
+				for (int drawTypeIndex = 0; drawTypeIndex < FONT_DRAW_TYPE_COUNT; ++drawTypeIndex )
 				{
-					pPage->textureID[type] = TextureDictionary()->CreateTexture( false );
+					pPage->textureID[drawTypeIndex] = TextureDictionary()->CreateTexture( false );
 				}
 				CreateFontMaterials( *pPage, pWinFont->GetTexturePage(), true );
 			}
@@ -331,10 +331,10 @@ bool CFontTextureCache::GetTextureForChars( FontHandle_t hFont, FontDrawType_t t
 				for ( int i = 0; i < numNewChars; i++ )
 				{
 					// build a string representative enough for debugging puproses
-					wchar_t	wch = newChars[i].wch;
-					if ( isprint( wch ) )
+					wchar_t	newCharCode = newChars[i].wch;
+					if ( isprint( newCharCode ) )
 					{
-						*pString++ = (char)wch;
+						*pString++ = (char)newCharCode;
 					}
 					else
 					{
@@ -398,9 +398,9 @@ bool CFontTextureCache::GetTextureForChars( FontHandle_t hFont, FontDrawType_t t
 					// Make the char white if we are in source 2
 					if ( !g_pMaterialSystem )
 					{
-						for ( int i = 0; i < nByteCount; i += 4 )
+						for ( int byteOffset = 0; byteOffset < nByteCount; byteOffset += 4 )
 						{
-							pRGBA[i+0] = pRGBA[i+1] = pRGBA[i+2] = 255;
+							pRGBA[byteOffset+0] = pRGBA[byteOffset+1] = pRGBA[byteOffset+2] = 255;
 						}
 					}
 

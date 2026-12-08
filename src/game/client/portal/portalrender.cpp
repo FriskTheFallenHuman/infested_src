@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -1142,10 +1142,10 @@ bool CPortalRender::DrawPortalsUsingStencils( CViewRender *pViewRender )
 			if ( assert_cast< CPortalRenderable_FlatBasic* >( pCurrentPortal )->ComputeClipSpacePortalCorners( clipSpacePortalCorners, matViewProj ) )
 			{
 				// The portal didn't clip the near plane, continue
-				for ( int i = 0; i < 4; i++ )
+				for ( int iClipCornerIndex = 0; iClipCornerIndex < 4; iClipCornerIndex++ )
 				{
-					float flX = clipSpacePortalCorners[i].x / clipSpacePortalCorners[i].w;
-					float flY = -clipSpacePortalCorners[i].y / clipSpacePortalCorners[i].w;
+					float flX = clipSpacePortalCorners[iClipCornerIndex].x / clipSpacePortalCorners[iClipCornerIndex].w;
+					float flY = -clipSpacePortalCorners[iClipCornerIndex].y / clipSpacePortalCorners[iClipCornerIndex].w;
 					flMinX = MIN( flX, flMinX );
 					flMinY = MIN( flY, flMinY );
 					flMaxX = MAX( flX, flMaxX );
@@ -1183,7 +1183,7 @@ bool CPortalRender::DrawPortalsUsingStencils( CViewRender *pViewRender )
 
 		{
 			pRenderContext->BeginPIXEvent( PIX_VALVE_ORANGE, "Portal_Step3_recursive_draw" );
-			VPROF_BUDGET( "Portal_FillInStencilViews", "Portal_FillInStencilViews" );
+			VPROF_BUDGET_NAMED( "Portal_FillInStencilViews", "Portal_FillInStencilViews", vprofPortalFillInStencilViews );
 			bRebuildDrawListsWhenDone = true;
 
 			MaterialFogMode_t fogModeBackup = pRenderContext->GetFogMode();

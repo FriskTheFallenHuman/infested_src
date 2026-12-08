@@ -68,9 +68,9 @@ $Project "FileSystem_Steam"
 
 	$Folder	"Link Libraries"
 	{
-		$File	"$SRCDIR\lib\public\tier2.lib" [$WIN32]
+		$Lib	"tier2" [$WIN32]
 		$Implib  steam_api
-		$File	"$SRCDIR\lib\public\vpklib.lib" [$WIN32]
+		$Lib	"vpklib" [$WIN32]
 		$File	"$SRCDIR\lib\$PLATFORM\tier2$_STATICLIB_EXT" [$POSIX]
 		$Implib steam [$POSIX]
 	}

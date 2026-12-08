@@ -1337,10 +1337,10 @@ public:
 
 			// Add to the tags list before doing any filtering
 			HKeySymbol tagId;
-			FOR_EACH_VEC( pCurEntry->m_vecTagIds, i )
+			FOR_EACH_VEC( pCurEntry->m_vecTagIds, nInitialTagIndex )
 			{
-				tagId = pCurEntry->m_vecTagIds[i];
-				const char *pszTag = KeyValuesSystem()->GetStringForSymbol( pCurEntry->m_vecTagIds[i] );
+				tagId = pCurEntry->m_vecTagIds[nInitialTagIndex];
+				const char *pszTag = KeyValuesSystem()->GetStringForSymbol( pCurEntry->m_vecTagIds[nInitialTagIndex] );
 				if ( allTags.Find( tagId ) == allTags.InvalidHandle() )
 				{
 					AddLocalizedString( pAllTags, pszTag, CFmtStr( "#Store_%s", pszTag ), eLang, true );
@@ -1356,9 +1356,9 @@ public:
 				bool bMatchedAnyFilter = false;
 
 				// Check def index filters first.
-				FOR_EACH_VEC( vecDefIndexFilters, i )
+				FOR_EACH_VEC( vecDefIndexFilters, nDefIndexFilter )
 				{
-					item_definition_index_t iDefIndexFilter = vecDefIndexFilters[i];
+					item_definition_index_t iDefIndexFilter = vecDefIndexFilters[nDefIndexFilter];
 					if ( pCurEntry->m_usDefIndex == iDefIndexFilter )
 					{
 						bMatchedAnyFilter = true;
@@ -1369,9 +1369,9 @@ public:
 				// Now check quantity filters
 				if ( !bMatchedAnyFilter )
 				{
-					FOR_EACH_VEC( vecQuantityFilters, i )
+					FOR_EACH_VEC( vecQuantityFilters, nQuantityFilter )
 					{
-						int iQuantityFilter = vecQuantityFilters[i];
+						int iQuantityFilter = vecQuantityFilters[nQuantityFilter];
 						if ( pCurEntry->GetQuantity() == iQuantityFilter )
 						{
 							bMatchedAnyFilter = true;
@@ -1391,16 +1391,16 @@ public:
 
 			pAssetEntry->SetChildStringValue( "name", CFmtStr( "%d", pCurEntry->m_usDefIndex ) );
 
-			CWebAPIValues *pPrices = pAssetEntry->CreateChildObject( "prices" );
+			CWebAPIValues *pAssetPrices = pAssetEntry->CreateChildObject( "prices" );
 			CWebAPIValues *pOriginalPrices = NULL;
 
-			for ( int i = currencyStart; i < currencyMax; i++ )
+			for ( int nCurrencyIndex = currencyStart; nCurrencyIndex < currencyMax; nCurrencyIndex++ )
 			{
 				// Add the current price
-				pPrices->SetChildUInt32Value( PchNameFromECurrency ( (ECurrency)i ), pCurEntry->GetCurrentPrice( (ECurrency)i ) );
+				pAssetPrices->SetChildUInt32Value( PchNameFromECurrency ( (ECurrency)nCurrencyIndex ), pCurEntry->GetCurrentPrice( (ECurrency)nCurrencyIndex ) );
 
 				// Add the original price if we're on sale and so it differs from our current price
-				if ( pCurEntry->IsOnSale( (ECurrency)i ) )
+				if ( pCurEntry->IsOnSale( (ECurrency)nCurrencyIndex ) )
 				{
 					// Create the original_prices child if it hasn't been created yet.
 					if ( !pOriginalPrices )
@@ -1408,7 +1408,7 @@ public:
 						pOriginalPrices = pAssetEntry->CreateChildObject( "original_prices" );
 					}
 
-					pOriginalPrices->SetChildUInt32Value( PchNameFromECurrency ( (ECurrency)i ), pCurEntry->GetBasePrice( (ECurrency)i ) );
+					pOriginalPrices->SetChildUInt32Value( PchNameFromECurrency ( (ECurrency)nCurrencyIndex ), pCurEntry->GetBasePrice( (ECurrency)nCurrencyIndex ) );
 				}
 			}
 
@@ -1426,10 +1426,10 @@ public:
 
 			// Add the store categories
 			CWebAPIValues *pTags = pAssetEntry->CreateChildArray( "tags", "tag" );
-			FOR_EACH_VEC( pCurEntry->m_vecTagIds, i )
+			FOR_EACH_VEC( pCurEntry->m_vecTagIds, nStoreTagIndex )
 			{
-				tagId = pCurEntry->m_vecTagIds[i];
-				const char *pszTag = KeyValuesSystem()->GetStringForSymbol( pCurEntry->m_vecTagIds[i] );
+				tagId = pCurEntry->m_vecTagIds[nStoreTagIndex];
+				const char *pszTag = KeyValuesSystem()->GetStringForSymbol( pCurEntry->m_vecTagIds[nStoreTagIndex] );
 				pTags->AddChildObjectToArray()->SetStringValue( pszTag );
 			}
 		}

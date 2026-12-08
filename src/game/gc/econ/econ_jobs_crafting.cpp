@@ -210,7 +210,7 @@ bool CGCCraft::BYieldingPerformCraft( CGCMsg<MsgGCCraft_t> *msg, EGCMsgResponse 
 					if( !pRecipe )
 					{
 						// Add the recipe to the player's known recipe list
-						CEconCraftingRecipe *pRecipe = new CEconCraftingRecipe( pUsedCraftingRecipeDef );
+						CEconCraftingRecipe *pNewRecipe = new CEconCraftingRecipe( pUsedCraftingRecipeDef );
 						
 						// Don't add recipes to the database that are always known to all players
 						CSchRecipe schRecipe;
@@ -220,7 +220,7 @@ bool CGCCraft::BYieldingPerformCraft( CGCMsg<MsgGCCraft_t> *msg, EGCMsgResponse 
 						CSQLAccess sqlAccess;
 						sqlAccess.BYieldingInsertRecord( &schRecipe );
 						
-						pSession->GetSOCache()->AddObject( pRecipe );
+						pSession->GetSOCache()->AddObject( pNewRecipe );
 					}
 				}
 

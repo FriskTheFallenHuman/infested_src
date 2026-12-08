@@ -78,8 +78,7 @@ void OutputF( FILE *f, char const *szFmt, ... )
 //
 //////////////////////////////////////////////////////////////////////////
 
-#define _SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS
-#include <hash_map>
+#include <unordered_map>
 #include <map>
 #include <set>
 #include <vector>
@@ -145,7 +144,7 @@ V const & QuickMap< K, V >::GetLessOrEq( K &k, V const &v ) const
 	return it->second;
 }
 
-class QuickStrIdx : private stdext::hash_map < std::string, int >
+class QuickStrIdx : private std::unordered_map < std::string, int >
 {
 public:
 	void Append( char const *szName, int idx ) { insert( value_type( szName, idx ) ); };
@@ -225,6 +224,7 @@ public:
 class IExpression
 {
 public:
+	virtual ~IExpression() {}
 	virtual int  Evaluate( IEvaluationContext *pCtx ) const = 0;
 	virtual void Print( IEvaluationContext *pCtx ) const = 0;
 };
@@ -370,7 +370,7 @@ void CComplexExpression::Parse( char const *szExpression )
 	if (szExpression)
 	{
 		QuickString qs( szExpression );
-		char *szExpression = qs.Get(), *szExpectEnd = szExpression + qs.Size(), *szParse = szExpression;
+		char *szExpressionBuffer = qs.Get(), *szExpectEnd = szExpressionBuffer + qs.Size(), *szParse = szExpressionBuffer;
 		m_pRoot = ParseTopLevel( szParse );
 
 		if ( szParse != szExpectEnd )
@@ -927,11 +927,11 @@ have_combo_iteration:
 
 			if ( g_bIsPS3 )
 			{
-				sprintf( pchBuffer, "-DSHADERCOMBO=%d ", m_iComboNumber );
+				sprintf( pchBuffer, "-DSHADERCOMBO=%llu ", static_cast<unsigned long long>( m_iComboNumber ) );
 			}
 			else
 			{
-				sprintf( pchBuffer, "/DSHADERCOMBO=%d ", m_iComboNumber );
+				sprintf( pchBuffer, "/DSHADERCOMBO=%llu ", static_cast<unsigned long long>( m_iComboNumber ) );
 			}
 			
 			pchBuffer += strlen( pchBuffer );

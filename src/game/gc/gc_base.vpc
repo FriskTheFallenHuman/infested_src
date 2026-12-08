@@ -54,7 +54,7 @@ $Configuration
 		$IgnoreImportLibrary			"TRUE"
 	}
 	
-	$PostBuildEvent [$WIN32]
+	$PostBuildEvent [$WIN32 && !$NO_CEG]
 	{
 		$CommandLine		"call $SRCDIR\vpc_scripts\valve_p4_edit.cmd $OUTBINDIR\$(TargetFileName) $SRCDIR" "\n" \
 							"copy $QUOTE$(TargetDir)$QUOTE$(TargetFileName) $OUTBINDIR\$(TargetFileName)" "\n" \
@@ -152,11 +152,11 @@ $Project
 		$File	"$SRCDIR\common\language.h"
 	}
 
-	$Folder	"Link Libraries" [$WIN32]
+	$Folder	"Link Libraries"
 	{
-		$File	"$SRCDIR\lib\public\mathlib.lib"
-		$File	"$SRCDIR\lib\public\tier2.lib"
-		$File	"$SRCDIR\lib\public\tier3.lib"
-		$File	"$SRCDIR\lib\public\appframework.lib"
+		$Lib	"mathlib"
+		$Lib	"tier2"
+		$Lib	"tier3"
+		$Lib	"appframework"
 	}
 }

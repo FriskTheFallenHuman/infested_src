@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -407,10 +407,10 @@ void CMapWorld::AddEntity( CMapEntity *pEntity )
 //-----------------------------------------------------------------------------
 void CMapWorld::EntityList_Add(CMapClass *pObject)
 {
-	CMapEntity *pEntity = dynamic_cast<CMapEntity *>(pObject);
-	if (pEntity != NULL)
+	CMapEntity *pRootEntity = dynamic_cast<CMapEntity *>(pObject);
+	if (pRootEntity != NULL)
 	{
-		AddEntity(pEntity);
+		AddEntity(pRootEntity);
 	}
 
 	EnumChildrenPos_t pos;	
@@ -420,7 +420,7 @@ void CMapWorld::EntityList_Add(CMapClass *pObject)
 		CMapEntity *pEntity = dynamic_cast<CMapEntity *>(pChild);
 		if ((pEntity != NULL) && (m_EntityList.Find(pEntity) == -1))
 		{
-			AddEntity(pEntity);
+			AddEntity(pDescendantEntity);
 		}
 
 		pChild = pObject->GetNextDescendent(pos);
@@ -467,8 +467,8 @@ void CMapWorld::EntityList_Remove(CMapClass *pObject, bool bRemoveChildren)
 		CMapClass *pChild = pObject->GetFirstDescendent(pos);
 		while (pChild != NULL)
 		{
-			CMapEntity *pEntity = dynamic_cast<CMapEntity *>(pChild);
-			if (pEntity != NULL)
+			CMapEntity *pDescendantEntity = dynamic_cast<CMapEntity *>(pChild);
+			if (pDescendantEntity != NULL)
 			{
 				m_EntityList.FindAndFastRemove( CUtlReference<CMapEntity>(pEntity) );
 			}

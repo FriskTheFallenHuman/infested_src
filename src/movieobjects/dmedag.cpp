@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -982,9 +982,9 @@ void CDmeDag::BakeStaticTransforms( bool bRecurse /*= true*/ )
 			if ( pPosLogLayer )
 			{
 				int nPosKeys = pPosLogLayer->GetKeyCount();
-				for ( int i = 0; i < nPosKeys; ++i )
+				for ( int positionKeyIndex = 0; positionKeyIndex < nPosKeys; ++positionKeyIndex )
 				{
-					pPosLogLayer->SetKeyValue( i, VectorTransform( pPosLogLayer->GetKeyValue( i ), parentMat ) );
+					pPosLogLayer->SetKeyValue( positionKeyIndex, VectorTransform( pPosLogLayer->GetKeyValue( positionKeyIndex ), parentMat ) );
 				}
 			}
 			pPosLog->SetDefaultValue( VectorTransform( pPosLog->GetDefaultValue(), parentMat ) ); // do we really want to transform the default???
@@ -997,9 +997,9 @@ void CDmeDag::BakeStaticTransforms( bool bRecurse /*= true*/ )
 			if ( pRotLogLayer )
 			{
 				int nRotKeys = pRotLogLayer->GetKeyCount();
-				for ( int i = 0; i < nRotKeys; ++i )
+				for ( int rotationKeyIndex = 0; rotationKeyIndex < nRotKeys; ++rotationKeyIndex )
 				{
-					pRotLogLayer->SetKeyValue( i, QuaternionTransform( pRotLogLayer->GetKeyValue( i ), parentMat ) );
+					pRotLogLayer->SetKeyValue( rotationKeyIndex, QuaternionTransform( pRotLogLayer->GetKeyValue( rotationKeyIndex ), parentMat ) );
 				}
 			}
 			pRotLog->SetDefaultValue( QuaternionTransform( pRotLog->GetDefaultValue(), parentMat ) ); // do we really want to transform the default???
@@ -1086,8 +1086,8 @@ void CDmeDag::OnAttachToDmeDag( CDmeDag *pParentDag, bool bFixupLogs /*= true*/ 
 
 	if ( ( bFixupLogs ) && ( pFilmClip != NULL ) )
 	{
-		CDmeTransform *pTransform = GetTransform();
-		CDmeChannel *pPosChannel = FindChannelTargetingElement( pFilmClip, pTransform, TRANSFORM_POSITION, NULL );
+		CDmeTransform *pFilmClipTransform = GetTransform();
+		CDmeChannel *pPosChannel = FindChannelTargetingElement( pFilmClip, pFilmClipTransform, TRANSFORM_POSITION, NULL );
 		if ( pPosChannel )
 		{
 			CDmeLog *pLog = pPosChannel->GetLog();
@@ -1107,7 +1107,7 @@ void CDmeDag::OnAttachToDmeDag( CDmeDag *pParentDag, bool bFixupLogs /*= true*/ 
 				}
 			}
 		}
-		CDmeChannel *pRotChannel = FindChannelTargetingElement( pFilmClip, pTransform, TRANSFORM_ORIENTATION, NULL );
+		CDmeChannel *pRotChannel = FindChannelTargetingElement( pFilmClip, pFilmClipTransform, TRANSFORM_ORIENTATION, NULL );
 		if ( pRotChannel )
 		{
 			CDmeLog *pLog = pRotChannel->GetLog();
@@ -1262,7 +1262,7 @@ void CDmeDag::BindTransformToDmeDag( const CDmeDag *pTargetDag, const DmeLog_Tim
 
 			// Disable the undo, the only thing that is actually 
 			// needed is the add new layer and the flatten layers.
-			CDisableUndoScopeGuard undosg;
+			CDisableUndoScopeGuard disableUndoForResampling;
 
 			while ( !done )
 			{
@@ -1321,7 +1321,7 @@ void CDmeDag::BindTransformToDmeDag( const CDmeDag *pTargetDag, const DmeLog_Tim
 			{
 				pPosLog->BlendLayersUsingTimeSelection( logTimeSelection );
 
-				CEnableUndoScopeGuard undosg;
+				CEnableUndoScopeGuard enableUndoForPositionFlatten;
 				pPosLog->FlattenLayers( timeSelection.m_flThreshold, 0 );
 			}
 
@@ -1329,7 +1329,7 @@ void CDmeDag::BindTransformToDmeDag( const CDmeDag *pTargetDag, const DmeLog_Tim
 			{
 				pRotLog->BlendLayersUsingTimeSelection( logTimeSelection );
 
-				CEnableUndoScopeGuard undosg;
+				CEnableUndoScopeGuard enableUndoForRotationFlatten;
 				pRotLog->FlattenLayers( timeSelection.m_flThreshold, 0 );
 			}
 
@@ -1461,7 +1461,7 @@ void CDmeDag::MoveToTarget( const CDmeDag *pTargetDag, const DmeLog_TimeSelectio
 
 			// Disable the undo, the only thing that is actually 
 			// needed is the add new layer and the flatten layers.
-			CDisableUndoScopeGuard undosg;
+			CDisableUndoScopeGuard disableUndoForPositionSampling;
 
 			int nAproxNumTimes = ( ( endTime - time ) / timeSelection.m_nResampleInterval ) + 2;
 			CUtlVector< Vector > samplePositions( 0, nAproxNumTimes );
@@ -1522,7 +1522,7 @@ void CDmeDag::MoveToTarget( const CDmeDag *pTargetDag, const DmeLog_TimeSelectio
 			pPosLog->BlendLayersUsingTimeSelection( logTimeSelection );
 			
 			{
-				CEnableUndoScopeGuard undosg;
+				CEnableUndoScopeGuard enableUndoForPositionFlatten;
 				pPosLog->FlattenLayers( timeSelection.m_flThreshold, 0 );
 			}
 

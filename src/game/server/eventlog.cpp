@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -212,13 +212,13 @@ bool CEventLog::PrintPlayerEvent( IGameEvent *event )
 		}
 		else if ( pAttacker )
 		{
-			CTeam *attackerTeam = pAttacker->GetTeam();
+			CTeam *pAttackerTeam = pAttacker->GetTeam();
 
 			UTIL_LogPrintf( "\"%s<%i><%s><%s>\" killed \"%s<%i><%s><%s>\"\n",  
 							pAttacker->GetPlayerName(),
 							attackerid,
 							pAttacker->GetNetworkIDString(),
-							attackerTeam ? attackerTeam->GetName() : "",
+							pAttackerTeam ? pAttackerTeam->GetName() : "",
 							pPlayer->GetPlayerName(),
 							userid,
 							pPlayer->GetNetworkIDString(),

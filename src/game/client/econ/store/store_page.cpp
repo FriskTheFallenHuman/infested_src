@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2006, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2006, Valve Corporation, All rights reserved. ============//
 //
 // Purpose:
 //
@@ -1398,9 +1398,9 @@ void CStorePage::UpdateFilteredItems( void )
 
 			bool bPassesClassFilter = false;
 
-			FOR_EACH_VEC( filterList, i )
+			FOR_EACH_VEC( filterList, iFilterIndex )
 			{
-				int iFilter = filterList[i];
+				int iFilter = filterList[iFilterIndex];
 
 				m_vecFilterCounts[iFilter]++;
 

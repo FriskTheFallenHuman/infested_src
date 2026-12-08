@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2007, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2007, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -851,17 +851,17 @@ static void Shader_DrawDynamicChain( IMatRenderContext *pRenderContext, const CM
 		meshBuilder.Begin( pMesh, MATERIAL_TRIANGLES, nCurrVertexCount, nCurrIndexCount );
 		if ( bShadowDepth )
 		{
-			MSL_FOREACH_SURFACE_IN_GROUP_BEGIN(sortList, group, surfID)
+			MSL_FOREACH_SURFACE_IN_GROUP_BEGIN(sortList, group, shadowDepthSurfaceId)
 			{
-				Shader_AddSurfaceDynamicTextureOnly( meshBuilder, surfID );
+				Shader_AddSurfaceDynamicTextureOnly( meshBuilder, shadowDepthSurfaceId );
 			}
 			MSL_FOREACH_SURFACE_IN_GROUP_END()
 		}
 		else
 		{
-			MSL_FOREACH_SURFACE_IN_GROUP_BEGIN(sortList, group, surfID)
+			MSL_FOREACH_SURFACE_IN_GROUP_BEGIN(sortList, group, dynamicSurfaceId)
 			{
-				Shader_AddSurfaceDynamic( meshBuilder, surfID );
+				Shader_AddSurfaceDynamic( meshBuilder, dynamicSurfaceId );
 			}
 			MSL_FOREACH_SURFACE_IN_GROUP_END()
 		}
@@ -873,9 +873,9 @@ static void Shader_DrawDynamicChain( IMatRenderContext *pRenderContext, const CM
 		// UNDONE: This will have really bad perf on 360.  There's a simple mod to the above code to fix it 
 		// but it never happens in l4d so I didn't bother writing/testing that code.
 		Assert(0);
-		MSL_FOREACH_SURFACE_IN_GROUP_BEGIN(sortList, group, surfID)
+		MSL_FOREACH_SURFACE_IN_GROUP_BEGIN(sortList, group, fallbackSurfaceId)
 		{
-			Shader_DrawSurfaceDynamic( pRenderContext, surfID );
+			Shader_DrawSurfaceDynamic( pRenderContext, fallbackSurfaceId );
 		}
 		MSL_FOREACH_SURFACE_IN_GROUP_END()
 	}
@@ -942,22 +942,22 @@ static void Shader_DrawChainsStatic( IMatRenderContext *pRenderContext, const CM
 
 		for ( ; listIndex < count; listIndex++ )
 		{
-			const surfacesortgroup_t &group = *groupList[listIndex];
-			surfID = sortList.GetSurfaceAtHead(group);
-			Assert( IS_SURF_VALID( surfID ) );
-			if ( MSurf_Flags(surfID) & SURFDRAW_DYNAMIC )
+			const surfacesortgroup_t &currentGroup = *groupList[listIndex];
+			SurfaceHandle_t batchHeadSurfaceId = sortList.GetSurfaceAtHead( currentGroup );
+			Assert( IS_SURF_VALID( batchHeadSurfaceId ) );
+			if ( MSurf_Flags(batchHeadSurfaceId) & SURFDRAW_DYNAMIC )
 			{
-				dynamicGroups.AddToTail( &group );
+				dynamicGroups.AddToTail( &currentGroup );
 				continue;
 			}
 
-			Assert( group.triangleCount > 0 );
-			int numIndex = group.triangleCount * 3;
+			Assert( currentGroup.triangleCount > 0 );
+			int numIndex = currentGroup.triangleCount * 3;
 			if ( indexCount + numIndex > nMaxIndices )
 			{
 				if ( numIndex > nMaxIndices )
 				{
-					IMaterial *pDrawMaterial = materialSortInfoArray[MSurf_MaterialSortID( surfID )].material;
+					IMaterial *pDrawMaterial = materialSortInfoArray[MSurf_MaterialSortID( batchHeadSurfaceId )].material;
 					DevMsg("Too many faces with the same material in scene! Material: %s, num indices %d (max: %d)\n", pDrawMaterial ? pDrawMaterial->GetName() : "null", numIndex, nMaxIndices );
 					break;
 				}
@@ -966,7 +966,7 @@ static void Shader_DrawChainsStatic( IMatRenderContext *pRenderContext, const CM
 				break;
 			}
 			
-			sortID = MSurf_MaterialSortID( surfID );
+			sortID = MSurf_MaterialSortID( batchHeadSurfaceId );
 
 			if ( g_WorldStaticMeshes[sortID] != pLastMesh )
 			{
@@ -993,17 +993,17 @@ static void Shader_DrawChainsStatic( IMatRenderContext *pRenderContext, const CM
 			int batchIndex = batchList.AddToTail();
 			batchlist_t &batch = batchList[batchIndex];
 			batch.firstIndex = indexCount;
-			batch.surfID = surfID;
+			batch.surfID = batchHeadSurfaceId;
 			batch.numIndex = numIndex;
 			Assert( indexCount + batch.numIndex < nMaxIndices );
 			indexCount += batch.numIndex;
 
 			meshList[meshIndex].numbatches++;
 
-			MSL_FOREACH_SURFACE_IN_GROUP_BEGIN(sortList, group, surfID)
+			MSL_FOREACH_SURFACE_IN_GROUP_BEGIN(sortList, currentGroup, batchSurfaceId)
 			{
 				Assert( meshBuilder.m_nFirstVertex == 0 );
-				BuildIndicesForWorldSurface( meshBuilder, surfID, host_state.worldbrush );
+				BuildIndicesForWorldSurface( meshBuilder, batchSurfaceId, host_state.worldbrush );
 			}
 			MSL_FOREACH_SURFACE_IN_GROUP_END()
 		}
@@ -1377,21 +1377,21 @@ static void Shader_DrawChainBumpBasis( IMatRenderContext *pRenderContext, Surfac
 
 			Vector worldSpaceBumpBasis[3];
 
-			int i;
-			for( i = 0; i < 3; i++ )
+			int basisIndex;
+			for( basisIndex = 0; basisIndex < 3; basisIndex++ )
 			{
-				worldSpaceBumpBasis[i][0] = 
-					g_localBumpBasis[i][0] * tangentS[0] +
-					g_localBumpBasis[i][1] * tangentS[1] + 
-					g_localBumpBasis[i][2] * tangentS[2];
-				worldSpaceBumpBasis[i][1] = 
-					g_localBumpBasis[i][0] * tangentT[0] +
-					g_localBumpBasis[i][1] * tangentT[1] + 
-					g_localBumpBasis[i][2] * tangentT[2];
-				worldSpaceBumpBasis[i][2] = 
-					g_localBumpBasis[i][0] * norm[0] +
-					g_localBumpBasis[i][1] * norm[1] + 
-					g_localBumpBasis[i][2] * norm[2];
+				worldSpaceBumpBasis[basisIndex][0] = 
+					g_localBumpBasis[basisIndex][0] * tangentS[0] +
+					g_localBumpBasis[basisIndex][1] * tangentS[1] + 
+					g_localBumpBasis[basisIndex][2] * tangentS[2];
+				worldSpaceBumpBasis[basisIndex][1] = 
+					g_localBumpBasis[basisIndex][0] * tangentT[0] +
+					g_localBumpBasis[basisIndex][1] * tangentT[1] + 
+					g_localBumpBasis[basisIndex][2] * tangentT[2];
+				worldSpaceBumpBasis[basisIndex][2] = 
+					g_localBumpBasis[basisIndex][0] * norm[0] +
+					g_localBumpBasis[basisIndex][1] * norm[1] + 
+					g_localBumpBasis[basisIndex][2] * norm[2];
 			}
 
 			meshBuilder.Position3fv( pos.Base() );
@@ -2184,9 +2184,9 @@ static void Shader_WorldShadowDepthFillX360( IMatRenderContext *pRenderContext, 
 		currInstance.m_pVertexBuffer = g_WorldStaticMeshes[ nSortID ];
 		currInstance.m_nIndexOffset = indexBuilder.IndexCount();
 		currInstance.m_DiffuseModulation.Init( 1.0f, 1.0f, 1.0f, 1.0f ); 
-		MSL_FOREACH_SURFACE_IN_GROUP_BEGIN( sortList, group, nSurfID )
+		MSL_FOREACH_SURFACE_IN_GROUP_BEGIN( sortList, group, overflowSurfaceIdA )
 		{
-			BuildIndicesForWorldSurface( indexBuilder, nSurfID, host_state.worldbrush );
+			BuildIndicesForWorldSurface( indexBuilder, overflowSurfaceIdA, host_state.worldbrush );
 		}
 		MSL_FOREACH_SURFACE_IN_GROUP_END()
 		currInstance.m_nIndexCount = indexBuilder.IndexCount() - currInstance.m_nIndexOffset;
@@ -2225,9 +2225,9 @@ static void Shader_WorldShadowDepthFillX360( IMatRenderContext *pRenderContext, 
 		pCurrInstance->m_DiffuseModulation.Init( 1.0f, 1.0f, 1.0f, 1.0f ); 
 		pCurrInstance->m_nLightmapPageId = MATERIAL_SYSTEM_LIGHTMAP_PAGE_INVALID;
 
-		MSL_FOREACH_SURFACE_IN_GROUP_BEGIN( sortList, group, nSurfID )
+		MSL_FOREACH_SURFACE_IN_GROUP_BEGIN( sortList, group, overflowSurfaceIdB )
 		{
-			int nSurfIndexCount = GetIndexCountForWorldSurface( nSurfID );
+			int nSurfIndexCount = GetIndexCountForWorldSurface( overflowSurfaceIdB );
 
 			// Is there room enough this surface?
 			if ( nBatchIndexCount < nSurfIndexCount )
@@ -2256,7 +2256,7 @@ static void Shader_WorldShadowDepthFillX360( IMatRenderContext *pRenderContext, 
 				pCurrInstance->m_nLightmapPageId = MATERIAL_SYSTEM_LIGHTMAP_PAGE_INVALID;
 			}
 
-			BuildIndicesForWorldSurface( indexBuilder, nSurfID, host_state.worldbrush );
+			BuildIndicesForWorldSurface( indexBuilder, overflowSurfaceIdB, host_state.worldbrush );
 			nBatchIndexCount -= nSurfIndexCount;
 		}
 		MSL_FOREACH_SURFACE_IN_GROUP_END()
@@ -3957,10 +3957,10 @@ void Shader_DrawLightmapPageChains( IWorldRenderList *pRenderListIn, int pageId 
 			{
 				continue;
 			}
-			MSL_FOREACH_SURFACE_IN_GROUP_BEGIN( pRenderList->m_SortList, group, surfID )
+			MSL_FOREACH_SURFACE_IN_GROUP_BEGIN( pRenderList->m_SortList, group, lightmapSurfaceId )
 			{
-				Assert( !SurfaceHasDispInfo( surfID ) );
-				Shader_DrawLightmapPageSurface( surfID, 0.0f, 1.0f, 0.0f );
+				Assert( !SurfaceHasDispInfo( lightmapSurfaceId ) );
+				Shader_DrawLightmapPageSurface( lightmapSurfaceId, 0.0f, 1.0f, 0.0f );
 			}
 			MSL_FOREACH_SURFACE_IN_GROUP_END()
 		}

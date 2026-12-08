@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2003, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2003, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -1671,9 +1671,9 @@ void CColorHistogramPanel::ComputeHistogram( Rect_t &srcRect, unsigned char *pBi
 			case RGB:
 				{
 					float flGreyScale = 0.299f * col.r + 0.587f * col.g + 0.114f * col.b;
-					int g = (int)(flGreyScale + 0.5f);
-					g = clamp( g, 0, 255 );
-					++m_pHistogram[g];
+					int nGreyScale = (int)(flGreyScale + 0.5f);
+					nGreyScale = clamp( nGreyScale, 0, 255 );
+					++m_pHistogram[nGreyScale];
 				}
 				break;
 			}

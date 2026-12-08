@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose:  baseclient.cpp: implementation of the CBaseClient class.
 //
@@ -162,39 +162,39 @@ bool CBaseClient::SendNetMsg( INetMessage &msg, bool bForceReliable, bool bVoice
 	return bret;
 }
 
-char const *CBaseClient::GetUserSetting(char const *cvar) const 
+char const *CBaseClient::GetUserSetting(char const *pszCvarName) const 
 {
-	if ( !m_ConVars || !cvar || !cvar[0] )
+	if ( !m_ConVars || !pszCvarName || !pszCvarName[0] )
 	{
 		return "";
 	}
 
-	const char * value = m_ConVars->GetString( cvar, "" );
+	const char * value = m_ConVars->GetString( pszCvarName, "" );
 
 	if ( value[0]==0 )
 	{
 		// For non FCVAR_SS fields, defer to the player 0 value
 		if ( m_bSplitScreenUser )
 		{
-			return m_pAttachedTo->GetUserSetting( cvar );
+			return m_pAttachedTo->GetUserSetting( pszCvarName );
 		}
 
 		// check if this var even existed
-		if ( m_ConVars->GetDataType( cvar ) == KeyValues::TYPE_NONE )
+		if ( m_ConVars->GetDataType( pszCvarName ) == KeyValues::TYPE_NONE )
 		{ 
-			DevMsg( "GetUserSetting: cvar '%s' unknown.\n", cvar );
+			DevMsg( "GetUserSetting: pszCvarName '%s' unknown.\n", pszCvarName );
 		}
 	}
 
 	return value;
 }
 
-void CBaseClient::SetUserCVar( const char *cvar, const char *value)
+void CBaseClient::SetUserCVar( const char *pszCvarName, const char *value)
 {
-	if ( !cvar || !value )
+	if ( !pszCvarName || !value )
 		return;
 
-	m_ConVars->SetString( cvar, value );
+	m_ConVars->SetString( pszCvarName, value );
 }
 
 void CBaseClient::SetUpdateRate(int udpaterate, bool bForce)
@@ -1856,14 +1856,14 @@ bool CBaseClient::ProcessSplitPlayerConnect( CLC_SplitPlayerConnect *msg )
 		pSplitClient->m_nSplitScreenPlayerSlot = slot;
 
 		m_SplitScreenUsers[ slot ] = pSplitClient;
-		SVC_SplitScreen msg;
-		msg.m_nPlayerIndex = pSplitClient->m_nEntityIndex;
-		msg.m_nSlot = slot;
-		msg.m_Type = SVC_SplitScreen::MSG_ADDUSER;
+		SVC_SplitScreen splitScreenMessage;
+		splitScreenMessage.m_nPlayerIndex = pSplitClient->m_nEntityIndex;
+		splitScreenMessage.m_nSlot = slot;
+		splitScreenMessage.m_Type = SVC_SplitScreen::MSG_ADDUSER;
 
 		m_NetChannel->AttachSplitPlayer( slot, pSplitClient->m_NetChannel );
 
-		SendNetMsg( msg, true );
+		SendNetMsg( splitScreenMessage, true );
 
 		if ( pSplitClient->m_pAttachedTo->IsActive() )
 		{

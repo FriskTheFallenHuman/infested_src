@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -1343,7 +1343,7 @@ void CGameUISystemMgr::InitImageAlias( const char *pAlias )
 	if ( s_pDynamicTextures->IsErrorImageAliasData( pImageData ) )
 	{
 		// If we didn't have an entry for this alias populate it now.
-		ImageAliasData_t *pImageData = GetImageAliasData( "errorImageAlias" );
+		pImageData = GetImageAliasData( "errorImageAlias" );
 		ImageAliasData_t imageData;
 		imageData.m_XPos = pImageData->m_XPos;
 		imageData.m_YPos = pImageData->m_YPos;

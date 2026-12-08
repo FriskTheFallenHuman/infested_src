@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -1884,9 +1884,9 @@ bool CPrediction::PerformPrediction( int nSlot, C_BasePlayer *localPlayer, bool 
 		if( !cmd->hasbeenpredicted )
 		{
 			int count = GetPredictables( nSlot )->GetPredictableCount();
-			for ( int i = 0; i < count; ++i )
+			for ( int iPredictableIndex = 0; iPredictableIndex < count; ++iPredictableIndex )
 			{
-				C_BaseEntity *entity = GetPredictables( nSlot )->GetPredictable( i );
+				C_BaseEntity *entity = GetPredictables( nSlot )->GetPredictable( iPredictableIndex );
 
 				if( entity )
 				{

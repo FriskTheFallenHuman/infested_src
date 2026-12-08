@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -446,8 +446,8 @@ void C_BaseHLPlayer::PerformClientSideObstacleAvoidance( float flFrameTime, CUse
 			else
 			{
 				// try moving directly away from the object
-				Vector vTestPosition = GetAbsOrigin() - dirToObject * radius * 2;
-				if ( TestMove( vTestPosition, size.z * 2, radius * 2, obj->GetAbsOrigin(), vMoveDir ) )
+				Vector vecAlternateTestPosition = GetAbsOrigin() - dirToObject * radius * 2;
+				if ( TestMove( vecAlternateTestPosition, size.z * 2, radius * 2, obj->GetAbsOrigin(), vMoveDir ) )
 				{
 					fwd = currentdir.Dot( -dirToObject );
 					rt = rightdir.Dot( -dirToObject );

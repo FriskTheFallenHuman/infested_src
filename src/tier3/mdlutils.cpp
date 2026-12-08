@@ -338,8 +338,8 @@ void CMDL::SetUpBones( const matrix3x4_t& rootToWorld, int nMaxBoneCount, matrix
 			{				
 				float flWeight = pSequenceLayers[ i ].m_flWeight;
 
-				int nFrameCount = MAX( 1, Studio_MaxFrame( &studioHdr, nSeqIndex, pPoseParameters ) );
-				float flLayerCycle = ( m_flTime * m_flPlaybackRate ) / nFrameCount;
+				int nLayerFrameCount = MAX( 1, Studio_MaxFrame( &studioHdr, nSeqIndex, pPoseParameters ) );
+				float flLayerCycle = ( m_flTime * m_flPlaybackRate ) / nLayerFrameCount;
 
 				// FIXME: We're always wrapping; may want to determing if we should clamp
 				flLayerCycle = SubtractIntegerPart(flLayerCycle);

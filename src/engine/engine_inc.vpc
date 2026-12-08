@@ -1229,7 +1229,7 @@ $Project $EPROJ
 		$Lib	vtf
 		$Lib	vgui_controls						[!$DEDICATED]
 		$Lib	"$LIBCOMMON\bzip2"
-		$Lib	"$LIBCOMMON\jpeglib" [$WIN32||$OSXALL||$LINUX]
+		$Lib	"jpeglib" [$WIN32||$OSXALL||$LINUX]
 
 		$File	"$SRCDIR\DX9SDK\lib\dsound.lib"		[$WIN32]
 		$File	"$SRCDIR\DX9SDK\lib\dxguid.lib"		[$WIN32]

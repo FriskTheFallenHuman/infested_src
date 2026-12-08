@@ -356,14 +356,14 @@ void CPuzzleMakerMyChambers::SetStatusLabelForListItem( CChamberListItem *pItem,
 					// TODO: In this case our published data is bogus and we need to clear it out
 
 					// Set the text to be "local" instead
-					wchar_t *statusText = g_pVGuiLocalize->Find( "#PORTAL2_EditorMenu_Status_Local" );
-					pItem->SetChamberStatus( statusText );
+					wchar_t *localStatusText = g_pVGuiLocalize->Find( "#PORTAL2_EditorMenu_Status_Local" );
+					pItem->SetChamberStatus( localStatusText );
 				}
 			}
 			else
 			{
-				wchar_t *statusText = g_pVGuiLocalize->Find( "#PORTAL2_EditorMenu_Status_Local" );
-				pItem->SetChamberStatus( statusText );
+				wchar_t *localStatusText = g_pVGuiLocalize->Find( "#PORTAL2_EditorMenu_Status_Local" );
+				pItem->SetChamberStatus( localStatusText );
 			}
 		}
 		break;

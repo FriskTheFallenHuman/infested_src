@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -444,8 +444,8 @@ void CHUDQuickInfo::Paint()
 				newRay.Init( newStartPos, newEndPos );
 
 				trace_t tr2;
-				CTraceFilterSimple traceFilter( pIntersectedPortal, COLLISION_GROUP_NONE );
-				enginetrace->TraceRay( newRay, MASK_SHOT | CONTENTS_WATER | CONTENTS_SLIME, &traceFilter, &tr2 );
+				CTraceFilterSimple portalTraceFilter( pIntersectedPortal, COLLISION_GROUP_NONE );
+				enginetrace->TraceRay( newRay, MASK_SHOT | CONTENTS_WATER | CONTENTS_SLIME, &portalTraceFilter, &tr2 );
 				if ( !tr2.allsolid )
 				{
 					flApparentZ += ( tr2.endpos - tr2.startpos ).Length();

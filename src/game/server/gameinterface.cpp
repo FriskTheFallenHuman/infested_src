@@ -3657,9 +3657,9 @@ void CServerGameClients::GetBugReportInfo( char *buf, int buflen )
 	{
 		CProp_Portal **pPortals = CProp_Portal_Shared::AllPortals.Base();
 		Q_snprintf( buf, buflen, "%sPortal Locations:\n", buf );
-		for( int i = 0; i != iPortalCount; ++i )
+		for( int nPortalIndex = 0; nPortalIndex != iPortalCount; ++nPortalIndex )
 		{
-			CProp_Portal *pTempPortal = pPortals[i];
+			CProp_Portal *pTempPortal = pPortals[nPortalIndex];
 			Q_snprintf( buf, buflen, "%slinkid:%d loc: %f %f %f\n", buf, pTempPortal->GetLinkageGroup(), XYZ( pTempPortal->GetAbsOrigin() ) );
 		}
 	}

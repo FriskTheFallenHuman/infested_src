@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2003, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2003, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -364,10 +364,10 @@ void C_EnvProjectedTexture::UpdateLight( void )
 			NDebugOverlay::Box( vec3_origin, mins, maxs, 0, 255, 0, 100, 0.0f );
 #endif
 			
-			bool bVisible = IsBBoxVisible( mins, maxs );
+			bool bProjectionVisible = IsBBoxVisible( mins, maxs );
 
 
-			if (!bVisible)
+			if (!bProjectionVisible)
 			{
 				// Spotlight's extents aren't in view
 				if ( m_LightHandle != CLIENTSHADOW_INVALID_HANDLE )

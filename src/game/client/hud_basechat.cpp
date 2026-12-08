@@ -1602,17 +1602,17 @@ void CBaseHudChatLine::Colorize( int alpha )
 			// TERROR: color console echo
 			ConColorMsg( color, "%ls", wText );
 
-			CBaseHudChat *pChat = dynamic_cast<CBaseHudChat*>(GetParent() );
+			CBaseHudChat *pChatHistoryOwner = dynamic_cast<CBaseHudChat*>(GetParent() );
 
-			if ( pChat && pChat->GetChatHistory() )
+			if ( pChatHistoryOwner && pChatHistoryOwner->GetChatHistory() )
 			{	
-				pChat->GetChatHistory()->InsertColorChange( color );
-				pChat->GetChatHistory()->InsertString( wText );
-				pChat->GetChatHistory()->InsertFade( hud_saytext_time.GetFloat(), CHAT_HISTORY_IDLE_FADE_TIME );
+				pChatHistoryOwner->GetChatHistory()->InsertColorChange( color );
+				pChatHistoryOwner->GetChatHistory()->InsertString( wText );
+				pChatHistoryOwner->GetChatHistory()->InsertFade( hud_saytext_time.GetFloat(), CHAT_HISTORY_IDLE_FADE_TIME );
 
 				if ( i == m_textRanges.Count()-1 )
 				{
-					pChat->GetChatHistory()->InsertFade( -1, -1 );
+					pChatHistoryOwner->GetChatHistory()->InsertFade( -1, -1 );
 				}
 			}
 

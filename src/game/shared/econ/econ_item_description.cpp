@@ -1629,8 +1629,8 @@ void CEconItemDescription::Generate_ItemSetDesc( const CLocalizationProvider *pL
 
 	FOR_EACH_VEC( pItemSetDef->m_iItemDefs, i )
 	{
-		const GameItemDefinition_t *pItemDef = dynamic_cast<const GameItemDefinition_t *>( GetItemSchema()->GetItemDefinition( pItemSetDef->m_iItemDefs[i] ) );
-		if ( !pItemDef )
+		const GameItemDefinition_t *pSetItemDef = dynamic_cast<const GameItemDefinition_t *>( GetItemSchema()->GetItemDefinition( pItemSetDef->m_iItemDefs[i] ) );
+		if ( !pSetItemDef )
 			continue;
 
 		const bool bItemPresent = bIsCollection
@@ -1638,10 +1638,10 @@ void CEconItemDescription::Generate_ItemSetDesc( const CLocalizationProvider *pL
 #ifndef CLIENT_DLL
 								: false;													// the GC always treats set items as unequipped for clarity in trading
 #else
-								: IsItemEquipped( pEconItem->GetAccountID(), pItemDef );	// non-GC display will find out whether the player in question has this item actively equipped
+								: IsItemEquipped( pEconItem->GetAccountID(), pSetItemDef );	// non-GC display will find out whether the player in question has this item actively equipped
 #endif
 
-		AddDescLine( CEconItemLocalizedFullNameGenerator( pLocalizationProvider, pItemDef ).GetFullName(), bItemPresent ? ATTRIB_COL_ITEMSET_EQUIPPED : ATTRIB_COL_ITEMSET_MISSING, kDescLineFlag_Set );
+		AddDescLine( CEconItemLocalizedFullNameGenerator( pLocalizationProvider, pSetItemDef ).GetFullName(), bItemPresent ? ATTRIB_COL_ITEMSET_EQUIPPED : ATTRIB_COL_ITEMSET_MISSING, kDescLineFlag_Set );
 
 		bAllItemsEquipped &= bItemPresent;
 	}

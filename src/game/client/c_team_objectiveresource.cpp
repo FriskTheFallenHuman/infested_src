@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: An entity that networks the state of the game's objectives.
 //
@@ -186,12 +186,12 @@ void C_BaseTeamObjectiveResource::OnDataChanged( DataUpdateType_t updateType )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void C_BaseTeamObjectiveResource::UpdateControlPoint( const char *pszEvent, int index )
+void C_BaseTeamObjectiveResource::UpdateControlPoint( const char *pszEvent, int nControlPointIndex )
 {
 	IGameEvent *event = gameeventmanager->CreateEvent( pszEvent );
 	if ( event )
 	{
-		event->SetInt( "index", index );
+		event->SetInt( "index", nControlPointIndex );
 		gameeventmanager->FireEventClientSide( event );
 	}
 }
@@ -199,16 +199,16 @@ void C_BaseTeamObjectiveResource::UpdateControlPoint( const char *pszEvent, int 
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-float C_BaseTeamObjectiveResource::GetCPCapPercentage( int index )
+float C_BaseTeamObjectiveResource::GetCPCapPercentage( int nControlPointIndex )
 {
-	Assert( 0 <= index && index <= m_iNumControlPoints );
+	Assert( 0 <= nControlPointIndex && nControlPointIndex <= m_iNumControlPoints );
 
-	float flCapLength = m_flTeamCapTime[ TEAM_ARRAY(index,m_iCappingTeam[index]) ];
+	float flCapLength = m_flTeamCapTime[ TEAM_ARRAY(nControlPointIndex,m_iCappingTeam[nControlPointIndex]) ];
 
 	if( flCapLength <= 0 )
 		return 0.0f;
 
-	float flElapsedTime = flCapLength - m_flCapTimeLeft[index];
+	float flElapsedTime = flCapLength - m_flCapTimeLeft[nControlPointIndex];
 
 	if( flElapsedTime > flCapLength )
 		return 1.0f;
@@ -241,41 +241,41 @@ int C_BaseTeamObjectiveResource::GetNumControlPointsOwned( void )
 // Purpose: 
 //			team - 
 //-----------------------------------------------------------------------------
-void C_BaseTeamObjectiveResource::SetOwningTeam( int index, int team )
+void C_BaseTeamObjectiveResource::SetOwningTeam( int nControlPointIndex, int team )
 {
-	if ( team == m_iCappingTeam[index] )
+	if ( team == m_iCappingTeam[nControlPointIndex] )
 	{
 		// successful cap, reset things
-		m_iCappingTeam[index] = TEAM_UNASSIGNED;
-		m_flCapTimeLeft[index] = 0.0f;
-		m_flCapLastThinkTime[index] = 0;
+		m_iCappingTeam[nControlPointIndex] = TEAM_UNASSIGNED;
+		m_flCapTimeLeft[nControlPointIndex] = 0.0f;
+		m_flCapLastThinkTime[nControlPointIndex] = 0;
 	}
 
-	m_iOwner[index] = team;
+	m_iOwner[nControlPointIndex] = team;
 
-	UpdateControlPoint( "controlpoint_updateowner", index );
+	UpdateControlPoint( "controlpoint_updateowner", nControlPointIndex );
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void C_BaseTeamObjectiveResource::SetCappingTeam( int index, int team )
+void C_BaseTeamObjectiveResource::SetCappingTeam( int nControlPointIndex, int team )
 {
-	if ( team != GetOwningTeam( index ) && ( team > LAST_SHARED_TEAM ) )
+	if ( team != GetOwningTeam( nControlPointIndex ) && ( team > LAST_SHARED_TEAM ) )
 	{
-		m_flCapTimeLeft[index] = m_flTeamCapTime[ TEAM_ARRAY(index,team) ];
+		m_flCapTimeLeft[nControlPointIndex] = m_flTeamCapTime[ TEAM_ARRAY(nControlPointIndex,team) ];
 	}
 	else
 	{
-		m_flCapTimeLeft[index] = 0.0;
+		m_flCapTimeLeft[nControlPointIndex] = 0.0;
 	}
 
-	m_iCappingTeam[index] = team;
-	m_bWarnedOnFinalCap[index] = false;
+	m_iCappingTeam[nControlPointIndex] = team;
+	m_bWarnedOnFinalCap[nControlPointIndex] = false;
 
-	m_flCapLastThinkTime[index] = gpGlobals->curtime;
+	m_flCapLastThinkTime[nControlPointIndex] = gpGlobals->curtime;
 	SetNextClientThink( gpGlobals->curtime + RESOURCE_THINK_TIME );
-	UpdateControlPoint( "controlpoint_updatecapping", index );
+	UpdateControlPoint( "controlpoint_updatecapping", nControlPointIndex );
 }
 
 //-----------------------------------------------------------------------------
@@ -291,14 +291,14 @@ void C_BaseTeamObjectiveResource::SetCapLayout( const char *pszLayout )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-bool C_BaseTeamObjectiveResource::CapIsBlocked( int index )
+bool C_BaseTeamObjectiveResource::CapIsBlocked( int nControlPointIndex )
 {
-	Assert( 0 <= index && index <= m_iNumControlPoints );
+	Assert( 0 <= nControlPointIndex && nControlPointIndex <= m_iNumControlPoints );
 
-	if ( m_flCapTimeLeft[index] )
+	if ( m_flCapTimeLeft[nControlPointIndex] )
 	{
 		// Blocked caps have capping teams & cap times, but no players on the point
-		if ( GetNumPlayersInArea( index, m_iCappingTeam[index] ) == 0 )
+		if ( GetNumPlayersInArea( nControlPointIndex, m_iCappingTeam[nControlPointIndex] ) == 0 )
 			return true;
 	}
 

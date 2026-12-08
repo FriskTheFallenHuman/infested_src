@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -12,6 +12,7 @@
 
 #ifdef WIN32
 
+#include <windows.h>
 #include <exdispid.h>
 #include <olectl.h>
 #include <exdisp.h>
@@ -36,7 +37,7 @@
 
 struct IHTMLElement;
 
-class HtmlWindow : public vgui::IHTML,  vgui::IHTMLEvents
+class HtmlWindow : public vgui::IHTML
 {
 public:
 	HtmlWindow(vgui::IHTMLEvents *events, vgui::VPANEL c, HWND parent, bool AllowJavaScript, bool DirectToHWND);
@@ -73,6 +74,40 @@ public:
 
 	void GetSize(int &wide,int &tall) {wide=w ; tall=h;}
 	virtual void GetHTMLSize(int &wide,int &tall) {wide=html_w ; tall=html_h;}
+
+	virtual void SetSize( int wide, int tall ) { Obsolete_OnSize( 0, 0, wide, tall ); }
+	virtual void OnMouse( vgui::MouseCode code, MOUSE_STATE state, int x, int y, bool ) { OnMouse( code, state, x, y ); }
+	virtual void OnChar( wchar_t unichar, bool ) { OnChar( unichar ); }
+	virtual void OnKeyDown( vgui::KeyCode code, bool ) { OnKeyDown( code ); }
+	virtual void ScrollV( int nPixels ) { ScrollHTML( 0, nPixels ); }
+	virtual void ScrollH( int nPixels ) { ScrollHTML( nPixels, 0 ); }
+	virtual void OnMouseWheeled( int delta, bool ) { if ( m_ieHWND ) ::PostMessageW( m_ieHWND, WM_MOUSEWHEEL, MAKEWPARAM( 0, delta ), 0 ); }
+	virtual void OnKeyUp( vgui::KeyCode, bool ) {}
+	virtual void PostURL( const char *pchURL, const char * ) { OpenURL( pchURL ); }
+	virtual void RunJavascript( const char * ) {}
+	virtual void SetMousePosition( int x, int y, bool ) { if ( m_ieHWND ) ::PostMessageW( m_ieHWND, WM_MOUSEMOVE, 0, MAKELPARAM( x, y ) ); }
+	virtual void SetUserAgentInfo( const wchar_t * ) {}
+	virtual void AddHeader( const char *, const char * ) {}
+	virtual void SetFileDialogChoice( const char * ) {}
+	virtual void HidePopup() {}
+	virtual void SetHTMLFocus() { if ( m_ieHWND ) ::SetFocus( m_ieHWND ); }
+	virtual void KillHTMLFocus() { if ( m_parent ) ::SetFocus( m_parent ); }
+	virtual void HorizontalScrollBarSize( int &x, int &y, int &wide, int &tall ) { x = y = wide = tall = 0; }
+	virtual void VerticalScrollBarSize( int &x, int &y, int &wide, int &tall ) { x = y = wide = tall = 0; }
+	virtual int HorizontalScroll() { return 0; }
+	virtual int VerticalScroll() { return 0; }
+	virtual int HorizontalScrollMax() { return 0; }
+	virtual int VerticalScrollMax() { return 0; }
+	virtual bool IsHorizontalScrollBarVisible() { return false; }
+	virtual bool IsVeritcalScrollBarVisible() { return false; }
+	virtual void SetHorizontalScroll( int scroll ) { ScrollHTML( scroll, 0 ); }
+	virtual void SetVerticalScroll( int scroll ) { ScrollHTML( 0, scroll ); }
+	virtual void ViewSource() {}
+	virtual void Copy() {}
+	virtual void Paste() {}
+	virtual bool IsIERender() { return true; }
+	virtual void GetIDispatchPtr( void **pIDispatch ) { if ( pIDispatch ) { *pIDispatch = m_webBrowser; if ( m_webBrowser ) m_webBrowser->AddRef(); } }
+	virtual void GetHTMLScroll( int &top, int &left ) { top = left = 0; }
 
 	// events
 	virtual bool OnStartURL(const char *url, const char *target, bool first);

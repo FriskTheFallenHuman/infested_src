@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2007, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2007, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -51,64 +51,64 @@ int __cdecl CBrushBatchRender::SurfaceCmp(const surfacelist_t *s0, const surface
 // Builds a transrender_t, then executes it's drawing commands
 void CBrushBatchRender::DrawTranslucentBrushModel( IMatRenderContext *pRenderContext, model_t *model, IClientEntity *baseentity )
 {
-	transrender_t render;
-	render.pLastBatch = NULL;
-	render.pLastNode = NULL;
-	render.nodeCount = 0;
-	render.surfaceCount = 0;
-	render.batchCount = 0;
-	render.decalSurfaceCount = 0;
-	BuildTransLists_r( render, model, model->brush.pShared->nodes + model->brush.firstnode );
+	transrender_t transRender;
+	transRender.pLastBatch = NULL;
+	transRender.pLastNode = NULL;
+	transRender.nodeCount = 0;
+	transRender.surfaceCount = 0;
+	transRender.batchCount = 0;
+	transRender.decalSurfaceCount = 0;
+	BuildTransLists_r( transRender, model, model->brush.pShared->nodes + model->brush.firstnode );
 	void *pProxyData = baseentity ? baseentity->GetClientRenderable() : NULL;
-	DrawTransLists( pRenderContext, render, pProxyData );
+	DrawTransLists( pRenderContext, transRender, pProxyData );
 }
 
-void CBrushBatchRender::AddSurfaceToBatch( transrender_t &render, transnode_t *pNode, transbatch_t *pBatch, SurfaceHandle_t surfID )
+void CBrushBatchRender::AddSurfaceToBatch( transrender_t &transRender, transnode_t *pNode, transbatch_t *pBatch, SurfaceHandle_t surfID )
 {
 	pBatch->surfaceCount++;
-	Assert(render.surfaceCount < MAX_TRANS_SURFACES);
+	Assert(transRender.surfaceCount < MAX_TRANS_SURFACES);
 
 	pBatch->indexCount += (MSurf_VertCount( surfID )-2)*3;
-	render.surfaces[render.surfaceCount] = surfID;
-	render.surfaceCount++;
+	transRender.surfaces[transRender.surfaceCount] = surfID;
+	transRender.surfaceCount++;
 	if ( SurfaceHasDecals( surfID ) || MSurf_ShadowDecals( surfID ) != SHADOW_DECAL_HANDLE_INVALID )
 	{
-		Assert(render.decalSurfaceCount < MAX_TRANS_DECALS);
+		Assert(transRender.decalSurfaceCount < MAX_TRANS_DECALS);
 		pNode->decalSurfaceCount++;
-		render.decalSurfaces[render.decalSurfaceCount] = surfID;
-		render.decalSurfaceCount++;
+		transRender.decalSurfaces[transRender.decalSurfaceCount] = surfID;
+		transRender.decalSurfaceCount++;
 	}
 }
 
-void CBrushBatchRender::AddTransNode( transrender_t &render )
+void CBrushBatchRender::AddTransNode( transrender_t &transRender )
 {
-	render.pLastNode = &render.nodes[render.nodeCount];
-	render.nodeCount++;
-	Assert(render.nodeCount < MAX_TRANS_NODES);
-	render.pLastBatch = NULL;
-	render.pLastNode->firstBatch = render.batchCount;
-	render.pLastNode->firstDecalSurface = render.decalSurfaceCount;
-	render.pLastNode->batchCount = 0;
-	render.pLastNode->decalSurfaceCount = 0;
+	transRender.pLastNode = &transRender.nodes[transRender.nodeCount];
+	transRender.nodeCount++;
+	Assert(transRender.nodeCount < MAX_TRANS_NODES);
+	transRender.pLastBatch = NULL;
+	transRender.pLastNode->firstBatch = transRender.batchCount;
+	transRender.pLastNode->firstDecalSurface = transRender.decalSurfaceCount;
+	transRender.pLastNode->batchCount = 0;
+	transRender.pLastNode->decalSurfaceCount = 0;
 }
 
-void CBrushBatchRender::AddTransBatch( transrender_t &render, SurfaceHandle_t surfID )
+void CBrushBatchRender::AddTransBatch( transrender_t &transRender, SurfaceHandle_t surfID )
 {
-	transbatch_t &batch = render.batches[render.pLastNode->firstBatch + render.pLastNode->batchCount];
-	Assert(render.batchCount < MAX_TRANS_BATCHES);
-	render.pLastNode->batchCount++;
-	render.batchCount++;
-	batch.firstSurface = render.surfaceCount;
+	transbatch_t &batch = transRender.batches[transRender.pLastNode->firstBatch + transRender.pLastNode->batchCount];
+	Assert(transRender.batchCount < MAX_TRANS_BATCHES);
+	transRender.pLastNode->batchCount++;
+	transRender.batchCount++;
+	batch.firstSurface = transRender.surfaceCount;
 	batch.surfaceCount = 0;
 	batch.pMaterial = MSurf_TexInfo( surfID )->material;
 	batch.sortID = MSurf_MaterialSortID( surfID );
 	batch.indexCount = 0;
-	render.pLastBatch = &batch;
-	AddSurfaceToBatch( render, render.pLastNode, &batch, surfID );
+	transRender.pLastBatch = &batch;
+	AddSurfaceToBatch( transRender, transRender.pLastNode, &batch, surfID );
 }
 
 // build node lists
-void CBrushBatchRender::BuildTransLists_r( transrender_t &render, model_t *model, mnode_t *node )
+void CBrushBatchRender::BuildTransLists_r( transrender_t &transRender, model_t *model, mnode_t *node )
 {
 	float		dot;
 
@@ -129,9 +129,9 @@ void CBrushBatchRender::BuildTransLists_r( transrender_t &render, model_t *model
 
 	int side = (dot >= 0) ? 0 : 1;
 
-	// back side first - translucent surfaces need to render in back to front order
+	// back side first - translucent surfaces need to transRender in back to front order
 	// to appear correctly.
-	BuildTransLists_r(render, model, node->children[!side]);
+	BuildTransLists_r(transRender, model, node->children[!side]);
 
 	// emit all surfaces on node
 	CUtlVectorFixed<surfacelist_t, 256> sortList;
@@ -150,9 +150,9 @@ void CBrushBatchRender::BuildTransLists_r( transrender_t &render, model_t *model
 
 			// If this can be appended to the previous batch, do so
 			int sortID = MSurf_MaterialSortID( surfID );
-			if ( render.pLastBatch && render.pLastBatch->sortID == sortID )
+			if ( transRender.pLastBatch && transRender.pLastBatch->sortID == sortID )
 			{
-				AddSurfaceToBatch( render, render.pLastNode, render.pLastBatch, surfID );
+				AddSurfaceToBatch( transRender, transRender.pLastNode, transRender.pLastBatch, surfID );
 			}
 			else
 			{
@@ -170,7 +170,7 @@ void CBrushBatchRender::BuildTransLists_r( transrender_t &render, model_t *model
 		sortList.Sort( SurfaceCmp );
 
 		// add a new sort group
-		AddTransNode( render );
+		AddTransNode( transRender );
 		int lastSortID = -1;
 		// now add the optimal number of batches to that group
 		for ( int i = 0; i < sortList.Count(); i++ )
@@ -180,29 +180,29 @@ void CBrushBatchRender::BuildTransLists_r( transrender_t &render, model_t *model
 			if ( lastSortID == sortID )
 			{
 				// can be drawn in a single call with the current list of surfaces, append
-				AddSurfaceToBatch( render, render.pLastNode, render.pLastBatch, surfID );
+				AddSurfaceToBatch( transRender, transRender.pLastNode, transRender.pLastBatch, surfID );
 			}
 			else
 			{
 				// requires a break (material/lightmap change).
-				AddTransBatch( render, surfID );
+				AddTransBatch( transRender, surfID );
 				lastSortID = sortID;
 			}
 		}
 
 		// don't batch across decals or decals will sort incorrectly
-		if ( render.pLastNode->decalSurfaceCount )
+		if ( transRender.pLastNode->decalSurfaceCount )
 		{
-			render.pLastNode = NULL;
-			render.pLastBatch = NULL;
+			transRender.pLastNode = NULL;
+			transRender.pLastBatch = NULL;
 		}
 	}
 
 	// front side
-	BuildTransLists_r(render, model, node->children[side]);
+	BuildTransLists_r(transRender, model, node->children[side]);
 }
 
-void CBrushBatchRender::DrawTransLists( IMatRenderContext *pRenderContext, transrender_t &render, void *pProxyData )
+void CBrushBatchRender::DrawTransLists( IMatRenderContext *pRenderContext, transrender_t &transRender, void *pProxyData )
 {
 	PIXEVENT( pRenderContext, "DrawTransLists()" );
 
@@ -216,13 +216,13 @@ void CBrushBatchRender::DrawTransLists( IMatRenderContext *pRenderContext, trans
 	float pOldColor[4];
 
 
-	for ( int i = 0; i < render.nodeCount; i++ )
+	for ( int i = 0; i < transRender.nodeCount; i++ )
 	{
 		int j;
-		const transnode_t &node = render.nodes[i];
+		const transnode_t &node = transRender.nodes[i];
 		for ( j = 0; j < node.batchCount; j++ )
 		{
-			const transbatch_t &batch = render.batches[node.firstBatch+j];
+			const transbatch_t &batch = transRender.batches[node.firstBatch+j];
 
 			CMeshBuilder meshBuilder;
 			IMaterial *pMaterial = batch.pMaterial;
@@ -240,7 +240,7 @@ void CBrushBatchRender::DrawTransLists( IMatRenderContext *pRenderContext, trans
 
 			for ( int k = 0; k < batch.surfaceCount; k++ )
 			{
-				SurfaceHandle_t surfID = render.surfaces[batch.firstSurface + k];
+				SurfaceHandle_t surfID = transRender.surfaces[batch.firstSurface + k];
 				Assert( !(MSurf_Flags( surfID ) & SURFDRAW_NODRAW) );
 				BuildIndicesForSurface( meshBuilder, surfID );
 
@@ -255,7 +255,7 @@ void CBrushBatchRender::DrawTransLists( IMatRenderContext *pRenderContext, trans
 		{
 			for ( j = 0; j < node.decalSurfaceCount; j++ )
 			{
-				SurfaceHandle_t surfID = render.decalSurfaces[node.firstDecalSurface + j];
+				SurfaceHandle_t surfID = transRender.decalSurfaces[node.firstDecalSurface + j];
 				Assert( !(MSurf_Flags( surfID ) & SURFDRAW_NODRAW) );
 				if( SurfaceHasDecals( surfID ) )
 				{
@@ -290,10 +290,10 @@ void CBrushBatchRender::DrawTransLists( IMatRenderContext *pRenderContext, trans
 			CUtlVector<msurface2_t *> brushList;
 			for ( j = 0; j < node.batchCount; j++ )
 			{
-				const transbatch_t &batch = render.batches[node.firstBatch+j];
+				const transbatch_t &batch = transRender.batches[node.firstBatch+j];
 				for ( int k = 0; k < batch.surfaceCount; k++ )
 				{
-					brushList.AddToTail( render.surfaces[batch.firstSurface + k] );
+					brushList.AddToTail( transRender.surfaces[batch.firstSurface + k] );
 				}
 			}
 			DrawDebugInformation( pRenderContext, brushList.Base(), brushList.Count() );
@@ -357,14 +357,14 @@ CBrushBatchRender::brushrender_t *CBrushBatchRender::FindOrCreateRenderBatch( mo
 	brushrender_t *pRender = new brushrender_t;
 	index = m_renderList.AddToTail( pRender );
 	pModel->brush.renderHandle = index + 1;
-	brushrender_t &render = *pRender; 
+	brushrender_t &brushRender = *pRender; 
 
-	render.pPlanes = NULL;
-	render.pMeshes = NULL;
-	render.planeCount = 0;
-	render.meshCount = 0;
-	render.totalIndexCount = 0;
-	render.totalVertexCount = 0;
+	brushRender.pPlanes = NULL;
+	brushRender.pMeshes = NULL;
+	brushRender.planeCount = 0;
+	brushRender.meshCount = 0;
+	brushRender.totalIndexCount = 0;
+	brushRender.totalVertexCount = 0;
 
 	CUtlVector<cplane_t *>	planeList;
 	CUtlVector<surfacelist_t> surfaceList;
@@ -391,11 +391,11 @@ CBrushBatchRender::brushrender_t *CBrushBatchRender::FindOrCreateRenderBatch( mo
 		surfaceList.AddToTail( tmp );
 	}
 	surfaceList.Sort( SurfaceCmp );
-	render.pPlanes = new cplane_t *[planeList.Count()];
-	render.planeCount = planeList.Count();
-	memcpy( render.pPlanes, planeList.Base(), sizeof(cplane_t *)*planeList.Count() );
-	render.pSurfaces = new brushrendersurface_t[surfaceList.Count()];
-	render.surfaceCount = surfaceList.Count();
+	brushRender.pPlanes = new cplane_t *[planeList.Count()];
+	brushRender.planeCount = planeList.Count();
+	memcpy( brushRender.pPlanes, planeList.Base(), sizeof(cplane_t *)*planeList.Count() );
+	brushRender.pSurfaces = new brushrendersurface_t[surfaceList.Count()];
+	brushRender.surfaceCount = surfaceList.Count();
 
 	int meshCount = 0;
 	int batchCount = 0;
@@ -409,8 +409,8 @@ CBrushBatchRender::brushrender_t *CBrushBatchRender::FindOrCreateRenderBatch( mo
 
 	for ( i = 0; i < surfaceList.Count(); i++ )
 	{
-		render.pSurfaces[i].surfaceIndex = surfaceList[i].surfaceIndex;
-		render.pSurfaces[i].planeIndex = surfaceList[i].planeIndex;
+		brushRender.pSurfaces[i].surfaceIndex = surfaceList[i].surfaceIndex;
+		brushRender.pSurfaces[i].planeIndex = surfaceList[i].planeIndex;
 
 		surfID = surfaceList[i].surfID;
 		int sortID = MSurf_MaterialSortID( surfID );
@@ -439,17 +439,17 @@ CBrushBatchRender::brushrender_t *CBrushBatchRender::FindOrCreateRenderBatch( mo
 		int vertCount = MSurf_VertCount( surfID );
 		int indexCount = (vertCount - 2) * 3;
 		pBatch->indexCount += indexCount;
-		render.totalIndexCount += indexCount;
-		render.totalVertexCount += vertCount;
+		brushRender.totalIndexCount += indexCount;
+		brushRender.totalVertexCount += vertCount;
 	}
 
-	render.pMeshes = new brushrendermesh_t[meshCount];
-	memcpy( render.pMeshes, tmpMesh, sizeof(brushrendermesh_t) * meshCount );
-	render.meshCount = meshCount;
-	render.pBatches = new brushrenderbatch_t[batchCount];
-	memcpy( render.pBatches, tmpBatch, sizeof(brushrenderbatch_t) * batchCount );
-	render.batchCount = batchCount;
-	return &render;
+	brushRender.pMeshes = new brushrendermesh_t[meshCount];
+	memcpy( brushRender.pMeshes, tmpMesh, sizeof(brushrendermesh_t) * meshCount );
+	brushRender.meshCount = meshCount;
+	brushRender.pBatches = new brushrenderbatch_t[batchCount];
+	memcpy( brushRender.pBatches, tmpBatch, sizeof(brushrenderbatch_t) * batchCount );
+	brushRender.batchCount = batchCount;
+	return &brushRender;
 }
 
 
@@ -673,7 +673,7 @@ void CBrushBatchRender::DrawOpaqueBrushModel( IMatRenderContext *pRenderContext,
 					IMesh *pBuildMesh = pRenderContext->GetDynamicMesh( false, g_WorldStaticMeshes[batch.sortID], NULL, NULL );
 					meshBuilder.Begin( pBuildMesh, MATERIAL_TRIANGLES, 0, batchPaintableSurfaceIndexCount[ nBatchIndex ] );
 
-					for ( int i = 0; i < nSurfaceCount; ++ i, ++ nSurfaceIndex )
+					for ( int iSurface = 0; iSurface < nSurfaceCount; ++ iSurface, ++ nSurfaceIndex )
 					{
 						BuildIndicesForSurface( meshBuilder, paintableSurfaces[ nSurfaceIndex ] );
 					}

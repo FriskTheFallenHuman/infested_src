@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2001, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2001, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -261,8 +261,8 @@ bool CServerBrowser::OpenGameInfoDialog( uint64 ulSteamIDFriend )
 			uint16 usConnPort = friendGameInfo.m_usGamePort;
 			if ( friendGameInfo.m_usQueryPort < QUERY_PORT_ERROR )
 				usConnPort = friendGameInfo.m_usQueryPort;
-			CDialogGameInfo *pDialogGameInfo = m_hInternetDlg->OpenGameInfoDialog( friendGameInfo.m_unGameIP, friendGameInfo.m_usGamePort, usConnPort );
-			pDialogGameInfo->SetFriend( ulSteamIDFriend );
+			CDialogGameInfo *pNewGameInfoDialog = m_hInternetDlg->OpenGameInfoDialog( friendGameInfo.m_unGameIP, friendGameInfo.m_usGamePort, usConnPort );
+			pNewGameInfoDialog->SetFriend( ulSteamIDFriend );
 			return true;
 		}
 	}

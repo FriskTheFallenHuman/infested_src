@@ -840,9 +840,9 @@ void CResourceIntrospectionTraversal::TraverseField( const void *pField, const C
 						{
 							byte* pArrayRoot = ResolveOffsetFast( (const int32*)pFieldInstance );
 
-							for ( uint32 i = 0; i < nArrayCount; ++i )
+							for ( uint32 nArrayIndex = 0; nArrayIndex < nArrayCount; ++nArrayIndex )
 							{
-								TraverseField( pArrayRoot+i*nStride, pFieldIntro, subFieldType, nTypeChainIndex + 1 );
+								TraverseField( pArrayRoot+nArrayIndex*nStride, pFieldIntro, subFieldType, nTypeChainIndex + 1 );
 							}
 						}
 

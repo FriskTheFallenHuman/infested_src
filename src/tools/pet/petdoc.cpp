@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======//
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======//
 //
 // Purpose: 
 //
@@ -468,7 +468,6 @@ void CPetDoc::ReplaceParticleSystemDefinition( CDmeParticleSystemDefinition *pPa
 	if ( nFoundIndex < 0 )
 	{
 		CAppUndoScopeGuard guard( NOTIFY_SETDIRTYFLAG, "Replace Particle System", "Replace Particle System" );
-		CDmrParticleSystemList particleSystemList( GetParticleSystemDefinitionList() );
 		pParticleSystem->SetFileId( m_hRoot->GetFileId(), TD_ALL );
 		particleSystemList.AddToTail( pParticleSystem );
 		return;
@@ -558,10 +557,10 @@ bool CPetDoc::GetStringChoiceList( const char *pChoiceListType, CDmElement *pEle
 		{
 			CDmeParticleSystemDefinition *pParticleSystem = particleSystemList[ i ];
 
-			StringChoice_t sChoice;
-			sChoice.m_pValue = pParticleSystem->GetName();
-			sChoice.m_pChoiceString = pParticleSystem->GetName();
-			list.AddToTail( sChoice );
+			StringChoice_t particleSystemChoice;
+			particleSystemChoice.m_pValue = pParticleSystem->GetName();
+			particleSystemChoice.m_pChoiceString = pParticleSystem->GetName();
+			list.AddToTail( particleSystemChoice );
 		}
 		return true;
 	}

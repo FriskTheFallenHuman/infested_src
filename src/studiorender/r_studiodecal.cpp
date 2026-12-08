@@ -1267,11 +1267,11 @@ void CStudioRender::AddDecal( StudioDecalHandle_t hDecal, const StudioRenderCont
 		int materialIdx = GetDecalMaterial( list.m_pLod[i], pDecalMaterial );
 
 		// Check to see if we should retire the decal
-		DecalMaterial_t *pDecalMaterial = &m_DecalMaterial[materialIdx];
-		while ( pDecalMaterial->m_Indices.Count() > MAX_DECAL_INDICES_PER_MODEL )
+		DecalMaterial_t *pLodDecalMaterial = &m_DecalMaterial[materialIdx];
+		while ( pLodDecalMaterial->m_Indices.Count() > MAX_DECAL_INDICES_PER_MODEL )
 		{
-			DecalHistoryList_t *pHistoryList = &list.m_pLod[i].m_DecalHistory;
-			DecalHistory_t *pDecalHistory = &pHistoryList->Element( pHistoryList->Head() );
+			DecalHistoryList_t *pLodHistoryList = &list.m_pLod[i].m_DecalHistory;
+			DecalHistory_t *pDecalHistory = &pLodHistoryList->Element( pLodHistoryList->Head() );
 			RetireDecal( list, pDecalHistory->m_nId, nRootLOD, nFinalLOD );
 		}
 	}	
@@ -1329,20 +1329,20 @@ void CStudioRender::AddDecal( StudioDecalHandle_t hDecal, const StudioRenderCont
 			decal.m_Flags = flags;
 
 			// Add this decal to the history...
-			int h = list.m_pLod[i].m_DecalHistory.AddToTail();
-			list.m_pLod[i].m_DecalHistory[h].m_Material = materialIdx;
-			list.m_pLod[i].m_DecalHistory[h].m_Decal = decalIndex;
-			list.m_pLod[i].m_DecalHistory[h].m_nId = m_nDecalId;
-			list.m_pLod[i].m_DecalHistory[h].m_nPad = 0;
+			int nHistoryIndex = list.m_pLod[i].m_DecalHistory.AddToTail();
+			list.m_pLod[i].m_DecalHistory[nHistoryIndex].m_Material = materialIdx;
+			list.m_pLod[i].m_DecalHistory[nHistoryIndex].m_Decal = decalIndex;
+			list.m_pLod[i].m_DecalHistory[nHistoryIndex].m_nId = m_nDecalId;
+			list.m_pLod[i].m_DecalHistory[nHistoryIndex].m_nPad = 0;
 		}
 	}
 
 	// Add to LRU
 	if ( bAddedDecals )
 	{
-		DecalLRUListIndex_t h = m_DecalLRU.AddToTail();
-		m_DecalLRU[h].m_nDecalId = m_nDecalId;
-		m_DecalLRU[h].m_hDecalHandle = hDecal;
+		DecalLRUListIndex_t nLruIndex = m_DecalLRU.AddToTail();
+		m_DecalLRU[nLruIndex].m_nDecalId = m_nDecalId;
+		m_DecalLRU[nLruIndex].m_hDecalHandle = hDecal;
 
 		// Increment count.
 		++m_nDecalId;

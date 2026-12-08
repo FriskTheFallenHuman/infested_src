@@ -788,8 +788,8 @@ void CClientLeafSystem::CreateRenderableHandle( IClientRenderable* pRenderable, 
 
 	if ( nModelType == RENDERABLE_MODEL_UNKNOWN_TYPE )
 	{
-		int nType = modelinfo->GetModelType( pRenderable->GetModel() );
-		switch( nType )
+		int nRenderableModelType = modelinfo->GetModelType( pRenderable->GetModel() );
+		switch( nRenderableModelType )
 		{
 		default: nModelType = RENDERABLE_MODEL_ENTITY; break;
 		case mod_brush: nModelType = RENDERABLE_MODEL_BRUSH; break;
@@ -1826,8 +1826,8 @@ void CClientLeafSystem::CollateViewModelRenderables( CViewModelRenderablesList *
 		}
 		else
 		{
-			int i = translucentList.AddToTail();
-			CViewModelRenderablesList::CEntry *pTranslucentEntry = &translucentList[i];
+			int iTranslucentEntry = translucentList.AddToTail();
+			CViewModelRenderablesList::CEntry *pTranslucentEntry = &translucentList[iTranslucentEntry];
 			pTranslucentEntry->m_pRenderable = renderable.m_pRenderable;
 			pTranslucentEntry->m_InstanceData.m_nAlpha = nAlpha;
 			if ( renderable.m_nTranslucencyType == RENDERABLE_IS_TWO_PASS )

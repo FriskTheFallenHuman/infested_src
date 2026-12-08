@@ -2198,8 +2198,8 @@ static ITexture *FindEnvCubemapForPoint( const Vector& origin )
 		int i;
 		for( i = 1; i < pBrushData->m_nCubemapSamples; i++ )
 		{
-			Vector blah = origin - pBrushData->m_pCubemapSamples[i].origin;
-			float dist = DotProduct( blah, blah );
+			Vector vecCandidateOffset = origin - pBrushData->m_pCubemapSamples[i].origin;
+			float dist = DotProduct( vecCandidateOffset, vecCandidateOffset );
 			if( dist < smallestDist )
 			{
 				smallestDist = dist;

@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 //  Purpose: Door pairs that can be seamlessly linked via portals to connect disparate areas
 //
@@ -363,8 +363,8 @@ void CLinkedPortalDoor::SetPartner( CLinkedPortalDoor *pPartner )
 	else if ( m_hPartner && ((CLinkedPortalDoor *)m_hPartner.Get()) != pPartner )
 	{
 		// Unlink from our current partner!
-		CLinkedPortalDoor *pPartner = ((CLinkedPortalDoor *)m_hPartner.Get());
-		pPartner->ClearLinkPartner();// Force our partner to forget about us as well
+		CLinkedPortalDoor *pPreviousPartner = ((CLinkedPortalDoor *)m_hPartner.Get());
+		pPreviousPartner->ClearLinkPartner();// Force our partner to forget about us as well
 
 		ClearLinkPartner();
 	}

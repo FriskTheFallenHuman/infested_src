@@ -1,4 +1,4 @@
-//=========== Copyright © Valve Corporation, All rights reserved. ============//
+//=========== Copyright Â© Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Mesh class UV parameterization operations.
 //
@@ -172,22 +172,21 @@ bool CreateUniqueUVParameterization( CMesh *pMeshOut, const CMesh &inputMesh, fl
 	if ( nCharts < nMaxCharts )
 	{
 		// Average each chart's plane and create a new texture for each chart
-		int nCharts = chartList.Count();
 		atlasChartVector.EnsureCount( nCharts );
 
 		for ( int c=0; c<nCharts; ++c )
 		{
 			UVChart_t *pChart = chartList[c];
 
-			int nTris = pChart->m_TriangleList.Count();
+			int nChartTriangleCount = pChart->m_TriangleList.Count();
 			Vector4D vPlane(0,0,0,0);
-			for ( int p=0; p<nTris; ++p )
+			for ( int p=0; p<nChartTriangleCount; ++p )
 			{
 				int iTri = pChart->m_TriangleList[p];
 				vPlane += inputMesh.PlaneFromTriangle( iTri );
 			}
 			
-			nTotalChartTriangles += nTris;
+			nTotalChartTriangles += nChartTriangleCount;
 
 			Vector vNorm = vPlane.AsVector3D().Normalized();
 			pChart->m_vPlane = Vector4D( vNorm.x, vNorm.y, vNorm.z, 0 );
@@ -224,8 +223,8 @@ bool CreateUniqueUVParameterization( CMesh *pMeshOut, const CMesh &inputMesh, fl
 
 			// project the vertices onto the chart plane
 			// and find the min and max plane boundaries
-			int nTris = pChart->m_TriangleList.Count();
-			for ( int t=0; t<nTris; ++t )
+			int nProjectedTriangleCount = pChart->m_TriangleList.Count();
+			for ( int t=0; t<nProjectedTriangleCount; ++t )
 			{
 				int iTri = pChart->m_TriangleList[t];
 

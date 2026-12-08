@@ -39,8 +39,8 @@ $Project "Dedicated_main"
 	
 	$Folder "Link Libraries"
 	{
-		//-$Implib	"$LIBPUBLIC\tier0"
-		-$Lib		"$LIBPUBLIC\tier1"
-		-$Implib	"$LIBPUBLIC\vstdlib"
+		//-$Implib	"tier0"
+		-$Lib		"tier1"
+		-$Implib	"vstdlib"
 	}
 }

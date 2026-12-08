@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -1497,11 +1497,11 @@ WaveCacheHandle_t CAsyncWavDataCache::FindOrCreateBuffer( asyncwaveparams_t &par
 	if ( bFind )
 	{
 		// look for an existing buffer that matches signature (same file, offset, etc)
-		int hBuffer = m_BufferList.Find( search );
-		if ( hBuffer != m_BufferList.InvalidIndex() )
+		int nExistingBufferIndex = m_BufferList.Find( search );
+		if ( nExistingBufferIndex != m_BufferList.InvalidIndex() )
 		{
 			// found
-			search.m_hWaveData = m_BufferList[hBuffer].m_hWaveData;
+			search.m_hWaveData = m_BufferList[nExistingBufferIndex].m_hWaveData;
 			if ( snd_async_stream_spew.GetInt() >= 2 )
 			{
 				char tempBuff[MAX_PATH];
@@ -2683,9 +2683,9 @@ void CAsyncWavDataCache::Clear()
 	}
 	m_CacheHandles.RemoveAll();
 
-	FOR_EACH_LL( m_StreamedHandles, i )
+	FOR_EACH_LL( m_StreamedHandles, streamedHandleIndex )
 	{
-		StreamedEntry_t &dat = m_StreamedHandles[i];
+		StreamedEntry_t &dat = m_StreamedHandles[streamedHandleIndex];
 		for ( int j=0; j<dat.m_numBuffers; ++j )
 		{
 			s_WaveCache.BreakLock( dat.m_hWaveData[j] );
@@ -2694,10 +2694,10 @@ void CAsyncWavDataCache::Clear()
 	}
 	m_StreamedHandles.RemoveAll();
 
-	for ( int i = 0; i < m_DeadBuffers.Count(); i++ )
+	for ( int deadBufferIndex = 0; deadBufferIndex < m_DeadBuffers.Count(); deadBufferIndex++ )
 	{
-		s_WaveCache.BreakLock( m_DeadBuffers[i].hWaveData );
-		s_WaveCache.CacheRemove( m_DeadBuffers[i].hWaveData );
+		s_WaveCache.BreakLock( m_DeadBuffers[deadBufferIndex].hWaveData );
+		s_WaveCache.CacheRemove( m_DeadBuffers[deadBufferIndex].hWaveData );
 		
 	}
 	m_DeadBuffers.Purge();

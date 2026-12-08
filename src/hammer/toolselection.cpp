@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -1639,12 +1639,12 @@ void Selection3D::EyedropperPick(CMapView *pView, CMapClass *pObject)
 
 	for (int i = 0; i < pSelList->Count(); i++)
 	{
-		CMapClass *pObject = (CUtlReference< CMapClass>)pSelList->Element(i);
-		CMapEntity *pEntity = dynamic_cast <CMapEntity *> (pObject);
-		if (pEntity != NULL)
+		CMapClass *pSelectedObject = (CUtlReference< CMapClass>)pSelList->Element(i);
+		CMapEntity *pSelectedEntity = dynamic_cast <CMapEntity *> (pSelectedObject);
+		if (pSelectedEntity != NULL)
 		{
 			nEntityCount++;
-			GDclass *pClass = pEntity->GetClass();
+			GDclass *pClass = pSelectedEntity->GetClass();
 
 			int nVarCount = pClass->GetVariableCount();
 			for (int nVar = 0; nVar < nVarCount; nVar++)
@@ -1692,17 +1692,17 @@ void Selection3D::EyedropperPick(CMapView *pView, CMapClass *pObject)
 	//
 	for (int i = 0; i < pSelList->Count(); i++)
 	{
-		CMapClass *pObject = (CUtlReference< CMapClass>)pSelList->Element(i);
+		CMapClass *pSelectedObject = (CUtlReference< CMapClass>)pSelList->Element(i);
 	
-		CMapEntity *pEntity = dynamic_cast <CMapEntity *> (pObject);
-		if (pEntity != NULL)
+		CMapEntity *pSelectedEntity = dynamic_cast <CMapEntity *> (pSelectedObject);
+		if (pSelectedEntity != NULL)
 		{
-			GDclass *pClass = pEntity->GetClass();
-			GDinputvariable *pVar = pClass->VarForName(pszVarName);
-			if (pVar && ((pVar->GetType() == ivTargetDest) || (pVar->GetType() == ivTargetNameOrClass)))
+			GDclass *pClass = pSelectedEntity->GetClass();
+			GDinputvariable *pSelectedVariable = pClass->VarForName(pszVarName);
+			if (pSelectedVariable && ((pSelectedVariable->GetType() == ivTargetDest) || (pSelectedVariable->GetType() == ivTargetNameOrClass)))
 			{
-				GetHistory()->Keep(pEntity);
-				pEntity->SetKeyValue(pszVarName, pszClickName);
+				GetHistory()->Keep(pSelectedEntity);
+				pSelectedEntity->SetKeyValue(pszVarName, pszClickName);
 			}
 		}
 	}

@@ -1403,7 +1403,7 @@ public:
 		CGameClient *client = sv.Client(clientnum-1);
 		if ( client->IsFakeClient() )
 		{
-			client->SetUserCVar( cvar, value );
+			client->SetUserCVar( pszCvarName, value );
 			client->m_bConVarsChanged = true;
 		}
 	}
@@ -2171,10 +2171,10 @@ void CVEngineServer::BuildEntityClusterList( edict_t *pEdict, PVSInfo_t *pPVSInf
 		// make sure the area of your center is being tested, otherwise just pick the first ones 
 		// in the list
 		int leaf = CM_PointLeafnum( center );
-		int area = CM_LeafArea(leaf);
-		if ( pPVSInfo->m_nAreaNum != area && pPVSInfo->m_nAreaNum2 != area )
+		int nCenterArea = CM_LeafArea(leaf);
+		if ( pPVSInfo->m_nAreaNum != nCenterArea && pPVSInfo->m_nAreaNum2 != nCenterArea )
 		{
-			pPVSInfo->m_nAreaNum = area;
+			pPVSInfo->m_nAreaNum = nCenterArea;
 		}
 	}
 	pPVSInfo->m_nHeadNode = topnode;	// save headnode

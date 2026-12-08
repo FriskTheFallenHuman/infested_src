@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Places "detail" objects which are client-only renderable things
 //
@@ -95,9 +95,9 @@ void DetailObjects::ParseDetailGroup( int detailId, KeyValues* pGroupKeyValues )
 	{
 		if (pIter->GetFirstSubKey())
 		{
-			int i = group.m_Models.AddToTail();
+			int nModelIndex = group.m_Models.AddToTail();
 
-			DetailModel_t &model = group.m_Models[i];
+			DetailModel_t &model = group.m_Models[nModelIndex];
 
 			model.m_ModelName = pIter->GetString( "model", 0 );
 			if (model.m_ModelName != UTL_INVAL_SYMBOL)
@@ -137,7 +137,7 @@ void DetailObjects::ParseDetailGroup( int detailId, KeyValues* pGroupKeyValues )
 					int nValid = sscanf( pSpriteData, "%f %f %f %f %f", &x, &y, &flWidth, &flHeight, &flTextureSize ); 
 					if ( (nValid != 5) || (flTextureSize == 0) )
 					{
-						Error( "Invalid arguments to \"sprite\" in detail.vbsp (model %s)!\n", model.m_ModelName );
+						Error( "Invalid arguments to \"sprite\" in detail.vbsp (model %s)!\n", model.m_ModelName.String() );
 					}
 
 					model.m_Tex[0].x = ( x + 0.5f ) / flTextureSize;
@@ -315,12 +315,12 @@ int DetailObjects::SelectGroup( const DetailObject_t& detail, float alpha )
 	}
 
 	// Pick a number, any number...
-	float r = rand() / (float)VALVE_RAND_MAX;
+	float flRandomBlend = rand() / (float)VALVE_RAND_MAX;
 
 	// When dist == 0, we *always* want start.
 	// When dist == 1, we *always* want end
 	// That's why this logic looks a little reversed
-	return (r > dist) ? start : end;
+	return (flRandomBlend > dist) ? start : end;
 }
 
 
@@ -330,12 +330,12 @@ int DetailObjects::SelectGroup( const DetailObject_t& detail, float alpha )
 int DetailObjects::SelectDetail( DetailObjectGroup_t const& group )
 {
 	// Pick a number, any number...
-	float r = rand() / (float)VALVE_RAND_MAX;
+	float flRandomSelection = rand() / (float)VALVE_RAND_MAX;
 
 	// Look through the list of models + pick the one associated with this number
 	for ( int i = 0; i < group.m_Models.Count(); ++i )
 	{
-		if (r <= group.m_Models[i].m_Amount)
+		if (flRandomSelection <= group.m_Models[i].m_Amount)
 			return i;
 	}
 
@@ -514,7 +514,7 @@ void DetailObjects::EmitDetailObjectsOnFace( CMapFace *pMapFace, DetailObject_t&
 		int numSamples = clamp( area * detail.m_Density * 0.000001, 0, MAX_DETAIL_SPRITES_PER_FACE );
 		
 		// For each possible sample, attempt to randomly place a detail object there
-		for (int i = 0; i < numSamples; ++i )
+		for (int iSample = 0; iSample < numSamples; ++iSample )
 		{
 			// Create a random sample location...
 			float u = rand() / (float)VALVE_RAND_MAX;
@@ -547,9 +547,9 @@ void DetailObjects::EmitDetailObjectsOnFace( CMapFace *pMapFace, DetailObject_t&
 			VectorDivide( areaVec, -normalLength, normal );
 
 			bool blocked = false;
-			for ( int b=0; b<detailBlockers.Count(); ++b )
+			for ( int blockerIndex = 0; blockerIndex < detailBlockers.Count(); ++blockerIndex )
 			{
-				CMapEntity *blocker = detailBlockers[b];
+				CMapEntity *blocker = detailBlockers[blockerIndex];
 				if ( blocker->ContainsPoint( pt ) )
 				{
 					blocked = true;
@@ -632,9 +632,9 @@ void DetailObjects::EmitDetailObjectsOnDisplacementFace( CMapFace *pMapFace,
 		alpha /= 255.0f;
 
 		bool blocked = false;
-		for ( int b=0; b<detailBlockers.Count(); ++b )
+		for ( int nBlockerIndex = 0; nBlockerIndex < detailBlockers.Count(); ++nBlockerIndex )
 		{
-			CMapEntity *blocker = detailBlockers[b];
+			CMapEntity *blocker = detailBlockers[nBlockerIndex];
 			if ( blocker->ContainsPoint( pt ) )
 			{
 				blocked = true;

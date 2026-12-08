@@ -1457,8 +1457,8 @@ CON_COMMAND_F( r_shadowdir, "Set shadow direction", FCVAR_CHEAT )
 	Vector dir;
 	if ( args.ArgC() == 1 )
 	{
-		Vector dir = s_ClientShadowMgr.GetShadowDirection();
-		Msg( "%.2f %.2f %.2f\n", dir.x, dir.y, dir.z );
+		Vector shadowDirection = s_ClientShadowMgr.GetShadowDirection();
+		Msg( "%.2f %.2f %.2f\n", shadowDirection.x, shadowDirection.y, shadowDirection.z );
 		return;
 	}
 
@@ -1477,10 +1477,10 @@ CON_COMMAND_F( r_shadowangles, "Set shadow angles", FCVAR_CHEAT )
 	QAngle angles;
 	if (args.ArgC() == 1)
 	{
-		Vector dir = s_ClientShadowMgr.GetShadowDirection();
-		QAngle angles;
-		VectorAngles( dir, angles );
-		Msg( "%.2f %.2f %.2f\n", angles.x, angles.y, angles.z );
+		Vector shadowDirection = s_ClientShadowMgr.GetShadowDirection();
+		QAngle shadowAngles;
+		VectorAngles( shadowDirection, shadowAngles );
+		Msg( "%.2f %.2f %.2f\n", shadowAngles.x, shadowAngles.y, shadowAngles.z );
 		return;
 	}
 
@@ -4403,9 +4403,9 @@ void CClientShadowMgr::UpdateDirtyShadows()
 
 	// Transparent shadows must remain dirty, since they were not re-projected
 	int nCount = m_TransparentShadows.Count();
-	for ( int i = 0; i < nCount; ++i )
+	for ( int nShadowIndex = 0; nShadowIndex < nCount; ++nShadowIndex )
 	{
-		m_DirtyShadows.Insert( m_TransparentShadows[i] );
+		m_DirtyShadows.Insert( m_TransparentShadows[nShadowIndex] );
 	}
 	m_TransparentShadows.RemoveAll();
 }
@@ -4470,9 +4470,9 @@ void CClientShadowMgr::UpdateDirtyShadowsHalfRate()
 
 	// Transparent shadows must remain dirty, since they were not re-projected
 	int nCount = m_TransparentShadows.Count();
-	for ( int i = 0; i < nCount; ++i )
+	for ( int nShadowIndex = 0; nShadowIndex < nCount; ++nShadowIndex )
 	{
-		m_DirtyShadows.Insert( m_TransparentShadows[i] );
+		m_DirtyShadows.Insert( m_TransparentShadows[nShadowIndex] );
 	}
 	m_TransparentShadows.RemoveAll();
 }
@@ -4762,9 +4762,9 @@ void CClientShadowMgr::UpdateProjectedTextureInternal( ClientShadowHandle_t hand
 		VPROF_BUDGET( "CClientShadowMgr::UpdateProjectedTextureInternal", VPROF_BUDGETGROUP_SHADOW_DEPTH_TEXTURING );
 
 		Assert( ( shadow.m_Flags & SHADOW_FLAGS_SHADOW ) == 0 );
-		ClientShadow_t& shadow = m_Shadows[handle];
+		ClientShadow_t& pShadowInfo = m_Shadows[handle];
 
-		shadowmgr->EnableShadow( shadow.m_ShadowHandle, true );
+		shadowmgr->EnableShadow( pShadowInfo.m_ShadowHandle, true );
 
 		// FIXME: What's the difference between brush and model shadows for light projectors? Answer: nothing.
 		UpdateBrushShadow( NULL, handle );
@@ -5833,8 +5833,8 @@ void CClientShadowMgr::ComputeShadowDepthTextures( const CViewSetup &viewSetup )
 		}
 
 		// Set depth bias factors specific to this flashlight
-		CMatRenderContextPtr pRenderContext( materials );
-		pRenderContext->SetShadowDepthBiasFactors( flashlightState.m_flShadowSlopeScaleDepthBias, flashlightState.m_flShadowDepthBias );
+		CMatRenderContextPtr pFlashlightRenderContext( materials );
+		pFlashlightRenderContext->SetShadowDepthBiasFactors( flashlightState.m_flShadowSlopeScaleDepthBias, flashlightState.m_flShadowDepthBias );
 
 		// Render to the shadow depth texture with appropriate view
 		view->UpdateShadowDepthTexture( m_DummyColorTexture, shadowDepthTexture, shadowView );
@@ -5856,7 +5856,7 @@ static void SetupBonesOnBaseAnimating( C_BaseAnimating *&pBaseAnimating )
 }
 
 
-void CClientShadowMgr::ComputeShadowTextures( const CViewSetup &view, int leafCount, WorldListLeafData_t* pLeafList )
+void CClientShadowMgr::ComputeShadowTextures( const CViewSetup &viewSetup, int leafCount, WorldListLeafData_t* pLeafList )
 {
 	ASSERT_LOCAL_PLAYER_RESOLVABLE();
 	int nSlot = GET_ACTIVE_SPLITSCREEN_SLOT();
@@ -5868,7 +5868,7 @@ void CClientShadowMgr::ComputeShadowTextures( const CViewSetup &view, int leafCo
 
 	MDLCACHE_CRITICAL_SECTION();
 	// First grab all shadow textures we may want to render
-	int nCount = s_VisibleShadowList.FindShadows( &view, leafCount, pLeafList );
+	int nCount = s_VisibleShadowList.FindShadows( &viewSetup, leafCount, pLeafList );
 	if ( nCount == 0 )
 		return;
 
@@ -6406,7 +6406,7 @@ void CClientShadowMgr::ComputeFalloffInfo( const ClientShadow_t& shadow, Vector*
 	pShadowFalloffParams->z = 1.0f/255.0f * shadow.m_FalloffBias;
 }
 
-void CClientShadowMgr::DrawDeferredShadows( const CViewSetup &view, int leafCount, WorldListLeafData_t* pLeafList )
+void CClientShadowMgr::DrawDeferredShadows( const CViewSetup &viewSetup, int leafCount, WorldListLeafData_t* pLeafList )
 {
 	VPROF_BUDGET( __FUNCTION__, VPROF_BUDGETGROUP_SHADOW_RENDERING );
 
@@ -6567,10 +6567,10 @@ void CClientShadowMgr::DrawDeferredShadows( const CViewSetup &view, int leafCoun
 			pTextureVar->SetTextureValue( GetFullFrameDepthTexture() );
 		}
 
-		int nNumShadows = s_VisibleShadowList.GetVisibleBlobbyShadowCount();
+		int nVisibleBlobbyShadowCount = s_VisibleShadowList.GetVisibleBlobbyShadowCount();
 		meshBuilder.Begin( pMesh, MATERIAL_TRIANGLES, nMaxShadowsPerBatch * ARRAYSIZE( pShadowBoundVerts ) / 4, nMaxShadowsPerBatch * ARRAYSIZE( pShadowBoundIndices ) );
 
-		for ( int i = 0; i < nNumShadows; ++i )
+		for ( int i = 0; i < nVisibleBlobbyShadowCount; ++i )
 		{
 			const VisibleShadowInfo_t& vsi = s_VisibleShadowList.GetVisibleBlobbyShadow( i );
 			ClientShadow_t& shadow = m_Shadows[vsi.m_hShadow];

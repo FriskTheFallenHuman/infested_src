@@ -1197,8 +1197,8 @@ void CRadialMenu::OnThink( void )
 	if ( m_nEntityGlowIndex == -1 )
 	{
 		// dont glow players
-		C_Portal_Player *pPlayer = dynamic_cast<C_Portal_Player *>(m_hTargetEntity.Get());
-		if ( !pPlayer && m_menuType != MENU_TAUNT && ( m_hTargetEntity.Get() && m_hTargetEntity.Get()->GetRenderAlpha() > 0) )
+		C_Portal_Player *pTargetPortalPlayer = dynamic_cast<C_Portal_Player *>(m_hTargetEntity.Get());
+		if ( !pTargetPortalPlayer && m_menuType != MENU_TAUNT && ( m_hTargetEntity.Get() && m_hTargetEntity.Get()->GetRenderAlpha() > 0) )
 		{
 			C_BasePlayer *localPlayer = C_BasePlayer::GetLocalPlayer();
 			if ( !localPlayer )
@@ -1732,8 +1732,8 @@ void CRadialMenu::SetData( KeyValues *data )
 		const char *owner = buttonData->GetString( "owner", NULL );
 		if ( owner )
 		{
-			ButtonDir dir = DirFromButtonName( owner );
-			m_buttons[i]->SetPassthru( m_buttons[dir] );
+			ButtonDir eButtonDirection = DirFromButtonName( owner );
+			m_buttons[i]->SetPassthru( m_buttons[eButtonDirection] );
 		}
 		else
 		{
@@ -1986,7 +1986,7 @@ bool LaunchRadialMenu( int nPlayerSlot, RadialMenuTypes_t menuType )
 		else
 		{
 			// See if we passed through a tractor bream
-			Ray_t ray;
+			Ray_t tractorBeamRay;
 
 			if ( !( ( tr.DidHitWorld() || ( tr.m_pEnt && tr.m_pEnt->IsBrushModel() ) ) && !( tr.contents & CONTENTS_SLIME ) && !IsNoPortalMaterial( tr ) ) )
 			{
@@ -1995,10 +1995,10 @@ bool LaunchRadialMenu( int nPlayerSlot, RadialMenuTypes_t menuType )
 				{
 					C_Trigger_TractorBeam *pTractorBeam = static_cast< C_Trigger_TractorBeam* >( ITriggerTractorBeamAutoList::AutoList()[ i ] );
 
-					ray.Init( tr.startpos, tr.endpos );
+					tractorBeamRay.Init( tr.startpos, tr.endpos );
 
 					trace_t trTemp;
-					enginetrace->ClipRayToEntity( ray, MASK_SHOT, pTractorBeam, &trTemp );
+					enginetrace->ClipRayToEntity( tractorBeamRay, MASK_SHOT, pTractorBeam, &trTemp );
 
 					if ( !trTemp.startsolid && ( trTemp.fraction < 1.0f || trTemp.m_pEnt == pTractorBeam ) )
 					{
@@ -2028,10 +2028,10 @@ bool LaunchRadialMenu( int nPlayerSlot, RadialMenuTypes_t menuType )
 						continue;
 					}
 
-					ray.Init( tr.startpos, tr.endpos );
+					tractorBeamRay.Init( tr.startpos, tr.endpos );
 
 					trace_t trTemp;
-					enginetrace->ClipRayToEntity( ray, MASK_SHOT, pLightBridge, &trTemp );
+					enginetrace->ClipRayToEntity( tractorBeamRay, MASK_SHOT, pLightBridge, &trTemp );
 
 					if ( trTemp.fraction < 1.0f || trTemp.m_pEnt == pLightBridge )
 					{

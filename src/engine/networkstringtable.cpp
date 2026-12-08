@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -1615,8 +1615,8 @@ bool CNetworkStringTable::ReadStringTable( bf_read& buf )
 	// Client side stuff
 	if ( buf.ReadOneBit() == 1 )
 	{
-		int numstrings = buf.ReadWord();
-		for ( int i = 0 ; i < numstrings; i++ )
+		int numClientStrings = buf.ReadWord();
+		for ( int i = 0 ; i < numClientStrings; i++ )
 		{
 			char stringname[4096];
 

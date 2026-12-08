@@ -1892,10 +1892,10 @@ void CSceneEntity::DispatchStartSpeak( CChoreoScene *scene, CBaseFlex *actor, CC
 				if ( !event->IsSuppressingCaptionAttenuation() && 
 					( filter.GetRecipientCount() > 0 ) )
 				{
-					int c = filter.GetRecipientCount();
-					for ( int i = c - 1 ; i >= 0; --i )
+					int nRecipientCount = filter.GetRecipientCount();
+					for ( int recipientIndex = nRecipientCount - 1 ; recipientIndex >= 0; --recipientIndex )
 					{
-						CBasePlayer *player = UTIL_PlayerByIndex( filter.GetRecipientIndex( i ) );
+						CBasePlayer *player = UTIL_PlayerByIndex( filter.GetRecipientIndex( recipientIndex ) );
 						if ( !player )
 							continue;
 
@@ -2352,9 +2352,9 @@ void CSceneEntity::InputInterjectResponse( inputdata_t &inputdata )
 		Q_snprintf( modifiers, sizeof( modifiers ), "scene:%s", STRING( GetEntityName() ) );
 
 		AIConcept_t concept(inputdata.value.String());
-		for ( int i = 0; i < c; i++ )
+		for ( int candidateIndex = 0; candidateIndex < c; candidateIndex++ )
 		{
-			CAI_BaseActor *npc = candidates[ i ];
+			CAI_BaseActor *npc = candidates[ candidateIndex ];
 			Assert( npc );
 
 			AI_CriteriaSet set; 
@@ -2386,10 +2386,10 @@ void CSceneEntity::InputInterjectResponse( inputdata_t &inputdata )
 		{
 			int slot = RandomInt( 0, rcount - 1 );
 
-			for ( int i = 0; i < rcount; i++ )
+			for ( int responseIndex = 0; responseIndex < rcount; responseIndex++ )
 			{
-				NPCInterjection *pInterjection = &validResponses[ i ];
-				if ( i == slot )
+				NPCInterjection *pInterjection = &validResponses[ responseIndex ];
+				if ( responseIndex == slot )
 				{
 					pInterjection->npc->SpeakDispatchResponse( inputdata.value.String(), &pInterjection->response, NULL );
 				}
@@ -2561,11 +2561,11 @@ void CSceneEntity::PrefetchAnimBlocks( CChoreoScene *scene )
 							{
 								// Now look up the animblock
 								mstudioseqdesc_t &seqdesc = pStudioHdr->pSeqdesc( seq );
-								for ( int i = 0 ; i < seqdesc.groupsize[ 0 ] ; ++i )
+								for ( int sequenceGroupIndex = 0 ; sequenceGroupIndex < seqdesc.groupsize[ 0 ] ; ++sequenceGroupIndex )
 								{
 									for ( int j = 0; j < seqdesc.groupsize[ 1 ]; ++j )
 									{
-										int animation = seqdesc.anim( i, j );
+										int animation = seqdesc.anim( sequenceGroupIndex, j );
 										int baseanimation = pStudioHdr->iRelativeAnim( seq, animation );
 										mstudioanimdesc_t &animdesc = pStudioHdr->pAnimdesc( baseanimation );
 

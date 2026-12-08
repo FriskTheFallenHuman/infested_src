@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -375,12 +375,12 @@ DWORD WINAPI PortalMCThreadFn( LPVOID p )
 						int iWorkUnit = *((int*)&data[6]);
 						if ( iWorkUnit >= 0 && iWorkUnit < g_numportals*2 )
 						{
-							portal_t *p = sorted_portals[iWorkUnit];
-							if ( p )
+							portal_t *pWorkPortal = sorted_portals[iWorkUnit];
+							if ( pWorkPortal )
 							{
 								++g_nMulticastPortalsReceived;
-								memcpy( p->portalvis, &data[10], portalbytes );
-								p->status = stat_done;
+								memcpy( pWorkPortal->portalvis, &data[10], portalbytes );
+								pWorkPortal->status = stat_done;
 								waitTime = 0;
 							}
 						}

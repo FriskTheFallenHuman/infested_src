@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2008, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2008, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -652,15 +652,15 @@ void ComputeVertexSpec( VertexFormat_t fmt, D3DVERTEXELEMENT9 *pDecl,
 		pDecl[i].Type = bUseWrinkle ? D3DDECLTYPE_FLOAT4 : D3DDECLTYPE_FLOAT3;
 		++i;
 
-		int normalOffset = GetVertexElementSize( VERTEX_ELEMENT_POSITION, compressionType );
+		int nNormalDeltaOffset = GetVertexElementSize( VERTEX_ELEMENT_POSITION, compressionType );
 		if ( bUseWrinkle )
 		{
-			normalOffset += GetVertexElementSize( VERTEX_ELEMENT_WRINKLE, compressionType );
+			nNormalDeltaOffset += GetVertexElementSize( VERTEX_ELEMENT_WRINKLE, compressionType );
 		}
 
 		// Normal deltas
 		pDecl[i].Stream = iStream;
-		pDecl[i].Offset = normalOffset;
+		pDecl[i].Offset = nNormalDeltaOffset;
 		pDecl[i].Method = D3DDECLMETHOD_DEFAULT;
 		pDecl[i].Usage = D3DDECLUSAGE_NORMAL;
 		pDecl[i].UsageIndex = 1;

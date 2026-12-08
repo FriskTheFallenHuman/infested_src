@@ -386,8 +386,8 @@ void CProfileHierarchyPanel::PerformLayout()
 
 		for ( int col = 0; col < numColumns; ++col )
 		{
-			int left, top, right, bottom;
-			GetGridElementBounds( col, row, left, top, right, bottom );
+			int left, nCellTop, right, bottom;
+			GetGridElementBounds( col, row, left, nCellTop, right, bottom );
 
 			ColumnPanels_t search;
 			search.treeViewItem = tvi;
@@ -406,11 +406,11 @@ void CProfileHierarchyPanel::PerformLayout()
 					continue;
 				}
 				
-				bool vis = ( top + offset - 20 ) >= 0 && ( bottom + offset ) < tall;
+				bool vis = ( nCellTop + offset - 20 ) >= 0 && ( bottom + offset ) < tall;
 
 				p->SetParent( vis ? this : NULL );
 				p->SetVisible( vis );
-				p->SetBounds( left, top + offset, right - left, bottom - top );
+				p->SetBounds( left, nCellTop + offset, right - left, bottom - nCellTop );
 				p->InvalidateLayout();
 			}
 			else
@@ -906,9 +906,9 @@ int CVProfPanel::UpdateVProfTreeEntry( KeyValues *pKeyValues, CVProfNode *pNode,
 	{											 
 		double avgCalls = ( m_pVProfile->NumFramesSampled() > 0 ) ? (double)pNode->GetTotalCalls() / (double)m_pVProfile->NumFramesSampled() : 0;
 		double avg = ( m_pVProfile->NumFramesSampled() > 0 ) ? (double)pNode->GetTotalTime() / (double)m_pVProfile->NumFramesSampled() : 0;
-		double avgLessChildren = ( m_pVProfile->NumFramesSampled() > 0 ) ? (double)pNode->GetTotalTimeLessChildren() / (double)m_pVProfile->NumFramesSampled() : 0;
+		double avgTimeLessChildren = ( m_pVProfile->NumFramesSampled() > 0 ) ? (double)pNode->GetTotalTimeLessChildren() / (double)m_pVProfile->NumFramesSampled() : 0;
 
-		avgstr.sprintf( "[%6.2f] %6.3f %6.3f", avgCalls, avg, avgLessChildren );
+		avgstr.sprintf( "[%6.2f] %6.3f %6.3f", avgCalls, avg, avgTimeLessChildren );
 		sum.sprintf( "[%7d] %9.2f %9.2f %8.2fp", pNode->GetTotalCalls(), pNode->GetTotalTime(), pNode->GetTotalTimeLessChildren(), pNode->GetPeakTime() );
 	}
 

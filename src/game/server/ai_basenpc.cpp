@@ -12164,9 +12164,9 @@ bool CAI_BaseNPC::CineCleanup()
 				}
 				else if ( drop == 0 ) // Hanging in air?
 				{
-					Vector origin = GetLocalOrigin();
-					origin.z = new_origin.z;
-					SetLocalOrigin( origin );
+					Vector droppedLocalOrigin = GetLocalOrigin();
+					droppedLocalOrigin.z = new_origin.z;
+					SetLocalOrigin( droppedLocalOrigin );
 					SetGroundEntity( NULL );
 				}
 			}

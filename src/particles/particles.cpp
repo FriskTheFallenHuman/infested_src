@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2007, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2007, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: particle system code
 //
@@ -4511,8 +4511,8 @@ void CParticleSystemMgr::BuildBatchList( int iRenderCache, IMatRenderContext *pR
 	int nRemainingVertices = nMaxVertices;
 	int nRemainingIndices = nMaxIndices;
 
-	int i = batches.AddToTail();
-	Batch_t* pBatch = &batches[i];
+	int nInitialBatchIndex = batches.AddToTail();
+	Batch_t* pBatch = &batches[nInitialBatchIndex];
 	pBatch->m_nVertCount = 0;
 	pBatch->m_nIndexCount = 0;
 
@@ -4530,7 +4530,7 @@ void CParticleSystemMgr::BuildBatchList( int iRenderCache, IMatRenderContext *pR
 			int nFirstParticle = 0;
 			while ( nFirstParticle < pParticles->m_nActiveParticles )
 			{
-				int i;
+				int nIndexCount;
 
 				BatchStep_t step;
 				step.m_pParticles = pParticles;
@@ -4538,13 +4538,13 @@ void CParticleSystemMgr::BuildBatchList( int iRenderCache, IMatRenderContext *pR
 				step.m_pContext = pParticles->GetRendererContext( j ); 
 				step.m_nFirstParticle = nFirstParticle;
 				step.m_nParticleCount = step.m_pRenderer->GetParticlesToRender( pParticles, 
-					step.m_pContext, nFirstParticle, nRemainingVertices, nRemainingIndices, &step.m_nVertCount, &i );
+					step.m_pContext, nFirstParticle, nRemainingVertices, nRemainingIndices, &step.m_nVertCount, &nIndexCount );
 				nFirstParticle += step.m_nParticleCount;
 
 				if ( step.m_nParticleCount > 0 )
 				{
 					pBatch->m_nVertCount += step.m_nVertCount;
-					pBatch->m_nIndexCount += i;
+					pBatch->m_nIndexCount += nIndexCount;
 					pBatch->m_BatchStep.AddToTail( step );
 					Assert( pBatch->m_nVertCount <= nMaxVertices && pBatch->m_nIndexCount <= nMaxIndices );
 				}
@@ -4555,8 +4555,8 @@ void CParticleSystemMgr::BuildBatchList( int iRenderCache, IMatRenderContext *pR
 
 					// Not enough room
 					Assert( pBatch->m_nVertCount > 0 && pBatch->m_nIndexCount > 0 ); 
-					int j = batches.AddToTail();
-					pBatch = &batches[j];
+					int nNewBatchIndex = batches.AddToTail();
+					pBatch = &batches[nNewBatchIndex];
 					pBatch->m_nVertCount = 0;
 					pBatch->m_nIndexCount = 0;
 					nRemainingVertices = nMaxVertices;

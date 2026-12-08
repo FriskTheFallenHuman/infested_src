@@ -214,7 +214,7 @@ InitReturnVal_t CInputSystem::Init()
 #if defined( WIN32 ) && !defined( _X360 )
 	// Check if this version of windows supports raw mouse input (later than win2k)
 
-	CSysModule *m_pRawInputDLL = Sys_LoadModule( "USER32.dll" );
+	m_pRawInputDLL = Sys_LoadModule( "USER32.dll" );
 	if ( m_pRawInputDLL )
 	{
 		pfnRegisterRawInputDevices = (RegisterRawInputDevices_t)GetProcAddress( (HMODULE)m_pRawInputDLL, "RegisterRawInputDevices" );

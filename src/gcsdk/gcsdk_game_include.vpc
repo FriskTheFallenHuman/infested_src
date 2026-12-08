@@ -18,29 +18,13 @@ $Configuration
 	
 	$General
 	{
-		$AdditionalProjectDependencies	"gcsdk"
+		$AdditionalProjectDependencies	"gcsdk;libprotobuf;zlib"
+		$AdditionalProjectDependencies	"gcsdk" [$POSIX || $VS2013]
 	}
 
-        $Linker
-        {
-                $AdditionalDependencies         "$BASE libprotobuf.lib" [!$VS2013 && !$VS2015]
-                $AdditionalDependencies         "$BASE $LIBPUBLIC\2013\libprotobuf.lib" [$VS2013]
-        }
-}
-
-$Configuration "Debug"
-{
 	$Linker
 	{
-		$AdditionalDependencies         "$BASE $LIBPUBLIC\2015\debug\libprotobuf.lib" [$VS2015]
-	}
-}
-
-$Configuration "Release"
-{
-	$Linker
-	{
-		$AdditionalDependencies         "$BASE $LIBPUBLIC\2015\libprotobuf.lib" [$VS2015]
+		$AdditionalDependencies         "$BASE $LIBPUBLIC\libprotobuf.lib"
 	}
 }
 

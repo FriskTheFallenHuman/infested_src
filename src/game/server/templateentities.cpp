@@ -316,14 +316,14 @@ void Templates_ReconnectIOForGroup( CPointTemplate *pGroup )
 		// Now change targetnames for all entities that need them changed
 		for ( i = 0; i < iCount; i++ )
 		{
-			char value[MAPKEY_MAXLENGTH];
+			char targetNameBuffer[MAPKEY_MAXLENGTH];
 
 			if ( GroupTemplates[i].bChangeTargetname )
 			{
 				CEntityMapData *mapData = GroupTemplates[i].pMapDataParser;
-				mapData->ExtractValue( "targetname", value );
-				Q_strncat( value, ENTITYIO_FIXUP_STRING, sizeof(value), COPY_ALL_CHARACTERS );
-				mapData->SetValue( "targetname", value );
+				mapData->ExtractValue( "targetname", targetNameBuffer );
+				Q_strncat( targetNameBuffer, ENTITYIO_FIXUP_STRING, sizeof(targetNameBuffer), COPY_ALL_CHARACTERS );
+				mapData->SetValue( "targetname", targetNameBuffer );
 			}
 		}
 	}

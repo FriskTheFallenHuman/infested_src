@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Utility code.
 //
@@ -2191,9 +2191,9 @@ static int UTIL_GetNewCheckClient( int check )
 			if( iPortalCount > 0 )
 			{
 				CPortal_Base2D **pPortals = CPortal_Base2D_Shared::AllPortals.Base();
-				for( int i = 0; i != iPortalCount; ++i )
+				for( int portalIndex = 0; portalIndex != iPortalCount; ++portalIndex )
 				{
-					CPortal_Base2D *pPortal = pPortals[i];
+					CPortal_Base2D *pPortal = pPortals[portalIndex];
 					if ( pPortal && pPortal->IsActivedAndLinked() )
 					{
 						// add only portals visible in the new cluster the client check ent just moved into.
@@ -2953,7 +2953,7 @@ bool UTIL_IsGroundLevel( float radius, const Vector &position, float hullHeight,
 	for( j=0; j<subdivisions; ++j )
 	{
 		x = -radius;
-		for( int i=0; i<subdivisions; ++i )
+		for( int columnIndex=0; columnIndex<subdivisions; ++columnIndex )
 		{
 			UTIL_TraceHull( position + Vector( 0, 0, hullHeight ), 
 							position + Vector( 0, 0, -100 ), 
@@ -3026,10 +3026,10 @@ void UTIL_SendClientCommandKVToPlayer( KeyValues *pKV, CBasePlayer *pPlayer )
 		// On server, send to all players
 		for (int i = 1; i <= gpGlobals->maxClients; i++ )
 		{
-			CBasePlayer *pPlayer = UTIL_PlayerByIndex( i );
-			if ( pPlayer )
+			CBasePlayer *pTargetPlayer = UTIL_PlayerByIndex( i );
+			if ( pTargetPlayer )
 			{
-				engine->ClientCommandKeyValues( pPlayer->edict(), pKV->MakeCopy() );
+				engine->ClientCommandKeyValues( pTargetPlayer->edict(), pKV->MakeCopy() );
 			}
 		}
 	}

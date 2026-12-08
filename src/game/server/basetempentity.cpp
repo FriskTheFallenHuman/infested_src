@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -106,11 +106,11 @@ void CBaseTempEntity::Test( const Vector& current_origin, const QAngle& current_
 //-----------------------------------------------------------------------------
 void CBaseTempEntity::PrecacheTempEnts( void )
 {
-	CBaseTempEntity *te = GetList();
-	while ( te )
+	CBaseTempEntity *pTempEntityIterator = GetList();
+	while ( pTempEntityIterator )
 	{
-		te->Precache();
-		te = te->GetNext();
+		pTempEntityIterator->Precache();
+		pTempEntityIterator = pTempEntityIterator->GetNext();
 	}
 }
 

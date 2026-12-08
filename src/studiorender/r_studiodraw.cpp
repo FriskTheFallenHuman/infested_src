@@ -137,9 +137,9 @@ void CStudioRender::R_StudioDrawHulls( int hitboxset, bool translucent )
 			CMeshBuilder meshBuilder;
 			meshBuilder.Begin( pMesh, MATERIAL_QUADS, 1 );
 
-			for (int k = 0; k < 4; ++k)
+			for (int boxCornerIndex = 0; boxCornerIndex < 4; ++boxCornerIndex)
 			{
-				meshBuilder.Position3fv( p[boxpnt[j][k]].Base() );
+				meshBuilder.Position3fv( p[boxpnt[j][boxCornerIndex]].Base() );
 				meshBuilder.AdvanceVertex();
 			}
 			
@@ -249,9 +249,9 @@ void CStudioRender::R_StudioDrawBones (void)
 			CMeshBuilder meshBuilder;
 			meshBuilder.Begin( pMesh, MATERIAL_QUADS, 1 );
 
-			for (int k = 0; k < 4; ++k)
+			for (int nCornerIndex = 0; nCornerIndex < 4; ++nCornerIndex)
 			{
-				meshBuilder.Position3fv( p[boxpnt[j][k]].Base() );
+				meshBuilder.Position3fv( p[boxpnt[j][nCornerIndex]].Base() );
 				meshBuilder.AdvanceVertex();
 			}
 			
@@ -528,13 +528,13 @@ void CStudioRender::DrawShadows( const DrawModelInfo_t& info, int flags, int bon
 	pRenderContext->SetFlashlightMode( false );
 
 	// Here, we have to redraw the model one time for each shadow
-	for (int i = 0; i < m_ShadowState.Count(); ++i )
+	for (int shadowIndex = 0; shadowIndex < m_ShadowState.Count(); ++shadowIndex )
 	{
-		if( m_ShadowState[i].m_pMaterial )
+		if( m_ShadowState[shadowIndex].m_pMaterial )
 		{
-			m_pRC->m_pForcedMaterial = m_ShadowState[i].m_pMaterial;
+			m_pRC->m_pForcedMaterial = m_ShadowState[shadowIndex].m_pMaterial;
 			m_pRC->m_nForcedMaterialType = OVERRIDE_NORMAL;
-			R_StudioRenderModel( pRenderContext, 0, info.m_Body, 0, m_ShadowState[i].m_pProxyData,
+			R_StudioRenderModel( pRenderContext, 0, info.m_Body, 0, m_ShadowState[shadowIndex].m_pProxyData,
 				NULL, NULL, flags, boneMask, info.m_Lod, NULL );
 		}
 	}
@@ -2416,13 +2416,13 @@ int CStudioRender::R_StudioDrawDynamicMesh( IMatRenderContext *pRenderContext, m
 		pRenderContext->SetNumBoneWeights( 0 );
 		pRenderContext->Bind( m_pMaterialTangentFrame );
 
-		CMeshBuilder meshBuilder;
+		CMeshBuilder normalLineMeshBuilder;
 		pMesh = pRenderContext->GetDynamicMesh( false );
 
-		meshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
+		normalLineMeshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
 
-		R_StudioSoftwareProcessMesh_Normals( pmesh, meshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, bDoFlex, r_blend, true, false, false );
-		meshBuilder.End( );
+		R_StudioSoftwareProcessMesh_Normals( pmesh, normalLineMeshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, bDoFlex, r_blend, true, false, false );
+		normalLineMeshBuilder.End( );
 
 		pMesh->Draw();
 		pRenderContext->Bind( pMaterial );
@@ -2434,20 +2434,20 @@ int CStudioRender::R_StudioDrawDynamicMesh( IMatRenderContext *pRenderContext, m
 		pRenderContext->SetNumBoneWeights( 0 );
 		pRenderContext->Bind( m_pMaterialTangentFrame );
 
-		CMeshBuilder meshBuilder;
+		CMeshBuilder tangentFrameMeshBuilder;
 
 		// Draw TangentS line segments
 		pMesh = pRenderContext->GetDynamicMesh( false );
-		meshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
-		R_StudioSoftwareProcessMesh_Normals( pmesh, meshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, bDoFlex, r_blend, false, true, false );
-		meshBuilder.End( );
+		tangentFrameMeshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
+		R_StudioSoftwareProcessMesh_Normals( pmesh, tangentFrameMeshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, bDoFlex, r_blend, false, true, false );
+		tangentFrameMeshBuilder.End( );
 		pMesh->Draw();
 
 		// Draw TangentT line segments
 		pMesh = pRenderContext->GetDynamicMesh( false );
-		meshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
-		R_StudioSoftwareProcessMesh_Normals( pmesh, meshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, bDoFlex, r_blend, false, false, true );
-		meshBuilder.End( );
+		tangentFrameMeshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
+		R_StudioSoftwareProcessMesh_Normals( pmesh, tangentFrameMeshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, bDoFlex, r_blend, false, false, true );
+		tangentFrameMeshBuilder.End( );
 		pMesh->Draw();
 
 		pRenderContext->Bind( pMaterial );
@@ -2732,13 +2732,13 @@ int CStudioRender::R_StudioDrawEyeball( IMatRenderContext *pRenderContext, mstud
 			pRenderContext->SetNumBoneWeights( 0 );
 			pRenderContext->Bind( m_pMaterialTangentFrame );
 
-			CMeshBuilder meshBuilder;
+			CMeshBuilder normalLineMeshBuilder;
 			pMesh = pRenderContext->GetDynamicMesh( false );
 
-			meshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
+			normalLineMeshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
 
-			R_StudioSoftwareProcessMesh_Normals( pmesh, meshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, true, false, true, false, false );
-			meshBuilder.End( );
+			R_StudioSoftwareProcessMesh_Normals( pmesh, normalLineMeshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, true, false, true, false, false );
+			normalLineMeshBuilder.End( );
 
 			pMesh->Draw();
 			pRenderContext->Bind( pMaterial );
@@ -2750,20 +2750,20 @@ int CStudioRender::R_StudioDrawEyeball( IMatRenderContext *pRenderContext, mstud
 			pRenderContext->SetNumBoneWeights( 0 );
 			pRenderContext->Bind( m_pMaterialTangentFrame );
 
-			CMeshBuilder meshBuilder;
+			CMeshBuilder tangentFrameMeshBuilder;
 
 			// Draw TangentS line segments
 			pMesh = pRenderContext->GetDynamicMesh( false );
-			meshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
-			R_StudioSoftwareProcessMesh_Normals( pmesh, meshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, true, false, false, true, false );
-			meshBuilder.End( );
+			tangentFrameMeshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
+			R_StudioSoftwareProcessMesh_Normals( pmesh, tangentFrameMeshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, true, false, false, true, false );
+			tangentFrameMeshBuilder.End( );
 			pMesh->Draw();
 
 			// Draw TangentT line segments
 			pMesh = pRenderContext->GetDynamicMesh( false );
-			meshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
-			R_StudioSoftwareProcessMesh_Normals( pmesh, meshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, true, false, false, false, true );
-			meshBuilder.End( );
+			tangentFrameMeshBuilder.Begin( pMesh, MATERIAL_LINES, pGroup->m_NumVertices );
+			R_StudioSoftwareProcessMesh_Normals( pmesh, tangentFrameMeshBuilder, pGroup->m_NumVertices, pGroup->m_pGroupIndexToMeshIndex, lighting, true, false, false, false, true );
+			tangentFrameMeshBuilder.End( );
 			pMesh->Draw();
 
 			pRenderContext->Bind( pMaterial );

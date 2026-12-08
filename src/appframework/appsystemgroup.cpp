@@ -589,8 +589,8 @@ bool CAppSystemGroup::LoadDependentSystems()
 				continue;
 
 			AppModule_t module = LoadModule( pDependencies->m_pModuleName );
-			IAppSystem *pSystem = AddSystem( module, pDependencies->m_pInterfaceName );
-			if ( !pSystem )
+			IAppSystem *pDependencySystem = AddSystem( module, pDependencies->m_pInterfaceName );
+			if ( !pDependencySystem )
 			{
 				Warning( "Unable to load interface %s from %s (Dependency of %s)\n", pDependencies->m_pInterfaceName, pDependencies->m_pModuleName, pInterfaceName );
 				return false;

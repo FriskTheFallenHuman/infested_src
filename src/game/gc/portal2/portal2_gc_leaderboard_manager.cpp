@@ -1,4 +1,4 @@
-//====== Copyright ©, Valve Corporation, All rights reserved. =======
+//====== Copyright Â©, Valve Corporation, All rights reserved. =======
 //
 // Purpose: A big ole singleton to hold all sorts of portal2 leaderboard data on the GC
 //
@@ -194,12 +194,12 @@ void CGCPortal2LeaderboardManager::YieldingBucketizeLeaderboards()
 			pBucket->SetRange( 0, nMaxScore );
 		}
 
-		for ( uint32 i=1; i<unNumEntries; i+= unNumQuery )
+		for ( uint32 nEntryStart = 1; nEntryStart < unNumEntries; nEntryStart += unNumQuery )
 		{
 			KeyValuesAD kvLeaderboardEntries( "response" );
-			if ( !Leaderbaord_YieldingGetLeaderboardEntries( i, i + unNumQuery, NULL, unLeaderboardID, k_ELeaderboardDataRequestGlobal, &kvLeaderboardEntries ) )
+			if ( !Leaderbaord_YieldingGetLeaderboardEntries( nEntryStart, nEntryStart + unNumQuery, NULL, unLeaderboardID, k_ELeaderboardDataRequestGlobal, &kvLeaderboardEntries ) )
 			{
-				EmitError( SPEW_LEADERBOARD, CFmtStr( "Failed to get leaderboard entries from [%d,%d] for %s.", i, i + unNumQuery, pLeaderboardName ) );
+				EmitError( SPEW_LEADERBOARD, CFmtStr( "Failed to get leaderboard entries from [%d,%d] for %s.", nEntryStart, nEntryStart + unNumQuery, pLeaderboardName ) );
 				continue;
 			}
 

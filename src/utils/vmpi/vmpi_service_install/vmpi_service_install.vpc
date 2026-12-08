@@ -80,6 +80,6 @@ $Project "Vmpi_service_install"
 
 	$Folder	"Link Libraries"
 	{
-		$File	"$SRCDIR\lib\public\vmpi.lib"
+		$Lib	"vmpi"
 	}
 }

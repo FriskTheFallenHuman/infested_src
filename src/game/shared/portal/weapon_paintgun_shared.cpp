@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2009, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2009, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Shared variables, etc. for the paint gun.
 //
@@ -381,8 +381,8 @@ void CWeaponPaintGun::DecrementPaintAmmo( unsigned paintType )
 			break;
 
 		case PAINT_AMMO_PER_TYPE:
-			const int index = MIN( paintType, PAINT_POWER_TYPE_COUNT );
-			m_PaintAmmoPerType.Set( index, m_PaintAmmoPerType[index] - 1 );
+			const int nPaintAmmoIndex = MIN( paintType, PAINT_POWER_TYPE_COUNT );
+			m_PaintAmmoPerType.Set( nPaintAmmoIndex, m_PaintAmmoPerType[nPaintAmmoIndex] - 1 );
 			break;
 	}
 }

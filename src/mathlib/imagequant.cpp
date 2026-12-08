@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -61,8 +61,8 @@ void ColorQuantize(uint8 const *Image,
 	{
 		struct QuantizedValue *v=FindQNode(q,p);
 		if (v)
-			for(int c=0;c<3;c++)
-				out_palette[p*3+c]=v->Mean[c];
+			for(int nChannel=0;nChannel<3;nChannel++)
+				out_palette[p*3+nChannel]=v->Mean[nChannel];
 	}
 	memset(Error,0,sizeof(Error));
 	for(y=0;y<Height;y++)

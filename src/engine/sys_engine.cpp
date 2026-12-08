@@ -193,7 +193,7 @@ void CEngine::Unload( void )
 // Purpose: 
 // Output : Returns true on success, false on failure.
 //-----------------------------------------------------------------------------
-bool CEngine::Load( bool dedicated, const char *rootdir )
+bool CEngine::Load( bool bDedicated, const char *rootdir )
 {
 	bool success = false;
 
@@ -205,7 +205,7 @@ bool CEngine::Load( bool dedicated, const char *rootdir )
 		g_AppSystemFactory,
 		rootdir, 
 		game->GetMainWindowAddress(), 
-		dedicated ) )
+		bDedicated ) )
 	{
 		success = true;
 

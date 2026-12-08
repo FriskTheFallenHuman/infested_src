@@ -2961,17 +2961,17 @@ bool CPortal_Player::ClientCommand( const CCommand &args )
 		vNormal.z = V_atof( args[9] );
 
 		// Now send the message on to the client
-		CReliableBroadcastRecipientFilter player;
-		player.AddAllPlayers();
+		CReliableBroadcastRecipientFilter locatorRecipientFilter;
+		locatorRecipientFilter.AddAllPlayers();
 
 		if ( fDelay <= 0.0f )
 		{
-			player.RemoveRecipient( this );	// Remove us because we already predicted the results
+			locatorRecipientFilter.RemoveRecipient( this );	// Remove us because we already predicted the results
 		}
 
 		CBaseEntity *pTargetEnt = ( nIndex != -1 ) ? UTIL_EntityByIndex( nIndex ) : NULL;
 
-		UserMessageBegin( player, "AddLocator" );
+		UserMessageBegin( locatorRecipientFilter, "AddLocator" );
 			WRITE_SHORT( entindex() );
 			WRITE_EHANDLE( pTargetEnt );
 			WRITE_FLOAT( gpGlobals->curtime + fDelay );
@@ -3688,8 +3688,8 @@ int CPortal_Player::OnTakeDamage_Alive( const CTakeDamageInfo &info )
 
 		if ( attacker->IsPlayer() )
 		{
-			CBasePlayer *player = ToBasePlayer( attacker );
-			event->SetInt("attacker", player->GetUserID() ); // hurt by other player
+			CBasePlayer *pAttackingPlayer = ToBasePlayer( attacker );
+			event->SetInt("attacker", pAttackingPlayer->GetUserID() ); // hurt by other player
 		}
 		else
 		{

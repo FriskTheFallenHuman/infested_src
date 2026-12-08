@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -1446,15 +1446,15 @@ void RemoveElementFromRefereringAttributes( CDmElement *pElement, bool bPreserve
 		if ( IsArrayType( pAttribute->GetType() ) )
 		{
 			CDmrElementArray<> array( pAttribute );
-			int i = array.Find( pElement );
-			Assert( i != array.InvalidIndex() );
+			int nArrayIndex = array.Find( pElement );
+			Assert( nArrayIndex != array.InvalidIndex() );
 			if ( bPreserveOrder )
 			{
-				array.Remove( i );
+				array.Remove( nArrayIndex );
 			}
 			else
 			{
-				array.FastRemove( i );
+				array.FastRemove( nArrayIndex );
 			}
 		}
 		else

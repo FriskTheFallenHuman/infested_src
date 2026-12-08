@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -447,10 +447,10 @@ float CalculatePhysicsImpactDamage( int index, gamevcollisionevent_t *pEvent, co
 #endif
 		if ( pPlayer )
 		{
-			float mass = pPlayer->GetHeldObjectMass( pEvent->pObjects[index] );
-			if ( mass > 0 )
+			float heldObjectMass = pPlayer->GetHeldObjectMass( pEvent->pObjects[index] );
+			if ( heldObjectMass > 0 )
 			{
-				invMass = 1.0f / mass;
+				invMass = 1.0f / heldObjectMass;
 			}
 		}
 	}

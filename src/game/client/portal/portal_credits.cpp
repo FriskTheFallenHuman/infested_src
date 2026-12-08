@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -591,9 +591,9 @@ void CHudPortalCredits::DrawCreditsWithLyrics( void )
 				// a few people have unicode characters in their names for the credits and the above stuff goes
 				// byte for byte. There is definitely a better way to check for this, but this fixes the two instances
 				// in our current credits from showing up as unicode garbage
-				for ( int i = idx-2; i >= 0; --i )
+				for ( int iCreditCharacterIndex = idx-2; iCreditCharacterIndex >= 0; --iCreditCharacterIndex )
 				{
-					char &val = tmpstr[i];	
+					char &val = tmpstr[iCreditCharacterIndex];	
 					if ( val >= 32 && val <= 127 )
 						break;
 

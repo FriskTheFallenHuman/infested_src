@@ -1,0 +1,58 @@
+//----------------------------------------------------------------------------
+// ZLIB.VPC
+//
+//	Project Script
+//----------------------------------------------------------------------------
+
+$Macro SRCDIR       "..\.."
+$Macro ZLIBDIR      "$SRCDIR\thirdparty\zlib-1.2.5"
+$Macro OUTLIBNAME   "zlib"
+
+$Include "$SRCDIR\vpc_scripts\source_lib_base.vpc"
+
+$Configuration
+{
+    $Compiler
+    {
+        $AdditionalIncludeDirectories    "$BASE;$ZLIBDIR"
+        $PreprocessorDefinitions         "$BASE;STRICT;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE"
+        $CompileAs                       "Compile as C Code (/TC)"
+    }
+}
+
+$Project "zlib"
+{
+    $Folder "Source Files"
+    {
+        $File "$ZLIBDIR\adler32.c"
+        $File "$ZLIBDIR\compress.c"
+        $File "$ZLIBDIR\crc32.c"
+        $File "$ZLIBDIR\deflate.c"
+        $File "$ZLIBDIR\gzclose.c"
+        $File "$ZLIBDIR\gzlib.c"
+        $File "$ZLIBDIR\gzread.c"
+        $File "$ZLIBDIR\gzwrite.c"
+        $File "$ZLIBDIR\infback.c"
+        $File "$ZLIBDIR\inflate.c"
+        $File "$ZLIBDIR\inffast.c"
+        $File "$ZLIBDIR\inftrees.c"
+        $File "$ZLIBDIR\trees.c"
+        $File "$ZLIBDIR\uncompr.c"
+        $File "$ZLIBDIR\zutil.c"
+    }
+
+    $Folder "Header Files"
+    {
+        $File "$ZLIBDIR\zconf.h"
+        $File "$ZLIBDIR\zlib.h"
+        $File "$ZLIBDIR\zutil.h"
+        $File "$ZLIBDIR\deflate.h"
+        $File "$ZLIBDIR\crc32.h"
+        $File "$ZLIBDIR\gzguts.h"
+        $File "$ZLIBDIR\inftrees.h"
+        $File "$ZLIBDIR\inflate.h"
+        $File "$ZLIBDIR\inffast.h"
+        $File "$ZLIBDIR\inffixed.h"
+        $File "$ZLIBDIR\trees.h"
+    }
+}

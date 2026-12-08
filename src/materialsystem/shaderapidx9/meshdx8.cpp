@@ -6225,7 +6225,7 @@ void CMeshMgr::DestroyVertexBuffer( IVertexBuffer *pVertexBuffer )
 {
 	if ( pVertexBuffer && !IsDynamicVertexBuffer( pVertexBuffer ) )
 	{
-		delete pVertexBuffer;
+		delete static_cast<CVertexBufferDx8 *>( pVertexBuffer );
 	}
 }
 
@@ -6233,7 +6233,7 @@ void CMeshMgr::DestroyIndexBuffer( IIndexBuffer *pIndexBuffer )
 {
 	if ( pIndexBuffer && !IsDynamicIndexBuffer( pIndexBuffer ) )
 	{
-		delete pIndexBuffer;
+		delete static_cast<CIndexBufferDx8 *>( pIndexBuffer );
 	}
 }
 

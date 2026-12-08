@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -315,7 +315,6 @@ bool CGameUIDefinition::UnserializeLayer( CDmxElement *pLayer,
 	// The layer may have no static graphics ( it could be only fonts! )
 	if ( pGraphics && pGraphics->GetType() == AT_ELEMENT_ARRAY )
 	{
-		CDmxAttribute *pGraphics = pLayer->GetAttribute( "staticGraphics" );
 		const CUtlVector< CDmxElement * > &graphics = pGraphics->GetArray< CDmxElement * >( );
 		if ( graphics.Count() != 0 )
 		{
@@ -329,9 +328,9 @@ bool CGameUIDefinition::UnserializeLayer( CDmxElement *pLayer,
 
 	// repeat above for dynamic graphics.
 	// The layer may have no dynamic graphics 
+	pGraphics = pLayer->GetAttribute( "dynamicGraphics" );
 	if ( pGraphics && pGraphics->GetType() == AT_ELEMENT_ARRAY )
 	{
-		CDmxAttribute *pGraphics = pLayer->GetAttribute( "dynamicGraphics" );
 		const CUtlVector< CDmxElement * > &graphics = pGraphics->GetArray< CDmxElement * >( );
 		if ( graphics.Count() != 0 )
 		{
@@ -349,7 +348,6 @@ bool CGameUIDefinition::UnserializeLayer( CDmxElement *pLayer,
 	// The layer may have no font graphics 
 	if ( pGraphics && pGraphics->GetType() == AT_ELEMENT_ARRAY )
 	{
-		CDmxAttribute *pGraphics = pLayer->GetAttribute( "fontGraphics" );
 		const CUtlVector< CDmxElement * > &graphics = pGraphics->GetArray< CDmxElement * >( );
 		if ( graphics.Count() != 0 )
 		{

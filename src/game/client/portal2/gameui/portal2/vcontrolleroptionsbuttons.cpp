@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2008, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2008, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -702,9 +702,9 @@ void ControllerOptionsButtons::RecalculateBindingLabels( void )
 
 			if ( !Q_stricmp( pBinding, entry->pszBinding ) )
 			{
-				if ( Label *pLabel = dynamic_cast< Label * >( pContainer->FindChildByName( sControllerBindings[i].m_pszLabelName ) ) )
+				if ( Label *pBindingLabel = dynamic_cast< Label * >( pContainer->FindChildByName( sControllerBindings[i].m_pszLabelName ) ) )
 				{
-					pLabel->SetText( entry->pszDisplay );
+					pBindingLabel->SetText( entry->pszDisplay );
 
 					switch ( sControllerBindings[i].m_keyCode )
 					{

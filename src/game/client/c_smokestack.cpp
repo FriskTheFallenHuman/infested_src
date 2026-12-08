@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Implements a particle system steam jet.
 //
@@ -363,7 +363,8 @@ void C_SmokeStack::Update(float fTimeDelta)
 
 	// Setup the twist matrix.
 	float flTwist = (m_flTwist * (M_PI_F * 2.f) / 360.0f) * Helper_GetFrameTime();
-	if( m_bTwist = !!flTwist )
+	m_bTwist = !!flTwist;
+	if( m_bTwist )
 	{
 		m_TwistMat[0][0] =  cos(flTwist);
 		m_TwistMat[0][1] =  sin(flTwist);
@@ -486,9 +487,9 @@ void C_SmokeStack::SimulateParticles( CParticleSimulateIterator *pIterator )
 
 			if ( bSortNow == true )
 			{
-				Vector tPos;
-				TransformParticle( m_pParticleMgr->GetModelView(), pParticle->m_Pos, tPos );
-				pParticle->m_flSortPos = tPos.z;
+				Vector vecViewSpaceParticlePosition;
+				TransformParticle( m_pParticleMgr->GetModelView(), pParticle->m_Pos, vecViewSpaceParticlePosition );
+				pParticle->m_flSortPos = vecViewSpaceParticlePosition.z;
 			}
 		}
 

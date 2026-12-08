@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -864,7 +864,7 @@ int CMapWorld::SerializeRMF(std::fstream &file, BOOL fIsStoring)
 		if(fThisVersion >= 1.1f)
 		{
 			file.read((char*) &iSize, sizeof iSize);
-			for(int i = 0; i < iSize; i++)
+			for ( int nPathIndex = 0; nPathIndex < iSize; ++nPathIndex )
 			{
 				CMapPath *pPath = new CMapPath;
 				pPath->SerializeRMF(file, FALSE);

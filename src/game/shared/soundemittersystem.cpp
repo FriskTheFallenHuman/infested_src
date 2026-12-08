@@ -835,7 +835,7 @@ public:
 		}
 
 		// TERROR:
-		double startTime = Plat_FloatTime();
+		double soundDurationStartTime = Plat_FloatTime();
 
 		// are we actually treating as a "SoundEntry"?
 		int nFlags = ep.m_nFlags;
@@ -889,12 +889,9 @@ public:
 		//
 		if ( ep.m_pflSoundDuration )
 		{
-#ifdef GAME_DLL
-			double startTime = Plat_FloatTime();
-#endif
 			*ep.m_pflSoundDuration = enginesound->GetSoundDuration( params.soundname );
 #ifdef GAME_DLL
-			float timeSpent = ( Plat_FloatTime() - startTime ) * 1000.0f;
+			float timeSpent = ( Plat_FloatTime() - soundDurationStartTime ) * 1000.0f;
 			const float thinkLimit = 10.0f;
 			if ( timeSpent > thinkLimit )
 			{
@@ -906,7 +903,7 @@ public:
 		//// --------------------------------------------------------
 		// MattC?
 		// TERROR:
-		float timeSpent = ( Plat_FloatTime() - startTime ) * 1000.0f;
+		float timeSpent = ( Plat_FloatTime() - soundDurationStartTime ) * 1000.0f;
 		const float thinkLimit = 50.0f;
 		if ( timeSpent > thinkLimit )
 		{

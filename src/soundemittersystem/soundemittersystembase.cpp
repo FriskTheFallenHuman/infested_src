@@ -1699,8 +1699,8 @@ bool CSoundEmitterSystemBase::GetParametersForSoundEx( const char *soundname, HS
 		Warning( "CSoundEmitterSystemBase::GetParametersForSound:  No such sound %s\n", soundname );
 
 		HSOUNDSCRIPTHASH errorhash = HashSoundName( "Error" );
-		int index = GetSoundIndexForHash( errorhash );
-		internal = InternalGetParametersForSound( index );
+		int nErrorSoundIndex = GetSoundIndexForHash( errorhash );
+		internal = InternalGetParametersForSound( nErrorSoundIndex );
 		if ( !internal )
 			return false;
 	}

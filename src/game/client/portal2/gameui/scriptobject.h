@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -87,7 +87,7 @@ abstract_class CDescription
 {
 public:
 	CDescription( CPanelListPanel *panel );
-	~CDescription();
+	virtual ~CDescription();
 
 	bool ReadFromBuffer( const char **pBuffer );
 	bool InitFromFile( char *pszFileName );

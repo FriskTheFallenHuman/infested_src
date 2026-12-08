@@ -328,7 +328,7 @@ $Project "Client (Paint)"
 
 		$Folder	"Additional Link Libraries" [$WIN32]
 		{
-			$Lib "$LIBPUBLIC\meshutils"
+			$Lib "meshutils"
 		}
 			
 	}

@@ -85,11 +85,11 @@ $Project "stdshader_dbg"
 	$Folder	"Link Libraries"
 	{
 		$File	"$SRCDIR\dx9sdk\lib\d3dx9.lib"			[$WIN32]
-		$File	"$SRCDIR\lib\public\mathlib.lib"		[$WIN32]
-		$File	"$SRCDIR\lib\public\shaderlib.lib"		[$WIN32]
+		$Lib	"mathlib"		[$WIN32]
+		$Lib	"shaderlib"		[$WIN32]
 
-		$File	"$SRCDIR\lib\public\mathlib_360.lib"	[$X360]
-		$File	"$SRCDIR\lib\public\shaderlib_360.lib"	[$X360]
+		$Lib	"mathlib_360"	[$X360]
+		$Lib	"shaderlib_360"	[$X360]
 	}
 
 	$File	"$SRCDIR\devtools\bin\vsh_prep.pl"

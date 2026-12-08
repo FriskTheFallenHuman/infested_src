@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -803,7 +803,6 @@ void FinalLightFace( int iThread, int facenum )
 				baseSampleOk = false;
 			}
 
-			int bumpSample;
 			for( bumpSample = 0; bumpSample < bumpSampleCount; bumpSample++ )
 			{
 				// clip from the bottom first

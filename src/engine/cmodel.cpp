@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: BSP collision!
 //
@@ -831,47 +831,47 @@ bool IntersectRayWithBoxBrush( TraceInfo_t *pTraceInfo, const cbrush_t *pBrush, 
 		offsetMinsExpanded = SubSIMD(offsetMinsExpanded, Four_DistEpsilons);
 		offsetMaxsExpanded = AddSIMD(offsetMaxsExpanded, Four_DistEpsilons);
 
-		fltx4 tmins = MulSIMD( offsetMinsExpanded, invDelta );
-		fltx4 tmaxs = MulSIMD( offsetMaxsExpanded, invDelta );
+		fltx4 tminsExpanded = MulSIMD( offsetMinsExpanded, invDelta );
+		fltx4 tmaxsExpanded = MulSIMD( offsetMaxsExpanded, invDelta );
 
 		fltx4 minface0 = LoadAlignedSIMD( (float *) g_CubeFaceIndex0 );
 		fltx4 minface1 = LoadAlignedSIMD( (float *) g_CubeFaceIndex1 );
-		bi32x4 faceMask = CmpLeSIMD( tmins, tmaxs );
-		fltx4 mint = MinSIMD( tmins, tmaxs );
-		fltx4 maxt = MaxSIMD( tmins, tmaxs );
+		bi32x4 faceMask = CmpLeSIMD( tminsExpanded, tmaxsExpanded );
+		fltx4 mintAxis = MinSIMD( tminsExpanded, tmaxsExpanded );
+		fltx4 maxtAxis = MaxSIMD( tminsExpanded, tmaxsExpanded );
 		fltx4 faceId = MaskedAssign( faceMask, minface0, minface1 );
 		// only axes where we cross a plane are relevant
-		mint = MaskedAssign( crossPlane, mint, Four_Negative_FLT_MAX );
-		maxt = MaskedAssign( crossPlane, maxt, Four_FLT_MAX );
+		mintAxis = MaskedAssign( crossPlane, mintAxis, Four_Negative_FLT_MAX );
+		maxtAxis = MaskedAssign( crossPlane, maxtAxis, Four_FLT_MAX );
 
-		fltx4 firstOutTmp = FindLowestSIMD3(maxt);
+		fltx4 firstOutUnclamped = FindLowestSIMD3(maxtAxis);
 
 		// implement FindHighest of 3, but use intermediate masks to find the 
 		// corresponding index in faceId to the highest at the same time
-		fltx4 compareOne = RotateLeft( mint );
-		faceMask = CmpGtSIMD(mint, compareOne);
+		fltx4 compareOne = RotateLeft( mintAxis );
+		faceMask = CmpGtSIMD(mintAxis, compareOne);
 		// compareOne is [y,z,G,x]
-		fltx4 max_xy = MaxSIMD( mint, compareOne );
+		fltx4 max_xy = MaxSIMD( mintAxis, compareOne );
 		fltx4 faceRot = RotateLeft(faceId);
 		fltx4 faceId_xy = MaskedAssign(faceMask, faceId, faceRot);
 		// max_xy is [max(x,y), ... ]
-		compareOne = RotateLeft2( mint );
+		compareOne = RotateLeft2( mintAxis );
 		faceRot = RotateLeft2(faceId);
 		// compareOne is [z, G, x, y]
 		faceMask = CmpGtSIMD( max_xy, compareOne );
 		fltx4 max_xyz = MaxSIMD( max_xy, compareOne );
 		faceId = MaskedAssign( faceMask, faceId_xy, faceRot );
-		fltx4 lastInTmp = SplatXSIMD( max_xyz );
+		fltx4 lastInUnclamped = SplatXSIMD( max_xyz );
 
-		fltx4 firstOut = MinSIMD(firstOutTmp, Four_Ones);
-		fltx4 lastIn = MaxSIMD(lastInTmp, Four_Zeros);
-		bi32x4 separation = CmpGtSIMD(lastIn, firstOut);
-		Assert(IsAllZeros(separation));
-		if ( IsAllZeros(separation) )
+		fltx4 firstOutClamped = MinSIMD(firstOutUnclamped, Four_Ones);
+		fltx4 lastInClamped = MaxSIMD(lastInUnclamped, Four_Zeros);
+		bi32x4 clampedSeparation = CmpGtSIMD(lastInClamped, firstOutClamped);
+		Assert(IsAllZeros(clampedSeparation));
+		if ( IsAllZeros(clampedSeparation) )
 		{
 			uint32 faceIndex = SubInt(faceId, 0);
 			Assert(faceIndex<6);
-			float t1 = SubFloat(lastIn,0);
+			float t1 = SubFloat(lastInClamped,0);
 			trace_t * RESTRICT pTrace = &pTraceInfo->m_trace;
 			
 			// this condition is copied from the brush case to avoid hitting an assert and
@@ -996,48 +996,48 @@ bool IntersectRayWithBox( const Ray_t &ray, const VectorAligned &inInvDelta, con
 		offsetMinsExpanded = SubSIMD(offsetMinsExpanded, Four_DistEpsilons);
 		offsetMaxsExpanded = AddSIMD(offsetMaxsExpanded, Four_DistEpsilons);
 
-		fltx4 tmins = MulSIMD( offsetMinsExpanded, invDelta );
-		fltx4 tmaxs = MulSIMD( offsetMaxsExpanded, invDelta );
+		fltx4 tminsExpandedInner = MulSIMD( offsetMinsExpanded, invDelta );
+		fltx4 tmaxsExpandedInner = MulSIMD( offsetMaxsExpanded, invDelta );
 
 		fltx4 minface0 = LoadAlignedSIMD( (float *) g_CubeFaceIndex0 );
 		fltx4 minface1 = LoadAlignedSIMD( (float *) g_CubeFaceIndex1 );
-		bi32x4 faceMask = CmpLeSIMD( tmins, tmaxs );
-		fltx4 mint = MinSIMD( tmins, tmaxs );
-		fltx4 maxt = MaxSIMD( tmins, tmaxs );
+		bi32x4 faceMask = CmpLeSIMD( tminsExpandedInner, tmaxsExpandedInner );
+		fltx4 mintAxisInner = MinSIMD( tminsExpandedInner, tmaxsExpandedInner );
+		fltx4 maxtAxisInner = MaxSIMD( tminsExpandedInner, tmaxsExpandedInner );
 		fltx4 faceId = MaskedAssign( faceMask, minface0, minface1 );
 		// only axes where we cross a plane are relevant
-		mint = MaskedAssign( crossPlane, mint, Four_Negative_FLT_MAX );
-		maxt = MaskedAssign( crossPlane, maxt, Four_FLT_MAX );
+		mintAxisInner = MaskedAssign( crossPlane, mintAxisInner, Four_Negative_FLT_MAX );
+		maxtAxisInner = MaskedAssign( crossPlane, maxtAxisInner, Four_FLT_MAX );
 
-		fltx4 firstOutTmp = FindLowestSIMD3(maxt);
+		fltx4 firstOutUnclampedInner = FindLowestSIMD3(maxtAxisInner);
 
-		//fltx4 lastInTmp = FindHighestSIMD3(mint);
+		//fltx4 lastInUnclampedInner = FindHighestSIMD3(mintAxisInner);
 		// implement FindHighest of 3, but use intermediate masks to find the 
 		// corresponding index in faceId to the highest at the same time
-		fltx4 compareOne = RotateLeft( mint );
-		faceMask = CmpGtSIMD(mint, compareOne);
+		fltx4 compareOne = RotateLeft( mintAxisInner );
+		faceMask = CmpGtSIMD(mintAxisInner, compareOne);
 		// compareOne is [y,z,G,x]
-		fltx4 max_xy = MaxSIMD( mint, compareOne );
+		fltx4 max_xy = MaxSIMD( mintAxisInner, compareOne );
 		fltx4 faceRot = RotateLeft(faceId);
 		fltx4 faceId_xy = MaskedAssign(faceMask, faceId, faceRot);
 		// max_xy is [max(x,y), ... ]
-		compareOne = RotateLeft2( mint );
+		compareOne = RotateLeft2( mintAxisInner );
 		faceRot = RotateLeft2(faceId);
 		// compareOne is [z, G, x, y]
 		faceMask = CmpGtSIMD( max_xy, compareOne );
 		fltx4 max_xyz = MaxSIMD( max_xy, compareOne );
 		faceId = MaskedAssign( faceMask, faceId_xy, faceRot );
-		fltx4 lastInTmp = SplatXSIMD( max_xyz );
+		fltx4 lastInUnclampedInner = SplatXSIMD( max_xyz );
 
-		fltx4 firstOut = MinSIMD(firstOutTmp, Four_Ones);
-		fltx4 lastIn = MaxSIMD(lastInTmp, Four_Zeros);
-		bi32x4 separation = CmpGtSIMD(lastIn, firstOut);
-		Assert(IsAllZeros(separation));
-		if ( IsAllZeros(separation) )
+		fltx4 firstOutClampedInner = MinSIMD(firstOutUnclampedInner, Four_Ones);
+		fltx4 lastInClampedInner = MaxSIMD(lastInUnclampedInner, Four_Zeros);
+		bi32x4 clampedSeparationInner = CmpGtSIMD(lastInClampedInner, firstOutClampedInner);
+		Assert(IsAllZeros(clampedSeparationInner));
+		if ( IsAllZeros(clampedSeparationInner) )
 		{
 			uint32 faceIndex = SubInt(faceId, 0);
 			Assert(faceIndex<6);
-			float t1 = SubFloat(lastIn,0);
+			float t1 = SubFloat(lastInClampedInner,0);
 
 			// this condition is copied from the brush case to avoid hitting an assert and
 			// overwriting a previous start solid with a new shorter fraction
@@ -1048,7 +1048,7 @@ bool IntersectRayWithBox( const Ray_t &ray, const VectorAligned &inInvDelta, con
 
 			if ( !bStartOut )
 			{
-				float t2 = SubFloat(firstOut,0);
+				float t2 = SubFloat(firstOutClampedInner,0);
 				pTrace->startsolid = true;
 				pTrace->contents = CONTENTS_SOLID;
 				pTrace->fraction = 0.0f;
@@ -1087,16 +1087,16 @@ bool IntersectRayWithBox( const Ray_t &ray, const VectorAligned &inInvDelta, con
 					}
 					pTrace->plane.type = faceIndex;
 					pTrace->contents = CONTENTS_SOLID;
-					Vector start;
-					VectorAdd( ray.m_Start, ray.m_StartOffset, start );
+					Vector traceStart;
+					VectorAdd( ray.m_Start, ray.m_StartOffset, traceStart );
 
 					if (pTrace->fraction == 1)
 					{
-						VectorAdd(start, ray.m_Delta, pTrace->endpos);
+						VectorAdd( traceStart, ray.m_Delta, pTrace->endpos );
 					}
 					else
 					{
-						VectorMA( start, pTrace->fraction, ray.m_Delta, pTrace->endpos );
+						VectorMA( traceStart, pTrace->fraction, ray.m_Delta, pTrace->endpos );
 					}
 					return true;
 				}

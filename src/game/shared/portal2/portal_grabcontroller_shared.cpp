@@ -1,4 +1,4 @@
-//===== Copyright © Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -693,9 +693,9 @@ void CGrabController::AttachEntity( CBasePlayer *pPlayer, CBaseEntity *pEntity, 
 			// The AABB "orients" to the surface, Length2D doesn't cut it.
 			// Instead, we flatten the hull along the up vector and take the length of
 			// the resulting vector.
-			CPortal_Player* pPortalPlayer = ToPortalPlayer( pPlayer );
-			const Vector& stickNormal = pPortalPlayer->GetPortalPlayerLocalData().m_StickNormal;
-			Vector player2d = 0.5f * ( pPortalPlayer->GetHullMaxs() - pPortalPlayer->GetHullMins() );
+			CPortal_Player* pHoldingPortalPlayer = ToPortalPlayer( pPlayer );
+			const Vector& stickNormal = pHoldingPortalPlayer->GetPortalPlayerLocalData().m_StickNormal;
+			Vector player2d = 0.5f * ( pHoldingPortalPlayer->GetHullMaxs() - pHoldingPortalPlayer->GetHullMins() );
 			player2d -= DotProduct( stickNormal, player2d ) * stickNormal;
 			float playerRadius = player2d.Length();
 			float flDot = DotProduct( vPlayerForward, radial );
@@ -956,9 +956,9 @@ bool CGrabController::DetachEntity( bool bClearVelocity )
 			{
 				//find the player owning this grab controller. So we can pass along their velocity to the clamping function as a relative velocity
 				CBasePlayer *pHoldingPlayer = NULL;
-				for( int i = 1; i <= gpGlobals->maxClients; ++i )
+				for( int iPlayerIndex = 1; iPlayerIndex <= gpGlobals->maxClients; ++iPlayerIndex )
 				{
-					CBasePlayer *pPlayer = UTIL_PlayerByIndex( i );
+					CBasePlayer *pPlayer = UTIL_PlayerByIndex( iPlayerIndex );
 					if ( pPlayer )
 					{
 						if ( GetGrabControllerForPlayer( pPlayer ) == this )

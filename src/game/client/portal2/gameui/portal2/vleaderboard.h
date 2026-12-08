@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2008, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2008, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -284,7 +284,7 @@ namespace BaseModUI {
 
 		int m_iPrevSelectedRank;
 
-		typedef struct 
+		struct PendingAsyncRequest_t
 		{
 			AsyncQueryType asyncQueryType;
 			int iData;							// same data as m_iAsyncQueryData
@@ -295,7 +295,7 @@ namespace BaseModUI {
 				iData = 0;
 			}
 
-		} PendingAsyncRequest_t;
+		};
 
 		PendingAsyncRequest_t m_pendingRequest;	// The request that we last sent and haven't yet recieved
 

@@ -1020,10 +1020,10 @@ int CBaseCombatWeapon::UpdateClientData( CBasePlayer *pPlayer )
 // Purpose: 
 // Input  : index - 
 //-----------------------------------------------------------------------------
-void CBaseCombatWeapon::SetViewModelIndex( int index )
+void CBaseCombatWeapon::SetViewModelIndex( int nViewModelIndex )
 {
-	Assert( index >= 0 && index < MAX_VIEWMODELS );
-	m_nViewModelIndex = index;
+	Assert( nViewModelIndex >= 0 && nViewModelIndex < MAX_VIEWMODELS );
+	m_nViewModelIndex = nViewModelIndex;
 }
 
 //-----------------------------------------------------------------------------

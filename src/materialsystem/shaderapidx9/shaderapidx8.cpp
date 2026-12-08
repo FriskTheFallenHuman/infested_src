@@ -3367,9 +3367,9 @@ void CShaderAPIDx8::InitVertexAndPixelShaders()
 	if ( IsX360() )
 	{
 		// to init/update all constants, must disable ownership
-		bool bPreviousState = OwnGPUResources( false );
+		bool bWasGpuOwned = OwnGPUResources( false );
 		WriteShaderConstantsToGPU();
-		OwnGPUResources( bPreviousState );
+		OwnGPUResources( bWasGpuOwned );
 	}
 
 	SetStandardVertexShaderConstants( OVERBRIGHT );
@@ -7383,7 +7383,7 @@ void CShaderAPIDx8::ExecuteInstanceCommandBuffer( const unsigned char *pCmdBuf, 
 
 	const unsigned char *pReturnStack[20];
 	const unsigned char **pSP = &pReturnStack[ARRAYSIZE(pReturnStack)];
-	const unsigned char *pLastCmd;
+	const unsigned char *pLastCmd = NULL;
 	bool bConstantsChanged = false;
 
 #ifdef _DEBUG
@@ -7874,7 +7874,7 @@ void CShaderAPIDx8::ExecuteInstanceCommandBuffer( const unsigned char *pCmdBuf, 
 
 #ifndef NDEBUG
 		default:
-			Warning( " unknown instance command %d last = %d\n", nCmd, GetData<int>( pLastCmd ) );
+			Warning( " unknown instance command %d last = %d\n", nCmd, pLastCmd ? GetData<int>( pLastCmd ) : -1 );
 			DebuggerBreak();
 			break;
 #endif
@@ -9350,7 +9350,8 @@ void CShaderAPIDx8::SetRenderTargetEx( int nRenderTargetID, ShaderAPITextureHand
 			IDirect3DTexture9 *pD3DTexture = (IDirect3DTexture9*)tex.GetTexture();
 			if(pD3DTexture)
 			{
-				HRESULT hr = pD3DTexture->GetSurfaceLevel( 0, &pZSurface );
+				HRESULT surfaceLevelResult = pD3DTexture->GetSurfaceLevel( 0, &pZSurface );
+				Assert( SUCCEEDED( surfaceLevelResult ) );
 			}
 			else
 			{
@@ -9427,16 +9428,16 @@ void CShaderAPIDx8::SetRenderTargetEx( int nRenderTargetID, ShaderAPITextureHand
 		if ( m_UsingTextureRenderTarget )
 		{
 			D3DSURFACE_DESC  desc;
-			HRESULT hr;
+			HRESULT surfaceDescriptionResult;
 			if ( !pZSurface )
 			{
-				hr = pColorSurface->GetDesc( &desc );
+				surfaceDescriptionResult = pColorSurface->GetDesc( &desc );
 			}
 			else
 			{
-				hr = pZSurface->GetDesc( &desc );
+				surfaceDescriptionResult = pZSurface->GetDesc( &desc );
 			}
-			Assert( !FAILED(hr) );
+			Assert( !FAILED(surfaceDescriptionResult) );
 			m_ViewportMaxWidth = desc.Width;
 			m_ViewportMaxHeight = desc.Height;
 		}
@@ -10402,7 +10403,7 @@ void CShaderAPIDx8::CopyRenderTargetToTextureEx( ShaderAPITextureHandle_t textur
 	{
 		// From XDK Resolve() docs...
 		// Each coordinate of the rectangle must be a multiple of 8 (use GPU_RESOLVE_ALIGNMENT).
-		// The alignment requirement is relaxed for the lower right coordinate under one condition—if,
+		// The alignment requirement is relaxed for the lower right coordinate under one conditionÂ—if,
 		// in conjunction with pDestPoint, it results in a destination rectangle whose lower right corner matches
 		// the lower right corner of the destination.
 		if ( pResolveRect )

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2009, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2009, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -624,18 +624,18 @@ bool CManifest::SaveVMFManifest( const char *pszFileName )
 			{
 				CManifestMap	*pManifestMap = GetMap( i );
 
-				ChunkFileResult_t eResult = File.BeginChunk("VMF");
-				if (eResult == ChunkFile_Ok)
+				ChunkFileResult_t mapChunkResult = File.BeginChunk("VMF");
+				if (mapChunkResult == ChunkFile_Ok)
 				{
-					eResult = File.WriteKeyValue( "Name", pManifestMap->m_FriendlyName );
-					eResult = File.WriteKeyValue( "File", pManifestMap->m_RelativeMapFileName );
-					eResult = File.WriteKeyValueInt( "InternalID", pManifestMap->m_InternalID );
+					mapChunkResult = File.WriteKeyValue( "Name", pManifestMap->m_FriendlyName );
+					mapChunkResult = File.WriteKeyValue( "File", pManifestMap->m_RelativeMapFileName );
+					mapChunkResult = File.WriteKeyValueInt( "InternalID", pManifestMap->m_InternalID );
 					if ( pManifestMap->m_bTopLevelMap == true )
 					{
-						eResult = File.WriteKeyValue( "TopLevel", "1" );
+						mapChunkResult = File.WriteKeyValue( "TopLevel", "1" );
 					}
 
-					eResult = File.EndChunk();
+					mapChunkResult = File.EndChunk();
 				}
 			}
 		}
@@ -744,24 +744,24 @@ bool CManifest::SaveVMFManifestUserPrefs( const char *pszFileName )
 			{
 				CManifestMap	*pManifestMap = GetMap( i );
 
-				ChunkFileResult_t eResult = File.BeginChunk("VMF");
-				if (eResult == ChunkFile_Ok)
+				ChunkFileResult_t mapPrefsChunkResult = File.BeginChunk("VMF");
+				if (mapPrefsChunkResult == ChunkFile_Ok)
 				{
-					eResult = File.WriteKeyValueInt( "InternalID", pManifestMap->m_InternalID );
+					mapPrefsChunkResult = File.WriteKeyValueInt( "InternalID", pManifestMap->m_InternalID );
 					if ( pManifestMap->m_bPrimaryMap )
 					{
-						eResult = File.WriteKeyValue( "IsPrimary", "1" );
+						mapPrefsChunkResult = File.WriteKeyValue( "IsPrimary", "1" );
 					}
 					if ( pManifestMap->m_bProtected == true )
 					{
-						eResult = File.WriteKeyValue( "IsProtected", "1" );
+						mapPrefsChunkResult = File.WriteKeyValue( "IsProtected", "1" );
 					}
 					if ( pManifestMap->m_bVisible == false )
 					{
-						eResult = File.WriteKeyValue( "IsVisible", "0" );
+						mapPrefsChunkResult = File.WriteKeyValue( "IsVisible", "0" );
 					}
 
-					eResult = File.EndChunk();
+					mapPrefsChunkResult = File.EndChunk();
 				}
 			}
 		}

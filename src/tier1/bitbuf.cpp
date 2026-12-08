@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -12,6 +12,7 @@
 #include "mathlib/mathlib.h"
 #include "tier1/strtools.h"
 #include "bitvec.h"
+#include <cmath>
 
 // FIXME: Can't use this until we get multithreaded allocations in tier0 working for tools
 // This is used by VVIS and fails to link
@@ -418,7 +419,7 @@ void bf_write::WriteBitCoordMP( const float f, EBitCoordType coordType )
 	bool bLowPrecision = ( coordType == kCW_LowPrecision );  
 
 	int		signbit = (f <= -( bLowPrecision ? COORD_RESOLUTION_LOWPRECISION : COORD_RESOLUTION ));
-	int		intval = (int)abs(f);
+	int		intval = (int)std::fabs(f);
 	int		fractval = bLowPrecision ? 
 		( abs((int)(f*COORD_DENOMINATOR_LOWPRECISION)) & (COORD_DENOMINATOR_LOWPRECISION-1) ) :
 		( abs((int)(f*COORD_DENOMINATOR)) & (COORD_DENOMINATOR-1) );
@@ -483,7 +484,7 @@ void bf_write::WriteBitCellCoord( const float f, int bits, EBitCoordType coordTy
 	bool bIntegral = ( coordType == kCW_Integral );
 	bool bLowPrecision = ( coordType == kCW_LowPrecision );  
 
-	int		intval = (int)abs(f);
+	int		intval = (int)std::fabs(f);
 	int		fractval = bLowPrecision ? 
 		( abs((int)(f*COORD_DENOMINATOR_LOWPRECISION)) & (COORD_DENOMINATOR_LOWPRECISION-1) ) :
 		( abs((int)(f*COORD_DENOMINATOR)) & (COORD_DENOMINATOR-1) );
@@ -506,7 +507,7 @@ void bf_write::WriteBitCoord(const float f)
 	VPROF( "bf_write::WriteBitCoord" );
 #endif
 	int		signbit = (f <= -COORD_RESOLUTION);
-	int		intval = (int)abs(f);
+	int		intval = (int)std::fabs(f);
 	int		fractval = abs((int)(f*COORD_DENOMINATOR)) & (COORD_DENOMINATOR-1);
 
 
@@ -940,24 +941,24 @@ inline int old_bf_read::CountRunOfZeros()
 
 unsigned int old_bf_read::ReadUBitVar()
 {
-	unsigned int ret = ReadUBitLong( 6 );
-	switch( ret & ( 16 | 32 ) )
+	unsigned int nResult = ReadUBitLong( 6 );
+	switch( nResult & ( 16 | 32 ) )
 	{
 		case 16:
-			ret = ( ret & 15 ) | ( ReadUBitLong( 4 ) << 4 );
-			Assert( ret >= 16);
+			nResult = ( nResult & 15 ) | ( ReadUBitLong( 4 ) << 4 );
+			Assert( nResult >= 16);
 			break;
 				
 		case 32:
-			ret = ( ret & 15 ) | ( ReadUBitLong( 8 ) << 4 );
-			Assert( ret >= 256);
+			nResult = ( nResult & 15 ) | ( ReadUBitLong( 8 ) << 4 );
+			Assert( nResult >= 256);
 			break;
 		case 48:
-			ret = ( ret & 15 ) | ( ReadUBitLong( 32 - 4 ) << 4 );
-			Assert( ret >= 4096 );
+			nResult = ( nResult & 15 ) | ( ReadUBitLong( 32 - 4 ) << 4 );
+			Assert( nResult >= 4096 );
 			break;
 	}
-	return ret;
+	return nResult;
 }
 
 
@@ -1229,13 +1230,13 @@ int64 old_bf_read::ReadLongLong()
 
 float old_bf_read::ReadFloat()
 {
-	float ret;
-	Assert( sizeof(ret) == 4 );
-	ReadBits(&ret, 32);
+	float flResult;
+	Assert( sizeof(flResult) == 4 );
+	ReadBits(&flResult, 32);
 
 	// Swap the float, since ReadBits reads raw data
-	LittleFloat( &ret, &ret );
-	return ret;
+	LittleFloat( &flResult, &flResult );
+	return flResult;
 }
 
 bool old_bf_read::ReadBytes(void *pOut, int nBytes)

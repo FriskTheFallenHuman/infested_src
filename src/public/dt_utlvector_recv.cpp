@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -87,14 +87,14 @@ RecvProp RecvPropUtlVector(
 	RecvProp pArrayProp
 	)
 {
-	RecvProp ret;
+	RecvProp recvProp;
 
 	Assert( nMaxElements <= MAX_ARRAY_ELEMENTS );
 
-	ret.m_RecvType = DPT_DataTable;
-	ret.m_pVarName = pVarName;
-	ret.SetOffset( 0 );
-	ret.SetDataTableProxyFn( DataTableRecvProxy_StaticDataTable );
+	recvProp.m_RecvType = DPT_DataTable;
+	recvProp.m_pVarName = pVarName;
+	recvProp.SetOffset( 0 );
+	recvProp.SetDataTableProxyFn( DataTableRecvProxy_StaticDataTable );
 	
 	RecvProp *pProps = new RecvProp[nMaxElements+1]; // TODO free that again
 
@@ -152,6 +152,6 @@ RecvProp RecvPropUtlVector(
 		AllocateUniqueDataTableName( false, "_ST_%s_%d", pVarName, nMaxElements )
 		); // TODO free that again
 
-	ret.SetDataTable( pTable );
-	return ret;
+	recvProp.SetDataTable( pTable );
+	return recvProp;
 }

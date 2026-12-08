@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: "Force-field" obstacle avoidance & steering
 //
@@ -255,9 +255,9 @@ inline AI_MoveSuggestion_t::AI_MoveSuggestion_t( AI_MoveSuggType_t newType, floa
 
 //-------------------------------------
 
-inline void AI_MoveSuggestion_t::Set( AI_MoveSuggType_t newType, float newWeight, const AI_Arc_t &arc, CBaseEntity *pEntity )
+inline void AI_MoveSuggestion_t::Set( AI_MoveSuggType_t newType, float newWeight, const AI_Arc_t &moveArc, CBaseEntity *pEntity )
 {
-	Set( newType, newWeight, arc.center, arc.span, pEntity );
+	Set( newType, newWeight, moveArc.center, moveArc.span, pEntity );
 }
 
 //-----------------------------------------------------------------------------

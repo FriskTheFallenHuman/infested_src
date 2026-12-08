@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2006, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2006, Valve Corporation, All rights reserved. ============//
 //
 // Purpose:
 //
@@ -252,10 +252,10 @@ void CPortalItemSelectionPanel::PerformLayout( void )
 	{
 		m_pEquipYourClassLabel->InvalidateLayout( true );
 		m_pEquipYourClassLabel->SizeToContents();
-		int iXPos, iYPos;
-		m_pEquipYourClassLabel->GetPos( iXPos, iYPos );
+		int iXPos, nLabelYPos;
+		m_pEquipYourClassLabel->GetPos( iXPos, nLabelYPos );
 		iXPos += m_pEquipYourClassLabel->GetWide();
-		m_pItemSlotLabel->SetPos( iXPos, iYPos );
+		m_pItemSlotLabel->SetPos( iXPos, nLabelYPos );
 		//m_pEquipYourClassLabel->SetPos( iXPos, iYPos - m_pEquipYourClassLabel->GetTall() );
 	}
 

@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -2064,7 +2064,7 @@ void InitBounds< Quaternion >( float &mins, float &maxs )
 }
 
 template< class T >
-void CDmeTypedLogLayer< T >::CompressValues( CDmaArray< T > &stream, CUtlBinaryBlock &block, float flMaxError = 0.1f )
+void CDmeTypedLogLayer< T >::CompressValues( CDmaArray< T > &stream, CUtlBinaryBlock &block, float flMaxError )
 {
 	// Don't bother
 	if ( stream.Count() <= 2 )
@@ -5185,19 +5185,65 @@ static void SpewEvents( CUtlRBTree< LayerEvent_t< T > > &events )
 template< class T >
 static void SpewKey( const T& val )
 {
-	Msg( "%f", val );
+	Msg( "%f", static_cast<double>( val ) );
 }
 
 template< >
-static void SpewKey( const Vector& val )
+void SpewKey( const Color& val )
+{
+	Msg( "[%d %d %d %d]", val.r(), val.g(), val.b(), val.a() );
+}
+
+template< >
+void SpewKey( const VMatrix& val )
+{
+	Msg( "[[%f %f %f %f] [%f %f %f %f] [%f %f %f %f] [%f %f %f %f]]",
+		val[0][0], val[0][1], val[0][2], val[0][3],
+		val[1][0], val[1][1], val[1][2], val[1][3],
+		val[2][0], val[2][1], val[2][2], val[2][3],
+		val[3][0], val[3][1], val[3][2], val[3][3] );
+}
+
+template< >
+void SpewKey( const DmeTime_t& val )
+{
+	Msg( "%d", val.GetTenthsOfMS() );
+}
+
+template< >
+void SpewKey( const QAngle& val )
 {
 	Msg( "[%f %f %f]", val.x, val.y, val.z );
 }
 
 template< >
-static void SpewKey( const Quaternion& val )
+void SpewKey( const Vector& val )
+{
+	Msg( "[%f %f %f]", val.x, val.y, val.z );
+}
+
+template< >
+void SpewKey( const Quaternion& val )
 {
 	Msg( "[%f %f %f %f]", val.x, val.y, val.z, val.w );
+}
+
+template< >
+void SpewKey( const Vector2D& val )
+{
+	Msg( "[%f %f]", val.x, val.y );
+}
+
+template< >
+void SpewKey( const Vector4D& val )
+{
+	Msg( "[%f %f %f %f]", val.x, val.y, val.z, val.w );
+}
+
+template< >
+void SpewKey( const CUtlSymbolLarge& val )
+{
+	Msg( "%s", val.String() );
 }
 
 template< class T >
@@ -6408,7 +6454,7 @@ void CDmeTypedLog< T >::_StampKeyAtTime( CDmeTypedLogLayer< T > *pWriteLayer, Dm
 
 	if ( bFilterByTimeSelection )
 	{
-		float flFraction = params.GetAmountForTime( t ) * params.m_flIntensity;
+		flFraction = params.GetAmountForTime( t ) * params.m_flIntensity;
 		if ( flFraction <= 0.0f && !bForce )
 			return;
 	}
@@ -6760,7 +6806,7 @@ void CDmeTypedLog< T >::GetValue( DmeTime_t time, CDmAttribute *pAttr, uint inde
 }
 
 template< class T >
-void CDmeTypedLog< T >::GetValueSkippingTopmostLayer( DmeTime_t time, CDmAttribute *pAttr, uint index = 0 ) const 
+void CDmeTypedLog< T >::GetValueSkippingTopmostLayer( DmeTime_t time, CDmAttribute *pAttr, uint index ) const 
 {
 	CUtlVector< int > layers;
 	FindLayersForTime( time, layers );
@@ -7221,16 +7267,16 @@ void CDmeTypedLog< T >::BlendLayersUsingTimeSelection( const CDmeLogLayer *first
 	// Note, this is done after the removal of redundant keys so that these keys will never be removed.
 	if ( bSelectionSamples )
 	{		
-		for ( int i = 0; i < TS_TIME_COUNT; ++i )
+		for ( int nSampleIndex = 0; nSampleIndex < TS_TIME_COUNT; ++nSampleIndex )
 		{	
-			DmeTime_t time = params.m_nTimes[ i ];	
+			DmeTime_t time = params.m_nTimes[ nSampleIndex ];	
 			float falloff = bUseFalloff ? params.GetAmountForTime( time ) : 1.0f;
 
 			T baseVal = baseLayer->GetValue( time - tStartOffset );
 			T newVal = topLayer->GetValue( time - tStartOffset );
 			T blended = Interpolate( params.m_flIntensity * falloff, baseVal, newVal, nComponents );
 
-			DmeTime_t nextTime = ((i+1) < TS_TIME_COUNT) ? params.m_nTimes[i+1] - tStartOffset : DMETIME_INVALID;
+			DmeTime_t nextTime = ((nSampleIndex+1) < TS_TIME_COUNT) ? params.m_nTimes[nSampleIndex+1] - tStartOffset : DMETIME_INVALID;
 
 			SegmentInterpolation_t interpSetting = (baseLayer->GetSegmentInterpolationSetting( time - tStartOffset, nextTime, true ) == SEGMENT_NOINTERPOLATE) || 
 				(topLayer->GetSegmentInterpolationSetting( time - tStartOffset, nextTime, true ) == SEGMENT_NOINTERPOLATE) ? SEGMENT_NOINTERPOLATE : SEGMENT_INTERPOLATE;

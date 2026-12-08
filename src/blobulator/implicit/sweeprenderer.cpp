@@ -1,4 +1,4 @@
-//==== Blobulator. Copyright © 2005-2006, Rosware LLC, All rights reserved. ====//
+//==== Blobulator. Copyright Â© 2005-2006, Rosware LLC, All rights reserved. ====//
 
 #include <math.h>
 #include "blobulator/util/constants.h"
@@ -352,7 +352,7 @@ void SweepRenderer::BeginFrame(bool _tile_mode, void* pRenderContext)
 }
 
 // Remember to set offset before calling beginTile
-void SweepRenderer::BeginTile(const Point3D & offset)
+void SweepRenderer::BeginTile(const Point3D & tileOffset)
 {
 	#if (RENDER_API==VALVE_API)
 		VPROF_BUDGET( "SweepRenderer::beginTile", "Blobulator" );
@@ -362,7 +362,7 @@ void SweepRenderer::BeginTile(const Point3D & offset)
 		long start_time = clock();
 	#endif
 
-	SetOffset(offset);
+	SetOffset(tileOffset);
 
 	//debugDrawBounds();
 	pCache->beginTile();
@@ -562,7 +562,7 @@ DOINLINE void DOFASTCALL SweepRenderer::seed_surface(Point3D& _center)
 				#endif
 				)
 			{
-				YZ todo = { y, z };
+				YZ todo = { static_cast<cube_index_t>( y ), static_cast<cube_index_t>( z ) };
 				slices[x+1].seed_list.pushAutoSize(todo); // The +1 here is very important... because there is an extra slice below slice 0.
 				return;
 			}

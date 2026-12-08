@@ -338,8 +338,8 @@ void CSheetSequencePanel::Paint( void )
 
 	for ( int i = 0; i < nSequences; ++i )
 	{
-		float x = i % nGridCount;
-		float y = i / nGridCount;
+		float flGridColumn = i % nGridCount;
+		float flGridRow = i / nGridCount;
 
 		if ( bOnlyColor && !m_pSheet->SequenceHasColorData( i )
 		  || bOnlyAlpha && !m_pSheet->SequenceHasAlphaData( i ) )
@@ -347,7 +347,7 @@ void CSheetSequencePanel::Paint( void )
 			continue;
 		}
 
-		m_pSheet->DrawSheet( pMesh, Vector(flOffset+x*flGridSquareSize,h-(flOffset+y*flGridSquareSize),0), flGridSquareSize*0.5f, i, flAge, 750.0f, true, -1, bOverrideSpriteCard );
+		m_pSheet->DrawSheet( pMesh, Vector(flOffset+flGridColumn*flGridSquareSize,h-(flOffset+flGridRow*flGridSquareSize),0), flGridSquareSize*0.5f, i, flAge, 750.0f, true, -1, bOverrideSpriteCard );
 	}
 
 	pRenderContext->PopMatrix();
@@ -361,8 +361,8 @@ void CSheetSequencePanel::Paint( void )
 	flOffset = SEQUENCE_PANEL_BORDER;
 	for ( int i = 0; i < nSequences; ++i )
 	{
-		float x = i % nGridCount;
-		float y = i / nGridCount;
+		float flGridColumn = i % nGridCount;
+		float flGridRow = i / nGridCount;
 
 		Color drawColor = Color(0,0,0,255);
 
@@ -374,19 +374,19 @@ void CSheetSequencePanel::Paint( void )
 		vgui::surface()->DrawSetColor(drawColor);
 		vgui::surface()->DrawSetTextColor(drawColor);
 
-		vgui::surface()->DrawOutlinedRect( flOffset+x*flGridSquareSize, flOffset+y*flGridSquareSize, flOffset+(x+1)*flGridSquareSize, flOffset+(y+1)*flGridSquareSize );
+		vgui::surface()->DrawOutlinedRect( flOffset+flGridColumn*flGridSquareSize, flOffset+flGridRow*flGridSquareSize, flOffset+(flGridColumn+1)*flGridSquareSize, flOffset+(flGridRow+1)*flGridSquareSize );
 
 		wchar_t strBuffer[8];
 		V_snwprintf( strBuffer, ARRAYSIZE( strBuffer ), L"%d", i );
 		vgui::surface()->DrawSetTextFont( vgui::scheme()->GetIScheme( GetScheme() )->GetFont( "DefaultVerySmall" ) );
-		vgui::surface()->DrawSetTextPos(flOffset+x*flGridSquareSize+2, flOffset+y*flGridSquareSize+1);
+		vgui::surface()->DrawSetTextPos(flOffset+flGridColumn*flGridSquareSize+2, flOffset+flGridRow*flGridSquareSize+1);
 		vgui::surface()->DrawUnicodeString( strBuffer );
 
 		if ( bOnlyColor && !m_pSheet->SequenceHasColorData( i )
 		  || bOnlyAlpha && !m_pSheet->SequenceHasAlphaData( i ) )
 		{
 			vgui::surface()->DrawSetTextColor( Color(255,0,0,255) );
-			vgui::surface()->DrawSetTextPos(flOffset+(x+0.5f)*flGridSquareSize, flOffset+(y+0.5f)*flGridSquareSize+1);
+			vgui::surface()->DrawSetTextPos(flOffset+(flGridColumn+0.5f)*flGridSquareSize, flOffset+(flGridRow+0.5f)*flGridSquareSize+1);
 			vgui::surface()->DrawUnicodeString( L"x" );
 		}
 	}

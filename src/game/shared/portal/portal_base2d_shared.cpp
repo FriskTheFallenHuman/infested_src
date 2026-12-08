@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -41,8 +41,8 @@ void MobilePortalsUpdatedCallback( IConVar *var, const char *pOldValue, float fl
 	if ( sv_allow_mobile_portals.GetFloat() == flOldValue )
 		return;
 
-	static ConVarRef sv_cheats ( "sv_cheats" );
-	bool bCheatsAllowed = (sv_cheats.IsValid() && sv_cheats.GetBool() );
+	static ConVarRef svCheatsRef ( "sv_cheats" );
+	bool bCheatsAllowed = (svCheatsRef.IsValid() && svCheatsRef.GetBool() );
 
 	if ( !bCheatsAllowed )
 	{

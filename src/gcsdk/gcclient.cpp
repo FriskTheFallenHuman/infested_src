@@ -120,7 +120,7 @@ public:
 		g_theMessageList.TallySendmessage( eMsg & ~k_EMsgProtoBufFlag, cubSize );
 		VPROF_BUDGET( "CGCClient", VPROF_BUDGETGROUP_STEAM );
 		{
-			VPROF_BUDGET( "CGCClient - BSendGCMsgToClient (ProtoBuf)", VPROF_BUDGETGROUP_STEAM );
+			VPROF_BUDGET_NAMED( "CGCClient - BSendGCMsgToClient (ProtoBuf)", VPROF_BUDGETGROUP_STEAM, vprofGCClientSendMessage );
 			return m_pClient->BSendMessage( eMsg | k_EMsgProtoBufFlag, pubMsgBytes, cubSize );
 		}
 	}

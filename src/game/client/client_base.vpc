@@ -1197,20 +1197,20 @@ $Project
 	
 	$Folder	"Link Libraries"
 	{
-		$Lib	"$LIBPUBLIC\bitmap"
-		$Lib	"$LIBPUBLIC\bonesetup"
-		$Lib	"$LIBPUBLIC\choreoobjects"
-		$Lib	"$LIBPUBLIC\dmxloader"
-		$Lib	"$LIBPUBLIC\mathlib"
-		$Lib	"$LIBPUBLIC\matsys_controls"
-		$Lib	"$LIBPUBLIC\npsclient"			[$WIN32||$WIN64]
-		$Lib	"$LIBPUBLIC\particles"
-		$Lib	"$LIBPUBLIC\raytrace"
+		$Lib	"bitmap"
+		$Lib	"bonesetup"
+		$Lib	"choreoobjects"
+		$Lib	"dmxloader"
+		$Lib	"mathlib"
+		$Lib	"matsys_controls"
+		$Lib	"npsclient"			[$WIN32||$WIN64]
+		$Lib	"particles"
+		$Lib	"raytrace"
 		$Implib	"steam_api"						[($WIN32||$WIN64||$POSIX||$PS3)&&!$NO_STEAM]
-		$Lib	"$LIBPUBLIC\tier2"
-		$Lib	"$LIBPUBLIC\tier3"
-		$Lib	"$LIBPUBLIC\vgui_controls"
-		$Lib	"$LIBPUBLIC\videocfg"
-		$Lib	"$LIBPUBLIC\vtf"
+		$Lib	"tier2"
+		$Lib	"tier3"
+		$Lib	"vgui_controls"
+		$Lib	"videocfg"
+		$Lib	"vtf"
 	}
 }

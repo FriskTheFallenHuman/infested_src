@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -365,11 +365,11 @@ void CSequencePicker::RefreshActivitiesAndSequencesList()
 			if ( pSequenceName == NULL )
 				continue;
 			
-			for ( int i = 0; i < NUM_SEQUENCE_LAYERS; ++i )
+			for ( int nLayerIndex = 0; nLayerIndex < NUM_SEQUENCE_LAYERS; ++nLayerIndex )
 			{
-				if ( m_pLayerSequenceSelectors[ i ] )
+				if ( m_pLayerSequenceSelectors[ nLayerIndex ] )
 				{
-					m_pLayerSequenceSelectors[ i ]->AddItem( pSequenceName, new KeyValues( "sequenceItem", "sequence", pSequenceName ) );
+					m_pLayerSequenceSelectors[ nLayerIndex ]->AddItem( pSequenceName, new KeyValues( "sequenceItem", "sequence", pSequenceName ) );
 				}
 			}
 		}

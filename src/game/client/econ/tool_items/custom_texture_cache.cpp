@@ -1065,10 +1065,10 @@ EResult CApplyCustomTextureJob::YieldingFindFileIncacheOrUploadFileToCDN()
 	Msg( "Saving MRU list file %s\n", k_szCustomTextureRecentListFilename );
 	if ( pRemoteStorage )
 	{
-		CUtlBuffer listFileData;
-		listFileData.SetBufferType( true, true );
-		pkvMruFile->RecursiveSaveToFile( listFileData, 0 );
-		pRemoteStorage->FileWrite( k_szCustomTextureRecentListFilename, listFileData.Base(), listFileData.TellPut() );
+		CUtlBuffer remoteTextureListData;
+		remoteTextureListData.SetBufferType( true, true );
+		pkvMruFile->RecursiveSaveToFile( remoteTextureListData, 0 );
+		pRemoteStorage->FileWrite( k_szCustomTextureRecentListFilename, remoteTextureListData.Base(), remoteTextureListData.TellPut() );
 	}
 
 	return k_EResultOK;

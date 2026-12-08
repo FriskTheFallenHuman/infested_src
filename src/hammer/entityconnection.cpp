@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Defines a connection (output-to-input) between two entities.
 //
@@ -398,8 +398,8 @@ void CEntityConnection::FindBadConnections( CMapEntity *pEntity, bool bVisibilit
 					POSITION	pos = APP()->pMapDocTemplate->GetFirstDocPosition();
 					while( pos != NULL )
 					{
-						CDocument *pDoc = APP()->pMapDocTemplate->GetNextDoc( pos );
-						CMapDoc *pMapDoc = dynamic_cast< CMapDoc * >( pDoc );
+						CDocument *pOtherDocument = APP()->pMapDocTemplate->GetNextDoc( pos );
+						CMapDoc *pMapDoc = dynamic_cast< CMapDoc * >( pOtherDocument );
 
 						if ( pMapDoc )
 						{
@@ -481,15 +481,15 @@ void CEntityConnection::FixBadConnections(CMapEntity *pEntity, bool bVisibilityC
 		{
 			FOR_EACH_OBJ( *pTargetList, pos )
 			{
-				CMapEntity *pEntity = pTargetList->Element( pos );
+				CMapEntity *pTargetEntity = pTargetList->Element( pos );
 
 				// If you hit this assert it means that an entity was deleted but not removed
 				// from this entity's list of targets.
-				ASSERT( pEntity != NULL );
+				ASSERT( pTargetEntity != NULL );
 
-				if ( pEntity )
+				if ( pTargetEntity )
 				{
-					pEntity->Upstream_Remove( pConnection );
+					pTargetEntity->Upstream_Remove( pConnection );
 				}
 			}
 		}

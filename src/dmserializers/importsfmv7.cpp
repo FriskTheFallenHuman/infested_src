@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2006, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2006, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -113,8 +113,8 @@ void CImportSFMV7::BuildList( CDmElement *pElement, CUtlRBTree< CDmElement *, in
 	{
 		if ( pAttribute->GetType() == AT_ELEMENT )
 		{
-			CDmElement *pElement = pAttribute->GetValueElement<CDmElement>( );
-			BuildList( pElement, list );
+			CDmElement *pChildElement = pAttribute->GetValueElement<CDmElement>( );
+			BuildList( pChildElement, list );
 			continue;
 		}
 

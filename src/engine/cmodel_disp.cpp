@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -428,8 +428,8 @@ void CM_PreStab( TraceInfo_t *pTraceInfo, const unsigned short *pDispList, int d
 	//
 	for( int i = 0; i < dispListCount; i++ )
 	{
-		int dispIndex = pDispList[i];
-		pDispTree = &g_pDispCollTrees[dispIndex];
+		int candidateDispIndex = pDispList[i];
+		pDispTree = &g_pDispCollTrees[candidateDispIndex];
 
 		// Respect trace contents
 		if( !(pDispTree->GetContents() & collisionMask) )

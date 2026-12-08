@@ -1616,10 +1616,10 @@ void CBaseAssetPicker::OnTextChanged( KeyValues *pKeyValues )
 
 	if ( pSource == m_pModSelector )
 	{
-		KeyValues *pKeyValues = m_pModSelector->GetActiveItemUserData();
-		if ( pKeyValues )
+		KeyValues *pModItemData = m_pModSelector->GetActiveItemUserData();
+		if ( pModItemData )
 		{
-			m_nCurrentModFilter = pKeyValues->GetInt( "mod", -1 ); 
+			m_nCurrentModFilter = pModItemData->GetInt( "mod", -1 ); 
 			RefreshAssetList();
 		}
 		return;

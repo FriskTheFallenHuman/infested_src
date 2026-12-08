@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -129,24 +129,24 @@ void ImageBorder::Paint(int x, int y, int wide, int tall, int breakSide, int bre
 		int imageWide, imageTall;
 		g_pSurface->DrawGetTextureSize( m_iTextureID, imageWide, imageTall );
 
-		int y = 0;
-		while ( y < tall )
+		int nTileY = 0;
+		while ( nTileY < tall )
 		{
-			int x = 0;
-			while (x < wide)
+			int nTileX = 0;
+			while (nTileX < wide)
 			{
 				vgui::Vertex_t verts[4];
-				verts[0].Init( Vector2D( x, y ), uv11 );
-				verts[1].Init( Vector2D( x+imageWide, y ), uv21 );
-				verts[2].Init( Vector2D( x+imageWide, y+imageTall ), uv22 );
-				verts[3].Init( Vector2D( x, y+imageTall ), uv12  );
+				verts[0].Init( Vector2D( nTileX, nTileY ), uv11 );
+				verts[1].Init( Vector2D( nTileX+imageWide, nTileY ), uv21 );
+				verts[2].Init( Vector2D( nTileX+imageWide, nTileY+imageTall ), uv22 );
+				verts[3].Init( Vector2D( nTileX, nTileY+imageTall ), uv12  );
 
 				g_pSurface->DrawTexturedPolygon( 4, verts );	
 
-				x += imageWide;
+				nTileX += imageWide;
 			}
 
-			y += imageTall;
+			nTileY += imageTall;
 		}
 	}
 	else

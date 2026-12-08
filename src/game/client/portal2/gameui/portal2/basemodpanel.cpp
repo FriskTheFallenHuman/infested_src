@@ -2279,13 +2279,13 @@ void CBaseModPanel::OnEvent( KeyValues *pEvent )
 				!Q_stricmp( pSettings->GetString( "system/access" ), "public" ) )
 			{
 				// Wait screen options to cancel async processt
-				KeyValues *pSettings = new KeyValues( "WaitScreen" );
-				KeyValues::AutoDelete autodelete_pSettings( pSettings );
-				pSettings->SetPtr( "options/asyncoperation", g_MatchSessionCreationAsyncOperation.Prepare() );
+				KeyValues *pWaitScreenSettings = new KeyValues( "WaitScreen" );
+				KeyValues::AutoDelete autoDeleteWaitScreenSettings( pWaitScreenSettings );
+				pWaitScreenSettings->SetPtr( "options/asyncoperation", g_MatchSessionCreationAsyncOperation.Prepare() );
 
 				// We are creating a public lobby after our search turned out empty
 				char const *szWaitScreenText = "#Portal2UI_Matchmaking_Hosting_QuickMatch";
-				CUIGameData::Get()->OpenWaitScreen( szWaitScreenText, 0.0f, pSettings );
+				CUIGameData::Get()->OpenWaitScreen( szWaitScreenText, 0.0f, pWaitScreenSettings );
 
 				// Delete the "createreason" key from the session settings
 				pSession->UpdateSessionSettings( KeyValues::AutoDeleteInline( KeyValues::FromString( "delete",
@@ -2493,10 +2493,10 @@ void CBaseModPanel::OnEvent( KeyValues *pEvent )
 			// Make the session private automatically
 			if ( !Q_stricmp( pSettings->GetString( "system/network", "LIVE" ), "LIVE" ) )
 			{
-				KeyValues *pSettings = new KeyValues( "update" );
-				KeyValues::AutoDelete autodelete( pSettings );
-				pSettings->SetString( "update/system/access", "private" );
-				pIMatchSession->UpdateSessionSettings( pSettings );
+				KeyValues *pSessionSettingsUpdate = new KeyValues( "update" );
+				KeyValues::AutoDelete autoDeleteSessionSettingsUpdate( pSessionSettingsUpdate );
+				pSessionSettingsUpdate->SetString( "update/system/access", "private" );
+				pIMatchSession->UpdateSessionSettings( pSessionSettingsUpdate );
 			}
 
 			// Check that maybe a game console is the client who is connecting to us
@@ -2511,14 +2511,14 @@ void CBaseModPanel::OnEvent( KeyValues *pEvent )
 					&& !Q_stricmp( pEvent->GetString( "clflags" ), "console" ) )
 				{
 					// Wait screen options to cancel async process
-					KeyValues *pSettings = new KeyValues( "WaitScreen" );
-					KeyValues::AutoDelete autodelete_pSettings( pSettings );
-					pSettings->SetPtr( "options/asyncoperation", g_MatchSessionCreationAsyncOperation.Prepare() );
-					pSettings->SetPtr( "options/waitscreencallback", g_MatchSessionJoinRemoteHostCallbackInterface.Prepare() );
+					KeyValues *pWaitScreenSettings = new KeyValues( "WaitScreen" );
+					KeyValues::AutoDelete autoDeleteWaitScreenSettings( pWaitScreenSettings );
+					pWaitScreenSettings->SetPtr( "options/asyncoperation", g_MatchSessionCreationAsyncOperation.Prepare() );
+					pWaitScreenSettings->SetPtr( "options/waitscreencallback", g_MatchSessionJoinRemoteHostCallbackInterface.Prepare() );
 
 					// We are joining a lobby
 					char const *szWaitScreenText = "#Portal2UI_Matchmaking_JoiningGame";
-					CUIGameData::Get()->OpenWaitScreen( szWaitScreenText, 0.0f, pSettings );
+					CUIGameData::Get()->OpenWaitScreen( szWaitScreenText, 0.0f, pWaitScreenSettings );
 
 					KeyValues *kvParamsMigrate = new KeyValues( "MigrateHostToClient" );
 					kvParamsMigrate->SetUint64( "session", (uint64)(uint32)pIMatchSession );

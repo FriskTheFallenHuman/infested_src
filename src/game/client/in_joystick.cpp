@@ -368,7 +368,7 @@ ConVar joy_virtual_peg("joy_virtual_peg", "0");
 static float ResponseCurveLookDefault( int nSlot, float x, int axis, float otherAxis, float dist, float frametime )
 {
 	envelope_t &envelope = controlEnvelope[ MAX( nSlot, 0 ) ];
-	float input = x;
+	float flInput = x;
 
 	bool bStickIsPhysicallyPegged = ( dist >= joy_pegged.GetFloat() );
 
@@ -436,11 +436,11 @@ static float ResponseCurveLookDefault( int nSlot, float x, int axis, float other
 		x = joy_lowmap.GetFloat() * factor;
 	}
 
-	x *= AutoAimDampening( input, axis, dist );
+	x *= AutoAimDampening( flInput, axis, dist );
 
 	if( axis == YAW && x > 0.0f && joy_display_input.GetBool() )
 	{
-		Msg("In:%f Out:%f Frametime:%f\n", input, x, frametime );
+		Msg("In:%f Out:%f Frametime:%f\n", flInput, x, frametime );
 	}
 
 	if( negative )
@@ -456,7 +456,7 @@ static float ResponseCurveLookAccelerated( int nSlot, float x, int axis, float o
 {
 	envelope_t &envelope = controlEnvelope[ MAX( nSlot, 0 ) ];
 
-	float input = x;
+	float flInput = x;
 
 	float flJoyDist = ( sqrt(x*x + otherAxis * otherAxis) );
 	bool bIsPegged = ( flJoyDist>= joy_pegged.GetFloat() );
@@ -509,11 +509,11 @@ static float ResponseCurveLookAccelerated( int nSlot, float x, int axis, float o
 		x = joy_lowmap.GetFloat() + (delta * envelope.envelopeScale[axis]);
 	}
 
-	x *= AutoAimDampening( input, axis, dist );
+	x *= AutoAimDampening( flInput, axis, dist );
 
-	if( axis == YAW && input != 0.0f && joy_display_input.GetBool() )
+	if( axis == YAW && flInput != 0.0f && joy_display_input.GetBool() )
 	{
-		Msg("In:%f Out:%f Frametime:%f\n", input, x, frametime );
+		Msg("In:%f Out:%f Frametime:%f\n", flInput, x, frametime );
 	}
 
 	if( negative )
@@ -1111,21 +1111,21 @@ void CInput::JoyStickTurn( CUserCmd *cmd, float &yaw, float &pitch, float framet
 	// apply look control
 	if ( in_jlook.GetPerUser( nSlot ).state & 1 )
 	{
-		float angle = 0;
+		float flLookAngle = 0;
 		if ( bVariableFrametime || frametime != gpGlobals->frametime )
 		{
 			if ( bAbsolutePitch )
 			{
 				float fAxisValue = ResponseCurveLook( nSlot, joy_response_look.GetInt(), pitch, PITCH, yaw, dist, lookFrametime );
-				angle = fAxisValue * s_joy_pitchsensitivity.GetFloat( nSlot ) * aspeed * cl_pitchspeed.GetFloat();
+				flLookAngle = fAxisValue * s_joy_pitchsensitivity.GetFloat( nSlot ) * aspeed * cl_pitchspeed.GetFloat();
 			}
 			else
 			{
-				angle = pitch * s_joy_pitchsensitivity.GetFloat( nSlot ) * aspeed * 180.0;
+				flLookAngle = pitch * s_joy_pitchsensitivity.GetFloat( nSlot ) * aspeed * 180.0;
 			}
 		}
-		viewangles[PITCH] += angle;
-		cmd->mousedy = angle;
+		viewangles[PITCH] += flLookAngle;
+		cmd->mousedy = flLookAngle;
 		view->StopPitchDrift();
 		if ( pitch == 0.f && lookspring.GetFloat() == 0.f )
 		{

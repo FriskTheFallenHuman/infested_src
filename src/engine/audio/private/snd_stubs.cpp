@@ -706,7 +706,7 @@ void CEngineVoiceSteam::PlayIncomingVoiceData( XUID xuid, const byte *pbData, un
 			{
 				if ( !m_arrRemoteVoice.Count() )
 				{
-					RemoteTalker_t rt = { 0, m_bVoiceForPs3 ? ENGINE_VOICE_FLAG_PS3 : 0, 0 };
+					RemoteTalker_t rt = { static_cast<XUID>( 0 ), static_cast<uint64>( m_bVoiceForPs3 ? ENGINE_VOICE_FLAG_PS3 : 0 ), 0.0f };
 					m_arrRemoteVoice.AddToTail( rt );
 				}
 				goto playvoice;

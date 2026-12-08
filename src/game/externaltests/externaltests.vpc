@@ -94,8 +94,8 @@ $Project
 
 	$Folder "Link Libraries"
 	{
-		$File "$SRCDIR\lib\public\gcsdk.lib" [$WIN32]
-		$File "$SRCDIR\lib\public\steam_api.lib" [$WIN32]		
+		$Lib "gcsdk" [$WIN32]
+		$ImpLib "steam_api" [$WIN32]		
 		$File "$SRCDIR\lib\$PLATFORM\gcsdk$_STATICLIB_EXT" [$POSIX]
 	}
 }

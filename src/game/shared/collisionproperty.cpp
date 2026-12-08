@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -859,8 +859,8 @@ void CCollisionProperty::CollisionAABBToWorldAABB( const Vector &entityMins,
 	{
 	#ifdef _DEBUG
 		// this copy is here for debugging purposes: sometimes entityMins/maxs get overwritten while this function is being called
-		Vector copyEntityMins = entityMins;
-		Vector copyEntityMaxs = entityMaxs;
+		Vector vecEntityMinsCopy = entityMins;
+		Vector vecEntityMaxsCopy = entityMaxs;
 	#endif
 		do
 		{

@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -165,10 +165,10 @@ void CScenePreviewDlg::OnIdle()
 		str.LoadString( IDS_NONE );
 		for ( int i=iLastSound+1; i < m_pScene->GetNumEvents(); i++ )
 		{
-			CChoreoEvent *e = m_pScene->GetEvent( i );
-			if ( e && e->GetType() == CChoreoEvent::SPEAK )
+			CChoreoEvent *pNextSoundEvent = m_pScene->GetEvent( i );
+			if ( pNextSoundEvent && pNextSoundEvent->GetType() == CChoreoEvent::SPEAK )
 			{
-				str = e->GetParameters();
+				str = pNextSoundEvent->GetParameters();
 				break;
 			}
 		}

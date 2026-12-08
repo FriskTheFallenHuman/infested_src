@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -301,10 +301,10 @@ void CMapClass::SetBoxFromFaceList( CMapFaceList *pFaces, BoundBox &Box )
 	{
 		CMapFace *pFace = pFaces->Element(i);
 		int nPoints = pFace->GetPointCount();
-		for (int i = 0; i < nPoints; i++)
+		for (int nPointIndex = 0; nPointIndex < nPoints; ++nPointIndex)
 		{
 			Vector point;
-			pFace->GetPoint(point, i);
+			pFace->GetPoint(point, nPointIndex);
 
 			//
 			// Push the culling box out in all directions.

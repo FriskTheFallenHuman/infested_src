@@ -109,7 +109,7 @@ BOOL PrepareEmptyTempHammerDir( CString &sPath )
 		sfo.wFunc = FO_DELETE;
 		sfo.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
 		CArrayAutoPtr< char > bufPathCopy( new char [ sPath.GetLength() + 10 ] );
-		sprintf( bufPathCopy.Get(), "%s/*.*%c%c", sPath, 0, 0 );
+		sprintf_s( bufPathCopy.Get(), sPath.GetLength() + 10, "%s/*.*%c%c", static_cast<LPCSTR>( sPath ), 0, 0 );
 		Q_FixSlashes( bufPathCopy.Get() );
 		sfo.pFrom = bufPathCopy.Get();
 		if ( SHFileOperation( &sfo ) )
@@ -314,13 +314,24 @@ public:
 		AppRegisterPreShutdownFn( AppShutdown );
 	}
 
-	static void AppInit() { g_HammerIpcServer.EnsureRegisteredAndRunning(); }
-	static void AppShutdown() { g_HammerIpcServer.EnsureStoppedAndUnregistered(); }
+	static void AppInit();
+	static void AppShutdown();
 
 public:
 	virtual BOOL ExecuteCommand( CUtlBuffer &cmd, CUtlBuffer &res );
+};
+
+static CHammerIpcServer g_HammerIpcServer;
+
+void CHammerIpcServer::AppInit()
+{
+	g_HammerIpcServer.EnsureRegisteredAndRunning();
 }
-g_HammerIpcServer;
+
+void CHammerIpcServer::AppShutdown()
+{
+	g_HammerIpcServer.EnsureStoppedAndUnregistered();
+}
 
 
 //////////////////////////////////////////////////////////////////////////

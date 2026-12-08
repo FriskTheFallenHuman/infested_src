@@ -110,7 +110,7 @@ $Project "StudioRender"
 
 	$folder "Link Libraries"
 	{
-		$Implib		"$LIBPUBLIC\vstdlib"
+		$Implib		"vstdlib"
 		$Lib		bitmap
 		$Lib		mathlib
 		$Lib		tier2

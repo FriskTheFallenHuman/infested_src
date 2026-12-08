@@ -1526,12 +1526,12 @@ void SetTexInfoBaseTexture2Flags()
 
 		IMaterialVar **pParms = pMaterial->GetShaderParams();
 		int nParms = pMaterial->ShaderParamCount();
-		for ( int i=0; i < nParms; i++ )
+		for ( int nShaderParameterIndex = 0; nShaderParameterIndex < nParms; ++nShaderParameterIndex )
 		{
-			if ( !pParms[i]->IsDefined() )
+			if ( !pParms[nShaderParameterIndex]->IsDefined() )
 				continue;
 
-			if ( Q_stricmp( pParms[i]->GetName(), "$basetexture2" ) == 0 )
+			if ( Q_stricmp( pParms[nShaderParameterIndex]->GetName(), "$basetexture2" ) == 0 )
 			{
 				pTexInfo->texinfoFlags |= TEXINFO_USING_BASETEXTURE2;
 				break;

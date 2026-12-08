@@ -599,9 +599,9 @@ void FileOpenDialog::OnOpenInExplorer()
 	Q_snprintf( szCmd, sizeof(szCmd), "/usr/bin/open \"%s\"", pCurrentDirectory );
 	::system( szCmd );
 #elif defined( LINUX )
-	char szCmd[ MAX_PATH ];
-	Q_snprintf( szCmd, sizeof(szCmd), "/bin/open \"%s\"", pCurrentDirectory );
-	::system( szCmd );
+	char szCmd[ MAX_PATH ];
+	Q_snprintf( szCmd, sizeof(szCmd), "/bin/open \"%s\"", pCurrentDirectory );
+	::system( szCmd );
 #endif
 }
 
@@ -935,7 +935,6 @@ void FileOpenDialog::BuildFileList()
 	}
 
 	char *filterPtr = filterList;
-	KeyValues *kv = new KeyValues("item");
 	
 	if ( m_DialogType != FOD_SELECT_DIRECTORY )
 	{

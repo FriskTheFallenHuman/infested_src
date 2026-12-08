@@ -1,4 +1,4 @@
-//========= Copyright © 2008, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 2008, Valve Corporation, All rights reserved. ============//
 
 #ifndef __TOKENSET_H
 #define __TOKENSET_H
@@ -38,8 +38,8 @@ struct tokenset_t
 
 	_T GetToken( const char *s ) const;
 	_T GetTokenI( const char *s ) const;
-	const char *GetNameByToken( _T token ) const;
-	const char *GetNameByToken( _T token, const char *szMismatchResult ) const;
+	const char *GetNameByToken( _T tokenValue ) const;
+	const char *GetNameByToken( _T tokenValue, const char *szMismatchResult ) const;
 };
 
 template <class _T>
@@ -85,7 +85,7 @@ inline _T tokenset_t< _T >::GetTokenI( const char *s ) const
 }
 
 template <class _T>
-inline const char *tokenset_t< _T >::GetNameByToken( _T token ) const
+inline const char *tokenset_t< _T >::GetNameByToken( _T tokenValue ) const
 {
 	static const char *unknown = "__UNKNOWN__";
 
@@ -93,7 +93,7 @@ inline const char *tokenset_t< _T >::GetNameByToken( _T token ) const
 
 	for ( c = this; c->name; ++c )
 	{
-		if ( c->token == token )
+		if ( c->token == tokenValue )
 		{
 			return c->name;
 		}
@@ -103,7 +103,7 @@ inline const char *tokenset_t< _T >::GetNameByToken( _T token ) const
 }
 
 template <class _T>
-inline const char *tokenset_t< _T >::GetNameByToken( _T token, char const *szMismatchResult ) const
+inline const char *tokenset_t< _T >::GetNameByToken( _T tokenValue, char const *szMismatchResult ) const
 {
 	const tokenset_t< _T > *c;
 

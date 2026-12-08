@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2010, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2010, Valve Corporation, All rights reserved. ============//
 //
 //
 //=============================================================================//
@@ -545,8 +545,8 @@ void SaveGameItem::PaintBackground()
 	Label *pLabel = dynamic_cast< Label* >( FindChildByName( "LblSaveName" ) );
 	if ( pLabel )
 	{
-		int x, y, labelWide, labelTall;
-		pLabel->GetBounds( x, y, labelWide, labelTall );
+		int labelX, labelY, labelWide, labelTall;
+		pLabel->GetBounds( labelX, labelY, labelWide, labelTall );
 
 		Color textColor = m_TextColor;
 		if ( bHasFocus )
@@ -554,7 +554,7 @@ void SaveGameItem::PaintBackground()
 			textColor = m_FocusColor;
 		}
 
-		DrawText( x, y, labelTall, m_DateString, m_hDateTimeFont, textColor );
+		DrawText( labelX, labelY, labelTall, m_DateString, m_hDateTimeFont, textColor );
 	}
 }
 

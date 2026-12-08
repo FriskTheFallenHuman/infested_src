@@ -2508,12 +2508,12 @@ void CMapFile::CheckForInstances( const char *pszFileName )
 			char *pInstanceFile = ValueForKey( &entities[ i ], "file" );
 			if ( pInstanceFile[ 0 ] )
 			{
-				char	InstancePath[ MAX_PATH ];
+				char	resolvedInstancePath[ MAX_PATH ];
 				bool	bLoaded = false;
 
-				if ( CInstancingHelper::ResolveInstancePath( g_pFullFileSystem, pszFileName, pInstanceFile, m_InstancePath, InstancePath, MAX_PATH ) )
+				if ( CInstancingHelper::ResolveInstancePath( g_pFullFileSystem, pszFileName, pInstanceFile, m_InstancePath, resolvedInstancePath, MAX_PATH ) )
 				{
-					if ( LoadMapFile( InstancePath ) )
+					if ( LoadMapFile( resolvedInstancePath ) )
 					{
 						MergeInstance( &entities[ i ], g_LoadingMap );
 						delete g_LoadingMap;
@@ -2613,21 +2613,21 @@ void CMapFile::PreLoadInstances( GameData *pGD )
 
 		if ( pEntClass )
 		{
-			for( int i = 0; i < pEntClass->GetVariableCount(); i++ )
+			for( int variableIndex = 0; variableIndex < pEntClass->GetVariableCount(); variableIndex++ )
 			{
-				GDinputvariable *EntVar = pEntClass->GetVariableAt( i );
+				GDinputvariable *EntVar = pEntClass->GetVariableAt( variableIndex );
 				char *pValue = ValueForKey( pEntity, ( char * )EntVar->GetName() );
 				if ( pGD->RemapKeyValue( EntVar->GetName(), pValue, temp, FixupStyle ) )
 				{
 #ifdef MERGE_INSTANCE_DEBUG_INFO
-					Msg( "   %d. Remapped %s: from %s to %s\n", i, EntVar->GetName(), pValue, temp );
+					Msg( "   %d. Remapped %s: from %s to %s\n", variableIndex, EntVar->GetName(), pValue, temp );
 #endif // #ifdef MERGE_INSTANCE_DEBUG_INFO
 					SetKeyValue( pEntity, EntVar->GetName(), temp );
 				}
 				else
 				{
 #ifdef MERGE_INSTANCE_DEBUG_INFO
-					Msg( "   %d. Ignored %s: %s\n", i, EntVar->GetName(), pValue );
+					Msg( "   %d. Ignored %s: %s\n", variableIndex, EntVar->GetName(), pValue );
 #endif // #ifdef MERGE_INSTANCE_DEBUG_INFO
 				}
 			}
@@ -2850,8 +2850,8 @@ void CMapFile::MergeBrushSides( entity_t *pInstanceEntity, CMapFile *Instance, V
 
 			for( int point = 0; point < disp->face.w->numpoints; point++ )
 			{
-				Vector	inPoint = disp->face.w->p[ point ];
-				VectorTransform( inPoint, InstanceMatrix, disp->face.w->p[ point ] );
+				Vector	displacementPoint = disp->face.w->p[ point ];
+				VectorTransform( displacementPoint, InstanceMatrix, disp->face.w->p[ point ] );
 			}
 
 		}
@@ -3104,21 +3104,21 @@ void CMapFile::MergeEntities( entity_t *pInstanceEntity, CMapFile *Instance, Vec
 			GDclass *EntClass = GD.BeginInstanceRemap( pEntity, NameFixup, InstanceOrigin, InstanceAngle );
 			if ( EntClass )
 			{
-				for( int i = 0; i < EntClass->GetVariableCount(); i++ )
+				for( int instanceVariableIndex = 0; instanceVariableIndex < EntClass->GetVariableCount(); instanceVariableIndex++ )
 				{
-					GDinputvariable *EntVar = EntClass->GetVariableAt( i );
+					GDinputvariable *EntVar = EntClass->GetVariableAt( instanceVariableIndex );
 					char *pValue = ValueForKey( entity, ( char * )EntVar->GetName() );
 					if ( GD.RemapKeyValue( EntVar->GetName(), pValue, temp, FixupStyle ) )
 					{
 #ifdef MERGE_INSTANCE_DEBUG_INFO
-						Msg( "   %d. Remapped %s: from %s to %s\n", i, EntVar->GetName(), pValue, temp );
+						Msg( "   %d. Remapped %s: from %s to %s\n", instanceVariableIndex, EntVar->GetName(), pValue, temp );
 #endif // #ifdef MERGE_INSTANCE_DEBUG_INFO
 						SetKeyValue( entity, EntVar->GetName(), temp );
 					}
 					else
 					{
 #ifdef MERGE_INSTANCE_DEBUG_INFO
-						Msg( "   %d. Ignored %s: %s\n", i, EntVar->GetName(), pValue );
+						Msg( "   %d. Ignored %s: %s\n", instanceVariableIndex, EntVar->GetName(), pValue );
 #endif // #ifdef MERGE_INSTANCE_DEBUG_INFO
 					}
 				}

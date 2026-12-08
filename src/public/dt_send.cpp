@@ -353,7 +353,7 @@ SendProp SendPropFloat(
 	byte priority
 	)
 {
-	SendProp ret;
+	SendProp sendPropFloat;
 
 	if ( varProxy == SendProxy_FloatToFloat )
 	{
@@ -365,7 +365,7 @@ SendProp SendPropFloat(
 		flags |= SPROP_NOSCALE;
 		fLowValue = 0.f;
 		fHighValue = 0.f;
-		ret.m_fHighLowMul = 0;
+		sendPropFloat.m_fHighLowMul = 0;
 	}
 	else
 	{
@@ -377,31 +377,31 @@ SendProp SendPropFloat(
 		else if (flags & SPROP_ROUNDUP)
 			fLowValue = fLowValue + ((fHighValue - fLowValue) / (1 << nBits));
 
-		ret.m_fHighLowMul = AssignRangeMultiplier( nBits, fHighValue - fLowValue );
+		sendPropFloat.m_fHighLowMul = AssignRangeMultiplier( nBits, fHighValue - fLowValue );
 	}
 
-	ret.m_Type = DPT_Float;
-	ret.m_pVarName = pVarName;
-	ret.SetOffsetAndNetworkVarFlags( offset );
-	ret.m_nBits = nBits;
-	ret.SetFlags( flags );
-	ret.m_fLowValue = fLowValue;
-	ret.m_fHighValue = fHighValue;
-	ret.SetProxyFn( varProxy );
-	ret.SetPriority( priority );
-	if( ret.GetFlags() & (SPROP_COORD | SPROP_NOSCALE | SPROP_NORMAL | SPROP_COORD_MP | SPROP_COORD_MP_LOWPRECISION | SPROP_COORD_MP_INTEGRAL ) )
-		ret.m_nBits = 0;
+	sendPropFloat.m_Type = DPT_Float;
+	sendPropFloat.m_pVarName = pVarName;
+	sendPropFloat.SetOffsetAndNetworkVarFlags( offset );
+	sendPropFloat.m_nBits = nBits;
+	sendPropFloat.SetFlags( flags );
+	sendPropFloat.m_fLowValue = fLowValue;
+	sendPropFloat.m_fHighValue = fHighValue;
+	sendPropFloat.SetProxyFn( varProxy );
+	sendPropFloat.SetPriority( priority );
+	if( sendPropFloat.GetFlags() & (SPROP_COORD | SPROP_NOSCALE | SPROP_NORMAL | SPROP_COORD_MP | SPROP_COORD_MP_LOWPRECISION | SPROP_COORD_MP_INTEGRAL ) )
+		sendPropFloat.m_nBits = 0;
 
 	// If this is pointing at a CNetworkVector, it must be a CNetworkVectorXYZ or else the CNetworkVector won't generate
 	// changes at the offset of each float inside the vector properly.
-	bool bIsANetworkVar = ret.AreNetworkVarFlagsSet( NETWORKVAR_IS_A_VECTOR );
-	bool bIsANetworkVarXYZ = ret.AreNetworkVarFlagsSet( NETWORKVAR_VECTOR_XYZ_FLAG );
-	bool bIsANetworkVarXY_SeparateZ = ret.AreNetworkVarFlagsSet( NETWORKVAR_VECTOR_XY_SEPARATEZ_FLAG );
+	bool bIsANetworkVar = sendPropFloat.AreNetworkVarFlagsSet( NETWORKVAR_IS_A_VECTOR );
+	bool bIsANetworkVarXYZ = sendPropFloat.AreNetworkVarFlagsSet( NETWORKVAR_VECTOR_XYZ_FLAG );
+	bool bIsANetworkVarXY_SeparateZ = sendPropFloat.AreNetworkVarFlagsSet( NETWORKVAR_VECTOR_XY_SEPARATEZ_FLAG );
 
 	if ( bIsANetworkVar && !bIsANetworkVarXYZ && !bIsANetworkVarXY_SeparateZ )
 		Error( "SendPropFloat( %s ) is referencing a CNetworkVector, but must be referencing a CNetworkVectorXYZ or CNetworkVectorXY_SeparateZ", pVarName );
 
-	return ret;
+	return sendPropFloat;
 }
 
 SendProp SendPropVector(
@@ -416,7 +416,7 @@ SendProp SendPropVector(
 	byte priority
 	)
 {
-	SendProp ret;
+	SendProp sendPropVector;
 
 	if(varProxy == SendProxy_VectorToVector)
 	{
@@ -426,20 +426,20 @@ SendProp SendPropVector(
 	if ( nBits == 32 )
 		flags |= SPROP_NOSCALE;
 
-	ret.m_Type = DPT_Vector;
-	ret.m_pVarName = pVarName;
-	ret.SetOffsetAndNetworkVarFlags( offset );
-	ret.m_nBits = nBits;
-	ret.SetFlags( flags );
-	ret.m_fLowValue = fLowValue;
-	ret.m_fHighValue = fHighValue;
-	ret.m_fHighLowMul = AssignRangeMultiplier( ret.m_nBits, ret.m_fHighValue - ret.m_fLowValue );
-	ret.SetProxyFn( varProxy );
-	ret.SetPriority( priority );
-	if( ret.GetFlags() & (SPROP_COORD | SPROP_NOSCALE | SPROP_NORMAL | SPROP_COORD_MP | SPROP_COORD_MP_LOWPRECISION | SPROP_COORD_MP_INTEGRAL) )
-		ret.m_nBits = 0;
+	sendPropVector.m_Type = DPT_Vector;
+	sendPropVector.m_pVarName = pVarName;
+	sendPropVector.SetOffsetAndNetworkVarFlags( offset );
+	sendPropVector.m_nBits = nBits;
+	sendPropVector.SetFlags( flags );
+	sendPropVector.m_fLowValue = fLowValue;
+	sendPropVector.m_fHighValue = fHighValue;
+	sendPropVector.m_fHighLowMul = AssignRangeMultiplier( sendPropVector.m_nBits, sendPropVector.m_fHighValue - sendPropVector.m_fLowValue );
+	sendPropVector.SetProxyFn( varProxy );
+	sendPropVector.SetPriority( priority );
+	if( sendPropVector.GetFlags() & (SPROP_COORD | SPROP_NOSCALE | SPROP_NORMAL | SPROP_COORD_MP | SPROP_COORD_MP_LOWPRECISION | SPROP_COORD_MP_INTEGRAL) )
+		sendPropVector.m_nBits = 0;
 
-	return ret;
+	return sendPropVector;
 }
 
 SendProp SendPropVectorXY(
@@ -454,7 +454,7 @@ SendProp SendPropVectorXY(
 	byte priority
 	)
 {
-	SendProp ret;
+	SendProp sendPropVectorXY;
 
 	if(varProxy == SendProxy_VectorXYToVectorXY)
 	{
@@ -464,20 +464,20 @@ SendProp SendPropVectorXY(
 	if ( nBits == 32 )
 		flags |= SPROP_NOSCALE;
 
-	ret.m_Type = DPT_VectorXY;
-	ret.m_pVarName = pVarName;
-	ret.SetOffsetAndNetworkVarFlags( offset );
-	ret.m_nBits = nBits;
-	ret.SetFlags( flags );
-	ret.m_fLowValue = fLowValue;
-	ret.m_fHighValue = fHighValue;
-	ret.m_fHighLowMul = AssignRangeMultiplier( ret.m_nBits, ret.m_fHighValue - ret.m_fLowValue );
-	ret.SetProxyFn( varProxy );
-	ret.SetPriority( priority );
-	if( ret.GetFlags() & (SPROP_COORD | SPROP_NOSCALE | SPROP_NORMAL | SPROP_COORD_MP | SPROP_COORD_MP_LOWPRECISION | SPROP_COORD_MP_INTEGRAL) )
-		ret.m_nBits = 0;
+	sendPropVectorXY.m_Type = DPT_VectorXY;
+	sendPropVectorXY.m_pVarName = pVarName;
+	sendPropVectorXY.SetOffsetAndNetworkVarFlags( offset );
+	sendPropVectorXY.m_nBits = nBits;
+	sendPropVectorXY.SetFlags( flags );
+	sendPropVectorXY.m_fLowValue = fLowValue;
+	sendPropVectorXY.m_fHighValue = fHighValue;
+	sendPropVectorXY.m_fHighLowMul = AssignRangeMultiplier( sendPropVectorXY.m_nBits, sendPropVectorXY.m_fHighValue - sendPropVectorXY.m_fLowValue );
+	sendPropVectorXY.SetProxyFn( varProxy );
+	sendPropVectorXY.SetPriority( priority );
+	if( sendPropVectorXY.GetFlags() & (SPROP_COORD | SPROP_NOSCALE | SPROP_NORMAL | SPROP_COORD_MP | SPROP_COORD_MP_LOWPRECISION | SPROP_COORD_MP_INTEGRAL) )
+		sendPropVectorXY.m_nBits = 0;
 
-	return ret;
+	return sendPropVectorXY;
 }
 
 #if 0 // We can't ship this since it changes the size of DTVariant to be 20 bytes instead of 16 and that breaks MODs!!!
@@ -530,7 +530,7 @@ SendProp SendPropAngle(
 	byte priority
 	)
 {
-	SendProp ret;
+	SendProp sendPropAngle;
 
 	if(varProxy == SendProxy_AngleToFloat)
 	{
@@ -542,31 +542,31 @@ SendProp SendPropAngle(
 
 	flags |= SPROP_ROUNDDOWN;
 
-	ret.m_Type = DPT_Float;
-	ret.m_pVarName = pVarName;
-	ret.SetOffsetAndNetworkVarFlags( offset );
-	ret.m_nBits = nBits;
-	ret.SetFlags( flags );
-	ret.m_fLowValue = 0.0f;
-	ret.m_fHighValue = 360.0f;
+	sendPropAngle.m_Type = DPT_Float;
+	sendPropAngle.m_pVarName = pVarName;
+	sendPropAngle.SetOffsetAndNetworkVarFlags( offset );
+	sendPropAngle.m_nBits = nBits;
+	sendPropAngle.SetFlags( flags );
+	sendPropAngle.m_fLowValue = 0.0f;
+	sendPropAngle.m_fHighValue = 360.0f;
 
 	if ( !(flags & SPROP_NOSCALE ) )
 	{
 		if (flags & SPROP_ROUNDUP)
 		{
-			ret.m_fLowValue = ret.m_fLowValue + ((ret.m_fHighValue - ret.m_fLowValue) / (1 << nBits));
+			sendPropAngle.m_fLowValue = sendPropAngle.m_fLowValue + ((sendPropAngle.m_fHighValue - sendPropAngle.m_fLowValue) / (1 << nBits));
 		}
 		else if (flags & SPROP_ROUNDDOWN)
 		{
-			ret.m_fHighValue = ret.m_fHighValue - ((ret.m_fHighValue - ret.m_fLowValue) / (1 << nBits));
+			sendPropAngle.m_fHighValue = sendPropAngle.m_fHighValue - ((sendPropAngle.m_fHighValue - sendPropAngle.m_fLowValue) / (1 << nBits));
 		}
 	}
 
-	ret.m_fHighLowMul = AssignRangeMultiplier( ret.m_nBits, ret.m_fHighValue - ret.m_fLowValue );
-	ret.SetProxyFn( varProxy );
-	ret.SetPriority( priority );
+	sendPropAngle.m_fHighLowMul = AssignRangeMultiplier( sendPropAngle.m_nBits, sendPropAngle.m_fHighValue - sendPropAngle.m_fLowValue );
+	sendPropAngle.SetProxyFn( varProxy );
+	sendPropAngle.SetPriority( priority );
 
-	return ret;
+	return sendPropAngle;
 }
 
 
@@ -580,7 +580,7 @@ SendProp SendPropQAngles(
 	byte priority
 	)
 {
-	SendProp ret;
+	SendProp sendPropQAngles;
 
 	if(varProxy == SendProxy_AngleToFloat)
 	{
@@ -592,32 +592,32 @@ SendProp SendPropQAngles(
 
 	flags |= SPROP_ROUNDDOWN;
 
-	ret.m_Type = DPT_Vector;
-	ret.m_pVarName = pVarName;
-	ret.SetOffsetAndNetworkVarFlags( offset );
-	ret.m_nBits = nBits;
-	ret.SetFlags( flags );
-	ret.m_fLowValue = 0.0f;
-	ret.m_fHighValue = 360.0f;
+	sendPropQAngles.m_Type = DPT_Vector;
+	sendPropQAngles.m_pVarName = pVarName;
+	sendPropQAngles.SetOffsetAndNetworkVarFlags( offset );
+	sendPropQAngles.m_nBits = nBits;
+	sendPropQAngles.SetFlags( flags );
+	sendPropQAngles.m_fLowValue = 0.0f;
+	sendPropQAngles.m_fHighValue = 360.0f;
 
 	if ( !(flags & SPROP_NOSCALE ) )
 	{
 		if (flags & SPROP_ROUNDUP)
 		{
-			ret.m_fLowValue = ret.m_fLowValue + ((ret.m_fHighValue - ret.m_fLowValue) / (1 << nBits));
+			sendPropQAngles.m_fLowValue = sendPropQAngles.m_fLowValue + ((sendPropQAngles.m_fHighValue - sendPropQAngles.m_fLowValue) / (1 << nBits));
 		}
 		else if (flags & SPROP_ROUNDDOWN)
 		{
-			ret.m_fHighValue = ret.m_fHighValue - ((ret.m_fHighValue - ret.m_fLowValue) / (1 << nBits));
+			sendPropQAngles.m_fHighValue = sendPropQAngles.m_fHighValue - ((sendPropQAngles.m_fHighValue - sendPropQAngles.m_fLowValue) / (1 << nBits));
 		}
 	}
 
-	ret.m_fHighLowMul = AssignRangeMultiplier( ret.m_nBits, ret.m_fHighValue - ret.m_fLowValue );
+	sendPropQAngles.m_fHighLowMul = AssignRangeMultiplier( sendPropQAngles.m_nBits, sendPropQAngles.m_fHighValue - sendPropQAngles.m_fLowValue );
 
-	ret.SetProxyFn( varProxy );
-	ret.SetPriority( priority );
+	sendPropQAngles.SetProxyFn( varProxy );
+	sendPropQAngles.SetPriority( priority );
 
-	return ret;
+	return sendPropQAngles;
 }
   
 SendProp SendPropInt(
@@ -630,7 +630,7 @@ SendProp SendPropInt(
 	byte priority
 	)
 {
-	SendProp ret;
+	SendProp sendPropInt;
 
 	if ( !varProxy )
 	{
@@ -664,33 +664,33 @@ SendProp SendPropInt(
 		nBits = sizeofVar * 8;
 	}
 
-	ret.m_Type = (sizeofVar == 8) ? DPT_Int64 : DPT_Int;
-	ret.m_pVarName = pVarName;
-	ret.SetOffset( offset );
-	ret.m_nBits = nBits;
-	ret.SetFlags( flags );
+	sendPropInt.m_Type = (sizeofVar == 8) ? DPT_Int64 : DPT_Int;
+	sendPropInt.m_pVarName = pVarName;
+	sendPropInt.SetOffset( offset );
+	sendPropInt.m_nBits = nBits;
+	sendPropInt.SetFlags( flags );
 
 	// Use UInt proxies if they want unsigned data. This isn't necessary to encode
 	// the values correctly, but it lets us check the ranges of the data to make sure
 	// they're valid.
-	ret.SetProxyFn( varProxy );
-	ret.SetPriority( priority );
-	if( ret.GetFlags() & SPROP_UNSIGNED )
+	sendPropInt.SetProxyFn( varProxy );
+	sendPropInt.SetPriority( priority );
+	if( sendPropInt.GetFlags() & SPROP_UNSIGNED )
 	{
 		if( varProxy == SendProxy_Int8ToInt32 )
-			ret.SetProxyFn( SendProxy_UInt8ToInt32 );
+			sendPropInt.SetProxyFn( SendProxy_UInt8ToInt32 );
 		
 		else if( varProxy == SendProxy_Int16ToInt32 )
-			ret.SetProxyFn( SendProxy_UInt16ToInt32 );
+			sendPropInt.SetProxyFn( SendProxy_UInt16ToInt32 );
 
 		else if( varProxy == SendProxy_Int32ToInt32 )
-			ret.SetProxyFn( SendProxy_UInt32ToInt32 );
+			sendPropInt.SetProxyFn( SendProxy_UInt32ToInt32 );
 
 		else if( varProxy == SendProxy_Int64ToInt64 )
-			ret.SetProxyFn( SendProxy_UInt64ToInt64 );
+			sendPropInt.SetProxyFn( SendProxy_UInt64ToInt64 );
 	}
 
-	return ret;
+	return sendPropInt;
 }
 
 SendProp SendPropString(
@@ -702,18 +702,18 @@ SendProp SendPropString(
 	byte priority
 	)
 {
-	SendProp ret;
+	SendProp sendPropString;
 
 	Assert( bufferLen <= DT_MAX_STRING_BUFFERSIZE ); // You can only have strings with 8-bits worth of length.
 	
-	ret.m_Type = DPT_String;
-	ret.m_pVarName = pVarName;
-	ret.SetOffset( offset );
-	ret.SetFlags( flags );
-	ret.SetProxyFn( varProxy );
-	ret.SetPriority( priority );
+	sendPropString.m_Type = DPT_String;
+	sendPropString.m_pVarName = pVarName;
+	sendPropString.SetOffset( offset );
+	sendPropString.SetFlags( flags );
+	sendPropString.SetProxyFn( varProxy );
+	sendPropString.SetPriority( priority );
 
-	return ret;
+	return sendPropString;
 }
 
 SendProp SendPropArray3(
@@ -726,23 +726,23 @@ SendProp SendPropArray3(
 	byte priority
 	)
 {
-	SendProp ret;
+	SendProp sendPropArray;
 
 	Assert( elements <= MAX_ARRAY_ELEMENTS );
 
-	ret.m_Type = DPT_DataTable;
-	ret.m_pVarName = pVarName;
-	ret.SetOffset( offset );
-	ret.SetDataTableProxyFn( varProxy );
+	sendPropArray.m_Type = DPT_DataTable;
+	sendPropArray.m_pVarName = pVarName;
+	sendPropArray.SetOffset( offset );
+	sendPropArray.SetDataTableProxyFn( varProxy );
 	
 	SendProp *pArrayPropAllocated = new SendProp;
 	*pArrayPropAllocated = pArrayProp;
-	ret.SetArrayProp( pArrayPropAllocated );
+	sendPropArray.SetArrayProp( pArrayPropAllocated );
 	
 	// Handle special proxy types where they always let all clients get the results.
 	if ( varProxy == SendProxy_DataTableToDataTable || varProxy == SendProxy_DataTablePtrToDataTable )
 	{
-		ret.SetFlags( SPROP_PROXY_ALWAYS_YES );
+		sendPropArray.SetFlags( SPROP_PROXY_ALWAYS_YES );
 	}
 
 	SendProp *pProps = new SendProp[elements]; // TODO free that again
@@ -757,10 +757,10 @@ SendProp SendPropArray3(
 
 	SendTable *pTable = new SendTable( pProps, elements, pVarName ); // TODO free that again
 
-	ret.SetDataTable( pTable );
-	ret.SetPriority( priority );
+	sendPropArray.SetDataTable( pTable );
+	sendPropArray.SetPriority( priority );
 
-	return ret;
+	return sendPropArray;
 }
 
 SendProp SendPropDataTable(

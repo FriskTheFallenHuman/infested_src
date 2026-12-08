@@ -150,10 +150,10 @@ $Project
 
 	$Folder	"Link Libraries"
 	{
-		-$ImpLib "$LIBPUBLIC\tier0"
-		-$Lib	 "$LIBPUBLIC\tier1"
-		-$implib "$LIBPUBLIC\vstdlib"
-		-$Lib	 "$LIBPUBLIC\interfaces"
+		-$ImpLib "tier0"
+		-$Lib	 "tier1"
+		-$implib "vstdlib"
+		-$Lib	 "interfaces"
 	}
 }
 

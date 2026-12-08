@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2010, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2010, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -580,12 +580,12 @@ Section * CSectionBlobRenderer::GetOrAllocateSection(int globalX, int globalY, i
 				// Because cacheBuckets array is not cache line aligned, prefetching the next cache line may not be good enough
 				// As it could be only few pointers later. Instead, prefetch 2 cache lines ahead.
 				const int NEXT_CACHE_LINE = 2 * CACHE_LINE_SIZE / sizeof(Section *);
-				int index = currentSection + NEXT_CACHE_LINE;
-				if (index < allSections.size)
+				int nPrefetchIndex = currentSection + NEXT_CACHE_LINE;
+				if (nPrefetchIndex < allSections.size)
 				{
 					// Make sure that we only prefetch some memory addressable by the array
 					// It should not be a problem to prefetch, except if we were using virtual allocations, etc...
-					PREFETCH_128(&allSections[index], 0);
+					PREFETCH_128(&allSections[nPrefetchIndex], 0);
 				}
 			}
 		}
@@ -1194,12 +1194,12 @@ void CSectionBlobRenderer::FillBuckets(int particleIndex, int minX, int maxX, in
 							// Because cacheBuckets array is not cache line aligned, prefetching the next cache line may not be good enough
 							// As it could be only few pointers later. Instead, prefetch 2 cache lines ahead.
 							const int NEXT_CACHE_LINE = 2 * CACHE_LINE_SIZE / sizeof(CBucket*);
-							int index = localCurCacheBucket + NEXT_CACHE_LINE;
-							if (index < cacheBuckets.size)
+							int nPrefetchIndex = localCurCacheBucket + NEXT_CACHE_LINE;
+							if (nPrefetchIndex < cacheBuckets.size)
 							{
 								// Make sure that we only prefetch some memory addressable by the array
 								// It should not be a problem to prefetch, except if we were using virtual allocations, etc...
-								PREFETCH_128(&cacheBuckets[index], 0);
+								PREFETCH_128(&cacheBuckets[nPrefetchIndex], 0);
 							}
 						}
 					}

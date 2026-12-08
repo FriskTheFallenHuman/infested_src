@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -316,9 +316,9 @@ void FillStaticBuffer(
 				
 			pCoreDisp->GetMultiBlend( i, vMultiBlend, vAlphaBlend, vMultiBlendColor[ 0 ], vMultiBlendColor[ 1 ], vMultiBlendColor[ 2 ], vMultiBlendColor[ 3 ] );
 			builder.TexCoord4fv( DISP_MULTIBLEND_STAGE, vAlphaBlend.Base() );
-			for( int i = 0; i < MAX_MULTIBLEND_CHANNELS; i++ )
+			for ( int nBlendChannelIndex = 0; nBlendChannelIndex < MAX_MULTIBLEND_CHANNELS; ++nBlendChannelIndex )
 			{
-				builder.TexCoord4f( DISP_MULTIBLEND_STAGE + i + 1, vMultiBlendColor[ i ].x, vMultiBlendColor[ i ].y, vMultiBlendColor[ i ].z, vMultiBlend.Base()[ i ] );
+				builder.TexCoord4f( DISP_MULTIBLEND_STAGE + nBlendChannelIndex + 1, vMultiBlendColor[ nBlendChannelIndex ].x, vMultiBlendColor[ nBlendChannelIndex ].y, vMultiBlendColor[ nBlendChannelIndex ].z, vMultiBlend.Base()[ nBlendChannelIndex ] );
 			}
 		}
 

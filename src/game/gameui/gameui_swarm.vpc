@@ -315,30 +315,30 @@ $Project "gameui (Swarm)"
 
 	$Folder	"Link Libraries" [$WIN32]
 	{
-		$File	"$SRCDIR\lib\public\bitmap.lib"
-		$File	"$SRCDIR\lib\common\vc8\cryptlib.lib"
-		$File	"$SRCDIR\lib\public\dmxloader.lib"
-		$File	"$SRCDIR\lib\common\jpeglib.lib"
-		$File	"$SRCDIR\lib\public\mathlib.lib"
-		$File	"$SRCDIR\lib\public\matsys_controls.lib"
+		$Lib	"bitmap.lib"
+		$Lib	"$LIBCOMMON\vc8\cryptlib"
+		$Lib	"dmxloader.lib"
+		$Lib	"jpeglib"
+		$Lib	"mathlib"
+		$Lib	"matsys_controls"
 		$ImpLib  steam_api
-		$File	"$SRCDIR\lib\public\tier2.lib"
-		$File	"$SRCDIR\lib\public\tier3.lib"
-		$File	"$SRCDIR\lib\public\vgui_controls.lib"
-		$File	"$SRCDIR\lib\public\videocfg.lib"
-		$File	"$SRCDIR\lib\public\vpklib.lib"
-		$File	"$SRCDIR\lib\public\vtf.lib"
+		$Lib	"tier2"
+		$Lib	"tier3"
+		$Lib	"vgui_controls"
+		$Lib	"videocfg"
+		$Lib	"vpklib"
+		$Lib	"vtf"
 	}
 
 	$Folder	"Link Libraries" [$X360]
 	{
-		$File	"$SRCDIR\lib\public\bitmap_360.lib"
-		$File	"$SRCDIR\lib\public\mathlib_360.lib"
-		$File	"$SRCDIR\lib\public\matsys_controls_360.lib"
-		$File	"$SRCDIR\lib\public\tier2_360.lib"
-		$File	"$SRCDIR\lib\public\tier3_360.lib"
-		$File	"$SRCDIR\lib\public\vgui_controls_360.lib"
-		$File	"$SRCDIR\lib\public\vtf_360.lib"
-		$File	"$SRCDIR\lib\public\dmxloader_360.lib"
+		$lIB	"bitmap_360"
+		$lIB	"mathlib_360"
+		$lIB	"matsys_controls_360"
+		$lIB	"tier2_360"
+		$lIB	"tier3_360"
+		$lIB	"vgui_controls_360"
+		$lIB	"vtf_360"
+		$lIB	"dmxloader_360"
 	}
 }

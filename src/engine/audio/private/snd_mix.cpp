@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Portable code to mix sounds for snd_dma.cpp.
 //
@@ -362,7 +362,7 @@ void S_TransferPaintBuffer(void *pOutput, const portable_samplepair_t *pfront, i
 	int 		out_mask;
 	int 		step;
 	int			val;
-	int			snd_vol;
+	int			nSoundVolume;
 	const int 	*p;
  
 	if ( IsX360() )
@@ -386,14 +386,14 @@ void S_TransferPaintBuffer(void *pOutput, const portable_samplepair_t *pfront, i
 	out_idx = (lpaintedtime * g_AudioDevice->DeviceChannels()) & out_mask;
 	
 	step = 3 - g_AudioDevice->DeviceChannels();	// mono output buffer - step 2, stereo - step 1
-	snd_vol = S_GetMasterVolume()*256;
+	nSoundVolume = S_GetMasterVolume()*256;
 
 	if (g_AudioDevice->DeviceSampleBits() == 16)
 	{
 		short *out = (short *) pOutput;
 		while (count--)
 		{
-			val = (*p * snd_vol) >> 8;
+			val = (*p * nSoundVolume) >> 8;
 			p+= step;
 			val = iclip(val);
 			
@@ -406,7 +406,7 @@ void S_TransferPaintBuffer(void *pOutput, const portable_samplepair_t *pfront, i
 		unsigned char *out = (unsigned char *) pOutput;
 		while (count--)
 		{
-			val = (*p * snd_vol) >> 8;
+			val = (*p * nSoundVolume) >> 8;
 			p+= step;
 			val = iclip(val);
 			

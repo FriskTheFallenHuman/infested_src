@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -13,6 +13,7 @@
 class IVguiMatInfoVar
 {
 public:
+	virtual ~IVguiMatInfoVar() {}
 	virtual int GetIntValue ( void ) const = 0;
 	virtual void SetIntValue ( int val ) = 0;
 

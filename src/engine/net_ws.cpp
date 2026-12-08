@@ -1323,10 +1323,10 @@ bool NET_ReceiveDatagram ( const int sock, netpacket_t * packet )
 	}
 #endif
 
-	int ret = g_pSteamSocketMgr->recvfrom(net_socket, (char *)packet->data, NET_MAX_MESSAGE, 0, (struct sockaddr *)&from, (int *)&fromlen );
-	if ( ret > 0 )
+	int receivedBytes = g_pSteamSocketMgr->recvfrom(net_socket, (char *)packet->data, NET_MAX_MESSAGE, 0, (struct sockaddr *)&from, (int *)&fromlen );
+	if ( receivedBytes > 0 )
 	{
-		packet->wiresize = ret;
+		packet->wiresize = receivedBytes;
 
 		MEM_ALLOC_CREDIT();
 		CUtlMemoryFixedGrowable< byte, NET_COMPRESSION_STACKBUF_SIZE > bufVoice( NET_COMPRESSION_STACKBUF_SIZE );
@@ -1343,9 +1343,9 @@ bool NET_ReceiveDatagram ( const int sock, netpacket_t * packet )
 			// which uses the out of band header, 0xFFFFFFFF, so it's not an XBox VDP packet.
 			if ( nDataBytes != 0xFFFF )
 			{
-				Assert( nDataBytes > 0 && nDataBytes <= ret );
+				Assert( nDataBytes > 0 && nDataBytes <= receivedBytes );
 
-				int nVoiceBytes = ret - nDataBytes - 2;
+				int nVoiceBytes = receivedBytes - nDataBytes - 2;
 				if ( nVoiceBytes > 0 )
 				{
 					byte *pVoice = (byte *)packet->data + 2 + nDataBytes;
@@ -1383,15 +1383,15 @@ bool NET_ReceiveDatagram ( const int sock, netpacket_t * packet )
 
 				Q_memmove( packet->data, &packet->data[2], nDataBytes );
 
-				ret = nDataBytes;
+				receivedBytes = nDataBytes;
 			}
 		}
 
 		packet->from.SetFromSockadr( &from );
-		packet->size = ret;
+		packet->size = receivedBytes;
 		
 
-		if ( ret < NET_MAX_MESSAGE )
+		if ( receivedBytes < NET_MAX_MESSAGE )
 		{
 			// Check for split message
 			if ( LittleLong( *(int *)packet->data ) == NET_HEADER_FLAG_SPLITPACKET )	
@@ -1500,7 +1500,7 @@ bool NET_ReceiveDatagram ( const int sock, netpacket_t * packet )
 			ConDMsg ( "NET_ReceiveDatagram:  Oversize packet from %s\n", packet->from.ToString() );
 		}
 	}
-	else if ( ret == -1  )									// error?
+	else if ( receivedBytes == -1  )									// error?
 	{
 		NET_GetLastError();
 
@@ -2239,7 +2239,7 @@ int NET_SendPacket ( INetChannel *chan, int sock,  const netadr_t &to, const uns
 {
 	ETWSendPacket( to.ToString() , length , 0 , 0 );
 
-	int		ret;
+	int		sendResult;
 	struct sockaddr	addr;
 	int		net_socket;
 
@@ -2390,21 +2390,21 @@ int NET_SendPacket ( INetChannel *chan, int sock,  const netadr_t &to, const uns
 
 	if ( unMillisecondsDelay != 0u )
 	{
-		ret = NET_QueuePacketForSend( static_cast< CNetChan * >( chan ), false, net_socket, (const char *)data, length, &addr, sizeof(addr), unMillisecondsDelay );
+		sendResult = NET_QueuePacketForSend( static_cast< CNetChan * >( chan ), false, net_socket, (const char *)data, length, &addr, sizeof(addr), unMillisecondsDelay );
 	}
 	else if ( length <= nMaxRoutable && 
 		!(net_queued_packet_thread.GetInt() == NET_QUEUED_PACKET_THREAD_DEBUG_VALUE && chan ) )	
 	{
 		// simple case, small packet, just send it
-		ret = NET_SendTo( true, net_socket, (const char *)data, length, &addr, sizeof(addr), iGameDataLength );
+		sendResult = NET_SendTo( true, net_socket, (const char *)data, length, &addr, sizeof(addr), iGameDataLength );
 	}
 	else
 	{
 		// split packet into smaller pieces
-		ret = NET_SendLong( chan, sock, net_socket, (const char *)data, length, &addr, sizeof(addr), nMaxRoutable );
+		sendResult = NET_SendLong( chan, sock, net_socket, (const char *)data, length, &addr, sizeof(addr), nMaxRoutable );
 	}
 	
-	if (ret == -1)
+	if (sendResult == -1)
 	{
 		NET_GetLastError();
 		
@@ -2420,11 +2420,11 @@ int NET_SendPacket ( INetChannel *chan, int sock,  const netadr_t &to, const uns
 			return 0;
 
 		ConDMsg ("NET_SendPacket Warning: %s : %s\n", NET_ErrorString(net_error), to.ToString() );
-		ret = length;
+		sendResult = length;
 	}
 	
 
-	return ret;
+	return sendResult;
 }
 
 void NET_OutOfBandPrintf(int sock, const netadr_t &adr, const char *format, ...)
@@ -3083,12 +3083,12 @@ NET_SetTime
 Updates net_time
 ====================
 */
-void NET_SetTime( double realtime )
+void NET_SetTime( double frameRealtime )
 {
 	static double s_last_realtime = 0;
 
-	double frametime = realtime - s_last_realtime;
-	s_last_realtime = realtime;
+	double frametime = frameRealtime - s_last_realtime;
+	s_last_realtime = frameRealtime;
 
 	if ( frametime > 1.0f )
 	{
@@ -3112,9 +3112,9 @@ NET_RunFrame
 RunFrame must be called each system frame before reading/sending on any socket
 ====================
 */
-void NET_RunFrame( double realtime )
+void NET_RunFrame( double frameRealtime )
 {
-	NET_SetTime( realtime );
+	NET_SetTime( frameRealtime );
 
 	RCONServer().RunFrame();
 	RPTServer().RunFrame();

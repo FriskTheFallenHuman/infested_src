@@ -521,14 +521,14 @@ void CCvar::RemoveSplitScreenConVars( CVarDLLIdentifier_t id )
 
  
 
-		for ( int i = 1 ; i < m_nMaxSplitScreenSlots; ++i )
+		for ( int nSlot = 1 ; nSlot < m_nMaxSplitScreenSlots; ++nSlot )
 		{
 
-			if ( info.m_Vars[ i - 1 ].m_pVar )
+			if ( info.m_Vars[ nSlot - 1 ].m_pVar )
 			{
-				UnregisterConCommand( info.m_Vars[ i - 1 ].m_pVar );
-				delete info.m_Vars[ i - 1 ].m_pVar;
-				info.m_Vars[ i - 1 ].m_pVar = NULL;
+				UnregisterConCommand( info.m_Vars[ nSlot - 1 ].m_pVar );
+				delete info.m_Vars[ nSlot - 1 ].m_pVar;
+				info.m_Vars[ nSlot - 1 ].m_pVar = NULL;
 			}
 		}
 		deleted.AddToTail( key );
@@ -741,17 +741,17 @@ void CCvar::RevertFlaggedConVars( int nFlag )
 		if ( var->IsCommand() )
 			continue;
 
-		ConVar *cvar = ( ConVar * )var;
+		ConVar *pConVar = ( ConVar * )var;
 
-		if ( !cvar->IsFlagSet( nFlag ) )
+		if ( !pConVar->IsFlagSet( nFlag ) )
 			continue;
 
 		// It's == to the default value, don't count
-		if ( !Q_stricmp( cvar->GetDefault(), cvar->GetString() ) )
+		if ( !Q_stricmp( pConVar->GetDefault(), pConVar->GetString() ) )
 			continue;
 
-		cvar->Revert();
-		// DevMsg( "%s = \"%s\" (reverted)\n", cvar->GetName(), cvar->GetString() );
+		pConVar->Revert();
+		// DevMsg( "%s = \"%s\" (reverted)\n", pConVar->GetName(), pConVar->GetString() );
 	}
 }
 

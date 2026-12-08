@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -943,7 +943,7 @@ The originals will NOT be freed.
 */
 winding_t *TryMergeWinding (winding_t *f1, winding_t *f2, Vector& planenormal)
 {
-	Vector		*p1, *p2, *p3, *p4, *back;
+	Vector		*p1, *p2, *p3, *pFourthPoint, *back;
 	winding_t	*newf;
 	int			i, j, k, l;
 	Vector		normal, delta;
@@ -964,10 +964,10 @@ winding_t *TryMergeWinding (winding_t *f1, winding_t *f2, Vector& planenormal)
 		for (j=0 ; j<f2->numpoints ; j++)
 		{
 			p3 = &f2->p[j];
-			p4 = &f2->p[(j+1)%f2->numpoints];
+			pFourthPoint = &f2->p[(j+1)%f2->numpoints];
 			for (k=0 ; k<3 ; k++)
 			{
-				if (fabs((*p1)[k] - (*p4)[k]) > EQUAL_EPSILON)
+				if (fabs((*p1)[k] - (*pFourthPoint)[k]) > EQUAL_EPSILON)
 					break;
 				if (fabs((*p2)[k] - (*p3)[k]) > EQUAL_EPSILON)
 					break;

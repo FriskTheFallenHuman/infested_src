@@ -157,6 +157,7 @@ protected:
 	class ICVarIteratorInternal
 	{
 	public:
+		virtual ~ICVarIteratorInternal() {}
 		virtual void		SetFirst( void ) RESTRICT = 0;
 		virtual void		Next( void ) RESTRICT = 0;
 		virtual	bool		IsValid( void ) RESTRICT = 0;

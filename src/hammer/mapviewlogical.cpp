@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: Rendering and mouse handling in the logical view.
 //
@@ -469,7 +469,7 @@ void CMapViewLogical::RenderConnections(const bool bDrawSelected, const bool bAn
 			// Make sure we only draw the selected OR unselected connections as requested
 			if ( bDrawSelected == (bEntitySelected || bInputSelected) )
 			{
-				color32 c = GetWireColor( pConn->GetOutputName(), 
+				color32 wireColor = GetWireColor( pConn->GetOutputName(), 
 										  bEntitySelected || bInputSelected, 
 										  bBadConnection || bBadInput, 
 										  bAnySelected );
@@ -478,7 +478,7 @@ void CMapViewLogical::RenderConnections(const bool bDrawSelected, const bool bAn
 				{
 					char pBuf[1024];
 					
- 					pRender->SetTextColor( c.r, c.g, c.b );
+ 					pRender->SetTextColor( wireColor.r, wireColor.g, wireColor.b );
 
 					int nChars = 0;
 					if ( bDrawOutput )
@@ -499,7 +499,7 @@ void CMapViewLogical::RenderConnections(const bool bDrawSelected, const bool bAn
 						pRender->DrawText( pBuf, Vector2D( vecStartPosition.x + LOGICAL_CONN_SPREAD_DIST, y ), 2, -1, CRender2D::TEXT_JUSTIFY_BOTTOM | CRender2D::TEXT_JUSTIFY_RIGHT );
 				}
 
-				pRender->SetDrawColor( c.r, c.g, c.b );
+				pRender->SetDrawColor( wireColor.r, wireColor.g, wireColor.b );
 				pRender->MoveTo( Vector( vecStartPosition.x, vecStartPosition.y, 0.0f ) );
 				pRender->DrawLineTo( Vector( vecStartPosition.x + LOGICAL_CONN_SPREAD_DIST, y, 0.0f ) );
 				pRender->DrawLineTo( Vector( x, y, 0.0f ) );
@@ -525,7 +525,7 @@ void CMapViewLogical::RenderConnections(const bool bDrawSelected, const bool bAn
 					float my = y + ( nInputCount / 2 ) * LOGICAL_CONN_VERT_SPACING/2;
 
 					Vector vecStart( x + LOGICAL_CONN_MULTI_CIRCLE_RADIUS, y, 0.0f );
-					Vector vecDelta;
+					Vector directionToConnection;
 					for ( int k = 0; k < nInputCount; ++k )
 					{ 
 						// bBadInput = false; // This should be based on whether downstream entity has the specificied named input
@@ -535,16 +535,16 @@ void CMapViewLogical::RenderConnections(const bool bDrawSelected, const bool bAn
 												  bBadInput,
 												  bAnySelected );
 
-						pRender->SetDrawColor( c.r, c.g, c.b );
+						pRender->SetDrawColor( wireColor.r, wireColor.g, wireColor.b );
 
 						Vector vecEnd( mx, my, 0.0f );
-						Vector vecDelta;
-						VectorSubtract( vecEnd, vecStart, vecDelta );
-						VectorNormalize( vecDelta );
-						vecDelta *= LOGICAL_CONN_MULTI_CIRCLE_RADIUS;
-						vecDelta += vecStart;
+						Vector vecConnectionDirection;
+						VectorSubtract( vecEnd, vecStart, vecConnectionDirection );
+						VectorNormalize( vecConnectionDirection );
+						vecConnectionDirection *= LOGICAL_CONN_MULTI_CIRCLE_RADIUS;
+						vecConnectionDirection += vecStart;
 
-						pRender->MoveTo( vecDelta );
+						pRender->MoveTo( vecConnectionDirection );
 						pRender->DrawLineTo( Vector( mx, my, 0.0f ) );
 						DrawConnectingWire( mx, my, pMapClass, pConn, pEntityList->Element( k ) );
 

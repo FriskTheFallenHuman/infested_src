@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -353,9 +353,9 @@ static int BuildExportedControlList( CDmeAnimationSet *pAnimationSet, const CDme
 		const CDmrElementArray< CDmElement > &controls = pPreset->GetControlValues();
 
 		int nControlCount = controls.Count();
-		for ( int i = 0; i < nControlCount; ++i )
+		for ( int iControl = 0; iControl < nControlCount; ++iControl )
 		{
-			CDmElement *pControlValue = controls[ i ];
+			CDmElement *pControlValue = controls[ iControl ];
 			if ( !pControlValue )
 				continue;
 
@@ -415,20 +415,20 @@ bool CDmePresetGroup::ExportToTXT( const char *pFileName, CDmeAnimationSet *pAni
 	// Output the unique keys
 	buf.Printf( "$keys " );
 	int nExportedControlCount = exportedControls.Count();
-	for ( int i = 0; i < nExportedControlCount; ++i )
+	for ( int iExportedControl = 0; iExportedControl < nExportedControlCount; ++iExportedControl )
 	{
 		char pTempBuf[MAX_PATH];
 
-		ExportedControl_t &control = exportedControls[i];
+		ExportedControl_t &control = exportedControls[iExportedControl];
 		if ( !control.m_bIsStereo )
 		{
-			buf.Printf("%s ", control.m_Name );
+			buf.Printf("%s ", control.m_Name.Get() );
 		}
 		else
 		{
-			Q_snprintf( pTempBuf, sizeof(pTempBuf), "right_%s", control.m_Name );
+			Q_snprintf( pTempBuf, sizeof(pTempBuf), "right_%s", control.m_Name.Get() );
 			buf.Printf("%s ", pTempBuf );
-			Q_snprintf( pTempBuf, sizeof(pTempBuf), "left_%s", control.m_Name );
+			Q_snprintf( pTempBuf, sizeof(pTempBuf), "left_%s", control.m_Name.Get() );
 			buf.Printf("%s ", pTempBuf );
 		}
 	}
@@ -471,9 +471,9 @@ bool CDmePresetGroup::ExportToTXT( const char *pFileName, CDmeAnimationSet *pAni
 			buf.Printf( "\"0x%x\"\t", nCode );
 		}
 
-		for ( int i = 0; i < nExportedControlCount; ++i )
+		for ( int nExportedControlIndex = 0; nExportedControlIndex < nExportedControlCount; ++nExportedControlIndex )
 		{
-			ExportedControl_t &control = exportedControls[i];
+			ExportedControl_t &control = exportedControls[nExportedControlIndex];
 			CDmElement *pControlValue = pPreset->FindControlValue( control.m_Name );
 			if ( !pControlValue )
 			{
@@ -735,12 +735,12 @@ bool CDmePresetGroup::ExportToVFE( const char *pFileName, CDmeAnimationSet *pAni
 		else
 		{
 			pKeynames[j++] = (char *)(pData - pDataStart);
-			Q_snprintf( pTempBuf, sizeof(pTempBuf), "right_%s", control.m_Name );
+			Q_snprintf( pTempBuf, sizeof(pTempBuf), "right_%s", control.m_Name.Get() );
 			strcpy( (char *)pData, pTempBuf );
 			pData += Q_strlen( pTempBuf ) + 1;
 
 			pKeynames[j++] = (char *)(pData - pDataStart);
-			Q_snprintf( pTempBuf, sizeof(pTempBuf), "left_%s", control.m_Name );
+			Q_snprintf( pTempBuf, sizeof(pTempBuf), "left_%s", control.m_Name.Get() );
 			strcpy( (char *)pData, pTempBuf );
 			pData += Q_strlen( pTempBuf ) + 1;
 		}
@@ -1248,10 +1248,10 @@ void CDmeAnimationSet::FindRootDagNodes( CUtlVector< CDmeDag* > &rootDagNodeList
 		CDmeDag *pParent = pDagNode->GetParent();
 		if ( pParent )
 		{
-			CDmeTransformControl *pTransformControl = pParent->FindTransformControl();
-			if ( pTransformControl )
+			CDmeTransformControl *pParentTransformControl = pParent->FindTransformControl();
+			if ( pParentTransformControl )
 			{
-				if ( FindReferringElement< CDmeAnimationSet >( pTransformControl, "controls" ) == this )
+				if ( FindReferringElement< CDmeAnimationSet >( pParentTransformControl, "controls" ) == this )
 					continue;
 			}
 		}
@@ -1393,9 +1393,9 @@ CDmeAnimationSet *FindAnimationSetForDag( CDmeDag *pDagNode )
 		CDmeTransformControl *pTransformControl = pDagNode->FindTransformControl();
 		if ( pTransformControl )
 		{
-			CDmeAnimationSet *pAnimationSet = FindAncestorReferencingElement< CDmeAnimationSet >( pTransformControl );
-			if ( pAnimationSet != NULL )
-				return pAnimationSet;
+			CDmeAnimationSet *pControlAnimationSet = FindAncestorReferencingElement< CDmeAnimationSet >( pTransformControl );
+			if ( pControlAnimationSet != NULL )
+				return pControlAnimationSet;
 		}
 	
 		// Failed to find the animation set, go on to the parent of the dag node and

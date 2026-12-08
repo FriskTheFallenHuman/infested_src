@@ -301,29 +301,29 @@ void CWin32Font::GetCharRGBA(wchar_t ch, int rgbaWide, int rgbaTall, unsigned ch
 				{
 					unsigned char grayscale = lpbuf[(j*wide+i)];
 
-					float r, g, b, a;
+					float redChannel, greenChannel, blueChannel, alphaChannel;
 					if (grayscale)
 					{
-						r = g = b = 1.0f;
-						a = (grayscale + 0) / 64.0f;
-						if (a > 1.0f) a = 1.0f;
+						redChannel = greenChannel = blueChannel = 1.0f;
+						alphaChannel = (grayscale + 0) / 64.0f;
+						if (alphaChannel > 1.0f) alphaChannel = 1.0f;
 					}
 					else
 					{
-						r = g = b = a = 0.0f;
+						redChannel = greenChannel = blueChannel = alphaChannel = 0.0f;
 					}
 
 					// Don't want anything drawn for tab characters.
 					if (ch == '\t')
 					{
-						r = g = b = 0;
+						redChannel = greenChannel = blueChannel = 0;
 					}
 
 					unsigned char *dst = &rgba[(y*rgbaWide+x)*4];
-					dst[0] = (unsigned char)(r * 255.0f);
-					dst[1] = (unsigned char)(g * 255.0f);
-					dst[2] = (unsigned char)(b * 255.0f);
-					dst[3] = (unsigned char)(a * 255.0f);
+					dst[0] = (unsigned char)(redChannel * 255.0f);
+					dst[1] = (unsigned char)(greenChannel * 255.0f);
+					dst[2] = (unsigned char)(blueChannel * 255.0f);
+					dst[3] = (unsigned char)(alphaChannel * 255.0f);
 				}
 			}
 		}
@@ -390,23 +390,23 @@ void CWin32Font::GetCharRGBA(wchar_t ch, int rgbaWide, int rgbaTall, unsigned ch
 					unsigned char *dst = &rgba[(i + j*rgbaWide)*4];
 
 					// Don't want anything drawn for tab characters.
-					unsigned char r, g, b;
+					unsigned char redChannel8, greenChannel8, blueChannel8;
 					if ( ch == '\t' )
 					{
-						r = g = b = 0;
+						redChannel8 = greenChannel8 = blueChannel8 = 0;
 					}
 					else
 					{
-						r = src[0];
-						g = src[1];
-						b = src[2];
+						redChannel8 = src[0];
+						greenChannel8 = src[1];
+						blueChannel8 = src[2];
 					}
 
 					// generate alpha based on luminance conversion
-					dst[0] = r;
-					dst[1] = g;
-					dst[2] = b;
-					dst[3] = (unsigned char)((float)r * 0.34f + (float)g * 0.55f + (float)b * 0.11f);
+					dst[0] = redChannel8;
+					dst[1] = greenChannel8;
+					dst[2] = blueChannel8;
+					dst[3] = (unsigned char)((float)redChannel8 * 0.34f + (float)greenChannel8 * 0.55f + (float)blueChannel8 * 0.11f);
 				}
 			}
 		}

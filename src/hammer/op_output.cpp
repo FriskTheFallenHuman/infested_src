@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Implements a dialog for editing the input/output connections of a
 //			list of entities. The connections are displayed in a grid control,
@@ -1004,9 +1004,9 @@ void COP_Output::OnMark(void)
 						CMapEntityList Found;
 						pMapDoc->FindEntitiesByName(Found, m_ListCtrl.GetItemText(nItem, TARGET_NAME_COLUMN), false);
 
-						FOR_EACH_OBJ( Found, pos )
+						FOR_EACH_OBJ( Found, targetEntityPos )
 						{
-							CMapEntity *pEntity = Found.Element(pos);
+							CMapEntity *pEntity = Found.Element(targetEntityPos);
 							Select.AddToTail(pEntity);
 
 							if ( pExternalDoc && pExternalDoc != pMapDoc )
@@ -2166,10 +2166,10 @@ void COP_Output::FillInputList(void)
 
 				if (bAddInput)
 				{
-					int nIndex = m_ComboInput.AddString(pInput->GetName());
-					if (nIndex >= 0)
+					int newInputItemIndex = m_ComboInput.AddString(pInput->GetName());
+					if (newInputItemIndex >= 0)
 					{
-						m_ComboInput.SetItemDataPtr(nIndex, pInput);
+						m_ComboInput.SetItemDataPtr(newInputItemIndex, pInput);
 					}
 				}
 			}

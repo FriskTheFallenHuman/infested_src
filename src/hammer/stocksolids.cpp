@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ====
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ====
 //
 // Purpose: 
 //
@@ -19,9 +19,9 @@
 
 Vector pmPoints[64];
 
-StockSolid::StockSolid(int nFields)
+StockSolid::StockSolid(int fieldCount)
 {
-	AllocateDataFields(nFields);
+	AllocateDataFields(fieldCount);
 	cofs.Init();
 }
 
@@ -36,11 +36,11 @@ StockSolid::~StockSolid()
 }
 
 
-void StockSolid::AllocateDataFields(int nFields)
+void StockSolid::AllocateDataFields(int fieldCount)
 {
-	pFields = new STSDATAFIELD[nFields];
+	pFields = new STSDATAFIELD[fieldCount];
 	Assert(pFields);
-	iMaxFields = nFields;
+	iMaxFields = fieldCount;
 	this->nFields = 0;	// none yet
 }
 
@@ -420,25 +420,25 @@ void StockCylinder::CreateMapSolid(CMapSolid *pSolid, TextureAlignment_t eTextur
 	float fHeight = float(GetFieldData(fieldHeight))/2;
 	int nSides = GetFieldData(fieldSideCount);
 
-	Vector pmPoints[64];
-	polyMake(origin[0] - fWidth, origin[1] - fDepth, origin[0] + fWidth, origin[1] + fDepth, nSides, 0, pmPoints);
+	Vector polygonPoints[64];
+	polyMake(origin[0] - fWidth, origin[1] - fDepth, origin[0] + fWidth, origin[1] + fDepth, nSides, 0, polygonPoints);
 
 	// face 0 - top face
 	for(int i = 0; i < nSides+1; i++)
 	{
-		pmPoints[i][2] = origin[2] - fHeight;
+		polygonPoints[i][2] = origin[2] - fHeight;
 	}
 
-	Face.CreateFace(pmPoints, -nSides);
+	Face.CreateFace(polygonPoints, -nSides);
 	pSolid->AddFace(&Face);
 
 	// bottom face
 	for(int i = 0; i < nSides+1; i++)
 	{
-		pmPoints[i][2] = origin[2] + fHeight;
+		polygonPoints[i][2] = origin[2] + fHeight;
 	}
 
-	Face.CreateFace(pmPoints, nSides);
+	Face.CreateFace(polygonPoints, nSides);
 	pSolid->AddFace(&Face);
 
 	// other sides
@@ -446,20 +446,20 @@ void StockCylinder::CreateMapSolid(CMapSolid *pSolid, TextureAlignment_t eTextur
 
 	for(int i = 0; i < nSides; i++)
 	{
-		Points[0][0] = pmPoints[i][0];
-		Points[0][1] = pmPoints[i][1];
+		Points[0][0] = polygonPoints[i][0];
+		Points[0][1] = polygonPoints[i][1];
 		Points[0][2] = origin[2] - fHeight;
 
-		Points[1][0] = pmPoints[i+1][0];
-		Points[1][1] = pmPoints[i+1][1];
+		Points[1][0] = polygonPoints[i+1][0];
+		Points[1][1] = polygonPoints[i+1][1];
 		Points[1][2] = origin[2] - fHeight;
 
-		Points[2][0] = pmPoints[i+1][0];
-		Points[2][1] = pmPoints[i+1][1];
+		Points[2][0] = polygonPoints[i+1][0];
+		Points[2][1] = polygonPoints[i+1][1];
 		Points[2][2] = origin[2] + fHeight;
 
-		Points[3][0] = pmPoints[i][0];
-		Points[3][1] = pmPoints[i][1];
+		Points[3][0] = polygonPoints[i][0];
+		Points[3][1] = polygonPoints[i][1];
 		Points[3][2] = origin[2] + fHeight;
 
 		Face.CreateFace(Points, 4);
@@ -509,17 +509,17 @@ void StockSpike::CreateMapSolid(CMapSolid *pSolid, TextureAlignment_t eTextureAl
 	CMapFace NewFace;
 
 	// create bottom poly
-	Vector pmPoints[64];
-	polyMake(origin[0] - fWidth, origin[1] - fDepth, origin[0] + fWidth, origin[1] + fDepth, nSides, 0, pmPoints);
+	Vector polygonPoints[64];
+	polyMake(origin[0] - fWidth, origin[1] - fDepth, origin[0] + fWidth, origin[1] + fDepth, nSides, 0, polygonPoints);
 
 	// bottom face
 	for(int i = 0; i < nSides+1; i++)
 	{
 		// YWB rounding???
-		pmPoints[i][2] = rint(origin[2] - fHeight);
+		polygonPoints[i][2] = rint(origin[2] - fHeight);
 	}
 
-	NewFace.CreateFace(pmPoints, -nSides);
+	NewFace.CreateFace(polygonPoints, -nSides);
 	pSolid->AddFace(&NewFace);
 
 	// other sides
@@ -533,13 +533,13 @@ void StockSpike::CreateMapSolid(CMapSolid *pSolid, TextureAlignment_t eTextureAl
 
 	for(int i = 0; i < nSides; i++)
 	{
-		Points[1][0] = pmPoints[i][0];
-		Points[1][1] = pmPoints[i][1];
-		Points[1][2] = pmPoints[i][2];
+		Points[1][0] = polygonPoints[i][0];
+		Points[1][1] = polygonPoints[i][1];
+		Points[1][2] = polygonPoints[i][2];
 
-		Points[2][0] = pmPoints[i+1][0];
-		Points[2][1] = pmPoints[i+1][1];
-		Points[2][2] = pmPoints[i+1][2];
+		Points[2][0] = polygonPoints[i+1][0];
+		Points[2][1] = polygonPoints[i+1][1];
+		Points[2][2] = polygonPoints[i+1][2];
 
 		NewFace.CreateFace(Points, 3);
 		pSolid->AddFace(&NewFace);

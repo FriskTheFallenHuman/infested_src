@@ -1228,9 +1228,9 @@ bool CEconContextBackpack::BReadItemFromClass( CEconItem &item, CUtlDict< CUtlCo
 
 	int cchPrefix = pchPrefix ? Q_strlen( pchPrefix ) : 0;
 	// then handle the attributes
-	FOR_EACH_DICT( dictValues, nClass )
+	FOR_EACH_DICT( dictValues, attributeClassIndex )
 	{
-		const char *pchName = dictValues.GetElementName( nClass );
+		const char *pchName = dictValues.GetElementName( attributeClassIndex );
 
 		// advance past the prefix (and skip anything attribute name shorter than the prefix)
 		if ( pchPrefix && !Q_strncmp( pchName, pchPrefix, cchPrefix ) )
@@ -1247,12 +1247,12 @@ bool CEconContextBackpack::BReadItemFromClass( CEconItem &item, CUtlDict< CUtlCo
 
 		if( pAttrDefn->IsStoredAsInteger() )
 		{
-			uint32 unValue = (uint32)Q_atoui64( dictValues[ nClass ].Get() );
+			uint32 unValue = (uint32)Q_atoui64( dictValues[ attributeClassIndex ].Get() );
 			item.AddCustomIntAttribute( pAttrDefn->GetDefinitionIndex(), unValue );
 		}
 		else if( pAttrDefn->IsStoredAsFloat() )
 		{
-			float fValue = (uint32)Q_atof( dictValues[ nClass ].Get() );
+			float fValue = (uint32)Q_atof( dictValues[ attributeClassIndex ].Get() );
 			item.AddCustomAttribute( pAttrDefn->GetDefinitionIndex(), fValue );
 		}
 	}

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -518,15 +518,15 @@ const char *CTeamplayRules::TeamWithFewestPlayers( void )
 void CTeamplayRules::RecountTeams( void )
 {
 	char	*pName;
-	char	teamlist[TEAMPLAY_TEAMLISTLENGTH];
+	char	teamListBuffer[TEAMPLAY_TEAMLISTLENGTH];
 
 	// loop through all teams, recounting everything
 	num_teams = 0;
 
-	// Copy all of the teams from the teamlist
+	// Copy all of the teams from the teamListBuffer
 	// make a copy because strtok is destructive
-	Q_strncpy( teamlist, m_szTeamList, sizeof(teamlist) );
-	pName = teamlist;
+	Q_strncpy( teamListBuffer, m_szTeamList, sizeof(teamListBuffer) );
+	pName = teamListBuffer;
 	pName = strtok( pName, ";" );
 	while ( pName != NULL && *pName )
 	{

@@ -1,4 +1,4 @@
-//======= Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//======= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -427,7 +427,7 @@ public:
 						int sz = ActualZ( srcZ, info );
 						sz *= info.m_nSrcWidth * info.m_nSrcHeight;
 
-						for ( int k = 0, srcY = startY; k < hratio; ++k, ++srcY )
+						for ( int nSourceRow = 0, srcY = startY; nSourceRow < hratio; ++nSourceRow, ++srcY )
 						{
 							int sy = ActualY( srcY, info );
 							sy *= info.m_nSrcWidth;

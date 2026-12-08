@@ -688,13 +688,13 @@ void CBasePlayer::SetupVisibility( CBaseEntity *pViewEntity, unsigned char *pvs,
 
 	for ( int i = 0; i < splitPlayers.Count(); i++ )
 	{
-		CBasePlayer *pl = splitPlayers[i];
-		if ( !pl )
+		CBasePlayer *pSplitScreenPlayer = splitPlayers[i];
+		if ( !pSplitScreenPlayer )
 		{
 			continue;
 		}
 
-		org = pl->EyePosition();
+		org = pSplitScreenPlayer->EyePosition();
 		engine->AddOriginToPVS( org );
 	}
 }
@@ -6089,7 +6089,7 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 
 	case 107:
 		{
-			trace_t tr;
+			trace_t textureTrace;
 
 			edict_t		*pWorld = INDEXENT( 0 );
 
@@ -6097,11 +6097,11 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 			Vector forward;
 			EyeVectors( &forward );
 			Vector end = start + forward * 1024;
-			UTIL_TraceLine( start, end, MASK_SOLID_BRUSHONLY, this, COLLISION_GROUP_NONE, &tr );
-			if ( tr.m_pEnt )
-				pWorld = tr.m_pEnt->edict();
+			UTIL_TraceLine( start, end, MASK_SOLID_BRUSHONLY, this, COLLISION_GROUP_NONE, &textureTrace );
+			if ( textureTrace.m_pEnt )
+				pWorld = textureTrace.m_pEnt->edict();
 
-			const char *pTextureName = tr.surface.name;
+			const char *pTextureName = textureTrace.surface.name;
 
 			if ( pTextureName )
 				Msg( "Texture: %s\n", pTextureName );
@@ -6227,13 +6227,13 @@ bool CBasePlayer::ClientCommand( const CCommand &args )
 		if ( GetTeamNumber() == TEAM_SPECTATOR )
 			return true;
 
-		ConVarRef mp_allowspectators( "mp_allowspectators" );
-		if ( mp_allowspectators.IsValid() )
+		ConVarRef allowspectatorsRef( "mp_allowspectators" );
+		if ( allowspectatorsRef.IsValid() )
 		{
 #if defined( REPLAY_ENABLED )
-			if ( ( mp_allowspectators.GetBool() == false ) && !IsHLTV() && !IsReplay() )
+			if ( ( allowspectatorsRef.GetBool() == false ) && !IsHLTV() && !IsReplay() )
 #else
-			if ( ( mp_allowspectators.GetBool() == false ) && !IsHLTV() )
+			if ( ( allowspectatorsRef.GetBool() == false ) && !IsHLTV() )
 #endif
 			{
 				ClientPrint( this, HUD_PRINTCENTER, "#Cannot_Be_Spectator" );
@@ -6416,10 +6416,10 @@ bool CBasePlayer::ClientCommand( const CCommand &args )
 			nRecords = MAX( Q_atoi( args.Arg( 2 ) ), 1 );
 		}
 
-		CBasePlayer *pl = UTIL_PlayerByIndex( nRecip );
-		if ( pl )
+		CBasePlayer *pTargetPlayer = UTIL_PlayerByIndex( nRecip );
+		if ( pTargetPlayer )
 		{
-			pl->DumpPerfToRecipient( this, nRecords );
+			pTargetPlayer->DumpPerfToRecipient( this, nRecords );
 		}
 		return true;
 	}
@@ -7159,17 +7159,17 @@ QAngle CBasePlayer::AutoaimDeflection( Vector &vecSrc, autoaim_params_t &params 
 		}
 		if ( bestent )
 		{
-			QAngle bestang;
+			QAngle bestAimAngles;
 
-			VectorAngles( bestdir, bestang );
+			VectorAngles( bestdir, bestAimAngles );
 
 			if( IsInAVehicle() )
 			{
-				bestang -= EyeAngles();
+				bestAimAngles -= EyeAngles();
 			}
 			else
 			{
-				bestang -= EyeAngles() - m_Local.m_vecPunchAngle;
+				bestAimAngles -= EyeAngles() - m_Local.m_vecPunchAngle;
 			}
 
 			m_fOnTarget = true;

@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -396,12 +396,12 @@ void C_SmokeTrail::CleanupToolRecordingState( KeyValues *msg )
 	{
 		int nId = m_pSmokeEmitter->AllocateToolParticleEffectId();
 
-		KeyValues *msg = new KeyValues( "OldParticleSystem_Create" );
-		msg->SetString( "name", "C_SmokeTrail" );
-		msg->SetInt( "id", nId );
-		msg->SetFloat( "time", gpGlobals->curtime );
+		KeyValues *pCreateMessage = new KeyValues( "OldParticleSystem_Create" );
+		pCreateMessage->SetString( "name", "C_SmokeTrail" );
+		pCreateMessage->SetInt( "id", nId );
+		pCreateMessage->SetFloat( "time", gpGlobals->curtime );
 
-		KeyValues *pRandomEmitter = msg->FindKey( "DmeRandomEmitter", true );
+		KeyValues *pRandomEmitter = pCreateMessage->FindKey( "DmeRandomEmitter", true );
 		pRandomEmitter->SetInt( "count", m_SpawnRate );	// particles per second, when duration is < 0
 		pRandomEmitter->SetFloat( "duration", -1 );
 		pRandomEmitter->SetInt( "active", bEmitterActive );
@@ -486,18 +486,18 @@ void C_SmokeTrail::CleanupToolRecordingState( KeyValues *msg )
 		pEmitter2->SetString( "material", "particle/particle_noisesphere" );
 		pEmitterParent2->AddSubKey( pEmitter2 );
 
-		ToolFramework_PostToolMessage( HTOOLHANDLE_INVALID, msg );
-		msg->deleteThis();
+		ToolFramework_PostToolMessage( HTOOLHANDLE_INVALID, pCreateMessage );
+		pCreateMessage->deleteThis();
 	}
 	else 
 	{
-		KeyValues *msg = new KeyValues( "OldParticleSystem_ActivateEmitter" );
-		msg->SetInt( "id", m_pSmokeEmitter->GetToolParticleEffectId() );
-		msg->SetInt( "emitter", 0 );
-		msg->SetInt( "active", bEmitterActive );
-		msg->SetFloat( "time", gpGlobals->curtime );
-		ToolFramework_PostToolMessage( HTOOLHANDLE_INVALID, msg );
-		msg->deleteThis();
+		KeyValues *pActivateMessage = new KeyValues( "OldParticleSystem_ActivateEmitter" );
+		pActivateMessage->SetInt( "id", m_pSmokeEmitter->GetToolParticleEffectId() );
+		pActivateMessage->SetInt( "emitter", 0 );
+		pActivateMessage->SetInt( "active", bEmitterActive );
+		pActivateMessage->SetFloat( "time", gpGlobals->curtime );
+		ToolFramework_PostToolMessage( HTOOLHANDLE_INVALID, pActivateMessage );
+		pActivateMessage->deleteThis();
 	}
 }
 
@@ -770,8 +770,8 @@ void C_RocketTrail::Update( float fTimeDelta )
 	
 	if ( m_bDamaged )
 	{
-		SimpleParticle	*pParticle;
-		Vector			offset;
+		SimpleParticle	*pDamagedParticle;
+		Vector			vecDamagedOffset;
 		Vector			offsetColor;
 
 		CSmartPtr<CEmberEffect>	pEmitter = CEmberEffect::Create("C_RocketTrail::damaged");
@@ -783,17 +783,17 @@ void C_RocketTrail::Update( float fTimeDelta )
 		// Flames from the rocket
 		for ( i = 0; i < 8; i++ )
 		{
-			offset = RandomVector( -8, 8 ) + GetAbsOrigin();
+			vecDamagedOffset = RandomVector( -8, 8 ) + GetAbsOrigin();
 
-			pParticle = (SimpleParticle *) pEmitter->AddParticle( sizeof( SimpleParticle ), flameMaterial, offset );
+			pDamagedParticle = (SimpleParticle *) pEmitter->AddParticle( sizeof( SimpleParticle ), flameMaterial, vecDamagedOffset );
 
-			if ( pParticle != NULL )
+			if ( pDamagedParticle != NULL )
 			{
-				pParticle->m_flLifetime		= 0.0f;
-				pParticle->m_flDieTime		= 0.25f;
+				pDamagedParticle->m_flLifetime		= 0.0f;
+				pDamagedParticle->m_flDieTime		= 0.25f;
 
-				pParticle->m_vecVelocity.Random( -1.0f, 1.0f );
-				pParticle->m_vecVelocity *= random->RandomFloat( 32, 128 );
+				pDamagedParticle->m_vecVelocity.Random( -1.0f, 1.0f );
+				pDamagedParticle->m_vecVelocity *= random->RandomFloat( 32, 128 );
 				
 				offsetColor = m_StartColor * random->RandomFloat( 0.75f, 1.25f );
 
@@ -801,18 +801,18 @@ void C_RocketTrail::Update( float fTimeDelta )
 				offsetColor[1] = clamp( offsetColor[1], 0.0f, 1.0f );
 				offsetColor[2] = clamp( offsetColor[2], 0.0f, 1.0f );
 
-				pParticle->m_uchColor[0]	= offsetColor[0]*255.0f;
-				pParticle->m_uchColor[1]	= offsetColor[1]*255.0f;
-				pParticle->m_uchColor[2]	= offsetColor[2]*255.0f;
+				pDamagedParticle->m_uchColor[0]	= offsetColor[0]*255.0f;
+				pDamagedParticle->m_uchColor[1]	= offsetColor[1]*255.0f;
+				pDamagedParticle->m_uchColor[2]	= offsetColor[2]*255.0f;
 				
-				pParticle->m_uchStartSize	= 8.0f;
-				pParticle->m_uchEndSize		= 32.0f;
+				pDamagedParticle->m_uchStartSize	= 8.0f;
+				pDamagedParticle->m_uchEndSize		= 32.0f;
 				
-				pParticle->m_uchStartAlpha	= 255;
-				pParticle->m_uchEndAlpha	= 0;
+				pDamagedParticle->m_uchStartAlpha	= 255;
+				pDamagedParticle->m_uchEndAlpha	= 0;
 				
-				pParticle->m_flRoll			= random->RandomInt( 0, 360 );
-				pParticle->m_flRollDelta	= random->RandomFloat( -8.0f, 8.0f );
+				pDamagedParticle->m_flRoll			= random->RandomInt( 0, 360 );
+				pDamagedParticle->m_flRollDelta	= random->RandomFloat( -8.0f, 8.0f );
 			}
 		}
 	}
@@ -1511,18 +1511,18 @@ void C_FireTrail::Update( float fTimeDelta )
 		numPuffs = clamp( numPuffs, 1, 32 );
 
 		SimpleParticle	*pParticle;
-		Vector			offset;
+		Vector			vecSmokeOffset;
 		Vector			offsetColor;
 		float			step = moveLength / numPuffs;
 
 		//Fill in the gaps
 		for ( int i = 1; i < numPuffs+1; i++ )
 		{
-			offset = m_vecLastPosition + ( moveDiff * step * i ) + RandomVector( -4.0f, 4.0f );
+			vecSmokeOffset = m_vecLastPosition + ( moveDiff * step * i ) + RandomVector( -4.0f, 4.0f );
 
 			//debugoverlay->AddBoxOverlay( offset, -Vector(2,2,2), Vector(2,2,2), vec3_angle, i*4, i*4, i*4, true, 1.0f );
 			
-			pParticle = (SimpleParticle *) m_pSmokeEmitter->AddParticle( sizeof( SimpleParticle ), m_hMaterial[random->RandomInt( FTRAIL_FLAME1,FTRAIL_FLAME5 )], offset );
+			pParticle = (SimpleParticle *) m_pSmokeEmitter->AddParticle( sizeof( SimpleParticle ), m_hMaterial[random->RandomInt( FTRAIL_FLAME1,FTRAIL_FLAME5 )], vecSmokeOffset );
 
 			if ( pParticle != NULL )
 			{
@@ -1552,9 +1552,9 @@ void C_FireTrail::Update( float fTimeDelta )
 		// Smoke
 		//
 
-		offset = RandomVector( -STARTSIZE*0.5f, STARTSIZE*0.5f ) + GetAbsOrigin();
+		vecSmokeOffset = RandomVector( -STARTSIZE*0.5f, STARTSIZE*0.5f ) + GetAbsOrigin();
 
-		pParticle = (SimpleParticle *) m_pSmokeEmitter->AddParticle( sizeof( SimpleParticle ), m_hMaterial[random->RandomInt( FTRAIL_SMOKE1, FTRAIL_SMOKE2 )], offset );
+		pParticle = (SimpleParticle *) m_pSmokeEmitter->AddParticle( sizeof( SimpleParticle ), m_hMaterial[random->RandomInt( FTRAIL_SMOKE1, FTRAIL_SMOKE2 )], vecSmokeOffset );
 
 		if ( pParticle != NULL )
 		{
@@ -1880,12 +1880,12 @@ void C_DustTrail::CleanupToolRecordingState( KeyValues *msg )
 	{
 		int nId = m_pDustEmitter->AllocateToolParticleEffectId();
 
-		KeyValues *msg = new KeyValues( "OldParticleSystem_Create" );
-		msg->SetString( "name", "C_DustTrail" );
-		msg->SetInt( "id", nId );
-		msg->SetFloat( "time", gpGlobals->curtime );
+		KeyValues *pCreateMessage = new KeyValues( "OldParticleSystem_Create" );
+		pCreateMessage->SetString( "name", "C_DustTrail" );
+		pCreateMessage->SetInt( "id", nId );
+		pCreateMessage->SetFloat( "time", gpGlobals->curtime );
 
-		KeyValues *pEmitter = msg->FindKey( "DmeSpriteEmitter", true );
+		KeyValues *pEmitter = pCreateMessage->FindKey( "DmeSpriteEmitter", true );
 		pEmitter->SetString( "material", "particle/smokesprites_0001" );
 		pEmitter->SetInt( "count", m_SpawnRate );	// particles per second, when duration is < 0
 		pEmitter->SetFloat( "duration", -1 ); // FIXME
@@ -1958,17 +1958,17 @@ void C_DustTrail::CleanupToolRecordingState( KeyValues *msg )
 		pUpdaters->FindKey( "DmeColorUpdater", true );
 		pUpdaters->FindKey( "DmeSizeUpdater", true );
 
-		ToolFramework_PostToolMessage( HTOOLHANDLE_INVALID, msg );
-		msg->deleteThis();
+		ToolFramework_PostToolMessage( HTOOLHANDLE_INVALID, pCreateMessage );
+		pCreateMessage->deleteThis();
 	}
 	else 
 	{
-		KeyValues *msg = new KeyValues( "OldParticleSystem_ActivateEmitter" );
-		msg->SetInt( "id", m_pDustEmitter->GetToolParticleEffectId() );
-		msg->SetInt( "emitter", 0 );
-		msg->SetInt( "active", bEmitterActive );
-		msg->SetFloat( "time", gpGlobals->curtime );
-		ToolFramework_PostToolMessage( HTOOLHANDLE_INVALID, msg );
-		msg->deleteThis();
+		KeyValues *pActivateMessage = new KeyValues( "OldParticleSystem_ActivateEmitter" );
+		pActivateMessage->SetInt( "id", m_pDustEmitter->GetToolParticleEffectId() );
+		pActivateMessage->SetInt( "emitter", 0 );
+		pActivateMessage->SetInt( "active", bEmitterActive );
+		pActivateMessage->SetFloat( "time", gpGlobals->curtime );
+		ToolFramework_PostToolMessage( HTOOLHANDLE_INVALID, pActivateMessage );
+		pActivateMessage->deleteThis();
 	}
 }

@@ -1,4 +1,4 @@
-//====== Copyright ©, Valve Corporation, All rights reserved. =======
+//====== Copyright Â©, Valve Corporation, All rights reserved. =======
 //
 // Purpose: Contains code for the TF2 promo item system
 //
@@ -1289,12 +1289,12 @@ bool CPortal2SubscribeToMap::BYieldingHandleSubscribeToMapV001( CHTTPRequest *pH
 			pResponse.Take( CWebAPIValues::ParseJSON( *apiResponse.GetBodyBuffer() ) );
 			if ( pResponse )
 			{
-				CWebAPIValues *pRoot = pResponse->GetFirstChild();
-				if ( pRoot )
+				CWebAPIValues *pResponseRoot = pResponse->GetFirstChild();
+				if ( pResponseRoot )
 				{
 					CUtlString strErrorValue;
-					pRoot->GetChildStringValue( strErrorValue, "error", "<not found>" );
-					EmitError( SPEW_GC, "Web call result code and error for %s: %d.\n", steamID.Render(), pRoot->GetChildInt32Value( "result", k_EResultFail ), strErrorValue.Get() );
+					pResponseRoot->GetChildStringValue( strErrorValue, "error", "<not found>" );
+					EmitError( SPEW_GC, "Web call result code and error for %s: %d.\n", steamID.Render(), pResponseRoot->GetChildInt32Value( "result", k_EResultFail ), strErrorValue.Get() );
 				}
 			}
 		}
@@ -1775,8 +1775,8 @@ bool CPortal2GetFollowedAuthors::BYieldingHandleGetFollowedAuthorsV001( CHTTPReq
 		CFmtStr1024 sResultSet;
 		FOR_EACH_VEC( vecFollowList, i )
 		{
-			CSteamID steamID( vecFollowList[i].m_unAuthorID, GGCHost()->GetUniverse(), k_EAccountTypeIndividual );
-			sResultSet.AppendFormat( "%llu", steamID.ConvertToUint64() );
+			CSteamID followedAuthorSteamID( vecFollowList[i].m_unAuthorID, GGCHost()->GetUniverse(), k_EAccountTypeIndividual );
+			sResultSet.AppendFormat( "%llu", followedAuthorSteamID.ConvertToUint64() );
 			if ( i < vecFollowList.Count()-1 )
 			{
 				sResultSet.Append( "," );

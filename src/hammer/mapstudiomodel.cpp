@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -348,9 +348,9 @@ void CMapStudioModel::OnParentKeyChanged(const char* szKey, const char* szValue)
 	}
 	else if (!stricmp(szKey, "rendercolor"))
 	{
-		int r, g, b;
-		sscanf(szValue, "%d %d %d", &r, &g, &b);
-		m_ModelRenderColor.SetColor( r, g, b, 255 );
+		int nRed, nGreen, nBlue;
+		sscanf(szValue, "%d %d %d", &nRed, &nGreen, &nBlue);
+		m_ModelRenderColor.SetColor( nRed, nGreen, nBlue, 255 );
 	}
 	else if (!stricmp(szKey, "defaultanim"))
 	{

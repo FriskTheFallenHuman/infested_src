@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Provides an ActiveX control hosting environment for an Internet Explorer control.
 //
@@ -1373,8 +1373,8 @@ void HtmlWindow::AddText(const char *text)
 			::MultiByteToWideChar(CP_ACP,0,text,strlen(text)+1,tmp,strlen(text)+1);
 			SysAllocString(tmp);
 			
-			HRESULT hret = pHTMLDocument2->get_body(&pElement);
-			if( hret == S_OK && pElement)
+			HRESULT bodyResult = pHTMLDocument2->get_body(&pElement);
+			if( bodyResult == S_OK && pElement)
 			{
 				BSTR where = L"beforeEnd";
 				pElement->insertAdjacentHTML(where,tmp);
@@ -1635,18 +1635,18 @@ void HtmlWindow::ScrollHTML(int x,int y)
 	if( bIECSSCompatMode )
 	{
 		IHTMLDocument3* pHTMLDocument2;
-		HRESULT hret;
-		hret = pDisp->QueryInterface( IID_IHTMLDocument3, (void**)&pHTMLDocument2 );
-		if (hret == S_OK && pHTMLDocument2)
+		HRESULT documentElementResult;
+		documentElementResult = pDisp->QueryInterface( IID_IHTMLDocument3, (void**)&pHTMLDocument2 );
+		if (documentElementResult == S_OK && pHTMLDocument2)
 		{	
 			IHTMLElement *pElement;
-			hret = pHTMLDocument2->get_documentElement(&pElement);
+			documentElementResult = pHTMLDocument2->get_documentElement(&pElement);
 
-			if(hret == S_OK && pElement)
+			if(documentElementResult == S_OK && pElement)
 			{
 				IHTMLElement2 *piElem2 = NULL;
-				hret = pElement->QueryInterface(IID_IHTMLElement2,(void **)&piElem2);	
-				if ( hret == S_OK && piElem2 )
+				documentElementResult = pElement->QueryInterface(IID_IHTMLElement2,(void **)&piElem2);	
+				if ( documentElementResult == S_OK && piElem2 )
 				{
 					piElem2->put_scrollLeft( x );
 					piElem2->put_scrollTop( y );
@@ -1663,19 +1663,19 @@ void HtmlWindow::ScrollHTML(int x,int y)
 	else 
 	{
 		IHTMLDocument2* pHTMLDocument2;
-		HRESULT hret;
-		hret = pDisp->QueryInterface( IID_IHTMLDocument2, (void**)&pHTMLDocument2 );
-		if (hret == S_OK && pHTMLDocument2)
+		HRESULT bodyResult;
+		bodyResult = pDisp->QueryInterface( IID_IHTMLDocument2, (void**)&pHTMLDocument2 );
+		if (bodyResult == S_OK && pHTMLDocument2)
 		{	
 			IHTMLElement *pElement = NULL;
-			hret = pHTMLDocument2->get_body(&pElement);
+			bodyResult = pHTMLDocument2->get_body(&pElement);
 
-			if(hret == S_OK && pElement)
+			if(bodyResult == S_OK && pElement)
 			{
 				IHTMLTextContainer *piCont = NULL;
 
-				hret = pElement->QueryInterface(IID_IHTMLTextContainer,(void **)&piCont);
-				if ( hret == S_OK && piCont )
+				bodyResult = pElement->QueryInterface(IID_IHTMLTextContainer,(void **)&piCont);
+				if ( bodyResult == S_OK && piCont )
 				{
 					piCont->put_scrollLeft(x);
 					piCont->put_scrollTop(y);

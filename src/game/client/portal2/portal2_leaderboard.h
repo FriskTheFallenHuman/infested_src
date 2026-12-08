@@ -203,7 +203,7 @@ private:
 
 	int m_iPrevSelectedRank;
 
-	typedef struct 
+	typedef struct PendingAsyncRequest
 	{
 		AsyncQueryType asyncQueryType;
 		LeaderboardType leaderboardType;

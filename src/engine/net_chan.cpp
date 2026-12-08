@@ -2283,9 +2283,9 @@ bool CNetChan::_ProcessMessages( bf_read &buf  )
 			// let message parse itself from buffe
 			const char *msgname = netmsg->GetName();
 			
-			int startbit = buf.GetNumBitsRead();
+			int nMessageStartBit = buf.GetNumBitsRead();
 #if defined( NET_PARANOID_DUMPS )
-			pParanoid->AddMessage( netmsg, startbit );
+			pParanoid->AddMessage( netmsg, nMessageStartBit );
 #endif
 			if ( !netmsg->ReadFromBuffer( buf ) )
 			{
@@ -2299,7 +2299,7 @@ bool CNetChan::_ProcessMessages( bf_read &buf  )
 #if defined( NET_PARANOID_DUMPS )
 			pParanoid->UpdateMessage( netmsg, buf.GetNumBitsRead() );
 #endif
-			UpdateMessageStats( netmsg->GetGroup(), buf.GetNumBitsRead() - startbit );
+			UpdateMessageStats( netmsg->GetGroup(), buf.GetNumBitsRead() - nMessageStartBit );
 
 			if ( showmsgname )
 			{
@@ -3043,14 +3043,14 @@ bool CNetChan::ProcessStream( void )
 
 	if ( (m_SteamType==STREAM_CMD_ACKN) && (m_StreamSeqNr==0) )
 	{
-		int ret = NET_ReceiveStream( m_StreamSocket, (char*)&headerBuf, 4, 0 );
+		int nReceiveResult = NET_ReceiveStream( m_StreamSocket, (char*)&headerBuf, 4, 0 );
 		
-		if ( ret == 0)
+		if ( nReceiveResult == 0)
 		{
 			// nothing received, but ok
 			return true;
 		}
-		else if ( ret == -1 )
+		else if ( nReceiveResult == -1 )
 		{
 			// something failed with the TCP connection
 			return false;
