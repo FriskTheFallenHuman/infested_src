@@ -2594,13 +2594,6 @@ void SND_ChannelTraceReset( void )
 
 bool SND_IsLongWave( const channel_t *pChannel )
 {
-	// force it to look like everything is streaming, like on the consoles
-	// this gets used in 2 places, if the volume is 0.0 for some reason
-	// and to test if getgainobscured should function
-#ifdef PORTAL2 
-	return true;
-#endif
-
 	CAudioSource *pSource = pChannel->sfx ? pChannel->sfx->pSource : NULL;
 	if ( pSource )
 	{
@@ -3615,11 +3608,7 @@ void DAS_SetRoomBounds( das_room_t *proom, Vector &hit, bool bheight )
 // returns false if room parameters are not in good location to place a node
 // note: false occurs if up vector doesn't hit sky, but one or more up diagonal vectors do hit sky
 
-#ifdef PORTAL2
-ConVar  das_process_overhang_spaces( "das_process_overhang_spaces", "1" );
-#else
 ConVar  das_process_overhang_spaces( "das_process_overhang_spaces", "0" );
-#endif
 
 bool DAS_CalcRoomProps( das_room_t *proom )
 {
@@ -3947,12 +3936,7 @@ void DAS_SetTraceHeight( das_room_t *proom, trace_t *ptrU, trace_t *ptrD )
 }
 
 
-// we still want to test for new dsp even if jumping in portal2
-#ifdef PORTAL2
-ConVar das_max_z_trace_length( "das_max_z_trace_length", "100000", FCVAR_NONE, "Maximum height of player and still test for adsp" );
-#else
 ConVar das_max_z_trace_length( "das_max_z_trace_length", "72", FCVAR_NONE, "Maximum height of player and still test for adsp"  );
-#endif
 
 // prepare room struct for new round of checks:
 // clear out struct,
@@ -6162,10 +6146,7 @@ void DumpFilePaths(const char *filename)
 	}
 	computername[sizeof(computername)-1] = '\0';
 #endif
-	// todo: morasky, ugly, fix  this and make generic!
-//	Q_snprintf( szFileName, sizeof(szFileName), "\\\\fileserver\\User\\portal2\\soundlogs\\%s_%s", computername, filename );
 	Q_snprintf( szFileName, sizeof(szFileName), "%s\\%s_%s", snd_store_filepaths.GetString(), computername, filename );
-//	g_pFileSystem->CreateDirHierarchy( "\\fileserver\\User\\portal2\\soundlogs\\", NULL );
 	g_pFileSystem->CreateDirHierarchy( snd_store_filepaths.GetString(), NULL );
 	if ( g_pFileSystem->FileExists( szFileName, NULL ) && !g_pFileSystem->IsFileWritable( szFileName, NULL ) )
 	{
@@ -6893,73 +6874,53 @@ int S_StartSound( StartSoundParams_t& params )
 		// calculate an initial stream position from the expected sample position
 		float rate = params.pSfx->pSource->SampleRate();
 		int nSamplePosition = (int)( -params.delay * rate * params.pitch * 0.01f );
+		int nResult = params.pSfx->pSource->SampleToStreamPosition( nSamplePosition );
 
-#ifdef PORTAL2
-		// We only use this for Portal 2, as we may want to keep the other behavior when there are machine guns involved.
-		const int DONT_SKIP_N_SAMPLES = (int)( rate / 20.0f );		// Let's not skip if less than 1/20th of a second
-		if ( nSamplePosition <= DONT_SKIP_N_SAMPLES)
+		// Here are the various possibilities for consoles:
+		//	nResult < 0
+		//	- For XMA or MP3 with no seek-table, we don't get an initial stream position but we will use the delay to skip the samples.
+		//	nResult >= 0
+		//	- For XMA with seek-table, we need initial stream position and no delay.
+		//  - For WAV file,  we need the initial stream position and a delay (but it will not skip the samples and use SetStartSample() instead).
+		if ( nResult >= 0 )
 		{
-			// Nothing to skip
-			params.delay = 0;
+			params.initialStreamPosition = nResult;
+			if ( params.pSfx->pSource->Format() == WAVE_FORMAT_XMA )
+			{
+				// As stated above, if we are in XMA and we got a stream position we need to remove the delay
+				params.delay = 0;
+				params.m_bDelayedStart = true;
+			}
 		}
 		else
-#endif
 		{
-			int nResult = params.pSfx->pSource->SampleToStreamPosition( nSamplePosition );
-
-			// Here are the various possibilities for consoles:
-			//	nResult < 0
-			//	- For XMA or MP3 with no seek-table, we don't get an initial stream position but we will use the delay to skip the samples.
-			//	nResult >= 0
-			//	- For XMA with seek-table, we need initial stream position and no delay.
-			//  - For WAV file,  we need the initial stream position and a delay (but it will not skip the samples and use SetStartSample() instead).
-
-			if ( nResult >= 0 )
+			// If the feature is not supported, we are going to use the other model (skipping the first samples).
+			// To avoid the higher I/O requirement (see comment below), we are going to skip samples when we play the sound (instead of ahead of time).
+			// In many cases, the delay is actually rather small, so we can actually hide it as part of the normal process.
+			// It happens because a lot of sounds are played with a delay to fix timing differences between server and client (think machine gun).
+			// However it is applied on many sounds (like VO) where it does not make much sense.
+			// For a 32 Kb block, compressed with MP3 (or XMA without seek-table), the compression ratio is around 8x,
+			// so a normal block read will contain around 130K mono samples, 65K stereo samples.
+			//
+			// Thus we can safely skip the first 32K stereo samples as part of the normal process without incurring more I/O pressure.
+			// The call to SkipSamples() below is much heavier.
+			// MP3 has actually better facility than XMA. It knows the number of samples per frame, and thus can avoid the SPU decoding on PS3. 
+			// With XMA, each 2048 bytes block have N samples, so we need to decode one at a time.
+			// However if we push too many samples to skip to later (when we play the sound), we could end up  with the sound being delayed with video
+			// say after a save in the Portal 2 container ride. So it is better in this case to forcibly skip the samples when we play the sound.
+			const int SAFE_NUMBER_OF_SAMPLES_TO_SKIP = params.pSfx->pSource->IsStereoWav() ? 16000 : 32000;
+			if ( nSamplePosition < SAFE_NUMBER_OF_SAMPLES_TO_SKIP )
 			{
-				params.initialStreamPosition = nResult;
-				if ( params.pSfx->pSource->Format() == WAVE_FORMAT_XMA )
-				{
-					// As stated above, if we are in XMA and we got a stream position we need to remove the delay
-					params.delay = 0;
-					params.m_bDelayedStart = true;
-				}
+				params.delay = 0;
+				params.skipInitialSamples = nSamplePosition;
+				params.m_bDelayedStart = true;
 			}
-			else
-			{
-				// If the feature is not supported, we are going to use the other model (skipping the first samples).
-
-				// To avoid the higher I/O requirement (see comment below), we are going to skip samples when we play the sound (instead of ahead of time).
-				// In many cases, the delay is actually rather small, so we can actually hide it as part of the normal process.
-				// It happens because a lot of sounds are played with a delay to fix timing differences between server and client (think machine gun).
-				// However it is applied on many sounds (like VO) where it does not make much sense.
-
-				// For a 32 Kb block, compressed with MP3 (or XMA without seek-table), the compression ratio is around 8x,
-				// so a normal block read will contain around 130K mono samples, 65K stereo samples.
-				//
-				// Thus we can safely skip the first 32K stereo samples as part of the normal process without incurring more I/O pressure.
-				// The call to SkipSamples() below is much heavier.
-
-				// MP3 has actually better facility than XMA. It knows the number of samples per frame, and thus can avoid the SPU decoding on PS3. 
-				// With XMA, each 2048 bytes block have N samples, so we need to decode one at a time.
-				// However if we push too many samples to skip to later (when we play the sound), we could end up  with the sound being delayed with video
-				// say after a save in the Portal 2 container ride. So it is better in this case to forcibly skip the samples when we play the sound.
-
-				const int SAFE_NUMBER_OF_SAMPLES_TO_SKIP = params.pSfx->pSource->IsStereoWav() ? 16000 : 32000;
-				if ( nSamplePosition < SAFE_NUMBER_OF_SAMPLES_TO_SKIP )
-				{
-					params.delay = 0;
-					params.skipInitialSamples = nSamplePosition;
-					params.m_bDelayedStart = true;
-				}
-
-				// Although it works on PS3 and X360, the downside is that it has a higher I/O requirement at the beginning of the sound
-				// and a much bigger requirement if we have a lot to skip (it is as if we are playing the sound very quickly).
-				// On PS3 MP3, it is acceptable, especially as we are using the HDD to store sounds.
-				// On X360, it sounds bad the first second, however most VO sound will have seek table, so will support the feature above.
-				// As of today, PS3 MP3 does not support seek table.
-
-				// Keep the delay here, it will be used later.
-			}
+			// Although it works on PS3 and X360, the downside is that it has a higher I/O requirement at the beginning of the sound
+			// and a much bigger requirement if we have a lot to skip (it is as if we are playing the sound very quickly).
+			// On PS3 MP3, it is acceptable, especially as we are using the HDD to store sounds.
+			// On X360, it sounds bad the first second, however most VO sound will have seek table, so will support the feature above.
+			// As of today, PS3 MP3 does not support seek table.
+			// Keep the delay here, it will be used later.
 		}
 	}
 

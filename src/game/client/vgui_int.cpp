@@ -39,7 +39,6 @@ void MP3Player_Destroy();
 vgui::IInputInternal *g_InputInternal = NULL;
 
 #include <vgui_controls/controls.h>
-#include "portal2/gameui/portal2/steamoverlay/isteamoverlaymgr.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -469,18 +468,10 @@ void VGui_CreateGlobalPanels( void )
 	// Create mp3 player off of tool parent panel
 	MP3Player_Create( toolParent );
 #endif
-
-	// Create Steam overlay
-	if ( IsPS3() && g_pISteamOverlayMgr )
-		g_pISteamOverlayMgr->Create( enginevgui->GetPanel( PANEL_STEAMOVERLAY ) );
 }
 
 void VGui_Shutdown()
 {
-	// Destroy Steam overlay
-	if ( IsPS3() && g_pISteamOverlayMgr )
-		g_pISteamOverlayMgr->Destroy();
-
 #ifndef _GAMECONSOLE
 	MP3Player_Destroy();
 #endif
@@ -532,13 +523,11 @@ void VGui_PreRender()
 	VPROF( "VGui_PreRender" );
 
 	// 360 does not use these plaques
-#if !defined( PORTAL2 )
 	if ( IsPC() )
 	{
 		loadingdisc->SetLoadingVisible( engine->IsDrawingLoadingImage() && !engine->IsPlayingDemo() );
 		loadingdisc->SetPausedVisible( !enginevgui->IsGameUIVisible() && cl_showpausedimage.GetBool() && engine->IsPaused() && !engine->IsTakingScreenshot() && !engine->IsPlayingDemo() );
 	}
-#endif
 
 	int nSlot = GET_ACTIVE_SPLITSCREEN_SLOT();
 

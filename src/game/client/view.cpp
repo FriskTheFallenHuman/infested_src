@@ -44,18 +44,6 @@
 #ifdef GAMEUI_UISYSTEM2_ENABLED
 #include "gameui.h"
 #endif
-#ifdef GAMEUI_EMBEDDED
-#if defined( PORTAL2 )
-#include "gameui/basemodpanel.h"
-#elif defined( SWARM_DLL )
-#include "swarm/gameui/swarm/basemodpanel.h"
-#else
-#error "GAMEUI_EMBEDDED"
-#endif
-#endif
-#if defined( PORTAL2_PUZZLEMAKER )
-#include "puzzlemaker/puzzlemaker.h"
-#endif // PORTAL2_PUZZLEMAKER
 
 #if defined( HL2_CLIENT_DLL ) || defined( CSTRIKE_DLL ) || defined( INFESTED_DLL )
 #define USE_MONITORS
@@ -966,106 +954,100 @@ void CViewRender::Render( vrect_t *rect )
 	// The tool framework wants to adjust the entire 3d viewport, not the per-split screen one from below
 	ToolFramework_AdjustEngineViewport( engineRect.x, engineRect.y, engineRect.width, engineRect.height );
 
-#if defined( PORTAL2_PUZZLEMAKER )
-	// Skip rendering the main view if the puzzlemaker is being drawn (since it's fullscreen)
-	if ( g_pPuzzleMaker->ShouldRenderWorld() )
-#endif // PORTAL2_PUZZLEMAKER
+	IterateRemoteSplitScreenViewSlots_Push( true );
+	FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
 	{
-		IterateRemoteSplitScreenViewSlots_Push( true );
-		FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
+		ACTIVE_SPLITSCREEN_PLAYER_GUARD_VGUI( hh );
+
+		CViewSetup &viewSetup = GetView( hh );
+
+		float engineAspectRatio = engine->GetScreenAspectRatio( viewSetup.width, viewSetup.height );
+
+		Assert( s_DbgSetupOrigin[ hh ] == viewSetup.origin );
+		Assert( s_DbgSetupAngles[ hh ] == viewSetup.angles );
+
+		// Using this API gives us a chance to "inset" the 3d views as needed for splitscreen
+		int insetX, insetY;
+		VGui_GetEngineRenderBounds( hh, viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height, insetX, insetY );
+		
+		float aspectRatio = engineAspectRatio * 0.75f;	 // / (4/3)
+		viewSetup.fov = ScaleFOVByWidthRatio( viewSetup.fov,  aspectRatio );
+		viewSetup.fovViewmodel = ScaleFOVByWidthRatio( viewSetup.fovViewmodel, aspectRatio );
+
+		// Let the client mode hook stuff.
+		GetClientMode()->PreRender( &viewSetup );
+		GetClientMode()->AdjustEngineViewport( viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height );
+
+		viewSetup.m_nUnscaledX = viewSetup.x;
+		viewSetup.m_nUnscaledY = viewSetup.y;
+		viewSetup.m_nUnscaledWidth = viewSetup.width;
+		viewSetup.m_nUnscaledHeight = viewSetup.height;
+
+		viewSetup.width *= flViewportScale;
+		viewSetup.height *= flViewportScale;
+		if ( IsGameConsole() )
 		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD_VGUI( hh );
+			// view must be compliant to resolve restrictions
+			viewSetup.width = AlignValue( viewSetup.width, GPU_RESOLVE_ALIGNMENT );
+			viewSetup.height = AlignValue( viewSetup.height, GPU_RESOLVE_ALIGNMENT );
+		}
 
-			CViewSetup &viewSetup = GetView( hh );
+		viewSetup.m_flAspectRatio = ( engineAspectRatio > 0.0f ) ? engineAspectRatio : ( (float)viewSetup.width / (float)viewSetup.height );
 
-			float engineAspectRatio = engine->GetScreenAspectRatio( viewSetup.width, viewSetup.height );
+		int nClearFlags = VIEW_CLEAR_DEPTH | VIEW_CLEAR_STENCIL;
 
-			Assert( s_DbgSetupOrigin[ hh ] == viewSetup.origin );
-			Assert( s_DbgSetupAngles[ hh ] == viewSetup.angles );
+		if ( gl_clear_randomcolor.GetBool() )
+		{
+			CMatRenderContextPtr pRenderContext( materials );
+			pRenderContext->ClearColor3ub( RandomInt(0, 255), RandomInt(0, 255), RandomInt(0, 255) );
+			pRenderContext->ClearBuffers( true, false, false );
+		}
+		else if ( gl_clear.GetBool() )
+		{
+			nClearFlags |= VIEW_CLEAR_COLOR;
+		}
 
-			// Using this API gives us a chance to "inset" the 3d views as needed for splitscreen
-			int insetX, insetY;
-			VGui_GetEngineRenderBounds( hh, viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height, insetX, insetY );
-			
-			float aspectRatio = engineAspectRatio * 0.75f;	 // / (4/3)
-			viewSetup.fov = ScaleFOVByWidthRatio( viewSetup.fov,  aspectRatio );
-			viewSetup.fovViewmodel = ScaleFOVByWidthRatio( viewSetup.fovViewmodel, aspectRatio );
-
-			// Let the client mode hook stuff.
-			GetClientMode()->PreRender( &viewSetup );
-			GetClientMode()->AdjustEngineViewport( viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height );
-
-			viewSetup.m_nUnscaledX = viewSetup.x;
-			viewSetup.m_nUnscaledY = viewSetup.y;
-			viewSetup.m_nUnscaledWidth = viewSetup.width;
-			viewSetup.m_nUnscaledHeight = viewSetup.height;
-
-			viewSetup.width *= flViewportScale;
-			viewSetup.height *= flViewportScale;
-			if ( IsGameConsole() )
+		// Determine if we should draw view model ( client mode override )
+		bool drawViewModel = GetClientMode()->ShouldDrawViewModel();
+		// Apply any player specific overrides
+		C_BasePlayer *pPlayer = C_BasePlayer::GetLocalPlayer();
+		if ( pPlayer )
+		{
+			// Override view model if necessary
+			if ( !pPlayer->m_Local.m_bDrawViewmodel )
 			{
-				// view must be compliant to resolve restrictions
-				viewSetup.width = AlignValue( viewSetup.width, GPU_RESOLVE_ALIGNMENT );
-				viewSetup.height = AlignValue( viewSetup.height, GPU_RESOLVE_ALIGNMENT );
-			}
-
-			viewSetup.m_flAspectRatio = ( engineAspectRatio > 0.0f ) ? engineAspectRatio : ( (float)viewSetup.width / (float)viewSetup.height );
-
-			int nClearFlags = VIEW_CLEAR_DEPTH | VIEW_CLEAR_STENCIL;
-
-			if ( gl_clear_randomcolor.GetBool() )
-			{
-				CMatRenderContextPtr pRenderContext( materials );
-				pRenderContext->ClearColor3ub( RandomInt(0, 255), RandomInt(0, 255), RandomInt(0, 255) );
-				pRenderContext->ClearBuffers( true, false, false );
-			}
-			else if ( gl_clear.GetBool() )
-			{
-				nClearFlags |= VIEW_CLEAR_COLOR;
-			}
-
-			// Determine if we should draw view model ( client mode override )
-			bool drawViewModel = GetClientMode()->ShouldDrawViewModel();
-			// Apply any player specific overrides
-			C_BasePlayer *pPlayer = C_BasePlayer::GetLocalPlayer();
-			if ( pPlayer )
-			{
-				// Override view model if necessary
-				if ( !pPlayer->m_Local.m_bDrawViewmodel )
-				{
-					drawViewModel = false;
-				}
-			}
-
-			if ( cl_leveloverview.GetInt() != 0 )
-			{
-				SetUpOverView();		
-				nClearFlags |= VIEW_CLEAR_COLOR;
 				drawViewModel = false;
 			}
-
-			render->SetMainView( viewSetup.origin, viewSetup.angles );
-
-			int flags = (pPlayer == NULL) ? 0 : RENDERVIEW_DRAWHUD;
-			if ( drawViewModel )
-			{
-				flags |= RENDERVIEW_DRAWVIEWMODEL;
-			}
-
-			// This is the hook for per-split screen player views
-			C_BaseEntity::PreRenderEntities( hh );
-
-			if ( ( ss_debug_draw_player.GetInt() < 0 ) || ( hh == ss_debug_draw_player.GetInt() ) )
-			{
-				CViewSetup hudViewSetup;
-				VGui_GetHudBounds( hh, hudViewSetup.x, hudViewSetup.y, hudViewSetup.width, hudViewSetup.height );
-				RenderView( viewSetup, hudViewSetup, nClearFlags, flags );
-			}
-
-			GetClientMode()->PostRender();
 		}
-		IterateRemoteSplitScreenViewSlots_Pop();
+
+		if ( cl_leveloverview.GetInt() != 0 )
+		{
+			SetUpOverView();		
+			nClearFlags |= VIEW_CLEAR_COLOR;
+			drawViewModel = false;
+		}
+
+		render->SetMainView( viewSetup.origin, viewSetup.angles );
+
+		int flags = (pPlayer == NULL) ? 0 : RENDERVIEW_DRAWHUD;
+		if ( drawViewModel )
+		{
+			flags |= RENDERVIEW_DRAWVIEWMODEL;
+		}
+
+		// This is the hook for per-split screen player views
+		C_BaseEntity::PreRenderEntities( hh );
+
+		if ( ( ss_debug_draw_player.GetInt() < 0 ) || ( hh == ss_debug_draw_player.GetInt() ) )
+		{
+			CViewSetup hudViewSetup;
+			VGui_GetHudBounds( hh, hudViewSetup.x, hudViewSetup.y, hudViewSetup.width, hudViewSetup.height );
+			RenderView( viewSetup, hudViewSetup, nClearFlags, flags );
+		}
+
+		GetClientMode()->PostRender();
 	}
+	IterateRemoteSplitScreenViewSlots_Pop();
 
 	engine->EngineStats_EndFrame();
 

@@ -6,10 +6,6 @@
 
 #include "cbase.h"
 
-#ifdef PORTAL2
-	#include "portal_mp_gamerules.h"
-#endif
-
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
@@ -116,14 +112,6 @@ void CLogicPlayMovie::InputPlayMovieForAllPlayers( inputdata_t &data )
 		CBasePlayer *pToPlayer = UTIL_PlayerByIndex( i );
 		if ( pToPlayer )
 		{
-#ifdef PORTAL2
-			CPortalMPGameRules *pGameRules = PortalMPGameRules();
-			if ( pToPlayer->GetBonusChallenge() > 0 && pGameRules && !( pGameRules->IsLobbyMap() || pGameRules->IsStartMap() || pGameRules->IsCreditsMap() ) )
-			{
-				return;
-			}
-#endif
-
 			if ( engine->IsSplitScreenPlayer( pToPlayer->entindex() ) )
 			{
 				bSplit = true;
@@ -168,14 +156,6 @@ void CLogicPlayMovie::InputPlayLevelTransitionMovie( inputdata_t &data )
 		CBasePlayer *pToPlayer = UTIL_PlayerByIndex( i );
 		if ( pToPlayer )
 		{
-#ifdef PORTAL2
-			CPortalMPGameRules *pGameRules = PortalMPGameRules();
-			if ( pToPlayer->GetBonusChallenge() > 0 && pGameRules && !( pGameRules->IsLobbyMap() || pGameRules->IsStartMap() || pGameRules->IsCreditsMap() ) )
-			{
-				return;
-			}
-#endif
-
 			engine->ClientCommand( pToPlayer->edict(), "%s", szClientCmd );
 		}
 	}

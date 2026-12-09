@@ -708,7 +708,7 @@ bool CFileSystem_Stdio::GetOptimalIOConstraints( FileHandle_t hFile, unsigned *p
 // was from launcher.cpp in EA PS3 port, but can't do that in a PRX
 const char* GetGameMode()
 {
-	return "portal2";
+	return "infested";
 }
 
 //-----------------------------------------------------------------------------

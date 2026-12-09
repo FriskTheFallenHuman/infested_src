@@ -57,11 +57,6 @@
 #include "npcevent.h"
 #include "replay_ragdoll.h"
 
-#if defined ( PORTAL2 )
-#include "c_portal_player.h"
-#include "portal2/portal_grabcontroller_shared.h"
-#endif
-
 #include "clientalphaproperty.h"
 
 #ifdef DEMOPOLISH_ENABLED
@@ -2993,11 +2988,11 @@ bool C_BaseAnimating::SetupBones( matrix3x4a_t *pBoneToWorldOut, int nMaxBones, 
 			AddEFlags( EFL_SETTING_UP_BONES );
 
 // NOTE: For model scaling, we need to opt out of IK because it will mark the bones as already being calculated
-#if defined( PORTAL2 ) || defined( INFESTED )
+#if defined( INFESTED )
 			// only allocate an ik block if the npc can use it
 			if ( !m_pIk && hdr->numikchains() > 0 && !(m_EntClientFlags & ENTCLIENTFLAG_DONTUSEIK) )
 				m_pIk = new CIKContext;
-#endif // PORTAL2
+#endif // INFESTED
 
 			Vector		pos[MAXSTUDIOBONES];
 			QuaternionAligned	q[MAXSTUDIOBONES];
@@ -3267,16 +3262,6 @@ int C_BaseAnimating::DrawModel( int flags, const RenderableInstance_t &instance 
 	VPROF_BUDGET( "C_BaseAnimating::DrawModel", VPROF_BUDGETGROUP_MODEL_RENDERING );
 	if ( !m_bReadyToDraw )
 		return 0;
-
-#if defined ( PORTAL2 )
-	if ( IsRenderingWithViewModels() )
-	{
-		if ( !UpdateBlending( flags, instance ) )
-		{
-			return 0;
-		}
-	}
-#endif
 
 	int drawn = 0;
 

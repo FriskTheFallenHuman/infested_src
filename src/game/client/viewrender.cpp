@@ -53,13 +53,11 @@
 
 #define PARTICLE_USAGE_DEMO									// uncomment to get particle bar thing
 
-
-
 #ifdef PORTAL
 #include "portal_render_targets.h"
 #include "portalrender.h"
 #endif
-#if defined( HL2_CLIENT_DLL ) || defined( CSTRIKE_DLL ) || defined( INFESTED_DLL ) || defined( PORTAL2 )
+#if defined( HL2_CLIENT_DLL ) || defined( CSTRIKE_DLL ) || defined( INFESTED_DLL )
 #define USE_MONITORS
 #endif
 #include "rendertexture.h"
@@ -123,7 +121,7 @@ ConVar r_DrawDetailProps( "r_DrawDetailProps", "1", FCVAR_NONE, "0=Off, 1=Normal
 
 ConVar r_worldlistcache( "r_worldlistcache", "1" );
 
-static ConVar r_drawunderwateroverlay( "r_drawunderwateroverlay", "0", FCVAR_CHEAT );
+static ConVar r_drawunderwateroverlay( "r_drawunderwateroverlay", "1", FCVAR_CHEAT );
 static ConVar r_drawscreenoverlay( "r_drawscreenoverlay", "0", FCVAR_CHEAT );
 
 //-----------------------------------------------------------------------------
@@ -191,9 +189,7 @@ static ConVar r_waterforceexpensive( "r_waterforceexpensive", "0" );
 #endif
 static ConVar r_waterforcereflectentities( "r_waterforcereflectentities", "0" );
 
-#if defined( _GAMECONSOLE ) && defined( PORTAL2 )
-// Portal 2 doesn't use refractive water in many places, and where it does, it's too expensive for consoles (and probably low-end PCs as well)
-// Just force it off here so as not to mess with high-end PCs
+#if defined( _GAMECONSOLE )
 static ConVar r_WaterDrawRefraction( "r_WaterDrawRefraction", "0", 0, "Enable water refraction" );
 #else
 static ConVar r_WaterDrawRefraction( "r_WaterDrawRefraction", "1", 0, "Enable water refraction" );
@@ -347,69 +343,8 @@ CON_COMMAND( r_cheapwaterend,  "" )
 	}
 }
 
-
-#ifdef PORTAL2
-struct AperturePhotoViewQueue_t
-{
-	EHANDLE hEnt;
-	ITexture *pTexture;
-	int iFailedTries;
-};
-CUtlVector<AperturePhotoViewQueue_t> g_AperturePhotoQueue;
-
-void Aperture_QueuePhotoView( EHANDLE hPhotoEntity, ITexture *pRenderTarget )
-{
-	if( pRenderTarget == NULL )
-		return;
-
-	AperturePhotoViewQueue_t temp;
-	temp.hEnt = hPhotoEntity;
-	temp.pTexture = pRenderTarget;
-	temp.iFailedTries = 0;
-	
-	g_AperturePhotoQueue.AddToTail( temp );
-}
-#endif
-
-
-
 static int ComputeSimpleWorldModelDrawFlags()
 {
-#if 0
-	// Some spew to track portal distances
-	static int nLastFrame = -1;
-	static int nCurrentEntryInFrame = 0;
-
-	if ( nLastFrame != gpGlobals->framecount )
-	{
-		nLastFrame = gpGlobals->framecount;
-		nCurrentEntryInFrame = 0;
-	}
-
-	engine->Con_NPrintf( 1 + nCurrentEntryInFrame, "Portal %X distance: %f", g_pPortalRender->GetCurrentViewExitPortal(), g_pPortalRender->GetCurrentPortalDistanceBias() );
-	++ nCurrentEntryInFrame;
-#endif // 0 
-
-	bool bSimpleWorldModeWaterReflection;
-	int nSimpleWorldModelRecursionLevel;
-	float flSimpleWorldModelDrawBeyondDistance;
-	GetSimpleWorldModelConfiguration( bSimpleWorldModeWaterReflection, nSimpleWorldModelRecursionLevel, flSimpleWorldModelDrawBeyondDistance );
-	if ( nSimpleWorldModelRecursionLevel >= 0 && g_pPortalRender->GetViewRecursionLevel() >= nSimpleWorldModelRecursionLevel )
-	{
-		return DF_DRAW_SIMPLE_WORLD_MODEL | DF_DRAW_SIMPLE_WORLD_MODEL_WATER | DF_FAST_ENTITY_RENDERING | DF_DRAW_ENTITITES;
-	}
-	else
-	{
-		if ( flSimpleWorldModelDrawBeyondDistance >= 0.0f )
-		{
-			float flDistanceBias = g_pPortalRender->GetCurrentPortalDistanceBias();
-			if ( flDistanceBias > flSimpleWorldModelDrawBeyondDistance )
-			{
-				return DF_DRAW_SIMPLE_WORLD_MODEL | DF_DRAW_SIMPLE_WORLD_MODEL_WATER | DF_FAST_ENTITY_RENDERING | DF_DRAW_ENTITITES;
-			}
-		}
-	}
-
 	return 0;
 }
 
@@ -891,38 +826,6 @@ public:
 	cplane_t m_ReflectionPlane;
 };
 
-
-
-
-//-----------------------------------------------------------------------------
-// view of a single entity by itself
-//-----------------------------------------------------------------------------
-#ifdef PORTAL2
-class CAperturePhotoView : public CSimpleWorldView
-{
-	DECLARE_CLASS( CAperturePhotoView, CSimpleWorldView );
-public:
-	CAperturePhotoView(CViewRender *pMainView) : 
-	  CSimpleWorldView( pMainView ),
-		  m_pRenderTarget( NULL )
-	  {}
-
-	  bool			Setup( C_BaseEntity *pTargetEntity, const CViewSetup &view, int *pClearFlags, SkyboxVisibility_t *pSkyboxVisible, ITexture *pRenderTarget = NULL );
-
-	  //Skybox drawing through portals with workarounds to fix area bits, position/scaling, view id's..........
-	  void			Draw();
-
-#ifdef PORTAL
-	  virtual bool	ShouldDrawPortals() { return false; }
-#endif
-
-private:
-	ITexture *m_pRenderTarget;
-	C_BaseEntity *m_pTargetEntity;
-};
-#endif
-
-
 //-----------------------------------------------------------------------------
 // Computes draw flags for the engine to build its world surface lists
 //-----------------------------------------------------------------------------
@@ -1295,7 +1198,7 @@ void CViewRender::DrawRenderablesInList( CViewModelRenderablesList::RenderGroups
 
 		// Non-view models wanting to render in view model list...
 		Assert( pRenderable->ShouldDraw() );
-		Assert( ( g_pPortalRender->GetViewRecursionLevel() > 0 ) || !IsSplitScreenSupported() || pRenderable->ShouldDrawForSplitScreenUser( nSlot ) );
+		Assert( !IsSplitScreenSupported() || pRenderable->ShouldDrawForSplitScreenUser( nSlot ) );
 		m_pCurrentlyDrawingEntity = pRenderable->GetIClientUnknown()->GetBaseEntity();
 		int nDrawFlags = STUDIO_RENDER | flags;
 		nDrawFlags |= renderGroups[i].m_InstanceData.m_bTwoPass ? STUDIO_TWOPASS : 0;
@@ -1534,8 +1437,6 @@ void CViewRender::PerformScreenOverlay( int x, int y, int w, int h )
 
 	if ( !r_drawscreenoverlay.GetBool() )
 	{
-		// As far as I can tell we don't ever draw the screen overlay on Portal2 - fading the screen in/out and blurring the screen is handled in engine_post.
-		// I'm disabling it because the framebuffer now lives in _rt_FullFrameFB here on PS3 (not the backbuffer), and this is not compatible with some of the code paths in PerformScreenOverlay().
 		if ( m_ScreenOverlayMaterial )
 		{
 			static bool s_bPrintedWarning;
@@ -1578,8 +1479,6 @@ void CViewRender::PerformScreenOverlay( int x, int y, int w, int h )
 
 void CViewRender::DrawUnderwaterOverlay( void )
 {
-	// Underwater overlay effect is disabled by default on Portal2 - as far as I can tell it's unused. 
-	// It may need to be updated to work on PS3 (because _rt_FullFrameFB is used to hold the active framebuffer here on PS3 to avoid expensive resolves).
 	if ( !r_drawunderwateroverlay.GetBool() )
 		return;
 
@@ -2758,7 +2657,6 @@ void CViewRender::RenderView( const CViewSetup &viewSetup, const CViewSetup &hud
 	C_BaseAnimating::AutoAllowBoneAccess boneaccess( true, true );
 	VPROF( "CViewRender::RenderView" );
 
-	// Don't want Portal2 running less than DX 9
 	if ( !IsGameConsole() && !IsOSX() && !IsOpenGL() && ( g_pMaterialSystemHardwareConfig->GetDXSupportLevel() < 90 ))
 	{
 		// We know they were running at least 9.0 when the game started...we check the 
@@ -3629,81 +3527,6 @@ void CViewRender::Draw3dSkyboxworld_Portal( const CViewSetup &viewSetup, int &nC
 }
 
 #endif //PORTAL
-
-
-
-#ifdef PORTAL2
-void CViewRender::ViewDrawPhoto( ITexture *pRenderTarget, C_BaseEntity *pTargetEntity )
-{
-	CRefPtr<CAperturePhotoView> pPhotoView = new CAperturePhotoView( this ); 
-	int nClearFlags = VIEW_CLEAR_COLOR | VIEW_CLEAR_DEPTH | VIEW_CLEAR_STENCIL;
-	SkyboxVisibility_t nSkyboxVisible = SKYBOX_NOT_VISIBLE;
-
-	CMatRenderContextPtr pRenderContext( materials );
-	// pRenderContext->SetStencilEnable( false ); // FIXME: JDW
-
-	//bool bIsDormant = pTargetEntity->IsDormant();
-	//pTargetEntity->m_bDormant = false;
-
-	//IClientRenderable *pEntRenderable = pTargetEntity->GetClientRenderable();
-
-	bool bNoDraw = pTargetEntity->IsEffectActive( EF_NODRAW );
-	if( bNoDraw )
-	{
-		pTargetEntity->RemoveEffects( EF_NODRAW );
-	}
-
-	bool bHandle = pTargetEntity->GetRenderHandle() == INVALID_CLIENT_RENDER_HANDLE;
-	if( bHandle )
-	{
-		ClientLeafSystem()->AddRenderable( pTargetEntity, false, RENDERABLE_IS_OPAQUE, RENDERABLE_MODEL_UNKNOWN_TYPE );
-		ClientLeafSystem()->RenderableChanged( pTargetEntity->m_hRender );
-		ClientLeafSystem()->PreRender();
-	}
-
-	//bool bShouldDraw = pEntRenderable->ShouldDraw();
-	//bool bIsVisible = pTargetEntity->IsVisible();
-
-	Assert( pTargetEntity->ShouldDraw() );
-
-	CViewSetup photoview = m_CurrentView;
-	photoview.width = pRenderTarget->GetActualWidth();
-	photoview.height = pRenderTarget->GetActualHeight();
-	photoview.x = 0;
-	photoview.y = 0;
-	//photoview.origin = pCameraEnt->GetAbsOrigin();
-	//photoview.angles = pCameraEnt->GetAbsAngles();
-	//photoview.fov = pCameraEnt->GetFOV();
-	photoview.m_bOrtho = false;
-	//photoview.m_flAspectRatio = 0.0f;
-	//(*this) = photoview;
-
-	SetupCurrentView( photoview.origin, photoview.angles, VIEW_MONITOR );
-
-	Frustum frustum;
-	render->Push3DView( pRenderContext, photoview, VIEW_CLEAR_DEPTH | VIEW_CLEAR_COLOR, pRenderTarget, (VPlane *)frustum );
-
-	//HACKHACK: need to setup a proper view
-	if( pPhotoView->Setup( pTargetEntity, photoview, &nClearFlags, &nSkyboxVisible, pRenderTarget ) == true )
-	{
-		AddViewToScene( pPhotoView );
-	}
-
-	render->PopView( pRenderContext, frustum );
-
-	//pTargetEntity->m_bDormant = bIsDormant;
-
-	if( bHandle )
-	{
-		ClientLeafSystem()->RemoveRenderable( pTargetEntity->GetRenderHandle() );
-	}
-
-	if( bNoDraw )
-	{
-		pTargetEntity->AddEffects( EF_NODRAW );
-	}
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Methods related to controlling the cheap water distance
@@ -4696,7 +4519,7 @@ static inline void DrawOpaqueRenderable( IClientRenderable *pEnt, bool bTwoPass,
 {
 	ASSERT_LOCAL_PLAYER_RESOLVABLE();
 
-	Assert( ( g_pPortalRender->GetViewRecursionLevel() > 0 ) || !IsSplitScreenSupported() || pEnt->ShouldDrawForSplitScreenUser( GET_ACTIVE_SPLITSCREEN_SLOT() ) );
+	Assert( !IsSplitScreenSupported() || pEnt->ShouldDrawForSplitScreenUser( GET_ACTIVE_SPLITSCREEN_SLOT() ) );
 	Assert( (pEnt->GetIClientUnknown() == NULL) || (pEnt->GetIClientUnknown()->GetIClientEntity() == NULL) || (pEnt->GetIClientUnknown()->GetIClientEntity()->IsBlurred() == false) );
 
 	int flags = STUDIO_RENDER;
@@ -5190,7 +5013,7 @@ static inline void DrawTranslucentRenderable( IClientRenderable *pEnt, const Ren
 {
 	ASSERT_LOCAL_PLAYER_RESOLVABLE();
 
-	Assert( ( g_pPortalRender->GetViewRecursionLevel() > 0 ) || !IsSplitScreenSupported() || pEnt->ShouldDrawForSplitScreenUser( GET_ACTIVE_SPLITSCREEN_SLOT() ) );
+	Assert( !IsSplitScreenSupported() || pEnt->ShouldDrawForSplitScreenUser( GET_ACTIVE_SPLITSCREEN_SLOT() ) );
 
 	// Renderable list building should already have caught this
 	Assert( instance.m_nAlpha > 0 );
@@ -6032,186 +5855,6 @@ void CPortalSkyboxView::Draw()
 }
 #endif // PORTAL
 
-
-
-#ifdef PORTAL2
-//-----------------------------------------------------------------------------
-// 
-//-----------------------------------------------------------------------------
-bool CAperturePhotoView::Setup( C_BaseEntity *pTargetEntity, const CViewSetup &viewSetup, int *pClearFlags, SkyboxVisibility_t *pSkyboxVisible, ITexture *pRenderTarget )
-{
-	if( pTargetEntity == NULL )
-		return false;
-
-	IClientRenderable *pEntRenderable = pTargetEntity->GetClientRenderable();
-
-	if( pEntRenderable == NULL )
-		return false;
-
-	m_pTargetEntity = pTargetEntity;
-
-	VisibleFogVolumeInfo_t fogInfo;
-	WaterRenderInfo_t waterInfo;
-
-	memset( &fogInfo, 0, sizeof( VisibleFogVolumeInfo_t ) );
-	memset( &waterInfo, 0, sizeof( WaterRenderInfo_t ) );
-	waterInfo.m_bCheapWater = true;
-	BaseClass::Setup( viewSetup, *pClearFlags, false, fogInfo, waterInfo, NULL );
-	
-	m_pRenderTarget = pRenderTarget;
-	return true;
-}
-
-ConVar cl_camera_minimal_photos( "cl_camera_minimal_photos", "1", 0, "Draw just the targetted entity when taking a camera photo" );
-
-
-void AddIClientRenderableToRenderList( IClientRenderable *pRenderable, CClientRenderablesList *pRenderablesList )
-{
-	CClientRenderablesList::CEntry renderableEntry;
-	RenderGroup_t group = ClientLeafSystem()->GenerateRenderListEntry( pRenderable, renderableEntry );
-	if( group == RENDER_GROUP_COUNT )
-		return;
-
-	for( int i = 0; i != pRenderablesList->m_RenderGroupCounts[group]; ++i )
-	{
-		if( pRenderablesList->m_RenderGroups[group][i].m_pRenderable == pRenderable )
-			return; //already in the list
-	}
-
-	int iAddIndex = pRenderablesList->m_RenderGroupCounts[group];
-	++pRenderablesList->m_RenderGroupCounts[group];
-	pRenderablesList->m_RenderGroups[group][iAddIndex] = renderableEntry;
-}
-
-void GetAllChildRenderables( C_BaseEntity *pEntity, IClientRenderable **pKeepers, int &iKeepCount, int iKeepArraySize )
-{
-	IClientRenderable *pThisRenderable = pEntity->GetClientRenderable();
-	
-	//avoid duplicates and infinite recursion
-	for( int i = 0; i != iKeepCount; ++i )
-	{
-		if( pThisRenderable == pKeepers[i] )
-			return;
-	}
-
-	pKeepers[iKeepCount++] = pThisRenderable;
-
-	if( pEntity->ParticleProp() )
-	{
-		iKeepCount += pEntity->ParticleProp()->GetAllParticleEffectRenderables( &pKeepers[iKeepCount], iKeepArraySize - iKeepCount );
-	}
-	if( pEntity->GetEffectEntity() != NULL )
-	{
-		GetAllChildRenderables( pEntity->GetEffectEntity(), pKeepers, iKeepCount, iKeepArraySize );
-	}
-	for( C_BaseEntity *pMoveChild = pEntity->FirstMoveChild(); pMoveChild != NULL; pMoveChild = pMoveChild->NextMovePeer() )
-	{
-		GetAllChildRenderables( pMoveChild, pKeepers, iKeepCount, iKeepArraySize );
-	}
-}
-
-ConVar cl_blur_test( "cl_blur_test", "0", 0, "Blurs entities that have had their photo taken" );
-ConVar cl_photo_disable_model_alpha_writes( "cl_photo_disable_model_alpha_writes", "1", FCVAR_ARCHIVE, "Disallows the target entity in photos from writing to the photo's alpha channel" );
-//-----------------------------------------------------------------------------
-// 
-//-----------------------------------------------------------------------------
-void CAperturePhotoView::Draw()
-{
-	CMatRenderContextPtr pRenderContext( materials );
-
-	Vector vDiff = m_pTargetEntity->GetRenderOrigin() - origin;
-	Vector vMins, vMaxs;
-	m_pTargetEntity->GetRenderBounds( vMins, vMaxs );
-	float fGoodDist = MAX((vMaxs - vMins).Length() * (1.5f/2.0f), 20.0f );
-	float fLength = vDiff.Length();
-	if( fLength > fGoodDist )
-	{
-		//move the camera closer for a better view
-#if 1 //use camera forward as offset direction
-		Vector vCameraForward;
-		AngleVectors( angles, &vCameraForward );
-
-		origin = m_pTargetEntity->WorldSpaceCenter() - (vCameraForward * fGoodDist); 
-#else //use existing offset direction, but shorter
-		origin = m_pTargetEntity->WorldSpaceCenter() - (vDiff * (fGoodDist / fLength));
-#endif
-		//Vector vCameraForward;
-		//AngleVectors( angles, &vCameraForward );
-		//origin += vCameraForward * ((fLength - fGoodDist) * vCameraForward.Dot( vDiff / fLength ));
-	}
-
-	render->Push3DView( pRenderContext, *this, VIEW_CLEAR_DEPTH | VIEW_CLEAR_COLOR | VIEW_CLEAR_STENCIL, m_pRenderTarget, GetFrustum() );
-	SetupCurrentView( origin, angles, VIEW_MONITOR );
-
-
-	MDLCACHE_CRITICAL_SECTION();
-
-	bool bDrawEverything = !cl_camera_minimal_photos.GetBool();
-	//Build the world list for now because I don't want to track down crash bugs and this doesn't happen often.
-	BuildWorldRenderLists( true, -1, true, false ); // @MULTICORE (toml 8/9/2006): Portal problem, not sending custom vis down
-	if( !bDrawEverything )
-	{
-		memset( m_pRenderablesList->m_RenderGroupCounts, 0, sizeof( m_pRenderablesList->m_RenderGroupCounts ) );
-	}
-	
-	BuildRenderableRenderLists( CurrentViewID() );
-
-	IClientRenderable *keepHandles[MAX_EDICTS];
-	int iKeepChildren = 0;
-	GetAllChildRenderables( m_pTargetEntity, keepHandles, iKeepChildren, MAX_EDICTS );
-
-	//set the target entity as the only entity in the renderables list
-	{
-		if( !bDrawEverything )
-			memset( m_pRenderablesList->m_RenderGroupCounts, 0, sizeof( m_pRenderablesList->m_RenderGroupCounts ) );
-
-		for( int i = 0; i != iKeepChildren; ++i )
-		{
-			AddIClientRenderableToRenderList( keepHandles[i], m_pRenderablesList );
-		}
-	}
-
-	engine->Sound_ExtraUpdate();	// Make sure sound doesn't stutter
-
-	m_DrawFlags = m_pMainView->GetBaseDrawFlags() | DF_RENDER_UNDERWATER | DF_RENDER_ABOVEWATER;	// Don't draw water surface...
-
-	IMaterial *pPhotoBackground = materials->FindMaterial( "photos/photo_background", TEXTURE_GROUP_CLIENT_EFFECTS, false );
-	pRenderContext->DrawScreenSpaceQuad( pPhotoBackground );
-
-	if( cl_photo_disable_model_alpha_writes.GetBool() )
-		pRenderContext->OverrideAlphaWriteEnable( true, false );
-
-	if( bDrawEverything )
-		DrawWorld( pRenderContext, 0.0f );
-
-	DrawOpaqueRenderables( pRenderContext, RENDERABLES_RENDER_PATH_NORMAL, NULL );
-	if( bDrawEverything )
-	{
-#if defined( PORTAL )
-		DrawRecursivePortalViews();
-#endif
-		DrawTranslucentRenderables( false, false );
-	}
-	else
-	{
-		DrawTranslucentRenderablesNoWorld( false );
-	}
-
-	if( cl_photo_disable_model_alpha_writes.GetBool() )
-		pRenderContext->OverrideAlphaWriteEnable( false, false );
-
-	IMaterial *pPhotoForeground = materials->FindMaterial( "photos/photo_foreground", TEXTURE_GROUP_CLIENT_EFFECTS, false );
-	pRenderContext->DrawScreenSpaceQuad( pPhotoForeground );
-
-	m_DrawFlags = 0;
-	render->PopView( pRenderContext, GetFrustum() );
-
-	if( cl_blur_test.GetBool() )
-		m_pTargetEntity->SetBlurState( true );
-}
-#endif
-
-
 //-----------------------------------------------------------------------------
 // 
 //-----------------------------------------------------------------------------
@@ -6482,45 +6125,6 @@ bool CBaseWorldView::AdjustView( float waterHeight )
 		angles[2] = -angles[2];
 		origin[2] -= fHeightDiff;
 
-		// PORTAL2-specific code
-		if( m_bCustomViewMatrix )
-		{
-			QAngle newAngles;
-			Vector vNewOrigin;
-			VMatrix customMatrix;
-
-			// Recompute angles from custom view matrix (which is concatenation of view matrix and portal matrix)
-			customMatrix.CopyFrom3x4( m_matCustomViewMatrix );
-			customMatrix = customMatrix.Transpose();
-			MatrixToAngles( customMatrix, newAngles );
-			
-			// Apply reflection transformation
-			newAngles[0] = -newAngles[0];
-			newAngles[2] = -newAngles[2];
-
-			// Extract origin from matrix (coordinates in matrix are in view space; convert back to world space)
-			vNewOrigin = -( 
-				m_matCustomViewMatrix.m_flMatVal[0][3] * Vector( *( Vector * )m_matCustomViewMatrix.m_flMatVal[0] ) +
-				m_matCustomViewMatrix.m_flMatVal[1][3] * Vector( *( Vector * )m_matCustomViewMatrix.m_flMatVal[1] ) +
-				m_matCustomViewMatrix.m_flMatVal[2][3] * Vector( *( Vector * )m_matCustomViewMatrix.m_flMatVal[2] ) 
-				);
-
-			// Reflect position beneath water plane
-			vNewOrigin[2] -= (vNewOrigin[2] - waterHeight) * 2.0f;
-
-			VMatrix newCustomMatrix;
-
-			newCustomMatrix.Identity();
-
-			// Re-generate the custom view matrix from angles & origin
-			MatrixRotate( newCustomMatrix, Vector( 1, 0, 0 ), -newAngles[2] );
-			MatrixRotate( newCustomMatrix, Vector( 0, 1, 0 ), -newAngles[0] );
-			MatrixRotate( newCustomMatrix, Vector( 0, 0, 1 ), -newAngles[1] );
-			MatrixTranslate( newCustomMatrix, -vNewOrigin );
-
-			m_matCustomViewMatrix = newCustomMatrix.As3x4();
-		}
-
 		return true;
 	}
 
@@ -6752,10 +6356,12 @@ void CBaseWorldView::DrawExecute( float waterHeight, view_id_t viewID, float wat
 		BeginConsoleZPass();
 	}
 
+#ifdef PORTAL
 	if ( IsMainView( viewID ) )
 	{
 		g_pPortalRender->DrawEarlyZPortals( (CViewRender*)view );
 	}
+#endif // PORTAL
 
 	CUtlVector< CClientRenderablesList::CEntry * > arrFastClippedOpaqueRenderables( (CClientRenderablesList::CEntry **)stackalloc( m_pRenderablesList->m_RenderGroupCounts[RENDER_GROUP_OPAQUE] * sizeof( CClientRenderablesList::CEntry * ) ), m_pRenderablesList->m_RenderGroupCounts[RENDER_GROUP_OPAQUE] );
 	CUtlVector< CClientRenderablesList::CEntry * > *pArrFastClippedOpaqueRenderables = (r_deferopaquefastclipped.GetBool() && !m_bDrawWorldNormal && r_entityclips.GetBool() && materials->UsingFastClipping()) ? &arrFastClippedOpaqueRenderables : NULL;
@@ -6894,10 +6500,6 @@ void CSimpleWorldView::Setup( const CViewSetup &viewSetup, int nClearFlags, bool
 	{
 		m_DrawFlags |= DF_DRAWSKYBOX;
 	}
-
-#ifdef PORTAL2
-	m_DrawFlags |= ComputeSimpleWorldModelDrawFlags();
-#endif // PORTAL2
 
 	m_pCustomVisibility = pCustomVisibility;
 	m_fogInfo = fogInfo;
@@ -7057,10 +6659,6 @@ void CAboveWaterView::Setup( const CViewSetup &viewSetup, bool bDrawSkybox, cons
 	{
 		m_DrawFlags |= DF_RENDER_UNDERWATER;
 	}
-
-#ifdef PORTAL2
-	m_DrawFlags |= ComputeSimpleWorldModelDrawFlags();
-#endif // PORTAL2
 
 	m_fogInfo = fogInfo;
 	m_waterInfo = waterInfo;

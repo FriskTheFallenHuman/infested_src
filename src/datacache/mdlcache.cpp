@@ -3587,7 +3587,7 @@ bool CMDLCache::ProcessDataIntoCache( MDLHandle_t handle, CMDLCacheData &cacheDa
 				Assert( originalVertexData );
 				if ( originalVertexData && IsGameConsole() )
 				{
-					// PORTAL2 CONSOLE: Vertex/Index data will never be read again (no model decals or load-time lighting), so discard the VVD data and create a new header
+					// Vertex/Index data will never be read again (no model decals or load-time lighting), so discard the VVD data and create a new header
 					int nullVertexDataSize = 0;
 					vertexFileHeader_t *nullVertexData = CreateNullVertexes( originalVertexData, pStudioHdrCurrent, &nullVertexDataSize );
 					Assert( nullVertexData && ( nullVertexDataSize > 0 ) );

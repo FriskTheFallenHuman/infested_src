@@ -248,7 +248,7 @@ bool GetExecutableName( char *out, int outSize )
 const char * GetExecutableFilename()
 {
 #ifdef _PS3
-	return "portal2";
+	return "infested";
 #else // !_PS3
 	char exepath[MAX_PATH];
 	static char filename[MAX_PATH];
@@ -1564,22 +1564,6 @@ extern "C" DLL_EXPORT int LauncherMain( int argc, char **argv )
 		CommandLine()->RemoveParm( "-game" );
 		CommandLine()->AppendParm( "-game", exeFilename );
 	}
-
-#ifdef SIXENSE
-	// If the game arg is currently portal2
-	char const *game_param_val = NULL;
-	CommandLine()->CheckParm( "-game", &game_param_val );
-
-	if( game_param_val && !Q_strcmp( game_param_val, "portal2" ) )
-	{
-		// and if there is a portal2_sixense dir that contains a valid gameinfo.txt, then override the game parameter to use that instead
-		if( !CommandLine()->CheckParm( "-nosixense" ) && DoesFileExistIn( ".", "portal2_sixense/gameinfo.txt" ) ) 
-		{
-			CommandLine()->RemoveParm( "-game" );
-			CommandLine()->AppendParm( "-game", "portal2_sixense" );
-		}
-	}
-#endif
 
 #ifdef _PS3
 	if ( CommandLine()->CheckParm( "-dvddev" ) &&

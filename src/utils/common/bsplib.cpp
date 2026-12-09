@@ -4500,10 +4500,6 @@ void ConvertPakFileContents( const char *pInFilename, char const *szPlatform )
 		}
 		else if ( pExtension && !V_stricmp( pExtension, "dct" ) )
 		{
-			// not supporting for Portal2
-			// strip all
-			continue;
-
 			// take as-is no conversion necessary
 			if ( !V_stristr( relativeName, "_xbox.dct" ) )
 			{
@@ -5343,10 +5339,6 @@ bool SwapBSPFile( const char *pInFilename, const char *pOutFilename, bool bSwapO
 	g_pBSPHeader->lumps[LUMP_PROP_BLOB].filelen = 0;
 	g_pBSPHeader->lumps[LUMP_XZIPPAKFILE].filelen = 0;
 	g_pBSPHeader->lumps[LUMP_DISP_MULTIBLEND].filelen = 0;
-
-	// For PORTAL2 Only:
-	// Removing any support for Dlights, so the displacement data is not needed
-	g_pBSPHeader->lumps[LUMP_DISP_LIGHTMAP_SAMPLE_POSITIONS].filelen = 0;
 
 	if ( !g_pPhysics2 )
 	{

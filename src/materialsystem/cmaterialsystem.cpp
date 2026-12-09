@@ -518,7 +518,7 @@ void CMaterialSystem::CreateDebugMaterials()
 			m_pRenderTargetBlitMaterial = static_cast<IMaterialInternal*>(CreateMaterial( "___renderTargetBlit.vmt", pVMTKeyValues ))->GetRealTimeVersion();
 		}
 
-		// PORTAL2 - hack to make sure BINK shaders are always precached to avoid hitches at runtime
+		// hack: to make sure BINK shaders are always precached to avoid hitches at runtime
 		if ( IsGameConsole() )
 		{
 			pVMTKeyValues = new KeyValues( "Bik" );
@@ -577,7 +577,7 @@ void CMaterialSystem::CleanUpDebugMaterials()
 			m_pRenderTargetBlitMaterial = NULL;
 		}
 
-		// PORTAL2 - clean up preloaded bink shader
+		// clean up preloaded bink shader
 		if ( IsGameConsole() )
 		{
 			m_pBIKPreloadMaterial->DecrementReferenceCount();

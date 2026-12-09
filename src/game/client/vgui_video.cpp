@@ -13,14 +13,12 @@
 #include "vgui_video.h"
 #include "engine/ienginesound.h"
 #include "vgui/ilocalize.h"
-#include "portal2/basemodui.h"
 #include "subtitlepanel.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
 using namespace vgui;
-using namespace BaseModUI;
 
 ConVar bink_preload_videopanel_movies( "bink_preload_videopanel_movies", "1", 0, "Preload Bink movies used by VideoPanel." );
 
@@ -80,11 +78,7 @@ bool VGui_IsPlayingFullScreenVideo()
 		return false;
 	}
 
-#ifdef PORTAL2
-	vgui::VPANEL pParent = enginevgui->GetPanel( PANEL_GAMEDLL );
-#else
 	vgui::VPANEL pParent = enginevgui->GetPanel( PANEL_GAMEUIDLL );
-#endif
 
 	for ( int i = g_vecVideoPanels.Count() - 1; i >= 0; --i )
 	{
@@ -126,8 +120,7 @@ VideoPanel::VideoPanel( unsigned int nXPos, unsigned int nYPos, unsigned int nHe
 	m_nAllowInterruption( VIDEO_NO_INTERRUPT ),
 	m_bStarted( false ),
 	m_bIsTransitionVideo( false ),
-	m_bShouldPreload( false ),
-	m_bEnablePartnerUI( false )
+	m_bShouldPreload( false )
 {
 	m_flStartPlayTime = 0;
 	m_flFadeInTime = 0;
@@ -139,18 +132,10 @@ VideoPanel::VideoPanel( unsigned int nXPos, unsigned int nYPos, unsigned int nHe
 
 	m_bBlackBackground = true;
 
-	m_pWaitingForPlayers = NULL;
-	m_pPnlGamerPic = NULL;
-	m_pLblGamerTag = NULL;
-	m_pLblGamerTagStatus = NULL;
-
 	m_pSubtitlePanel = NULL;
 
-#ifdef PORTAL2
-	vgui::VPANEL pParent = enginevgui->GetPanel( PANEL_GAMEDLL );
-#else
 	vgui::VPANEL pParent = enginevgui->GetPanel( PANEL_GAMEUIDLL );
-#endif // PORTAL2
+
 	SetParent( pParent );
 	SetVisible( false );
 
@@ -207,14 +192,6 @@ void VideoPanel::ApplySchemeSettings( vgui::IScheme *pScheme )
 	BaseClass::ApplySchemeSettings( pScheme );
 
 	LoadLayout();
-
-	// partner overlay ui presentation
-	m_pWaitingForPlayers = dynamic_cast< vgui::Label* >( FindChildByName( "WaitingForPlayers" ) );
-	m_pPnlGamerPic = dynamic_cast< vgui::ImagePanel* >( FindChildByName( "PnlGamerPic" ) );
-	m_pLblGamerTag = dynamic_cast< vgui::Label* >( FindChildByName( "LblGamerTag" ) );
-	m_pLblGamerTagStatus = dynamic_cast< vgui::Label* >( FindChildByName( "LblGamerTagStatus" ) );
-	
-	SetupPartnerInScience( m_bEnablePartnerUI );
 }
 
 //-----------------------------------------------------------------------------
@@ -241,17 +218,6 @@ void VideoPanel::OnTick( void )
 			m_flCurrentVolume = flMasterVolume;
 			bik->UpdateVolume( m_BIKHandle );
 		}
-	}
-
-	bool bPartnerUIVisible = m_bEnablePartnerUI;
-	if ( engine->IsPaused() || enginevgui->IsGameUIVisible() )
-	{
-		bPartnerUIVisible = false;
-	}
-
-	if ( m_pWaitingForPlayers && m_pWaitingForPlayers->IsVisible() != bPartnerUIVisible )
-	{
-		SetupPartnerInScience( bPartnerUIVisible );
 	}
 
 	BaseClass::OnTick(); 
@@ -480,28 +446,6 @@ void VideoPanel::SetFadeOutTime( float flTime )
 	m_flFadeOutEndTime = gpGlobals->realtime + flTime; 
 }
 
-void VideoPanel::EnablePartnerUI( bool bEnablePartnerUI )
-{
-	m_bEnablePartnerUI = false;
-
-	if ( bEnablePartnerUI )
-	{
-		if ( GameRules() && GameRules()->IsMultiplayer() && ( XBX_GetNumGameUsers() == 1 ) )
-		{
-			IMatchSession *pSession = g_pMatchFramework->GetMatchSession();
-			if ( pSession ) 
-			{
-				const char *pNetworkString = pSession->GetSessionSettings()->GetString( "system/network" );	
-				if ( !V_stricmp( pNetworkString, "lan" ) || !V_stricmp( pNetworkString, "live" ) )
-				{
-					// only allowing the partner ui for lan/live coop games
-					m_bEnablePartnerUI = true;
-				}
-			}	
-		}	
-	}
-}
-
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
@@ -680,18 +624,11 @@ float VideoPanel::DrawMovieFrame( void )
 void VideoPanel::Paint()
 {
 	BaseClass::Paint();
-
-	float flAlpha = DrawMovieFrame();
-
-	if ( m_bEnablePartnerUI )
-	{
-		SetPartnerInScienceAlpha( flAlpha * 255.0f );
-	}
 }
 
 void VideoPanel::PostChildPaint()
 {
-	if ( engine->IsPaused() || (enginevgui->IsGameUIVisible() && !CBaseModPanel::GetSingleton().IsLevelLoading() ) )
+	if ( engine->IsPaused() || enginevgui->IsGameUIVisible() )
 	{
 		vgui::surface()->DrawSetColor( 0, 0, 0, 150 );
 		vgui::surface()->DrawFilledRect( 0, 0, GetWide(), GetTall() );
@@ -704,76 +641,6 @@ bool VideoPanel::IsPlaying()
 		return false;
 
 	return true;
-}
-
-void VideoPanel::SetupPartnerInScience( bool bEnable )
-{
-	if ( bEnable )
-	{
-		CBaseModPanel::GetSingleton().SetupPartnerInScience();
-	}
-
-	if ( m_pWaitingForPlayers )
-	{
-		m_pWaitingForPlayers->SetVisible( bEnable );
-	}
-
-	if ( m_pPnlGamerPic )
-	{
-		if ( bEnable )
-		{
-			vgui::IImage *pAvatarImage = CBaseModPanel::GetSingleton().GetPartnerImage();
-			if ( pAvatarImage )
-			{
-				m_pPnlGamerPic->SetImage( pAvatarImage );
-			}
-			else
-			{
-				m_pPnlGamerPic->SetImage( "icon_lobby" );
-			}		
-		}
-
-		m_pPnlGamerPic->SetVisible( bEnable );
-	}
-
-	if ( m_pLblGamerTag )
-	{
-		if ( bEnable )
-		{
-			CUtlString partnerName = CBaseModPanel::GetSingleton().GetPartnerName();
-			m_pLblGamerTag->SetText( partnerName.Get() );
-		}
-		m_pLblGamerTag->SetVisible( bEnable );
-	}
-
-	if ( m_pLblGamerTagStatus )
-	{
-		m_pLblGamerTagStatus->SetVisible( bEnable );
-		m_pLblGamerTagStatus->SetText( CBaseModPanel::GetSingleton().GetPartnerDescKey() );
-	}
-}
-
-void VideoPanel::SetPartnerInScienceAlpha( int alpha )
-{
-	if ( m_pWaitingForPlayers )
-	{
-		m_pWaitingForPlayers->SetAlpha( alpha );
-	}
-
-	if ( m_pPnlGamerPic )
-	{
-		m_pPnlGamerPic->SetAlpha( alpha );
-	}
-
-	if ( m_pLblGamerTag )
-	{
-		m_pLblGamerTag->SetAlpha( alpha );
-	}
-
-	if ( m_pLblGamerTagStatus )
-	{
-		m_pLblGamerTagStatus->SetAlpha( alpha );
-	}
 }
 
 void VideoPanel::SetupCaptioning( const char *pFilename, int nPlaybackHeight )
@@ -824,8 +691,6 @@ bool VideoPanel_Create( unsigned int nXPos, unsigned int nYPos,
 	pVideoPanel->SetExitCommand( pExitCommand );
 
 	pVideoPanel->SetLooping( bLoop );
-
-	pVideoPanel->EnablePartnerUI( bAddPartnerUI );
 
 	// Start it going
 	if ( pVideoPanel->BeginPlayback( pVideoFilename ) == false )

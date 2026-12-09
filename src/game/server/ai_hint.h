@@ -121,11 +121,6 @@ enum Hint_e
 	HINT_EP3_BLOB_SPAWN_REGENERATOR_POSITION = 1205,
 #endif
 
-#ifdef PORTAL2
-	// Aperture hints
-	HINT_PORTAL2_NEST = 1200,  // FIXME: Stomping on EP3
-#endif // PORTAL2
-
 #ifdef INFESTED_DLL
 	HINT_ASW_COVERED_SPAWN = 1300,
 #endif

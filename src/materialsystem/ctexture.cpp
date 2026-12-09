@@ -2264,7 +2264,7 @@ int CTexture::ComputeActualSize( bool bIgnorePicmip, IVTFTexture *pVTFTexture )
 		static int s_nMaxDimensionLimit = 0;
 		if ( !s_nMaxDimensionLimit )
 		{
-			// For Portal2, MGD now using an opt-in list via materials\allow1024.txt
+			// MGD now using an opt-in list via materials\allow1024.txt
 			bool bNo1024 = CommandLine()->FindParm( "-no1024" ) && !CommandLine()->FindParm( "-allow1024" );
 			if ( bNo1024 )
 			{

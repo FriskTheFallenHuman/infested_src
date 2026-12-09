@@ -65,10 +65,6 @@ protected:
 	float			m_flMinDistValidEnemy;
 	bool			m_bAlwaysTransmitToClient;
 
-#ifdef PORTAL2
-	int				m_nTargetObjectSize;	// Size an object must be to care about this bullseye
-#endif // PORTAL2
-
 	DECLARE_DATADESC();
 };
 

@@ -12,10 +12,6 @@
 #include "vphysics/player_controller.h"
 #include "world.h"
 
-#ifdef PORTAL2
-	#include "portal_grabcontroller_shared.h"
-#endif
-
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -440,11 +436,7 @@ float CalculatePhysicsImpactDamage( int index, gamevcollisionevent_t *pEvent, co
 	else if ( pEvent->pObjects[index]->GetGameFlags() & FVPHYSICS_PLAYER_HELD )
 	{
 		// if the player is holding the object, use it's real mass (player holding reduced the mass)
-#ifdef PORTAL2
-		CBasePlayer *pPlayer = GetPlayerHoldingEntity( static_cast<CBaseEntity *>( pEvent->pObjects[index]->GetGameData() ) );
-#else
 		CBasePlayer *pPlayer = UTIL_GetLocalPlayer();
-#endif
 		if ( pPlayer )
 		{
 			float heldObjectMass = pPlayer->GetHeldObjectMass( pEvent->pObjects[index] );

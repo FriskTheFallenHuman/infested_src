@@ -700,8 +700,7 @@ void CTextureManager::Init( int nFlags )
 		m_pIdentityLightWarp->IncrementReferenceCount();
 	}
 
-	// For safety, always load the shadow noise 2D texture even on 9.0 hardware. (It's not needed in Portal2's flashlight shaders, but I'm leaving it in
-	// because it's referenced all over the place and so the older L4D-style flashlight shadows can be easily re-enabled if needed.)
+	// For safety, always load the shadow noise 2D texture even on 9.0 hardware.
 	m_pShadowNoise2D = FindOrLoadTexture( "engine/NormalizedRandomDirections2D", TEXTURE_GROUP_OTHER );
 	m_pShadowNoise2D->IncrementReferenceCount();
 

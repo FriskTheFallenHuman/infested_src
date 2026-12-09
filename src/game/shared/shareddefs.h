@@ -846,11 +846,7 @@ enum
 #ifdef GAME_HAS_NO_USE_KEY
 	#define COMMENTARY_BUTTONS		(IN_ATTACK | IN_ATTACK2 | IN_USE)
 #else
-	#ifdef PORTAL2
-		#define COMMENTARY_BUTTONS	(IN_USE | IN_REMOTE_VIEW)
-	#else
-		#define COMMENTARY_BUTTONS	(IN_USE)
-	#endif
+	#define COMMENTARY_BUTTONS	(IN_USE)
 #endif
 
 bool IsHeadTrackingEnabled();
@@ -864,8 +860,6 @@ bool IsHeadTrackingEnabled();
 	#else
 		#define MAX_SPLITSCREEN_PLAYERS 2
 	#endif
-#elif defined( PORTAL2 )
-	#define MAX_SPLITSCREEN_PLAYERS 2
 #else
 	#define MAX_SPLITSCREEN_PLAYERS 1
 #endif

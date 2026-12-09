@@ -440,12 +440,6 @@ bool CBaseServer::IsSinglePlayerGame() const
 	if ( m_nMaxclients <= 1 )
 		return true;
 
-	#ifndef PORTAL2
-	//
-	// Portal 2 offline splitscreen games should NOT be paused
-	// transition movies during loading rely on player think functions
-	// See bugbait 81253: https://bugbait.valvesoftware.com/show_bug.cgi?id=81253
-	//
 	if ( IMatchSession *pIMatchSession = g_pMatchFramework->GetMatchSession() )
 	{
 		if ( KeyValues *pSettings = pIMatchSession->GetSessionSettings() )
@@ -455,7 +449,6 @@ bool CBaseServer::IsSinglePlayerGame() const
 				return true;
 		}
 	}
-	#endif
 #endif
 
 	return false;
@@ -1460,9 +1453,6 @@ void CBaseServer::ReplyReservationRequest( netadr_t &adr, bf_read &msgIn )
 					serverGameDLL->ApplyGameSettings( pKV );
 					// adjust the game slots
 					m_numGameSlots = pKV->GetInt( "members/numSlots", 0 );
-		#ifdef PORTAL2	// HACK: PORTAL2 uses maxclients instead of GAMERULES
-					SetMaxClients( m_numGameSlots );
-		#endif
 				}
 			}
 		}

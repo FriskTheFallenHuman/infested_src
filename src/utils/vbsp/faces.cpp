@@ -1112,7 +1112,7 @@ face_t *TryMerge (face_t *f1, face_t *f2, Vector& planenormal)
 	newf->w = nw;
 
 	// ----------------------------------------------------------------------------
-	// NOTE: Keep this list so we can build the face->brush map for portal2
+	// NOTE: Keep this list so we can build the face->brush map
 	// this lets us know every brush that contributed a chunk of this merged face
 	newf->pMergedList = new CUtlVector<side_t *>;
 	newf->pMergedList->AddToTail( f1->originalface );

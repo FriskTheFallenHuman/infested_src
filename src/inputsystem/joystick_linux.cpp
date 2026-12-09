@@ -472,8 +472,6 @@ void CInputSystem::JoystickAxisMotion( int joystickId, int axis, int value )
 		}
 	}
 
-	// Portal2 always likes joystick input to be in the polling state,
-	// rather than using m_bIsPolling.
 	InputState_t& state = m_InputState[ true ]; //m_bIsPolling
 	state.m_pAnalogDelta[ code ] = value - state.m_pAnalogValue[ code ];
 	state.m_pAnalogValue[ code ] = value;

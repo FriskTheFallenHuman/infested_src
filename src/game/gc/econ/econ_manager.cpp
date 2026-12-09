@@ -1080,11 +1080,7 @@ bool CEconManager::BYieldingLoadIndividualSOCache( CEconSharedObjectCache *pSOCa
 	{
 		pGameAccount->Obj().m_unFlags |= kGameAccountFlags_ConvertItemFlagsToOrigin;
 	}
-#ifdef PORTAL2_GC_DLL
-	const bool bNeedToRemoveAllItems = false;
-#else
 	const bool bNeedToRemoveAllItems = ( pGameAccount->Obj().m_unFlags & kGameAccountFlags_RemoveCafeOrSchoolItems ) == 0 && ( pAccountDetails->BIsCyberCafe() || pAccountDetails->BIsSchoolAccount() );
-#endif
 	if ( bNeedToRemoveAllItems )
 	{
 		pGameAccount->Obj().m_unFlags |= kGameAccountFlags_RemoveCafeOrSchoolItems;

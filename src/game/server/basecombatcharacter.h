@@ -22,12 +22,8 @@
 #include <limits.h>
 #include "weapon_proficiency.h"
 
-#if !defined( PORTAL2 )
 // HACK, Should come from game specific enum...
 #define WEAPON_MAX 32   
-#else
-#include "weapons_portal.h"
-#endif
 
 #ifdef USES_ECON_ITEMS
 #include "econ/econ_wearable.h"
@@ -342,9 +338,7 @@ public:
 
 	// VPHYSICS
 	virtual void			VPhysicsShadowCollision( int index, gamevcollisionevent_t *pEvent );
-#if !defined( PORTAL2 )
 	virtual void			VPhysicsUpdate( IPhysicsObject *pPhysics );
-#endif
 	float					CalculatePhysicsStressDamage( vphysics_objectstress_t *pStressOut, IPhysicsObject *pPhysics );
 	void					ApplyStressDamage( IPhysicsObject *pPhysics, bool bRequireLargeObject );
 

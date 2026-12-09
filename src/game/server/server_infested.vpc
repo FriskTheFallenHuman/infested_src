@@ -6,8 +6,10 @@
 
 $Macro SRCDIR		"..\.."
 $Macro GAMENAME 	"infested"
+$Macro GENERATED_PROTO_DIR	"$SRCDIR\game\server\infested\generated_proto"
 
 $Include "$SRCDIR\game\server\server_base.vpc"
+$Include "server_econ_base.vpc"		[($WIN32 || $OSXALL || $LINUX) && !$NO_STEAM]
 
 $Configuration
 {
@@ -15,6 +17,15 @@ $Configuration
 	{
 		$AdditionalIncludeDirectories	"$BASE;.\hl2;$SRCDIR\game\shared\hl2;.\infested;$SRCDIR\game\shared\items;$SRCDIR\game\shared\infested"
 		$PreprocessorDefinitions		"$BASE;INFESTED_DLL;USES_PERSISTENT_ITEMS;USE_BLOBULATOR;VPROF_LEVEL=1;VPROF_AI=1;USE_PREDICTABLEID;VPROF_ACCOUNT_GAMESYSTEMS"
+		$PreprocessorDefinitions		"$BASE;USE_CEG"								[ $WIN32 && !$NO_CEG ]
+	}
+
+	$Linker	[$WIN32 && !$NO_CEG]
+	{
+		$AdditionalDependencies			"$BASE $LIBCOMMON\ceglib.lib"
+		$FunctionOrder					"$(IntDir)\functionorder.txt"
+		$References						"Eliminate Unreferenced Data (/OPT:REF)"
+		$EnableCOMDATFolding			"Remove Redundant COMDATs (/OPT:ICF)"
 	}
 }
 
@@ -196,57 +207,57 @@ $Project "Server (Infested)"
 				$File	"infested\asw_antlion.cpp"
 				$File	"infested\asw_antlion.h"
 				
-				$Folder	"NUTs"
-				{
-					$Folder	"Not Updated"
-					{
-						$File	"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_drone.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_drone_jumper.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_drone_uber.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_harvester.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_headcrab.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_headcrab_fast.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_headcrab_poison.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_houndeye.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_hydra.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_meatbug_fast.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_parasite.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_parasite_defanged.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_queen.nut" \
-								"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_combine.nut"
-						{
-							$Configuration
-							{
-								$ExcludedFromBuild	"Yes"
-							}
-						}				
-					}
-					
-					$File	"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_boomer.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_boomer_mini.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_flock.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_flock_leader.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_meatbug.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_mortar_bug.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_ranger.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_runner.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_shaman.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_shield_bug.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_zombie.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_zombie_grenade.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_antlion.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_antlion_old.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_antlion_guard.nut" \
-														
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\npc_base.nut" \
-							"$SRCDIR\..\game\infested\scripts\vscripts\npc\npc_tier_tables.nut"
-					{
-						$Configuration
-						{
-							$ExcludedFromBuild	"Yes"
-						}
-					}				
-				}
+				//$Folder	"NUTs"
+				//{
+				//	$Folder	"Not Updated"
+				//	{
+				//		$File	"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_drone.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_drone_jumper.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_drone_uber.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_harvester.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_headcrab.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_headcrab_fast.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_headcrab_poison.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_houndeye.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_hydra.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_meatbug_fast.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_parasite.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_parasite_defanged.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_queen.nut" \
+				//				"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_combine.nut"
+				//		{
+				//			$Configuration
+				//			{
+				//				$ExcludedFromBuild	"Yes"
+				//			}
+				//		}				
+				//	}
+				//	
+				//	$File	"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_boomer.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_boomer_mini.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_flock.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_flock_leader.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_meatbug.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_mortar_bug.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_ranger.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_runner.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_shaman.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_shield_bug.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_zombie.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_zombie_grenade.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_antlion.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_antlion_old.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\asw_antlion_guard.nut" \
+				//										
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\npc_base.nut" \
+				//			"$SRCDIR\..\game\infested\scripts\vscripts\npc\npc_tier_tables.nut"
+				//	{
+				//		$Configuration
+				//		{
+				//			$ExcludedFromBuild	"Yes"
+				//		}
+				//	}				
+				//}
 			}
 
 			$Folder	"Behaviors"
@@ -672,7 +683,7 @@ $Project "Server (Infested)"
 			$File	"$SRCDIR\public\missionchooser\iasw_mission_chooser_source.h"
 			$File	"$SRCDIR\public\missionchooser\iasw_random_missions.h"
 			$File	"$SRCDIR\public\missionchooser\iasw_spawn_selection.h"
-			$File	"$SRCDIR\public\steam\ISteamGameServerItems.h"
+			//$File	"$SRCDIR\public\steam\ISteamGameServerItems.h"
 
 			// fgdlib
 			$File	"$SRCDIR/public/fgdlib/fgdlib.h"
@@ -897,11 +908,31 @@ $Project "Server (Infested)"
 			//$File	"$SRCDIR\game\shared\weapon_ifmsteadycam.h"
 		//}
 	}
+
+	$Folder	"Additional Public Header Files"
+	{
+		$File	"$SRCDIR\public\meshutils\mesh.h"
+	}
 	
 	$Folder	"Link Libraries" [$WIN32]
 	{
-		$Lib	"$LIBCOMMON\blobulator"
 		$Lib	"fgdlib"
 		$Lib	"meshutils"
+		$Lib	"$LIBCOMMON\blobulator" [$WIN32||$POSIX]
+		$Lib	"$LIBCOMMON\fileextd"	[$WIN32 && !$NO_CEG]
+	}
+
+	$Folder "Protobuf Files"	[ ( $WIN32 || $OSXALL || $LINUX ) && !$NO_STEAM ]
+	{
+		$DynamicFile "$GENERATED_PROTO_DIR\steammessages.pb.cc"
+		{
+			$Configuration
+			{
+				$Compiler 
+				{
+					$Create/UsePrecompiledHeader	"Not Using Precompiled Headers"
+				}
+			}
+		}
 	}
 }

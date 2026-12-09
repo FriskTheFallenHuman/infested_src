@@ -775,7 +775,7 @@ private:
 	IMaterialInternal *						m_pReloadZcullMaterial;
 	IMaterialInternal *						m_pDrawFlatMaterial;
 	IMaterialInternal *						m_pRenderTargetBlitMaterial;
-	IMaterialInternal *						m_pBIKPreloadMaterial; // PORTAL2 - a dummy material which is used to ensure that the (~2 KB) bink shaders are always loaded
+	IMaterialInternal *						m_pBIKPreloadMaterial; // a dummy material which is used to ensure that the (~2 KB) bink shaders are always loaded
 
 	//---------------------------------
 

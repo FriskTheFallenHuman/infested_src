@@ -121,7 +121,7 @@ struct MaterialSystem_Config_t
 	bool m_bSupportFlashlight;
 
 	// PAINT
-	// True if the current mod supports paint at all (should be always true or always false in a game, and is practically only true in Portal2)
+	// True if the current mod supports paint at all (should be always true or always false in a game)
 	bool m_bPaintInGame;
 	// True if the current level supports paint (should be only true if m_bPaintInGame is true AND the currently loaded level supports paint)
 	bool m_bPaintInMap;

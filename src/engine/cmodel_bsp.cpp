@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -229,11 +229,6 @@ void CollisionBSPData_LinkPhysics( void )
 
 //-----------------------------------------------------------------------------
 
-
-// In Portal 2 we need to verify that some BSPs haven't been modified to cheat high scores in challenge mode
-//#define SHOW_DEBUG_CHALLENGE_MODE_VALIDATION_DATA
-//#define WRITE_DEBUG_CHALLENGE_MODE_VALIDATION_DATA "D:/dev/portal2/rel_pc/src/common/xlast_portal2/inc_challenge_mode_map_validation_data.inc"
-
 struct ChallengeModeValidationData_t
 {
 	const char* m_pMapName;
@@ -242,17 +237,7 @@ struct ChallengeModeValidationData_t
 
 ChallengeModeValidationData_t g_ChallengeModeValidationData[] = 
 {
-#ifdef PORTAL2
-
-#define CFG( mapname, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9 ) { #mapname, { s0, s1, s2, s3, s4, s5, s6, s7, s8, s9 } },
-#include "xlast_portal2/inc_challenge_mode_map_validation_data.inc"
-#undef CFG
-
-#else
-
 	{ "", { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
-
-#endif
 };
 
 ChallengeModeValidationData_t* GetChallengeModeValidationData( const char *pPathName )

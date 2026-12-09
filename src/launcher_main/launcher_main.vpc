@@ -10,9 +10,9 @@ $Macro OUTBINDIR	"$SRCDIR\..\game"
 // Must be built explicitly as "default" in order to build a compliant submittable Disc.
 // Renames will not work.
 $Macro OUTBINNAME	"default"
-$Macro OUTBINNAME	"portal2"		[$WIN32]
-$Macro OUTBINNAME	"portal2_osx"	[$OSXALL]
-$Macro OUTBINNAME	"portal2_linux" [$LINUXALL]
+$Macro OUTBINNAME	"infested"		[$WIN32]
+$Macro OUTBINNAME	"infested_osx"	[$OSXALL]
+$Macro OUTBINNAME	"infested_linux" [$LINUXALL]
 
 $Include "$SRCDIR\vpc_scripts\source_exe_base.vpc"
 

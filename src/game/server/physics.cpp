@@ -2214,11 +2214,6 @@ void CCollisionEvent::UpdateDamageEvents( void )
 		}
 #endif
 
-#ifdef PORTAL2
-		if ( event.pEntity->IsPlayer() )
-			continue;
-#endif // PORTAL2
-
 		event.pEntity->TakeDamage( event.info );
 		int iEntBits2 = event.pEntity->IsAlive() ? 0x0001 : 0;
 		iEntBits2 |= event.pEntity->IsMarkedForDeletion() ? 0x0002 : 0;
@@ -2625,11 +2620,6 @@ void PhysCollisionSound( CBaseEntity *pEntity, IPhysicsObject *pPhysObject, int 
 	if ( deltaTime < 0.05f || speed < 70.0f )
 		return;
 
-#if defined ( PORTAL2 )
-	if ( pPhysObject->GetGameFlags() & FVPHYSICS_PLAYER_HELD )
-		return;
-#endif
-
 	float volume = speed * speed * (1.0f/(320.0f*320.0f));	// max volume at 320 in/s
 	if ( volume > 1.0f )
 		volume = 1.0f;
@@ -2690,12 +2680,6 @@ void PhysCollisionWarpEffect( gamevcollisionevent_t *pEvent, surfacedata_t *phit
 
 void PhysCollisionDust( gamevcollisionevent_t *pEvent, surfacedata_t *phit )
 {
-
-#if defined ( PORTAL2 )
-	if ( ( pEvent->pObjects[0]->GetGameFlags() & FVPHYSICS_PLAYER_HELD ) ||  
-		 ( pEvent->pObjects[1]->GetGameFlags() & FVPHYSICS_PLAYER_HELD ) )
-		return;
-#endif
 	switch ( phit->game.material )
 	{
 	case CHAR_TEX_SAND:
@@ -2743,11 +2727,7 @@ void PhysFrictionSound( CBaseEntity *pEntity, IPhysicsObject *pObject, const cha
 {
 	if ( !pEntity )
 		return;
-	
-#if defined ( PORTAL2 )
-	if ( ( pObject->GetGameFlags() & FVPHYSICS_PLAYER_HELD ) )  
-		return;
-#endif
+
 	// cut out the quiet sounds
 	// UNDONE: Separate threshold for starting a sound vs. continuing?
 	flVolume = clamp( flVolume, 0.0f, 1.0f );

@@ -108,7 +108,7 @@ void CMoviePlayer_MatchFramework::AcceptInvite( int iController )
 
 	DWORD dwTitleIDrequired = 0;
 
-	dwTitleIDrequired = 0x45410912; // PORTAL2 RETAIL ID
+	dwTitleIDrequired = 0x45410912;
 
 	if ( !dwTitleIDrequired )
 		Error( "TitleID is not defined for game invite during movie!\n" );

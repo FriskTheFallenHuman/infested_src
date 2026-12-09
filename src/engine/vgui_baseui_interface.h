@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: Defines the interface that the GameUI dll exports
 //
@@ -133,10 +133,6 @@ public:
 	virtual InputContextHandle_t GetGameUIInputContext() = 0;
 
 	virtual bool IsPlayingFullScreenVideo() = 0;
-
-#if defined( PORTAL2_PUZZLEMAKER )
-	virtual void ShowPuzzleMaker( bool bShow ) = 0;
-#endif // PORTAL2_PUZZLEMAKER
 };
 
 // Purpose: singleton accessor

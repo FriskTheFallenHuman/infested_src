@@ -115,20 +115,6 @@
 #ifdef GAMEUI_UISYSTEM2_ENABLED
 #include "gameui.h"
 #endif
-#ifdef GAMEUI_EMBEDDED
-#if defined( PORTAL2 )
-#ifdef GAMEUI_UISYSTEM2_ENABLED
-#include "gameui/basemodpanel.h"
-#else
-#include "portal2/gameui/portal2/basemodpanel.h"
-#endif
-#elif defined( SWARM_DLL )
-#include "swarm/gameui/swarm/basemodpanel.h"
-#else
-#error "GAMEUI_EMBEDDED"
-#endif
-#endif
-
 #include "game_controls/igameuisystemmgr.h"
 
 #ifdef DEMOPOLISH_ENABLED
@@ -144,18 +130,6 @@
 
 #ifdef PORTAL
 #include "portalrender.h"
-#endif
-
-#ifdef PORTAL2
-#include "portal_util_shared.h"
-#include "portal_base2d_shared.h"
-#include "c_keyvalue_saver.h"
-#include "portal2/gameui/portal2/steamoverlay/isteamoverlaymgr.h"
-extern void ProcessPortalTeleportations( void );
-#if defined( PORTAL2_PUZZLEMAKER )
-#include "puzzlemaker/puzzlemaker.h"
-#include "playtest_cloud_mgr.h"
-#endif // PORTAL2_PUZZLEMAKER
 #endif
 
 #ifdef INFESTED_PARTICLES
@@ -866,13 +840,6 @@ public:
 	
 	virtual bool			GetSoundSpatialization( SpatializationInfo_t& info );
 
-#if defined( PORTAL2_PUZZLEMAKER )
-	virtual bool IsPuzzleMakerBlockingInGameMenu( void );
-	virtual bool IsPuzzleMakerActive( void );
-	virtual bool IsPuzzleMakerCompiling( void );
-	virtual bool PuzzleMakerRequestQuitGame( void );
-#endif // PORTAL2_PUZZLEMAKER
-
 public:
 	void					PrecacheMaterial( const char *pMaterialName );
 	void					PrecacheMovie( const char *pMovieName );
@@ -1110,10 +1077,6 @@ CEG_NOINLINE bool InitGameSystems( CreateInterfaceFn appSystemFactory )
 #if defined( CLIENT_DLL ) && defined( COPY_CHECK_STRESSTEST )
 	IGameSystem::Add( GetPredictionCopyTester() );
 #endif
-
-#if defined( PORTAL2_PUZZLEMAKER )
-	IGameSystem::Add( g_pPuzzleMakerGameSystem );
-#endif // PORTAL2_PUZZLEMAKER
 
 	ActivityList_Init();
 	ActivityList_RegisterSharedActivities();
@@ -1370,15 +1333,6 @@ int CHLClient::Init( CreateInterfaceFn appSystemFactory, CGlobalVarsBase *pGloba
 // 		INTERFACEVERSION_SERVERGAMEDLL, static_cast< IServerGameDLL * >( this ) );
 #endif
 
-#ifdef PORTAL2
-	if ( !g_pMatchFramework )
-		return false;
-	GameInstructor_Init();
-	//  if client.dll needs to register any matchmaking extensions do it here:
-	// 	if ( IMatchExtensions *pIMatchExtensions = g_pMatchFramework->GetMatchExtensions() )
-	// 		pIMatchExtensions->RegisterExtensionInterface(
-	// 		INTERFACEVERSION_SERVERGAMEDLL, static_cast< IServerGameDLL * >( this ) );
-#endif // PORTAL2
 	if (IsPlatformPS3())
 	{
 		// VJOBS is used to spawn jobs on SPUs
@@ -1421,11 +1375,6 @@ int CHLClient::Init( CreateInterfaceFn appSystemFactory, CGlobalVarsBase *pGloba
 	s_GaussianRandomStream.AttachToStream( random );
 
 	g_pcv_ThreadMode = g_pCVar->FindVar( "host_thread_mode" );
-
-
-#if defined( PORTAL2 )
-	engine->EnablePaintmapRender();
-#endif
 
 	COM_TimestampedLog( "InitGameSystems" );
 
@@ -1493,10 +1442,6 @@ CEG_NOINLINE void CHLClient::PostInit()
 //-----------------------------------------------------------------------------
 CEG_NOINLINE void CHLClient::Shutdown( void )
 {
-#ifdef PORTAL2
-	GameInstructor_Shutdown();
-#endif
-
 	ActivityList_Free();
 	EventList_Free();
 
@@ -1697,68 +1642,6 @@ bool CHLClient::HandleGameUIEvent( const InputEvent_t &inputEvent )
 //-----------------------------------------------------------------------------
 bool CHLClient::GetSoundSpatialization(  SpatializationInfo_t& info )
 {
-
-#ifdef PORTAL2
-
-// 	Vector vListenerOrigin;
-// 	VectorCopy( info.info.vListenerOrigin, vListenerOrigin );
-
-	Vector vSoundOrigin;
-	if( info.pOrigin )
-	{
-		VectorCopy( *info.pOrigin, vSoundOrigin );
-	}
-	else
-	{
-		VectorCopy( info.info.vOrigin, vSoundOrigin );
-	}
-	UTIL_Portal_VectorToGlobalTransforms( vSoundOrigin, info.m_pUtlVecMultiOrigins );
-	
-
-// 	// portal2
-// 	Vector vListenerOrigin, vSoundOrigin;
-// 
-// 	VectorCopy( info.info.vListenerOrigin, vListenerOrigin );
-// 	if( info.pOrigin )
-// 	{
-// 		VectorCopy( *info.pOrigin, vSoundOrigin );
-// 	}
-// 	else
-// 	{
-// 		VectorCopy( info.info.vOrigin, vSoundOrigin );
-// 	}
-// 
-// 	CPortal_Base2D *pShortestDistPortal_Out = NULL;
-// 	float flMinDist = UTIL_Portal_ShortestDistanceSqr( vListenerOrigin , vSoundOrigin, &pShortestDistPortal_Out  );
-// 
-// 	if( pShortestDistPortal_Out )
-// 	{
-// 		if( pShortestDistPortal_Out->m_bActivated )
-// 		{
-// 			CPortal_Base2D *pLinkedPortal = pShortestDistPortal_Out->m_hLinkedPortal.Get();
-// 			if( pLinkedPortal != NULL )
-// 			{
-// 
-// 				VMatrix matrixFromPortal;
-// 				MatrixInverseTR( pShortestDistPortal_Out->MatrixThisToLinked(), matrixFromPortal );
-// 
-// 				Vector vPoint1Transformed = matrixFromPortal * vSoundOrigin;
-// 				if( info.pOrigin )
-// 				{
-// 					*info.pOrigin = vPoint1Transformed;
-// 				}
-// 				else
-// 				{
-// 					info.info.vOrigin = vPoint1Transformed;
-// 				}
-// 
-// 				//DevMsg("****sound portaled: %f %f %f\n", vPoint1Transformed[0], vPoint1Transformed[1], vPoint1Transformed[2] );
-// 
-// 			}
-// 		}
-// 	}
-#endif
-
 	return true;
 }
 
@@ -2122,8 +2005,6 @@ CEG_NOINLINE void ConfigureCurrentSystemLevel()
 
 #if defined ( TERROR )
 	char szModName[32] = "left4dead";
-#elif defined ( PORTAL2 )
-	char szModName[32] = "portal2";
 #elif defined( INFESTED_DLL )
 	char szModName[32] = "infested";
 #elif defined ( HL2_EPISODIC )
@@ -3239,10 +3120,6 @@ void CHLClient::OnDemoPlaybackStop()
 #if defined( REPLAY_ENABLED )
 	CReplayRagdollCache::Instance().Shutdown();
 #endif
-
-#if defined( PORTAL2_PUZZLEMAKER )
-	engine->ClientCmd_Unrestricted( "gameui_activate" );
-#endif // PORTAL2_PUZZLEMAKER
 }
 
 void CHLClient::RecordDemoPolishUserInput( int nCmdIndex )
@@ -3646,30 +3523,6 @@ void SpewInstallStatus( void )
 	g_pXboxInstaller->SpewStatus();
 #endif
 }
-
-
-#if defined( PORTAL2_PUZZLEMAKER )
-bool CHLClient::IsPuzzleMakerBlockingInGameMenu( void )
-{
-	return !g_pPuzzleMaker->CanShowInGameMenu();
-}
-
-bool CHLClient::IsPuzzleMakerActive( void )
-{
-	return g_pPuzzleMaker->GetActive();
-}
-
-bool CHLClient::IsPuzzleMakerCompiling( void )
-{
-	return g_pPuzzleMaker->IsCompiling();
-}
-
-bool CHLClient::PuzzleMakerRequestQuitGame( void )
-{
-	return g_pPuzzleMaker->RequestQuitGame( PUZZLEMAKER_QUIT_APPLICATION );
-}
-
-#endif // PORTAL2_PUZZLEMAKER
 
 extern IViewRender *view;
 

@@ -276,7 +276,7 @@ bool CBaseHLCombatWeapon::SendWeaponAnim( int iActivity )
 float	g_lateralBob;
 float	g_verticalBob;
 
-#if defined( CLIENT_DLL ) && (!defined(PORTAL) || defined(PORTAL2)) //leave it out of regular portal, bring it back for portal2 (which also defines PORTAL)
+#if defined( CLIENT_DLL ) && (!defined(PORTAL)) //leave it out of regular portal
 
 #define	HL2_BOB_CYCLE_MIN	1.0f
 #define	HL2_BOB_CYCLE_MAX	0.45f

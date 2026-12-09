@@ -53,12 +53,8 @@ struct studiohdr_t;
 #include "portal_gcschema.h"
 #endif
 
-#ifdef PORTAL2_GC_DLL
-#include "portal2_gcschema.h"
-#endif
-
-#ifdef CSTRIKE_GC_DLL
-#include "cstrike_gcschema.h"
+#ifdef INFESTED_GC_DLL
+#include "swarm_gcschema.h"
 #endif
 
 #ifdef DOTA_GC_DLL
@@ -85,7 +81,6 @@ struct studiohdr_t;
 #endif
 
 #ifdef INFESTED_DLL
-#include "swarm_gcschema.h"
 #include "swarm_gc.h"
 #include "swarm_gs_session.h"
 #include "swarm_user_session.h"
@@ -95,13 +90,6 @@ struct studiohdr_t;
 #include "tf_gc.h"
 #include "tf_gs_session.h"
 #include "tf_user_session.h"
-#endif
-
-
-#ifdef PORTAL2_GC_DLL
-#include "portal2_gc.h"
-#include "portal2_gs_session.h"
-#include "portal2_user_session.h"
 #endif
 
 #ifdef CSTRIKE_GC_DLL

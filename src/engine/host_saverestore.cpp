@@ -529,13 +529,6 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 		return 0;
 	}
 
-#if defined( PORTAL2_PUZZLEMAKER )
-	if ( g_ClientDLL->IsPuzzleMakerActive() && V_strcmp( pSaveName, "quick" ) == NULL )
-	{
-		return 0;
-	}
-#endif // PORTAL2_PUZZLEMAKER
-
 	if ( save_asyncdelay.GetInt() > 0 )
 	{
 		Sys_Sleep( clamp( save_asyncdelay.GetInt(), 0, 3000 ) );
@@ -544,9 +537,6 @@ int CSaveRestore::SaveGameSlot( const char *pSaveName, const char *pSaveComment,
 	bool bClearFile = true;
 	bool bIsQuick = ( stricmp( pSaveName, "quick" ) == 0 );
 	bool bIsAutosave = ( !bIsQuick && stricmp( pSaveName,"autosave" ) == 0 );
-#if defined( PORTAL2_PUZZLEMAKER )
-	bIsAutosave |= ( !bIsQuick && stricmp( pSaveName, "community_autosave" ) == 0 );
-#endif //PORTAL2_PUZZLEMAKER
 	bool bIsAutosaveDangerous = ( !bIsAutosave && stricmp( pSaveName,"autosavedangerous" ) == 0 );
 
 	if ( !( bIsAutosave || bIsAutosaveDangerous ) && map_wants_save_disable.GetBool() )
@@ -990,8 +980,6 @@ bool CSaveRestore::SaveFileExists( const char *pName )
 // Input  : *pName - 
 // Output : int
 //-----------------------------------------------------------------------------
-bool CL_HL2Demo_MapCheck( const char *name ); // in host_cmd.cpp
-bool CL_PortalDemo_MapCheck( const char *name ); // in host_cmd.cpp
 bool CSaveRestore::LoadGame( const char *pName, bool bLetToolsOverrideLoadGameEnts )
 {
 	FileHandle_t	pFile;
@@ -1104,18 +1092,6 @@ bool CSaveRestore::LoadGame( const char *pName, bool bLetToolsOverrideLoadGameEn
 
 	deathmatch.SetValue( 0 );
 	coop.SetValue( 0 );
-
-	if ( !CL_HL2Demo_MapCheck( gameHeader.mapName ) )
-	{
-		Warning( "Save file %s is not valid\n", name );
-		return false;	
-	}
-	
-	if ( !CL_PortalDemo_MapCheck( gameHeader.mapName ) )
-	{
-		Warning( "Save file %s is not valid\n", name );
-		return false;	
-	}
 
 	bool bIsTransitionSave = ( gameHeader.originMapName[0] != 0 );
 
@@ -3061,20 +3037,7 @@ static void AutoSave_Silent( bool bDangerous )
 	saverestore->SetIsXSave( IsX360() );
 	if ( !bDangerous )
 	{
-#if defined( PORTAL2_PUZZLEMAKER )
-		//We need to name the autosaves from the community maps something different so that 
-		//they don't overwrite the autosaves from the single player campaign
-		ConVarRef cm_current_community_map( "cm_current_community_map" );
-		const uint64 unCommunityMapId = (uint64) atol(cm_current_community_map.GetString());
-		if ( g_ClientDLL->IsPuzzleMakerActive() || unCommunityMapId != 0 )
-		{
-			saverestore->SaveGameSlot( "community_autosave", comment, false, true );
-		}
-		else
-#endif //PORTAL2_PUZZLEMAKER
-		{
-			saverestore->SaveGameSlot( "autosave", comment, false, true );
-		}
+		saverestore->SaveGameSlot( "autosave", comment, false, true );
 	}
 	else
 	{
@@ -3227,14 +3190,12 @@ void Host_Loadgame_f( const CCommand &args )
 		return;
 	}
 
-#ifdef PORTAL2
 	if ( g_pMatchFramework->GetMatchSession() &&
 		V_stricmp( g_pMatchFramework->GetMatchSession()->GetSessionSettings()->GetString( "game/mode" ), "sp" ) )
 	{
 		ConMsg( "Loading is only allowed in single-player game.\n" );
 		return;
 	}
-#endif
 
 	if ( !serverGameDLL->SupportsSaveRestore() )
 	{
@@ -3252,18 +3213,6 @@ void Host_Loadgame_f( const CCommand &args )
 	{
 		return;
 	}
-
-#if defined( PORTAL2_PUZZLEMAKER )
-	//PuzzleMaker preview maps were doing a "load autosave" which was trying to load a stale autosave since the 
-	//puzzlemaker maps save to "community_autosave" now. We need to fix this in maps that are already built so
-	//here we detect if the puzzlemaker is active and a "load autosave" command was given. In this case we discard
-	//the load command and send a "restar_level" command instead.
-	if ( g_ClientDLL->IsPuzzleMakerActive() && args.ArgC() >= 2 && V_strcmp( args[1], "autosave" ) == NULL )
-	{
-		engineClient->ClientCmd_Unrestricted( "restart_level" );
-		return;
-	}
-#endif // PORTAL2_PUZZLEMAKER
 
 	g_szMapLoadOverride[0] = 0;
 	bool bLetToolsOverrideLoadGameEnts = false;

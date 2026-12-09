@@ -687,7 +687,6 @@ void CModelInfo::GetBrushModelPlane( const model_t *model, int nIndex, cplane_t 
 
 bool CModelInfo::IsDynamicModelLoading( int modelIndex )
 {
-	// NOTE: Portal2 doesn't need dynamic model loading yet
 	return false;
 	/*model_t *pModel = LookupDynamicModel( modelIndex );
 	return pModel && modelloader->IsDynamicModelLoading( pModel, IsClientOnlyModelIndex( modelIndex ) );*/

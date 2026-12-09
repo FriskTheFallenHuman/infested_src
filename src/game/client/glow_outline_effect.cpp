@@ -10,9 +10,6 @@
 #include "shaderapi/ishaderapi.h"
 #include "materialsystem/imaterialvar.h"
 #include "view_shared.h"
-#if defined( PORTAL2_PUZZLEMAKER )
-#include "puzzlemaker/puzzlemaker.h"
-#endif // PORTAL2_PUZZLEMAKER
 
 #define FULL_FRAME_TEXTURE "_rt_FullFrameFB"
 
@@ -21,7 +18,7 @@ ConVar glow_outline_effect_width( "glow_outline_width", "6.0f", FCVAR_CHEAT, "Wi
 
 CGlowObjectManager g_GlowObjectManager;
 
-void CGlowObjectManager::RenderGlowEffects( const CViewSetup *pSetup, int nSplitScreenSlot, bool bPuzzleMakerPath )
+void CGlowObjectManager::RenderGlowEffects( const CViewSetup *pSetup, int nSplitScreenSlot )
 {
 	if ( glow_outline_effect_enable.GetBool() )
 	{
@@ -31,7 +28,7 @@ void CGlowObjectManager::RenderGlowEffects( const CViewSetup *pSetup, int nSplit
 		pRenderContext->GetViewport( nX, nY, nWidth, nHeight );
 
 		PIXEvent _pixEvent( pRenderContext, "EntityGlowEffects" );
-		ApplyEntityGlowEffects( pSetup, nSplitScreenSlot, pRenderContext, glow_outline_effect_width.GetFloat(), nX, nY, nWidth, nHeight, bPuzzleMakerPath );
+		ApplyEntityGlowEffects( pSetup, nSplitScreenSlot, pRenderContext, glow_outline_effect_width.GetFloat(), nX, nY, nWidth, nHeight );
 	}
 }
 
@@ -48,7 +45,7 @@ static void SetRenderTargetAndViewPort( ITexture *rt, int w, int h )
 #define GLOW_360_RT_WIDTH ( MIN( 1120, pSetup->width ) )
 #define GLOW_360_RT_HEIGHT ( MIN( 624, pSetup->height ) )
 
-void CGlowObjectManager::RenderGlowModels( const CViewSetup *pSetup, int nSplitScreenSlot, CMatRenderContextPtr &pRenderContext, bool bPuzzleMakerPath )
+void CGlowObjectManager::RenderGlowModels( const CViewSetup *pSetup, int nSplitScreenSlot, CMatRenderContextPtr &pRenderContext )
 {
 	//==========================================================================================//
 	// This renders solid pixels with the correct coloring for each object that needs the glow.	//
@@ -90,27 +87,17 @@ void CGlowObjectManager::RenderGlowModels( const CViewSetup *pSetup, int nSplitS
 	// Draw the objects //
 	//==================//
 
-	if ( bPuzzleMakerPath )
+	for ( int i = 0; i < m_GlowObjectDefinitions.Count(); ++ i )
 	{
-#if defined( PORTAL2_PUZZLEMAKER )
-		// Render the puzzlemaker's glowy things:
-		g_pPuzzleMaker->RenderPuzzleMakerGlow();
-#endif // PORTAL2_PUZZLEMAKER
-	}
-	else
-	{
-		for ( int i = 0; i < m_GlowObjectDefinitions.Count(); ++ i )
-		{
-			if ( m_GlowObjectDefinitions[i].IsUnused() || !m_GlowObjectDefinitions[i].ShouldDraw( nSplitScreenSlot ) )
-				continue;
+		if ( m_GlowObjectDefinitions[i].IsUnused() || !m_GlowObjectDefinitions[i].ShouldDraw( nSplitScreenSlot ) )
+			continue;
 
-			render->SetBlend( m_GlowObjectDefinitions[i].m_flGlowAlpha );
-			Vector vGlowColor = m_GlowObjectDefinitions[i].m_vGlowColor * m_GlowObjectDefinitions[i].m_flGlowAlpha;
-			render->SetColorModulation( &vGlowColor[0] ); // This only sets rgb, not alpha
+		render->SetBlend( m_GlowObjectDefinitions[i].m_flGlowAlpha );
+		Vector vGlowColor = m_GlowObjectDefinitions[i].m_vGlowColor * m_GlowObjectDefinitions[i].m_flGlowAlpha;
+		render->SetColorModulation( &vGlowColor[0] ); // This only sets rgb, not alpha
 
-			m_GlowObjectDefinitions[i].DrawModel();
-		}	
-	}
+		m_GlowObjectDefinitions[i].DrawModel();
+	}	
 
 	g_pStudioRender->ForcedMaterialOverride( NULL );
 	render->SetColorModulation( vOrigColor.Base() );
@@ -129,7 +116,7 @@ void CGlowObjectManager::RenderGlowModels( const CViewSetup *pSetup, int nSplitS
 	pRenderContext->PopRenderTargetAndViewport();
 }
 
-void CGlowObjectManager::ApplyEntityGlowEffects( const CViewSetup *pSetup, int nSplitScreenSlot, CMatRenderContextPtr &pRenderContext, float flBloomScale, int x, int y, int w, int h, bool bPuzzleMakerPath )
+void CGlowObjectManager::ApplyEntityGlowEffects( const CViewSetup *pSetup, int nSplitScreenSlot, CMatRenderContextPtr &pRenderContext, float flBloomScale, int x, int y, int w, int h )
 {
 	static bool s_bFirstPass = true;
 
@@ -153,24 +140,14 @@ void CGlowObjectManager::ApplyEntityGlowEffects( const CViewSetup *pSetup, int n
 	pRenderContext->OverrideColorWriteEnable( true, false );
 
 	int iNumGlowObjects = 0;
-	if ( bPuzzleMakerPath )
-	{
-#if defined( PORTAL2_PUZZLEMAKER )
-		// Render the puzzlemaker's glowy things:
-		g_pPuzzleMaker->RenderPuzzleMakerGlow();
-		iNumGlowObjects++;
-#endif // PORTAL2_PUZZLEMAKER
-	}
-	else
-	{
-		for ( int i = 0; i < m_GlowObjectDefinitions.Count(); ++ i )
-		{
-			if ( m_GlowObjectDefinitions[i].IsUnused() || !m_GlowObjectDefinitions[i].ShouldDraw( nSplitScreenSlot ) )
-				continue;
 
-			m_GlowObjectDefinitions[i].DrawModel();
-			iNumGlowObjects++;
-		}
+	for ( int i = 0; i < m_GlowObjectDefinitions.Count(); ++ i )
+	{
+		if ( m_GlowObjectDefinitions[i].IsUnused() || !m_GlowObjectDefinitions[i].ShouldDraw( nSplitScreenSlot ) )
+			continue;
+	
+		m_GlowObjectDefinitions[i].DrawModel();
+		iNumGlowObjects++;
 	}
 
 	ShaderStencilState_t stencilStateDisable;
@@ -191,7 +168,7 @@ void CGlowObjectManager::ApplyEntityGlowEffects( const CViewSetup *pSetup, int n
 	//=============================================
 	{
 		PIXEvent pixEvent( pRenderContext, "RenderGlowModels" );
-		RenderGlowModels( pSetup, nSplitScreenSlot, pRenderContext, bPuzzleMakerPath );
+		RenderGlowModels( pSetup, nSplitScreenSlot, pRenderContext );
 	}
 	
 	//===================================

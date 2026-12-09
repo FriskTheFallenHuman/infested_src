@@ -2553,8 +2553,6 @@ int CStudioRender::R_StudioDrawEyeball( IMatRenderContext *pRenderContext, mstud
 		( lighting != LIGHTING_SOFTWARE ) && ( !m_pRC->m_Config.bSoftwareSkin );
 
 	// EXPLICITLY DISABLING NEED FOR CPU SIDE VERTS ON CONSOLES!!!!
-	// PORTAL2 CONSOLE: Vertex/Index data will never be read again (no model decals or load-time lighting), so discard the VVD data and create a new header
-	// If we ever have a flexed eye vert on a model on the console, badness will ensue (ie. won't flex).
 	if ( IsGameConsole() )
 	{
 		bShouldHardwareSkin = true;

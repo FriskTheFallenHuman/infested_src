@@ -401,23 +401,6 @@ bool COM_CheckGameDirectory( const char *gamedir )
 	// Rip out the current gamedir.
 	Q_FileBase( com_gamedir, szGD, sizeof( szGD ) );
 
-	if ( Q_stricmp( szGD, gamedir ) )
-	{
-		// We know szGD and gamedir aren't the same, but as long as one is 'portal2' and the other is 'portal_sixense2', go ahead and connect
-		bool sixense_vs_not_sixense = false;
-		if( (!Q_stricmp( szGD, "portal2" ) || !Q_stricmp( szGD, "portal2_sixense" )) && (!Q_stricmp( gamedir, "portal2" ) || !Q_stricmp( gamedir, "portal2_sixense" )) )
-		{
-			sixense_vs_not_sixense = true;
-		}
-
-		if( !sixense_vs_not_sixense )
-		{
-			// Changing game directories without restarting is not permitted any more
-			ConMsg( "COM_CheckGameDirectory: game directories don't match (%s / %s)\n", szGD, gamedir );
-			return false;
-		}
-	}
-
 	return true;
 }
 

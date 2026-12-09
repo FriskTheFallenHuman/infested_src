@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -29,119 +29,19 @@ extern CSteamAPIContext *steamapicontext;
 
 // Version history:
 //	0 - Initial release
-//	1 - Versioning added, DoD configuration added
-//	2 - Ep1 added
-//	3 - Ep2, TF2, and Portal added
-//	4 - Portal 2 added
 
-#define SDK_LAUNCHER_VERSION 4
+#define SDK_LAUNCHER_VERSION 0
 
-// Half-Life 2
-defaultConfigInfo_t HL2Info =
+// Alien Swarm: Infested
+defaultConfigInfo_t InfestedInfo =
 {
-	"Half-Life 2",
-	"hl2",
-	"halflife2.fgd",
-	"half-life 2",
+	"Infested",
+	"infested",
+	"infested.fgd",
+	"infested",
 	"info_player_start",
-	"hl2.exe",
-	GetAppSteamAppId( k_App_HL2 )
-};
-
-// Counter-Strike: Source
-defaultConfigInfo_t CStrikeInfo =
-{
-	"Counter-Strike: Source",
-	"cstrike",
-	"cstrike.fgd",
-	"counter-strike source",
-	"info_player_terrorist",
-	"hl2.exe",
-	GetAppSteamAppId( k_App_CSS )
-};
-
-//Half-Life 2: Deathmatch
-defaultConfigInfo_t HL2DMInfo =
-{
-	"Half-Life 2: Deathmatch",
-	"hl2mp",
-	"hl2mp.fgd",
-	"half-life 2 deathmatch",
-	"info_player_deathmatch",
-	"hl2.exe",
-	GetAppSteamAppId( k_App_HL2MP )
-};
-
-// Day of Defeat: Source
-defaultConfigInfo_t DODInfo = 
-{
-	"Day of Defeat: Source",
-	"dod",
-	"dod.fgd",
-	"day of defeat source",
-	"info_player_allies",
-	"hl2.exe",
-	GetAppSteamAppId( k_App_DODS )
-};
-
-// Half-Life 2 Episode 1
-defaultConfigInfo_t Episode1Info =
-{
-	"Half-Life 2: Episode One",
-	"episodic",
-	"halflife2.fgd",
-	"half-life 2 episode one",
-	"info_player_start",
-	"hl2.exe",
-	GetAppSteamAppId( k_App_HL2_EP1 ) 
-};
-
-// Half-Life 2 Episode 2
-defaultConfigInfo_t Episode2Info =
-{
-	"Half-Life 2: Episode Two",
-	"ep2",
-	"halflife2.fgd",
-	"half-life 2 episode two",
-	"info_player_start",
-	"hl2.exe",
-	GetAppSteamAppId( k_App_HL2_EP2 ) 
-};
-
-// Team Fortress 2
-defaultConfigInfo_t TF2Info =
-{
-	"Team Fortress 2",
-	"tf",
-	"tf.fgd",
-	"team fortress 2",
-	"info_player_teamspawn",
-	"hl2.exe",
-	GetAppSteamAppId( k_App_TF2 )
-};
-
-// Portal
-defaultConfigInfo_t PortalInfo =
-{
-	"Portal",
-	"portal",
-	"portal.fgd",
-	"portal",
-	"info_player_start",
-	"hl2.exe",
-	GetAppSteamAppId( k_App_PORTAL )
-};
-
-// Portal 2
-defaultConfigInfo_t Portal2Info =
-{
-	"Portal 2",
-	"portal2",
-	"portal2.fgd",
-	"portal 2",
-	"info_player_start",
-	"portal2.exe",
-	GetAppSteamAppId( k_App_PORTAL2 )
+	"infested.exe",
+	GetAppSteamAppId( k_App_INFESTED )
 };
 
 
@@ -913,28 +813,9 @@ bool CGameConfigManager::GetDefaultGameBlock( KeyValues *pIn )
 {
 	CUtlVector<defaultConfigInfo_t> defaultConfigs;
 
-	// Add HL2 games to list
-	if ( m_eSDKEpoch == SDK_EPOCH_HL2 || m_eSDKEpoch == SDK_EPOCH_EP1 )
+	if ( m_eSDKEpoch == SDK_EPOCH_INFESTED )
 	{
-		defaultConfigs.AddToTail( HL2Info );
-		defaultConfigs.AddToTail( CStrikeInfo );
-		defaultConfigs.AddToTail( HL2DMInfo );
-	}
-	// Add EP1 game to list
-	if ( m_eSDKEpoch == SDK_EPOCH_EP1 )
-	{
-		defaultConfigs.AddToTail( Episode1Info );
-	}
-
-	// Add EP2 games to list
-	if ( m_eSDKEpoch == SDK_EPOCH_EP2 )
-	{
-		defaultConfigs.AddToTail( Episode2Info );
-	}
-
-	if ( m_eSDKEpoch == SDK_EPOCH_PORTAL2 )
-	{
-		defaultConfigs.AddToTail( Portal2Info );
+		defaultConfigs.AddToTail( InfestedInfo );
 	}
 
 	if ( pIn == NULL )

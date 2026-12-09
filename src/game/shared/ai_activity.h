@@ -1148,19 +1148,6 @@ typedef enum
 	ACT_DOTA_CHANNEL_END_ABILITY_3,
 	ACT_DOTA_CHANNEL_END_ABILITY_4,
 
-
-// Portal2
-	ACT_MP_RUN_SPEEDPAINT,  // running on speed paint
-	ACT_MP_LONG_FALL, // falling a LONG way
-	ACT_MP_TRACTORBEAM_FLOAT, // floating in a tractor beam
-	ACT_MP_DEATH_CRUSH,
-
-	ACT_MP_RUN_SPEEDPAINT_PRIMARY, // player with portalgun running on speed paint
-	ACT_MP_DROWNING_PRIMARY, // drowning while holding portalgun
-	ACT_MP_LONG_FALL_PRIMARY, // falling a LONG way while holding portalgun
-	ACT_MP_TRACTORBEAM_FLOAT_PRIMARY, // floating in a tractor beam while holding portalgun 
-	ACT_MP_DEATH_CRUSH_PRIMARY,
-
 	// this is the end of the global activities, private per-monster activities start here.
 	LAST_SHARED_ACTIVITY,
 } Activity;

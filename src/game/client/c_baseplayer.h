@@ -101,10 +101,6 @@ public:
 
 	virtual void	GetToolRecordingState( KeyValues *msg );
 
-#ifdef PORTAL2
-	bool			ClearUseEntity();
-#endif
-
 	void	SetAnimationExtension( const char *pExtension );
 
 	C_BaseViewModel		*GetViewModel( int viewmodelindex = 0 );
@@ -143,12 +139,6 @@ public:
 	virtual void	PlayerUse( void );
 	CBaseEntity		*FindUseEntity( void );
 	virtual bool	IsUseableEntity( CBaseEntity *pEntity, unsigned int requiredCaps );
-
-#ifdef PORTAL2
-	virtual bool	CanPickupObject( CBaseEntity *pObject, float massLimit, float sizeLimit );
-	virtual float	GetHeldObjectMass( IPhysicsObject *pHeldObject );
-	virtual void	ForceDropOfCarriedPhysObjects(){};
-#endif
 
 	// Data handlers
 	virtual bool	IsPlayer( void ) const { return true; }

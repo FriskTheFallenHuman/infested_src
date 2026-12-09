@@ -101,7 +101,6 @@ bool COSXFont::Create(const char *windowsFontName, int tall, int weight, int blu
 	m_iFlags = flags;
 	m_bAntiAliased = flags & FONTFLAG_ANTIALIAS;
 #if 0
-// the font used in portal2 looks ok (better, in fact) anti-aliased when small, 
 	if ( tall < 20 )
 	{
 		m_bAntiAliased = false;

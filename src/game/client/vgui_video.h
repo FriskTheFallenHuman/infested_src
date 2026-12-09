@@ -58,8 +58,6 @@ public:
 	bool IsTransitionVideo( void ) { return m_bIsTransitionVideo; }
 	void SetShouldPreload( bool bShouldPreload ) { m_bShouldPreload = bShouldPreload; }
 
-	void EnablePartnerUI( bool bEnablePartnerUI );
-
 	bool IsPlaying();
 
 protected:
@@ -100,16 +98,7 @@ protected:
 
 private:
 	void			LoadLayout();
-	void			SetupPartnerInScience( bool bEnable );
-	void			SetPartnerInScienceAlpha( int alpha );
 	void			SetupCaptioning( const char *pFilename, int nPlaybackHeight );
-
-	bool				m_bEnablePartnerUI;
-
-	vgui::Label			*m_pWaitingForPlayers;
-	vgui::ImagePanel	*m_pPnlGamerPic;
-	vgui::Label			*m_pLblGamerTag;
-	vgui::Label			*m_pLblGamerTagStatus;
 
 	float				m_flCurrentVolume;
 

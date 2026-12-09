@@ -91,10 +91,6 @@ BEGIN_DATADESC( CNPC_Bullseye )
 	DEFINE_KEYFIELD( m_flMinDistValidEnemy, FIELD_FLOAT, "mindist" ),
 	DEFINE_KEYFIELD( m_bAlwaysTransmitToClient, FIELD_BOOLEAN, "alwaystransmit" ),
 
-#ifdef PORTAL2
-	DEFINE_KEYFIELD( m_nTargetObjectSize, FIELD_INTEGER, "target_size" ),
-#endif // PORTAL2
-
 	// DEFINE_FIELD( m_bPerfectAccuracy, FIELD_BOOLEAN ),	// Don't save
 
 	// Function Pointers
@@ -376,18 +372,6 @@ bool CNPC_Bullseye::CanBeAnEnemyOf( CBaseEntity *pEnemy )
 			return false;
 		}
 	}
-
-#ifdef PORTAL2
-	
-	// Entities must match in size expectations
-	CBaseAnimating *pAnim = pEnemy->GetBaseAnimating();
-	if ( pAnim )
-	{
-		if ( m_nTargetObjectSize != pAnim->GetObjectScaleLevel() )
-			return false;
-	}
-
-#endif // PORTAL2
 
 	return BaseClass::CanBeAnEnemyOf( pEnemy );
 }

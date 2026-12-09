@@ -76,10 +76,6 @@
 #include "fogvolume.h"
 #include "iclient.h"
 
-#ifdef PORTAL2
-#include "weapon_portalgun.h"
-#endif
-
 #ifdef HL2_DLL
 #include "combine_mine.h"
 #include "weapon_physcannon.h"
@@ -851,8 +847,6 @@ int TrainSpeed(int iSpeed, int iMax)
 
 void CBasePlayer::DeathSound( const CTakeDamageInfo &info )
 {
-	// temporarily using pain sounds for death sounds
-#if !defined ( PORTAL2 )
 	// Did we die from falling?
 	if ( m_bitsDamageType & DMG_FALL )
 	{
@@ -863,7 +857,7 @@ void CBasePlayer::DeathSound( const CTakeDamageInfo &info )
 	{
 		EmitSound( "Player.Death" );
 	}
-#endif
+
 	// play one of the suit death alarms
 	if ( IsSuitEquipped() )
 	{
@@ -1039,12 +1033,7 @@ void CBasePlayer::DamageEffect(float flDamage, int fDamageType)
 	}
 	else if ( fDamageType & DMG_BULLET )
 	{
-#	ifdef PORTAL2
-		if( GameRules()->IsMultiplayer() )
-			EmitSound( "CoopBot.CoopBotBulletImpact" );
-		else
-#	endif
-			EmitSound( "Flesh.BulletImpact" );
+		EmitSound( "Flesh.BulletImpact" );
 	}
 }
 
@@ -1454,7 +1443,6 @@ int CBasePlayer::OnTakeDamage( const CTakeDamageInfo &inputInfo )
 //-----------------------------------------------------------------------------
 void CBasePlayer::OnDamagedByExplosion( const CTakeDamageInfo &info )
 {
-#ifndef PORTAL2
 	float lastDamage = info.GetDamage();
 
 	float distanceFromPlayer = 9999.0f;
@@ -1478,8 +1466,6 @@ void CBasePlayer::OnDamagedByExplosion( const CTakeDamageInfo &info )
 
 	CSingleUserRecipientFilter user( this );
 	enginesound->SetPlayerDSP( user, effect, false );
-#endif
-
 }
 
 //=========================================================
@@ -4449,16 +4435,7 @@ void CBasePlayer::PostThink()
 	#endif //#ifdef PORTAL			
 					) )
 				{  
-#if defined ( PORTAL2 )
-					CPlayerPickupController *pPickup = (CPlayerPickupController*)m_hUseEntity.Get();
-					Assert( pPickup );
-					if ( pPickup )
-					{
-						pPickup->UsePickupController( this, this, USE_SET, 2 );	// try fire the gun
-					}
-#else
 					m_hUseEntity->Use( this, this, USE_SET, 2 );	// try fire the gun
-#endif
 				}
 				else
 				{
@@ -4926,10 +4903,8 @@ void CBasePlayer::Precache( void )
 
 
 #ifndef DOTA_DLL
-#if !defined ( PORTAL2 )
 	PrecacheScriptSound( "Player.FallGib" );
 	PrecacheScriptSound( "Player.Death" );
-#endif
 	PrecacheScriptSound( "Player.PlasmaDamage" );
 	PrecacheScriptSound( "Player.SonicDamage" );
 	PrecacheScriptSound( "Player.DrownStart" );
@@ -5987,55 +5962,47 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 
 		EquipSuit();
 
-		#if defined( PORTAL2 )
-			// Give the player portal 2 stuff!
-			GiveNamedItem( "weapon_camera" );
-			GiveNamedItem( "weapon_placement" );
-		#else // PORTAL2
+		// Give the player everything!
+		GiveAmmo( 255,	"Pistol");
+		GiveAmmo( 255,	"AR2");
+		GiveAmmo( 5,	"AR2AltFire");
+		GiveAmmo( 255,	"SMG1");
+		GiveAmmo( 255,	"Buckshot");
+		GiveAmmo( 3,	"smg1_grenade");
+		GiveAmmo( 3,	"rpg_round");
+		GiveAmmo( 5,	"grenade");
+		GiveAmmo( 32,	"357" );
+		GiveAmmo( 16,	"XBowBolt" );
+		#ifdef HL2_EPISODIC
+			GiveAmmo( 5,	"Hopwire" );
+		#endif
 
-			// Give the player everything!
-			GiveAmmo( 255,	"Pistol");
-			GiveAmmo( 255,	"AR2");
-			GiveAmmo( 5,	"AR2AltFire");
-			GiveAmmo( 255,	"SMG1");
-			GiveAmmo( 255,	"Buckshot");
-			GiveAmmo( 3,	"smg1_grenade");
-			GiveAmmo( 3,	"rpg_round");
-			GiveAmmo( 5,	"grenade");
-			GiveAmmo( 32,	"357" );
-			GiveAmmo( 16,	"XBowBolt" );
-			#ifdef HL2_EPISODIC
-				GiveAmmo( 5,	"Hopwire" );
-			#endif
+		GiveNamedItem( "weapon_smg1" );
+		GiveNamedItem( "weapon_frag" );
+		GiveNamedItem( "weapon_crowbar" );
+		GiveNamedItem( "weapon_pistol" );
+		GiveNamedItem( "weapon_ar2" );
+		GiveNamedItem( "weapon_shotgun" );
+		GiveNamedItem( "weapon_physcannon" );
+		#ifndef HL2_EP3 // No bugbait in EP3
+			GiveNamedItem( "weapon_bugbait" );
+		#endif
+		GiveNamedItem( "weapon_rpg" );
+		GiveNamedItem( "weapon_357" );
+		GiveNamedItem( "weapon_crossbow" );
 
-			GiveNamedItem( "weapon_smg1" );
-			GiveNamedItem( "weapon_frag" );
-			GiveNamedItem( "weapon_crowbar" );
-			GiveNamedItem( "weapon_pistol" );
-			GiveNamedItem( "weapon_ar2" );
-			GiveNamedItem( "weapon_shotgun" );
-			GiveNamedItem( "weapon_physcannon" );
-			#ifndef HL2_EP3 // No bugbait in EP3
-				GiveNamedItem( "weapon_bugbait" );
-			#endif
-			GiveNamedItem( "weapon_rpg" );
-			GiveNamedItem( "weapon_357" );
-			GiveNamedItem( "weapon_crossbow" );
-
-			#ifdef HL2_EP3
-				GiveNamedItem( "weapon_icegun" );
-				GiveNamedItem( "weapon_weaponizer" );
-				GiveNamedItem( "weapon_teleport" );
-				GiveNamedItem( "weapon_pipebomblauncher" );
-				GiveNamedItem( "weapon_flechettegun" );
-				GiveNamedItem( "weapon_flamethrower" );
-				GiveNamedItem( "weapon_egon" );
-				GiveNamedItem( "weapon_gauss" );
-				GiveAmmo( 999, "Fuel" );
-				GiveAmmo( 100, "Uranium" );
-			#endif // HL2_EP3
-
-		#endif // PORTAL2 
+		#ifdef HL2_EP3
+			GiveNamedItem( "weapon_icegun" );
+			GiveNamedItem( "weapon_weaponizer" );
+			GiveNamedItem( "weapon_teleport" );
+			GiveNamedItem( "weapon_pipebomblauncher" );
+			GiveNamedItem( "weapon_flechettegun" );
+			GiveNamedItem( "weapon_flamethrower" );
+			GiveNamedItem( "weapon_egon" );
+			GiveNamedItem( "weapon_gauss" );
+			GiveAmmo( 999, "Fuel" );
+			GiveAmmo( 100, "Uranium" );
+		#endif // HL2_EP3
 
 		if ( GetHealth() < 100 )
 		{

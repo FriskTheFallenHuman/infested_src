@@ -19,7 +19,6 @@
 
 #include "matchmaking/imatchframework.h"
 #include "matchmaking/mm_helpers.h"
-#include "matchmaking/portal2/imatchext_portal2.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -786,8 +785,6 @@ bool C_GameInstructor::ReadSaveData( void )
 
 	m_bHasLoadedSaveData = true;
 
-	int nVersion = 0;
-
 	for ( int i = 0; i < m_Lessons.Count();++i )
 	{
 		CBaseLesson *pLesson = m_Lessons[i];
@@ -801,17 +798,6 @@ bool C_GameInstructor::ReadSaveData( void )
 		{
 			Warning( "C_GameInstructor::ReadSaveData failed to read %s\n", tdKey.Access() );
 			continue;
-		}
-
-		TitleData1::GameInstructorData_t::LessonInfo_t li;
-		li.u8dummy = TitleDataFieldsDescriptionGetValue<uint8>( fdKey, pPlayer );
-		
-		pLesson->SetDisplayCount( li.display );
-		pLesson->SetSuccessCount( li.success );
-
-		if ( Q_strcmp( pLesson->GetName(), "version number" ) == 0 )
-		{
-			nVersion = pLesson->GetSuccessCount();
 		}
 	}
 
@@ -856,22 +842,11 @@ void C_GameInstructor::KeyValueBuilder( KeyValues *pKeyValues )
 	for ( int i = 0; i < m_Lessons.Count();++i )
 	{
 		CBaseLesson *pLesson = m_Lessons[ i ];
-		TitleData1::GameInstructorData_t::LessonInfo_t li;
-		li.u8dummy = 0;
-		li.display = pLesson->GetDisplayCount() & 0xF;
-		li.success = pLesson->GetSuccessCount() & 0xF;
 
 		CFmtStr tdKey( "GI.lesson.%s", pLesson->GetName() );
 		FixGameInstructorLessonNameForTitleData( tdKey.Access() );
 		TitleDataFieldsDescription_t const *fdKey = TitleDataFieldsDescriptionFindByString( fields, tdKey );
-		if ( fdKey )
-		{
-			TitleDataFieldsDescriptionSetValue<uint8>( fdKey, pPlayer, li.u8dummy );
-		}
-		else
-		{
-			Warning( "C_GameInstructor::KeyValueBuilder failed to save %s\n", tdKey.Access() );
-		}
+		Warning( "C_GameInstructor::KeyValueBuilder failed to save %s\n", tdKey.Access() );
 	}
 }
 

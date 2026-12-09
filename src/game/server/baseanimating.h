@@ -359,11 +359,6 @@ public:
 
 	bool PrefetchSequence( int iSequence );
 
-#ifdef PORTAL2
-	virtual void OnFizzled( void );
-#endif // PORTAL2
-
-
 private:
 	void LockStudioHdr();
 	void UnlockStudioHdr();
@@ -374,15 +369,6 @@ private:
 
 public:
 	bool CanSkipAnimation( void );
-
-#ifdef PORTAL2
-public:
-	void SetObjectScaleLevel( int nScaleLevel ) { m_nObjectScaleLevel = nScaleLevel; }
-	int GetObjectScaleLevel( void ) { return m_nObjectScaleLevel; }
-protected:
-	int	m_nObjectScaleLevel;
-	bool m_bCanBeCaptured;			// Set true this prop allows capture by weapon_camera
-#endif // PORTAL2
 
 public:
 
@@ -465,10 +451,6 @@ protected:
 public:
 	COutputEvent m_OnIgnite;
 
-#if defined ( PORTAL2 )
-	COutputEvent m_OnFizzled;		// Fizzled by a fizzler
-#endif // PORTAL2 
-
 private:
 	CStudioHdr			*m_pStudioHdr;
 	CThreadFastMutex	m_StudioHdrInitLock;
@@ -525,10 +507,6 @@ inline void CBaseAnimating::ResetSequence(int nSequence)
 
 inline float CBaseAnimating::GetPlaybackRate() const
 {
-#if defined( PORTAL2 )
-	return m_flPlaybackRate * ( 1.0f / sqrt( GetModelScaleType() == HIERARCHICAL_MODEL_SCALE ? GetModelScale() : 1.0f ) );
-#endif // PORTAL2or INFESTED
-
 	// Slow the animation while partially frozen
 	return m_flPlaybackRate * clamp( 1.0f - m_flFrozen, 0.0f, 1.0f );
 }

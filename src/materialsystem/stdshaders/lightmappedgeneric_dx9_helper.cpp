@@ -509,7 +509,7 @@ void DrawLightmappedGeneric_DX9( CBaseVSShader *pShader, IMaterialVar** params, 
 					pShaderShadow->EnableSRGBRead( SHADER_SAMPLER12, IsSRGBDetailTexture( nShadowDetailBlendMode ) );
 				}
 
-				// PORTAL2 HACK for single pass paint (currently disabled)
+				// HACK: for single pass paint (currently disabled)
 				// Hijack detail blend mode 9 for paint (this blend mode was previously skipped/unused in lightmappedgeneric)
 				if ( g_pConfig->m_bPaintInGame && false )
 				{

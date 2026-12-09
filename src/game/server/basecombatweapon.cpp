@@ -55,7 +55,7 @@ extern ConVar ai_debug_shoot_positions;
 //-----------------------------------------------------------------------------
 PRECACHE_REGISTER_BEGIN( GLOBAL, WeaponResources )
 
-#if !defined( TF_DLL ) && !defined ( DOTA_DLL ) && !defined ( PORTAL2 )
+#if !defined( TF_DLL ) && !defined ( DOTA_DLL )
 	PRECACHE_INDEX( MODEL, "sprites/zerogxplode.vmt", g_sModelIndexFireball )
 	PRECACHE_INDEX( MODEL, "sprites/steam1.vmt", g_sModelIndexSmoke )
 	PRECACHE_INDEX( MODEL, "sprites/bubble.vmt", g_sModelIndexBubbles )
@@ -67,7 +67,7 @@ PRECACHE_REGISTER_BEGIN( GLOBAL, WeaponResources )
 	PRECACHE( MODEL, "effects/bubble.vmt" )
 #endif // !TF_DLL
 
-#if !defined ( DOTA_DLL ) && !defined ( PORTAL2 )
+#if !defined ( DOTA_DLL )
 	PRECACHE( GAMESOUND, "BaseCombatWeapon.WeaponDrop" )
 	PRECACHE( GAMESOUND, "BaseCombatWeapon.WeaponMaterialize" )
 #endif

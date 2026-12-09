@@ -709,8 +709,6 @@ public:
 	// Returns the requested input context
 	virtual InputContextHandle_t GetInputContext( EngineInputContextId_t id ) = 0;
 
-	virtual void GetStartupImage( char *pOutBuff, int nOutBuffSize ) = 0;
-
 	// For the rare case when the client DLL needs to do something different if network backdoor is on.
 	virtual bool IsUsingLocalNetworkBackdoor() = 0;
 
@@ -954,21 +952,13 @@ public:
 	// Function must return true if the key event was handled
 	virtual bool			HandleGameUIEvent( const InputEvent_t &event ) = 0;
 
-	// check if the client needs to alter non-entity associated sound locations (portal2, multiple sources, etc.)
+	// check if the client needs to alter non-entity associated sound locations (multiple sources, etc.)
 	virtual bool			GetSoundSpatialization( SpatializationInfo_t& info ) = 0;
 
 	// sending a hint to the hud
 	virtual void			Hud_SaveStarted() = 0;
 
 	virtual void			ShutdownMovies() = 0;
-
-#if defined( PORTAL2_PUZZLEMAKER )
-	virtual bool IsPuzzleMakerBlockingInGameMenu( void ) = 0;
-	virtual bool IsPuzzleMakerActive( void ) = 0;
-	virtual bool IsPuzzleMakerCompiling( void ) = 0;
-	virtual bool PuzzleMakerRequestQuitGame( void ) = 0;
-#endif // PORTAL2_PUZZLEMAKER
-
 };
 
 #define CLIENT_DLL_INTERFACE_VERSION		"VClient016"

@@ -1067,42 +1067,37 @@ void InitStartupScreen()
 
 	int screenWidth, screenHeight;
 	materials->GetBackBufferDimensions( screenWidth, screenHeight );
+	float aspectRatio = (float)screenWidth/(float)screenHeight;
+	bool bIsWidescreen = aspectRatio >= 1.5999f;
 
 	// NOTE: Brutal hackery, this code is duplicated in gameui.dll, and a bunch of other places
 	// but I have to do this prior to gameui being loaded.
+	char gameName[MAX_PATH];
 	char filename[MAX_PATH];
-	CL_GetStartupImage( filename, sizeof( filename ) );
+	V_FileBase( com_gamedir, gameName, sizeof( gameName ) );
+	V_snprintf( filename, sizeof( filename ), "vgui/appchooser/background_%s%s", gameName, ( bIsWidescreen ? "_widescreen" : "" ) );
 
 	ITexture *pTexture = materials->FindTexture( filename, TEXTURE_GROUP_OTHER );
 	CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
 	pRenderContext->SetNonInteractiveTempFullscreenBuffer( pTexture, MATERIAL_NON_INTERACTIVE_MODE_STARTUP );
 
-	// this is what the loading progress calcs
-	float x, y, w, h, size;
-	size = vgui::scheme()->GetProportionalScaledValue( 85 );
-	x = screenWidth - vgui::scheme()->GetProportionalScaledValue( 85 );
-	y = vgui::scheme()->GetProportionalScaledValue( 70 );
+	pTexture = materials->FindTexture( "//platform/materials/engine/box", TEXTURE_GROUP_OTHER );
 
-	// back solve to send in to achieve the above placement
-	x = x /(float)screenWidth;
-	y = y /(float)screenHeight;
-	size = size/(float)screenHeight;
+	KeyValues *modinfo = new KeyValues("ModInfo");
+	if ( modinfo->LoadFromFile( g_pFileSystem, "gameinfo.txt" ) )
+	{
+		if ( V_stricmp( modinfo->GetString("type", "singleplayer_only" ), "multiplayer_only" ) == 0 )
+		{
+			pRenderContext->SetNonInteractivePacifierTexture( pTexture, 0.5f, 0.9f, 0.1f );
+		}
+		else
+		{
+			pRenderContext->SetNonInteractivePacifierTexture( pTexture, 0.5f, 0.86f, 0.1f );
+		}
+	}
+	modinfo->deleteThis();
 
-	pTexture = materials->FindTexture( "vgui/spinner", TEXTURE_GROUP_OTHER );
-	pRenderContext->SetNonInteractivePacifierTexture( pTexture, x, y, size );
-
-	y = vgui::scheme()->GetProportionalScaledValue( 390 );
-	w = vgui::scheme()->GetProportionalScaledValue( 240 );
-	h = vgui::scheme()->GetProportionalScaledValue( 60 );
-
-	// center align at bottom
-	x = (screenWidth/2 - w/2)/(float)screenWidth;
-	y = y/(float)screenHeight;
-	w = w/(float)screenWidth;
-	h = h/(float)screenHeight;
-
-	pTexture = materials->FindTexture( "vgui/portal2logo", TEXTURE_GROUP_OTHER );
-	pRenderContext->SetNonInteractiveLogoTexture( pTexture, x, y, w, h );
+	BeginLoadingUpdates( MATERIAL_NON_INTERACTIVE_MODE_STARTUP );
 }
 
 //-----------------------------------------------------------------------------

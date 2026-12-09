@@ -975,8 +975,8 @@ int CThreadPool::AbortAll()
 bool CThreadPool::Start( const ThreadPoolStartParams_t &startParams, const char *pszName )
 {
 #if defined( DEDICATED )
-	if ( IsLinux() )
-		return false;
+	if ( IsLinux() )
+		return false;
 #endif
 
 	int nThreads = startParams.nThreads;

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -540,7 +540,7 @@ bool CGameEventManager::FireEventIntern( IGameEvent *event, bool bServerOnly, bo
 		}	 
 	}
 
-	if ( bClientOnly || ( !Q_stricmp( "portal2", COM_GetModDirectory() ) ) )
+	if ( bClientOnly )
 	{
 		// Pass all client only events  to the game event transmiter
 		g_GameEventTransmitter.TransmitGameEvent( event );

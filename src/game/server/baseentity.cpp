@@ -73,10 +73,6 @@
 #include "videocfg/videocfg.h"
 #include "tier0/stackstats.h"
 
-#if defined ( PORTAL2 )
-#include "portalsimulation.h"
-#endif
-
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -587,10 +583,6 @@ IMPLEMENT_SERVERCLASS_ST_NOBASE( CBaseEntity, DT_BaseEntity )
 
 	SendPropStringT( SENDINFO( m_iName ) ),
 
-#ifdef PORTAL2
-	SendPropStringT( SENDINFO( m_iSignifierName ) ),
-#endif // PORTAL2
-
 	SendPropInt		(SENDINFO_NAME( m_MoveType, movetype ), MOVETYPE_MAX_BITS, SPROP_UNSIGNED ),
 	SendPropInt		(SENDINFO_NAME( m_MoveCollide, movecollide ), MOVECOLLIDE_MAX_BITS, SPROP_UNSIGNED ),
 #if PREDICTION_ERROR_CHECK_LEVEL > 1 
@@ -600,10 +592,6 @@ IMPLEMENT_SERVERCLASS_ST_NOBASE( CBaseEntity, DT_BaseEntity )
 #endif
 
 	SendPropInt		( SENDINFO( m_iTextureFrameIndex ),		8, SPROP_UNSIGNED ),
-
-#if defined ( PORTAL2 )
-	SendPropInt		( SENDINFO( m_iObjectCapsCache ),		6, SPROP_UNSIGNED ),
-#endif
 
 #if !defined( NO_ENTITY_PREDICTION ) && defined( USE_PREDICTABLEID )
 	SendPropEHandle (SENDINFO(m_hPlayerSimulationOwner)),
@@ -744,10 +732,6 @@ CBaseEntity::CBaseEntity( bool bServerOnly )
 	m_flCreateTime = 0.0f;
 #endif
 	m_pEvent = NULL;
-
-#ifdef PORTAL2
-	m_iSignifierName = NULL_STRING;
-#endif // PORTAL2
 }
 
 //-----------------------------------------------------------------------------
@@ -964,10 +948,6 @@ CBaseEntity *CBaseEntity::GetFollowedEntity()
 void CBaseEntity::SetClassname( const char *className )
 {
 	m_iClassname = AllocPooledString( className );
-
-#ifdef PORTAL2
-	m_iSignifierName = m_iClassname;
-#endif // PORTAL2
 }
 
 // position to shoot at
@@ -1436,13 +1416,6 @@ int CBaseEntity::DrawDebugTextOverlays(void)
 		Q_snprintf(tempstr, sizeof(tempstr), "Effects :%d (EF_NODRAW=%d)", GetEffects(), GetEffects() & EF_NODRAW );
 		EntityText(offset,tempstr,0);
 		offset++;
-
-#if defined ( PORTAL2 )
-		Q_snprintf(tempstr, sizeof(tempstr), "In Portal Environment: %s", (CPortalSimulator::GetSimulatorThatOwnsEntity(this))?("yes"):("no") );
-		EntityText(offset,tempstr,0);
-		offset++;
-#endif
-
 	}
 
 	if (m_debugOverlays & OVERLAY_VIEWOFFSET)
@@ -1768,10 +1741,6 @@ void CBaseEntity::Activate( void )
 	{
 		AddContext( m_iszResponseContext.ToCStr() );
 	}
-
-#if defined ( PORTAL2 )
-	UpdateObjectCapsCache();
-#endif
 }
 
 ////////////////////////////  old CBaseEntity stuff ///////////////////////////////////
@@ -2256,10 +2225,6 @@ BEGIN_DATADESC_NO_BASE( CBaseEntity )
 
 	DEFINE_FIELD( m_iName, FIELD_STRING ),
 
-#ifdef PORTAL2
-	DEFINE_FIELD( m_iSignifierName, FIELD_STRING ),
-#endif // PORTAL2
-
 	DEFINE_EMBEDDED( m_Collision ),
 	DEFINE_EMBEDDED( m_Network ),
 
@@ -2276,10 +2241,6 @@ BEGIN_DATADESC_NO_BASE( CBaseEntity )
 	DEFINE_KEYFIELD( m_iTeamNum, FIELD_INTEGER, "teamnumber" ),
 
 //	DEFINE_FIELD( m_bSentLastFrame, FIELD_INTEGER ),
-
-#if defined ( PORTAL2 )
-	DEFINE_FIELD( m_iObjectCapsCache, FIELD_INTEGER ),
-#endif 
 
 	DEFINE_FIELD( m_hGroundEntity, FIELD_EHANDLE ),
 	DEFINE_FIELD( m_flGroundChangeTime, FIELD_TIME ),
@@ -2395,10 +2356,6 @@ BEGIN_DATADESC_NO_BASE( CBaseEntity )
 	DEFINE_INPUTFUNC( FIELD_STRING, "RunScriptFile", InputRunScriptFile ),
 	DEFINE_INPUTFUNC( FIELD_STRING, "RunScriptCode", InputRunScript ),
 	DEFINE_INPUTFUNC( FIELD_STRING, "CallScriptFunction", InputCallScriptFunction ),
-
-#ifdef PORTAL2
-	DEFINE_INPUTFUNC( FIELD_VOID, "RemovePaint", InputRemovePaint ),
-#endif
 
 	DEFINE_OUTPUT( m_OnUser1, "OnUser1" ),
 	DEFINE_OUTPUT( m_OnUser2, "OnUser2" ),
@@ -2668,15 +2625,6 @@ int CBaseEntity::ObjectCaps( void )
 	return FCAP_ACROSS_TRANSITION | parentCaps;
 #endif
 }
-
-#if defined ( PORTAL2 )
-void CBaseEntity::UpdateObjectCapsCache( void )
-{
-	// Send the first six bits of the object caps to the client
-	// those should be the +use logic capabilities
-	m_iObjectCapsCache = 0x0000003f & ObjectCaps();
-}
-#endif
 
 void CBaseEntity::StartTouch( CBaseEntity *pOther )
 {
@@ -7273,29 +7221,6 @@ void CBaseEntity::InputCallScriptFunction( inputdata_t& inputdata )
 	CallScriptFunction( inputdata.value.String(), NULL );
 }
 
-
-#ifdef PORTAL2
-
-//---------------------------------------------------------
-// Remove paint from entity with BSP model.
-//---------------------------------------------------------
-void CBaseEntity::InputRemovePaint( inputdata_t &inputdata )
-{
-	if ( engine->HasPaintmap() && IsBSPModel() )
-	{
-		engine->RemovePaint( GetModel() );
-
-		CBroadcastRecipientFilter filter;
-		filter.MakeReliable();
-		UserMessageBegin( filter, "RemovePaint" );
-		WRITE_EHANDLE( this );
-		MessageEnd();
-	}
-}
-
-#endif
-
-
 // #define VMPROFILE	// define to profile vscript calls
 
 #ifdef VMPROFILE
@@ -7339,18 +7264,8 @@ bool CBaseEntity::CallScriptFunction( const char *pFunctionName, ScriptVariant_t
 
 	if( hFunc )
 	{
-#if defined ( PORTAL2 )
-		// Kind of a hack to make glados.nut easier to work with...
-		// When a script function is called by connecting the function to an entity output,
-		// the entity who is connected to the output and who has this function in their scope
-		// will be set to 'owninginstance'. In this situation, it can be a different instance than 'self'.
-		g_pScriptVM->SetValue( "owninginstance", ScriptVariant_t( GetScriptInstance() ) );
-#endif 
 		m_ScriptScope.Call( hFunc, pFunctionReturn );
 		m_ScriptScope.ReleaseFunction( hFunc );
-#if defined ( PORTAL2 )
-		g_pScriptVM->ClearValue( "owninginstance" );
-#endif
 
 		UPDATE_VMPROFILE
 
@@ -8333,7 +8248,6 @@ bool CBaseEntity::SUB_AllowedToFade( void )
 	}
 
 	// only keep fading things active on the high end
-#if !defined( PORTAL2 )
 	if ( !IsGameConsole() )
 	{
 		CBasePlayer *pPlayer = ( AI_IsSinglePlayer() ) ? UTIL_GetLocalPlayer() : NULL;
@@ -8341,7 +8255,6 @@ bool CBaseEntity::SUB_AllowedToFade( void )
 		if ( pPlayer && pPlayer->FInViewCone( this ) )
 			return false;
 	}
-#endif
 
 	return true;
 }

@@ -58,11 +58,6 @@
 #include "obstacle_pushaway.h"
 #include "igamemovement.h"
 
-
-#if defined( PORTAL2 ) || !defined( CLIENT_DLL )
-#include "portal2/portal_grabcontroller_shared.h"
-#endif
-
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -2257,7 +2252,7 @@ void CBasePlayer::SetUseEntity( CBaseEntity *pUseEntity )
 	m_hUseEntity = pUseEntity; 
 }
 
-#if defined( PORTAL2 ) || !defined( CLIENT_DLL )
+#if !defined( CLIENT_DLL )
 
 bool CBasePlayer::ClearUseEntity()
 {
@@ -2273,16 +2268,7 @@ bool CBasePlayer::ClearUseEntity()
 
 		// Stop controlling the train/object
 		// TODO: Send HUD Update
-		CPlayerPickupController *pPickup = (CPlayerPickupController*)GetUseEntity();
-		Assert( pPickup );
-		if ( pPickup )
-		{
-			if ( pPickup->UsePickupController( this, this, USE_OFF, 0 ) )
-			{
-				m_hUseEntity = NULL;
-				return true;
-			}
-		}
+		GetUseEntity()->Use( this, this, USE_OFF, 0 );
 	}
 
 	return false;
@@ -2295,7 +2281,7 @@ bool CBasePlayer::ClearUseEntity()
 bool CBasePlayer::CanPickupObject( CBaseEntity *pObject, float massLimit, float sizeLimit )
 {
 	// UNDONE: Make this virtual and move to HL2 player
-#if defined( HL2_DLL ) || defined( PORTAL2 )
+#if defined( HL2_DLL )
 	//Must be valid
 	if ( pObject == NULL )
 		return false;

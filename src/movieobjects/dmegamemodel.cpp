@@ -956,31 +956,3 @@ void CDmeGameSprite::SetState( bool bVisible, float nFrame, int nRenderMode, int
 	pTransform->SetPosition( pos );
 	pTransform->SetOrientation( rot );
 }
-
-
-//-----------------------------------------------------------------------------
-// Expose this class to the scene database 
-//-----------------------------------------------------------------------------
-IMPLEMENT_ELEMENT_FACTORY( DmeGamePortal, CDmeGamePortal );
-
-
-//-----------------------------------------------------------------------------
-// Purpose: 
-//-----------------------------------------------------------------------------
-void CDmeGamePortal::OnConstruction()
-{
-	m_flStaticAmount	.Init( this, "staticAmount" );
-	m_flSecondaryStaticAmount	.Init( this, "secondaryStaticAmount" );
-	m_flOpenAmount		.Init( this, "openAmount" );
-	m_flHalfWidth		.Init( this, "halfWidth" );
-	m_flHalfHeight		.Init( this, "halfHeight" );
-	m_nPortalId			.Init( this, "portalId" );
-	m_nLinkedPortalId	.Init( this, "linkedPortalId" );
-	m_bIsPortal2		.Init( this, "isPortal2" );
-	m_PortalType		.Init( this, "portalType" );
-}
-
-void CDmeGamePortal::OnDestruction()
-{
-}
-

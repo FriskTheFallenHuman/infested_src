@@ -6,15 +6,27 @@
 
 $Macro SRCDIR		"..\.."
 $Macro GAMENAME 	"infested"
+$Macro GENERATED_PROTO_DIR	"$SRCDIR\game\client\infested\generated_proto"
 
 $Include "$SRCDIR\game\client\client_base.vpc"
+$Include "client_econ_base.vpc"		[ ($WIN32 || $OSXALL || $LINUX) && !$NO_STEAM ]
 
 $Configuration
 {
 	$Compiler
 	{
 		$AdditionalIncludeDirectories	".\hl2;$SRCDIR\game\shared\hl2;.\infested;.\infested\vgui;..\statemachine;$SRCDIR\game\shared\multiplayer;$SRCDIR\game\shared\items;$SRCDIR\game\shared\infested;$BASE"
-		$PreprocessorDefinitions		"$BASE;INFESTED_DLL;INFESTED_PARTICLES;USES_PERSISTENT_ITEMS;USE_BLOBULATOR;VPROF_LEVEL=1;USE_PREDICTABLEID;VPROF_ACCOUNT_GAMESYSTEMS"
+		$PreprocessorDefinitions		"$BASE;INFESTED_DLL;INFESTED_PARTICLES;USES_PERSISTENT_ITEMS;USE_BLOBULATOR;VPROF_LEVEL=1;USE_PREDICTABLEID;VPROF_ACCOUNT_GAMESYSTEMS;VERSION_SAFE_STEAM_API_INTERFACES"
+		$PreprocessorDefinitions		"$BASE;USE_CEG"								[ $WIN32 && !$NO_CEG ]		
+		$ForceIncludes					"tier0\platform.h"							[ $WIN32 ||  $POSIX  ]
+	}
+
+	$Linker
+	{
+		$AdditionalDependencies			"$BASE $LIBCOMMON\ceglib.lib"				[ $WIN32 && !$NO_CEG ]
+		//$FunctionOrder				"$(IntDir)\functionorder.txt" 				[ $WIN32 && !$NO_CEG ]
+		//$References					"Eliminate Unreferenced Data (/OPT:REF)"	[ $WIN32 && !$NO_CEG ]
+		//$EnableCOMDATFolding			"Remove Redundant COMDATs (/OPT:ICF)"		[ $WIN32 && !$NO_CEG ]
 	}
 }
 
@@ -692,7 +704,7 @@ $Project "Client (Infested)"
 				$File	"$SRCDIR\public\missionchooser\iasw_mission_chooser.h"
 				$File	"$SRCDIR\public\missionchooser\iasw_mission_chooser_source.h"
 				$File	"$SRCDIR\public\missionchooser\iasw_random_missions.h"
-				$File	"$SRCDIR\public\steam\ISteamUserItems.h"
+				//$File	"$SRCDIR\public\steam\ISteamUserItems.h"
 			}
 			
 			$Folder	"Shared"
@@ -903,10 +915,33 @@ $Project "Client (Infested)"
 				$File	"$SRCDIR\game\shared\infested\asw_weapon_welder_shared.h"
 			}		
 		}
+
+		$Folder	"Additional Public Header Files"
+		{
+			$File	"$SRCDIR\public\meshutils\mesh.h"
+		}
+	}
+
+	$Folder "Protobuf Files"	[ ( $WIN32 || $OSXALL || $LINUX) && !$NO_STEAM]
+	{
+		$DynamicFile "$GENERATED_PROTO_DIR\steammessages.pb.cc"
+		{
+			$Configuration
+			{
+				$Compiler 
+				{
+					$Create/UsePrecompiledHeader	"Not Using Precompiled Headers"
+				}
+			}
+		}
 	}
 	
 	$Folder	"Link Libraries" [$WIN32]
 	{
+		$Lib	"meshutils"
+		$Lib 	"jpeglib"				[ $WIN32 ||  $POSIX  ]
+		$Lib 	"vpklib"					[ $WIN32 ||  $POSIX  ]
 		$Lib	"$LIBCOMMON\blobulator"
+		$Lib	"$LIBCOMMON\fileextd"				[ $WIN32 && !$NO_CEG ]
 	}
 }

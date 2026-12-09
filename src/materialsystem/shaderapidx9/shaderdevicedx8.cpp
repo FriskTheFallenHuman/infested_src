@@ -1117,19 +1117,6 @@ bool CShaderDeviceMgrDx8::ComputeCapsFromD3D( HardwareCaps_t *pCaps, int nAdapte
 	CheckVendorDependentAlphaToCoverage( pCaps, nAdapter );
 	CheckVendorDependentShadowMappingSupport( pCaps, nAdapter );
 
-#if 0
-	// If we're not on a 3.0 part, these values are more appropriate (X800 & X850 parts from ATI do shadow mapping but not 3.0 )
-	if ( !IsOpenGL() )
-	{
-		if ( !pCaps->m_SupportsShaderModel_3_0 )
-		{
-			// These depth bias values are way too high for Portal2.
-			mat_slopescaledepthbias_shadowmap.SetValue( 5.9f );
-			mat_depthbias_shadowmap.SetValue( 0.003f );
-		}
-	}
-#endif
-
 #if defined( _PS3 )
 	if ( CommandLine()->CheckParm( "-d24shadowbuffer" ) )
 	{

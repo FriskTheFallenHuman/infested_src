@@ -30,10 +30,6 @@
 #include "inputsystem/iinputstacksystem.h"
 #include "ienginevgui.h"
 
-#if defined( PORTAL2_PUZZLEMAKER )
-#include "puzzlemaker/puzzlemaker.h"
-#endif
-
 #if defined( _X360 )
 #include "xbox/xbox_win32stubs.h"
 #endif

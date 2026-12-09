@@ -41,15 +41,7 @@ END_DEFINE_LOGGING_CHANNEL();
 
 
 ConVar sv_soundemitter_version( "sv_soundemitter_version", "2", FCVAR_REPLICATED | FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY, "specfies what version of soundemitter system to use\n" );
-
-#ifdef PORTAL2
-// THIS FUNCTION IS SUFFICIENT FOR PORTAL2 SPECIFIC CIRCUMSTANCES
-// AND MAY OR MAY NOT FUNCTION AS EXPECTED WHEN USED WITH MULTIPLE
-// SPLITSCREEN CLIENTS NETWORKED TOGETHER, ETC.
-ConVar snd_prevent_ss_duplicates( "snd_prevent_ss_duplicates", "1", FCVAR_REPLICATED | FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY, "switch to en/disable the prevention of splitscreen audio file duplicates\n" );
-#else
 ConVar snd_prevent_ss_duplicates( "snd_prevent_ss_duplicates", "0", FCVAR_REPLICATED | FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY, "switch to en/disable the prevention of splitscreen audio file duplicates\n" );
-#endif
 
 #if defined( CLIENT_DLL )
 ConVar snd_sos_show_client_xmit( "snd_sos_show_client_xmit", "0", FCVAR_CHEAT );
@@ -554,7 +546,7 @@ public:
 		}
 	}
 
-	void PrecacheSOSScriptSounds( KeyValues *pRootKV, bool bIsUISound = false )
+	void PrecacheSOSScriptSounds( KeyValues *pRootKV )
 	{
 		if ( !pRootKV )
 			return;
@@ -568,16 +560,7 @@ public:
 				const char *pScriptName = pValue->GetString();
 				if ( pScriptName && pScriptName[0] )
 				{
-					if ( bIsUISound )
-					{
-#if defined (PORTAL2_PUZZLEMAKER)
-						PrecacheScriptSoundPuzzleMaker( pScriptName );
-#endif //PORTAL2_PUZZLEMAKER
-					}
-					else
-					{
-						PrecacheScriptSound( pScriptName );
-					}
+					PrecacheScriptSound( pScriptName );
 				}
 			}
 		}
@@ -585,7 +568,7 @@ public:
 		// iterate and recurse into each true subkey
 		for ( KeyValues *pSubKey = pRootKV->GetFirstTrueSubKey(); pSubKey; pSubKey = pSubKey->GetNextTrueSubKey() )
 		{
-			PrecacheSOSScriptSounds( pSubKey, bIsUISound );
+			PrecacheSOSScriptSounds( pSubKey );
 		}
 	}
 
@@ -636,47 +619,6 @@ public:
 		InternalPrecacheWaves( soundIndex );
 		return hash;	
 	}
-
-
-#if defined (PORTAL2_PUZZLEMAKER)
-	HSOUNDSCRIPTHASH PrecacheScriptSoundPuzzleMaker( const char *soundname )
-	{
-		HSOUNDSCRIPTHASH hash = soundemitterbase->HashSoundName( soundname );
-		int soundIndex = soundemitterbase->GetSoundIndexForHash( hash );
-		if ( !soundemitterbase->IsValidIndex( soundIndex ) )
-		{
-			if ( Q_stristr( soundname, ".wav" ) || Q_strstr( soundname, ".mp3" ) )
-			{
-				// If this is out of order, warn
-				if ( !CBaseEntity::IsPrecacheAllowed() )
-				{
-					if ( !enginesound->IsSoundPrecached( soundname ) )
-					{
-						Assert( !"CBaseEntity::PrecacheSound:  too late" );
-
-						Warning( "Late precache of %s\n", soundname );
-					}
-				}
-
-				enginesound->PrecacheSound( soundname, true, true );
-
-				return SOUNDEMITTER_INVALID_HASH;
-			}
-			return SOUNDEMITTER_INVALID_HASH;
-		}
-
-		// recursively descend into possible operator stacks to precache all their script sounds
-		CSoundParametersInternal *pInternal = soundemitterbase->InternalGetParametersForSound( soundIndex );
-		if ( pInternal )
-		{
-			PrecacheSOSScriptSounds( pInternal->GetOperatorsKV(), true );
-		}
-
-		InternalPrecacheWaves( soundIndex, true );
-		return hash;	
-	}
-#endif //PORTAL2_PUZZLEMAKER
-
 
 	void PrefetchScriptSound( const char *soundname )
 	{
@@ -853,15 +795,6 @@ public:
 		//  all players from it!!!!
 		CRecipientFilter filterCopy;
 		filterCopy.CopyFrom( (CRecipientFilter &)filter );
-#ifdef PORTAL2
-		if( snd_prevent_ss_duplicates.GetBool() )
-		{
-			// THIS FUNCTION IS SUFFICIENT FOR PORTAL2 SPECIFIC CIRCUMSTANCES
-			// AND MAY OR MAY NOT FUNCTION AS EXPECTED WHEN USED WITH MULTIPLE
-			// SPLITSCREEN CLIENTS NETWORKED TOGETHER, ETC.
-			filterCopy.ReplaceSplitScreenPlayersWithOwners();
-		}
-#endif
 		
 		// use the cracked script params
 		int guid = enginesound->EmitSound( 
@@ -996,16 +929,6 @@ public:
 		//  all players from it!!!!
 		CRecipientFilter filterCopy;
 		filterCopy.CopyFrom( (CRecipientFilter &)filter );
-
-		// THIS FUNCTION IS SUFFICIENT FOR PORTAL2 SPECIFIC CIRCUMSTANCES
-		// AND MAY OR MAY NOT FUNCTION AS EXPECTED WHEN USED WITH MULTIPLE
-		// SPLITSCREEN CLIENTS NETWORKED TOGETHER, ETC.
-#ifdef PORTAL2
-		if( snd_prevent_ss_duplicates.GetBool() )
-		{
-			filterCopy.ReplaceSplitScreenPlayersWithOwners();
-		}
-#endif
 		
 		// Emit sound via direct soundfile reference, unless tagged as a soundentry
 		int nGuid = enginesound->EmitSound( 
@@ -2235,13 +2158,6 @@ HSOUNDSCRIPTHASH CBaseEntity::PrecacheScriptSound( const char *soundname )
 	return SOUNDEMITTER_INVALID_HASH;
 #endif
 }
-
-#if defined (PORTAL2_PUZZLEMAKER)
-HSOUNDSCRIPTHASH PrecacheScriptSoundPuzzleMaker( const char *soundname )
-{
-	return g_SoundEmitterSystem.PrecacheScriptSoundPuzzleMaker( soundname );
-}
-#endif //PORTAL2_PUZZLEMAKER
 
 #if !defined ( CLIENT_DLL )
 // Same as server version of above, but signiture changed so it can be deduced by the macros

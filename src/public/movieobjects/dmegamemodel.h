@@ -186,24 +186,4 @@ protected:
 	CDmaVar< float >		m_proxyRadius;
 };
 
-
-//-----------------------------------------------------------------------------
-// A class representing a game portal
-//-----------------------------------------------------------------------------
-class CDmeGamePortal : public CDmeDag
-{
-	DEFINE_ELEMENT( CDmeGamePortal, CDmeDag );
-
-public:
-	CDmaVar< int > m_nPortalId;
-	CDmaVar< int > m_nLinkedPortalId;
-	CDmaVar< float > m_flStaticAmount;
-	CDmaVar< float > m_flSecondaryStaticAmount;
-	CDmaVar< float > m_flOpenAmount;
-	CDmaVar< float > m_flHalfWidth;
-	CDmaVar< float > m_flHalfHeight;
-	CDmaVar< bool > m_bIsPortal2;
-	CDmaString m_PortalType;
-};
-
 #endif // DMEGAMEMODEL_H

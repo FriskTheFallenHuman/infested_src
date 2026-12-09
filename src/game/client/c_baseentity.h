@@ -1182,10 +1182,6 @@ public:
 	static void						PrefetchSound( const char *name );
 	void							Remove( ); // UTIL_Remove( this );
 
-#ifdef PORTAL2
-	const char						*GetSignifierName( void );
-#endif // PORTAL2
-
 public:
 
 	// Returns the attachment point index on our parent that our transform is relative to.
@@ -1708,10 +1704,6 @@ private:
 
 	char							m_iName[MAX_PATH];
 
-#ifdef PORTAL2
-	char							m_iSignifierName[MAX_PATH];
-#endif // PORTAL2
-
 public:
 	// Object model index
 	short							m_nModelIndex;
@@ -1820,11 +1812,6 @@ public:
 	int								GetMinGPULevel( ) const;
 	int								GetMaxGPULevel( ) const;
 
-
-#if defined ( PORTAL2 )
-	int								GetServerObjectCaps() { return m_iObjectCapsCache; }
-#endif
-
 protected:
 	// FIXME: Should I move the functions handling these out of C_ClientEntity
 	// and into C_BaseEntity? Then we could make these private.
@@ -1871,11 +1858,6 @@ protected:
 	// call this in postdataupdate to detect hierarchy changes
 	bool							IsParentChanging();
 
-
-#if defined ( PORTAL2 )
-	// Received caps from server. Using this for +use validity checking.
-	int								m_iObjectCapsCache;
-#endif
 private:
 	friend void OnRenderStart();
 
@@ -1982,10 +1964,6 @@ private:
 	bool							m_bRenderWithViewModels;
 	bool							m_bDisableCachedRenderBounds;
 protected:
-	// NOTE: This is a hack for portal2.  There is a piece of networking code in OnDataChangedInPVS() that slams m_flSimulationTime
-	// this causes interpolation bugs on remote players in p2
-	bool							m_bDisableSimulationFix;
-
 	// Fades
 	float							m_fadeMinDist;
 	float							m_fadeMaxDist;
@@ -2681,13 +2659,6 @@ inline const char *C_BaseEntity::GetEntityName()
 { 
 	return m_iName; 
 }
-
-#ifdef PORTAL2
-inline const char *C_BaseEntity::GetSignifierName()
-{
-	return m_iSignifierName;
-}
-#endif // PORTAL2
 
 class CAbsQueryScopeGuard
 {

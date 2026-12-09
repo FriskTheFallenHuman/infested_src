@@ -27,9 +27,6 @@
 #include "ivieweffects.h"
 #include <ctype.h> // isalnum()
 #include <voice_status.h>
-#if defined( PORTAL2_PUZZLEMAKER )
-#include "puzzlemaker/puzzlemaker.h"
-#endif // PORTAL2_PUZZLEMAKER
 
 extern ConVar cam_idealpitch;
 extern ConVar cam_idealyaw;
@@ -54,11 +51,7 @@ ConVar cl_upspeed( "cl_upspeed", "320", FCVAR_CHEAT );
 ConVar lookspring( "lookspring", "0", FCVAR_ARCHIVE );
 ConVar lookstrafe( "lookstrafe", "0", FCVAR_ARCHIVE );
 
-#ifdef PORTAL2
-#define MAX_LINEAR_SPEED "175"
-#else
 #define MAX_LINEAR_SPEED "450"
-#endif
 
 ConVar cl_sidespeed( "cl_sidespeed", MAX_LINEAR_SPEED, FCVAR_CHEAT );
 ConVar cl_forwardspeed( "cl_forwardspeed", MAX_LINEAR_SPEED, FCVAR_CHEAT );
@@ -609,115 +602,6 @@ void IN_Grenade1Down( const CCommand &args ) { KeyDown( &in_grenade1, args[1] );
 void IN_Grenade2Up( const CCommand &args ) { KeyUp( &in_grenade2, args[1] ); }
 void IN_Grenade2Down( const CCommand &args ) { KeyDown( &in_grenade2, args[1] ); }
 void IN_XboxStub( const CCommand &args ) { /*do nothing*/ }
-
-#ifdef PORTAL2
-
-#if USE_SLOWTIME
-
-	// Slow-time
-	kbutton_t	in_slowtoggle;
-
-	void IN_SlowTimeUp( const CCommand &args ) { KeyUp( &in_slowtoggle, args[1] ); }
-	void IN_SlowTimeDown( const CCommand &args ) { KeyDown( &in_slowtoggle, args[1] ); }
-
-	static ConCommand startslowtime( "+slowtime", IN_SlowTimeDown );
-	static ConCommand endslowtime( "-slowtime", IN_SlowTimeUp );
-
-#endif // USE_SLOWTIME
-
-kbutton_t	in_remote_view_toggle;
-
-
-static bool g_bRemoteViewKeyWasUp = true;
-
-void IN_RemoteViewUp( const CCommand &args ) 
-{ 
-#if defined( PORTAL2_PUZZLEMAKER )
-	if ( !g_pPuzzleMaker->GetActive() )
-#endif // PORTAL2_PUZZLEMAKER
-	{
-		g_bRemoteViewKeyWasUp = true;
-	}
-	KeyUp( &in_remote_view_toggle, args[1] ); 
-}
-void IN_RemoteViewDown( const CCommand &args ) 
-{
-#if defined( PORTAL2_PUZZLEMAKER )
-	if ( g_pPuzzleMaker->GetActive() )
-	{
-		// When in puzzlemaker mode, TAB toggles the puzzlemaker
-		engine->ClientCmd_Unrestricted( "toggle puzzlemaker_show" );
-	}
-	else
-#endif // PORTAL2_PUZZLEMAKER
-	if ( g_bRemoteViewKeyWasUp )
-	{
-		g_bRemoteViewKeyWasUp = false;
-		IGameEvent * event = gameeventmanager->CreateEvent( "remote_view_activated" );
-		if ( event )
-		{
-			gameeventmanager->FireEvent( event );
-		}
-	}
-	KeyDown( &in_remote_view_toggle, args[1] ); 
-}
-
-static ConCommand startremoteview( "+remote_view", IN_RemoteViewDown );
-static ConCommand endremoteview( "-remote_view", IN_RemoteViewUp );
-
-extern bool g_bShowGhostedPortals;
-void IN_ShowPortalsUp( const CCommand &args ) { g_bShowGhostedPortals = false; }
-void IN_ShowPortalsDown( const CCommand &args ) { g_bShowGhostedPortals = true; }
-static ConCommand showportals( "+showportals", IN_ShowPortalsDown );
-static ConCommand hideportals( "-showportals", IN_ShowPortalsUp );
-
-kbutton_t	in_coop_ping;
-
-void IN_CoopPingUp( const CCommand &args) { KeyUp( &in_coop_ping, args[1] ); }
-void IN_CoopPingDown( const CCommand &args) { KeyDown( &in_coop_ping, args[1] ); }
-
-static ConCommand presscoopping( "+coop_ping", IN_CoopPingDown );
-static ConCommand unpresscoopping( "-coop_ping", IN_CoopPingUp );
-
-kbutton_t in_swap_ss_input;
-
-void IN_SwapSSInput( const CCommand &args )
-{
-#if defined( PORTAL2_PUZZLEMAKER )
-	if( g_pPuzzleMaker->GetActive() && g_pPuzzleMaker->IsInCoopSession() )
-	{
-		IGameEvent *event = gameeventmanager->CreateEvent( "ss_control_transferred" );
-		if ( event )
-		{
-			gameeventmanager->FireEventClientSide( event );
-		}
-
-		KeyUp( &in_forward, NULL );
-		KeyUp( &in_back, NULL );
-		KeyUp( &in_moveleft, NULL );
-		KeyUp( &in_moveright, NULL );
-		KeyUp( &in_attack, NULL );
-		KeyUp( &in_attack2, NULL );
-		KeyUp( &in_duck, NULL );
-		KeyUp( &in_jump, NULL );
-		KeyUp( &in_zoom, NULL );
-
-		if( in_forceuser.GetInt() == 0 )
-		{
-			in_forceuser.SetValue( 1 );
-		}
-		else
-		{
-			in_forceuser.SetValue( 0 );
-		}
-
-	}
-#endif
-}
-
-static ConCommand pressSwapSSInput( "swap_ss_input", IN_SwapSSInput );
-
-#endif // PORTAL2
 
 #ifdef INFESTED_DLL
 void IN_PrevAbilityUp( const CCommand &args ) { KeyUp( &in_prevability, args[1] ); }
@@ -1732,17 +1616,6 @@ int CInput::GetButtonBits( bool bResetState )
 	CalcButtonBits( nSlot, bits, IN_GRENADE1, ignore, &in_grenade1, bResetState );
 	CalcButtonBits( nSlot, bits, IN_GRENADE2, ignore, &in_grenade2, bResetState );
 	CalcButtonBits( nSlot, bits, IN_LOOKSPIN, ignore, &in_lookspin, bResetState );
-
-#ifdef PORTAL2
-
-	#if USE_SLOWTIME
-		CalcButtonBits( nSlot, bits, IN_SLOWTIME, ignore, &in_slowtoggle, bResetState );
-	#endif // USE_SLOWTIME
-
-	CalcButtonBits( nSlot, bits, IN_COOP_PING, ignore, &in_coop_ping, bResetState );
-	CalcButtonBits( nSlot, bits, IN_REMOTE_VIEW, ignore, &in_remote_view_toggle, bResetState );
-	CalcButtonBits( nSlot, bits, IN_SWAP_SS_INPUT, ignore, &in_swap_ss_input, bResetState );
-#endif // PORTAL2
 
 #ifdef INFESTED_DLL
 	CalcButtonBits( nSlot, bits, IN_PREV_ABILITY, ignore, &in_prevability, bResetState );

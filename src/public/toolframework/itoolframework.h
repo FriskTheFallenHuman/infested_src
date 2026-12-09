@@ -155,19 +155,6 @@ struct EntityTeleportedRecordingState_t
 	matrix3x4_t m_teleportMatrix;
 };
 
-struct PortalRecordingState_t
-{
-	int				m_nPortalId;
-	int				m_nLinkedPortalId;
-	float			m_fStaticAmount;
-	float			m_fSecondaryStaticAmount;
-	float			m_fOpenAmount;
-	float			m_fHalfWidth;
-	float			m_fHalfHeight;
-	const char *	m_portalType;
-	bool			m_bIsPortal2; //for any set of portals, one must be portal 1, and the other portal 2. Uses different render targets
-};
-
 struct ParticleSystemCreatedState_t
 {
 	int				m_nParticleSystemId;

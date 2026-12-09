@@ -1489,10 +1489,6 @@ void CBugUIPanel::Activate()
 			OnTakeSnapshot();
 		}
 	}
-
-	// HACK: This is only relevant for portal2. 
-	Msg( "BUG REPORT PORTAL POSITIONS:\n" );
-	Cbuf_AddText( Cbuf_GetCurrentPlayer(), "portal_report\n" );
 }
 
 void CBugUIPanel::WipeData()

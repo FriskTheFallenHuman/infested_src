@@ -179,14 +179,10 @@ void CL_SetupMapName( const char* pName, char* pFixedName, int maxlen );
 bool CL_CheckCRCs( const char *pszMap );
 bool CL_ShouldLoadBackgroundLevel( const CCommand &args );
 
-bool CL_IsHL2Demo();
-bool CL_IsPortalDemo();
 void CL_SetSteamCrashComment();
 
 void CL_CheckForPureServerWhitelist();
 void CL_HandlePureServerWhitelist( CPureServerWhitelist *pWhitelist );
-
-void CL_GetStartupImage( char *pOutBuffer, int nOutBufferSize );
 
 // Special mode where the client uses a console window and has no graphics. Useful for stress-testing a server
 // without having to round up 32 people.

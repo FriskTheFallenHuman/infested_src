@@ -170,7 +170,7 @@ $Project "classcheck"
 
 $Project "client"
 {
-	"game/client/client_portal2.vpc"	[($WIN32 || $X360 || $PS3 || $POSIX) && $PORTAL2]
+	"game/client/client_infested.vpc"	[($WIN32 || $X360 || $PS3 || $POSIX) && $INFESTED]
 }
 
 $Project "client_sdk"
@@ -400,6 +400,11 @@ $Project "gamestats_reader"
 	"utils/gamestats_reader/gamestats_reader.vpc" [$WIN32]
 }
 
+$Project "gameui"
+{
+	"gameui/gameui.vpc" [$WIN32||$WIN64||$X360||$POSIX]
+}
+
 $Project "game_shader_generic_advanced"
 {
 	"sdkshaders/advanced/game_shader_generic_advanced.vpc" [$WIN32]
@@ -412,7 +417,7 @@ $Project "game_shader_generic_sample"
 
 $Project "gc"
 {
-	"game\gc\gc_portal2.vpc"		[($WIN32||$POSIX) && $PORTAL2]
+	"game\gc\gc_infested.vpc"		[($WIN32||$POSIX) && $INFESTED]
 }
 
 $Project "gcsdk"
@@ -777,7 +782,7 @@ $Project "materialsystem"
 
 $Project "matchmaking"
 {
-	"matchmaking/matchmaking_portal2.vpc" [($WIN32 || $X360 || $PS3 || $POSIX) && $PORTAL2 && !$SOB]
+	"matchmaking/matchmaking_infested.vpc" [($WIN32 || $X360 || $PS3 || $POSIX) && $INFESTED && !$SOB]
 }
 
 $Project "matchmakingbase"
@@ -787,7 +792,7 @@ $Project "matchmakingbase"
 
 $Project "matchmaking_ds"
 {
-	"matchmaking/matchmaking_portal2_ds.vpc" [$WIN32 && $PORTAL2 && !$SOB]
+	"matchmaking/matchmaking_infested_ds.vpc" [$WIN32 && $INFESTED && !$SOB]
 }
 
 $Project "matchmakingbase_ds"
@@ -1031,21 +1036,6 @@ $Project "phonemeextractor_ims"
 	"utils/phonemeextractor/phonemeextractor_ims.vpc" [$WIN32]
 }
 
-$Project "puzzlemaker"
-{
-	"puzzlemaker/puzzlemaker.vpc" [$WIN32]
-}
-
-$Project "puzzlemaker_lib"
-{
-	"puzzlemaker/puzzlemaker_lib.vpc" [ $OSXALL || $LINUX || $WIN32 ]
-}
-
-$Project "puzzlemaker_dll"
-{
-	"puzzlemaker/puzzlemaker_dll.vpc" [ $OSXALL || $LINUX || ( $WIN32 && !$RETAIL ) ]
-}
-
 $Project "printbones"
 {
 	"utils/printbones/printbones.vpc" [$WIN32]
@@ -1174,7 +1164,7 @@ $Project "SDKLauncher"
 
 $Project "server"
 {
-	"game/server/server_portal2.vpc"	[($WIN32 || $X360 || $PS3|| $POSIX) && $PORTAL2]
+	"game/server/server_infested.vpc"	[($WIN32 || $X360 || $PS3|| $POSIX) && $INFESTED]
 }
 
 $Project "serverbrowser"

@@ -195,21 +195,8 @@ InitReturnVal_t CMatRenderContextBase::Init( )
 {
 	if ( !sm_nInitializeCount )
 	{
-		int nSize = 2200 * 1024;
+		int nSize = 6600 * 1024;
 		int nCommitSize = 32 * 1024;
-		
-		if ( !Q_stricmp( "infested", COM_GetModDirectory() ) )
-		{
-			nSize = 4400 * 1024;
-		}
-		else if ( !Q_stricmp( "swarm", COM_GetModDirectory() ) )
-		{
-			nSize = 4400 * 1024;
-		}
-		else if ( !Q_stricmp( "portal2", COM_GetModDirectory() ) )
-		{
-			nSize = 6600 * 1024;
-		}
 		
 #ifdef SWDS
 		nSize = nCommitSize = 1024;

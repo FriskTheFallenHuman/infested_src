@@ -742,9 +742,6 @@ CON_COMMAND( users, "Show user info for players on server." )
 //-----------------------------------------------------------------------------
 // Purpose: Determine the value of sv.maxclients
 //-----------------------------------------------------------------------------
-bool CL_IsHL2Demo(); // from cl_main.cpp
-bool CL_IsPortalDemo(); // from cl_main.cpp
-
 void CGameServer::InitMaxClients( void )
 {
 	int minmaxplayers = 1;
@@ -804,13 +801,6 @@ void CGameServer::InitMaxClients( void )
 	}
 
 	newmaxplayers = clamp( newmaxplayers, m_nMinClientsLimit, m_nMaxClientsLimit );
-
-	if ( ( CL_IsHL2Demo() || CL_IsPortalDemo() ) && !IsDedicated() )
-	{
-		newmaxplayers = 1;
-		m_nMinClientsLimit = 1;
-		m_nMaxClientsLimit = 1;
-	}
 
 	SetMaxClients( newmaxplayers );
 }
@@ -892,27 +882,6 @@ void SV_TermSendTables( ServerClass *pClasses )
 //-----------------------------------------------------------------------------
 // Purpose: returns which games/mods we're allowed to play
 //-----------------------------------------------------------------------------
-struct ModDirPermissions_t
-{
-	int m_iAppID;
-	const char *m_pchGameDir;
-};
-
-static ModDirPermissions_t g_ModDirPermissions[] =
-{
-	{ GetAppSteamAppId( k_App_CSS ),        GetAppModName( k_App_CSS ) },
-	{ GetAppSteamAppId( k_App_DODS ),       GetAppModName( k_App_DODS ) },
-	{ GetAppSteamAppId( k_App_HL2MP ),      GetAppModName( k_App_HL2MP ) },
-	{ GetAppSteamAppId( k_App_LOST_COAST ), GetAppModName( k_App_LOST_COAST ) },
-	{ GetAppSteamAppId( k_App_HL1DM ),      GetAppModName( k_App_HL1DM ) },
-	{ GetAppSteamAppId( k_App_PORTAL ),     GetAppModName( k_App_PORTAL ) },
-	{ GetAppSteamAppId( k_App_HL2 ),        GetAppModName( k_App_HL2 ) },
-	{ GetAppSteamAppId( k_App_HL2_EP1 ),    GetAppModName( k_App_HL2_EP1 ) },
-	{ GetAppSteamAppId( k_App_HL2_EP2 ),    GetAppModName( k_App_HL2_EP2 ) },
-	{ GetAppSteamAppId( k_App_TF2 ),        GetAppModName( k_App_TF2 ) },
-	{ GetAppSteamAppId( k_App_L4D ),        GetAppModName( k_App_L4D ) },
-};
-
 bool ServerDLL_Load()
 {
 	// Load in the game .dll
@@ -940,58 +909,6 @@ void SV_InitGameDLL( void )
 	{
 		return;
 	}
-
-#if !defined(DEDICATED) && !defined( _GAMECONSOLE )
-	bool CL_IsHL2Demo();
-	if ( CL_IsHL2Demo() && !sv.IsDedicated() && Q_stricmp( COM_GetModDirectory(), "hl2" ) )
-	{
-		Error( "The HL2 demo is unable to run Mods.\n" );
-		return;			
-	} 
-
-	if ( CL_IsPortalDemo() && !sv.IsDedicated() && Q_stricmp( COM_GetModDirectory(), "portal" ) )
-	{
-		Error( "The Portal demo is unable to run Mods.\n" );
-		return;			
-	} 
-
-	// check permissions
-
-	if ( Steam3Client().SteamApps() && g_pFileSystem->IsSteam() && !CL_IsHL2Demo() && !CL_IsPortalDemo() )
-	{
-		bool bVerifiedMod = false;
-
-        // find the game dir we're running
-		for ( int i = 0; i < ARRAYSIZE( g_ModDirPermissions ); i++ )
-		{
-			if ( !Q_stricmp( COM_GetModDirectory(), g_ModDirPermissions[i].m_pchGameDir ) )
-			{
-				// we've found the mod, make sure we own the app
-				if (  Steam3Client().SteamApps()->BIsSubscribedApp( g_ModDirPermissions[i].m_iAppID ) )
-				{
-					bVerifiedMod = true;
-				}
-				else
-				{
-					Error( "No permissions to run '%s'\n", COM_GetModDirectory() );
-					return;			
-				}
-
-				break;
-			}
-		}
-
-		if ( !bVerifiedMod )
-		{
-			// make sure they can run the Source engine
-			if ( ! Steam3Client().SteamApps()->BIsSubscribedApp( 215  ) )
-			{
-				Error( "A Source engine game is required to run mods\n" );
-				return;
-			}
-		}
-	}
-#endif
 
 	if ( !serverGameDLL )
 	{
@@ -1130,13 +1047,6 @@ bool CGameServer::IsPausable( void ) const
 {
 	if ( IsSinglePlayerGame() )
 		return true;
-
-#if defined (PORTAL2_PUZZLEMAKER)
-	ConVarRef puzzlemaker_active( "puzzlemaker_active" );
-
-	if( puzzlemaker_active.GetBool() )
-		return true;
-#endif
 
 	// In developer mode when there are no remote clients connected
 	// allow the server to be pausable too
@@ -2490,9 +2400,6 @@ void CGameServer::ExecGameTypeCfg( const char *mapname )
 	if ( numSlots >= 0 )
 	{
 		m_numGameSlots = numSlots;
-#ifdef PORTAL2	// HACK: PORTAL2 uses maxclients instead of GAMERULES
-		SetMaxClients( numSlots );
-#endif
 	}
 }
 

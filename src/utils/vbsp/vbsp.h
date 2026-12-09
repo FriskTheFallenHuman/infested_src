@@ -134,7 +134,7 @@ struct face_t
 	int				firstPrimID;
 	int				numPrims;
 	unsigned int	smoothingGroups;
-	CUtlVector<side_t *> *pMergedList;		// FOR PORTAL2 paint face->brush map, keep track of a list of all sides that contributed faces to this face (via merges)
+	CUtlVector<side_t *> *pMergedList;		// keep track of a list of all sides that contributed faces to this face (via merges)
 };
 
 void EmitFace( face_t *f, qboolean onNode );

@@ -461,12 +461,7 @@ void CBaseServerVehicle::SetPassengerWeapon( bool bUseWeapon, CBaseCombatCharact
 	if ( bUseWeapon )
 	{
 		pPlayer->ShowCrosshair( true );
-		pWeapon->Deploy();		
-#if defined ( PORTAL2 )
-		int iSeq = pWeapon->LookupSequence( "end_draw" );
-		Assert( iSeq >= 0 );
-		pWeapon->SendViewModelAnim( iSeq );
-#endif
+		pWeapon->Deploy();
 	}
 	else
 	{

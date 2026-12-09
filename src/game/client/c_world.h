@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -41,10 +41,6 @@ public:
 	float GetWaveHeight() const;
 	const char *GetDetailSpriteMaterial() const;
 
-#ifdef PORTAL2
-	int GetMaxBlobCount() const { return m_nMaxBlobCount; }
-#endif
-
 public:
 	enum
 	{
@@ -64,10 +60,6 @@ public:
 
 private:
 	char	m_iszDetailSpriteMaterial[MAX_DETAIL_SPRITE_MATERIAL_NAME_LENGTH];
-
-#ifdef PORTAL2
-	int		m_nMaxBlobCount;
-#endif
 };
 
 inline float C_World::GetWaveHeight() const

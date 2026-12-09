@@ -41,10 +41,6 @@ extern IFileSystem *filesystem;
 	static ConVar dispcoll_drawplane( "dispcoll_drawplane", "0" );
 #endif
 
-#if defined ( PORTAL2 ) &&  !defined ( CLIENT_DLL )
-#include "portal_player.h"
-#endif 
-
 // tickcount currently isn't set during prediction, although gpGlobals->curtime and
 // gpGlobals->frametime are. We should probably set tickcount (to player->m_nTickBase),
 // but we're REALLY close to shipping, so we can change that later and people can use
@@ -2704,11 +2700,7 @@ bool CGameMovement::CheckJumpButton( void )
 	mv->m_outJumpVel.z += mv->m_vecVelocity[2] - startz;
 	mv->m_outStepHeight += 0.15f;
 
-#if !defined( PORTAL2 )
 	bool bSetDuckJump = (gpGlobals->maxClients == 1); //most games we only set duck jump if the game is single player
-#else
-	const bool bSetDuckJump = true; //in portal 2, do it for both single and multiplayer
-#endif
 
 	// Set jump time.
 	if ( bSetDuckJump )
@@ -4608,17 +4600,6 @@ void CGameMovement::Duck( void )
 						trace_t trace;
 						if ( CanUnDuckJump( trace ) )
 						{
-#if defined ( PORTAL2 ) &&  !defined ( CLIENT_DLL )
-							if ( EntityFromEntityHandle( mv->m_nPlayerHandle.Get() ) )
-							{
-								CPortal_Player *pPortalPlayer = (CPortal_Player*)EntityFromEntityHandle( mv->m_nPlayerHandle.Get() );
-								if ( pPortalPlayer && pPortalPlayer->m_hPortalEnvironment.Get() )
-								{
-									Warning( "--===Portal player unduckedjumped near a portal! This could cause the trajectory to go screwy===--\n" );
-								}
-							}
-							
-#endif 
 							FinishUnDuckJump( trace );
 							player->m_Local.m_nDuckJumpTimeMsecs = (int)( ( (float)GAMEMOVEMENT_TIME_TO_UNDUCK_MSECS * ( 1.0f - trace.fraction ) ) + (float)GAMEMOVEMENT_TIME_TO_UNDUCK_MSECS_INV );
 						}

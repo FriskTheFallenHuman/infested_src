@@ -1,0 +1,81 @@
+//-----------------------------------------------------------------------------
+//	GC_INFESTED.VPC
+//
+//	Project Script
+//-----------------------------------------------------------------------------
+
+$Macro SRCDIR		"..\.."
+$Macro GAMENAME 	"infested"
+$Macro GENERATED_PROTO_DIR	"$SRCDIR\game\gc\infested\generated_proto"
+
+$Include "$SRCDIR\game\gc\gc_base.vpc"
+$Include "$SRCDIR\game\gc\gc_econ_base.vpc"
+//$include "$SRCDIR\game\shared\infested\infested_gcmessages_include.vpc"
+
+$Configuration
+{
+	$Compiler
+	{
+		$AdditionalIncludeDirectories	".\hl2;.\hl2\elements;.\infested;..\statemachine;$SRCDIR\game\shared\multiplayer;$SRCDIR\game\shared\swarm;$SRCDIR\gcsdk;$SRCDIR\gcsdk\steamextra;$BASE"
+		$PreprocessorDefinitions		"$BASE;INFESTED_GC_DLL;INFESTED_DLL"
+	}
+}
+
+$Project "GC (Infested)"
+{
+	$Folder "Schema Files"
+	{
+		$File "$SRCDIR\game\gc\base_gcschema.sch"
+		{
+			$Configuration 
+			{ 
+				$ExcludedFromBuild	"Yes" 
+			}
+		}
+		$File "$SRCDIR\game\gc\econ\econ_gcschema.sch"
+		{
+			$Configuration 
+			{ 
+				$ExcludedFromBuild	"Yes" 
+			}
+		}
+		$File "$SRCDIR\game\gc\infested\swarm_gcschema.sch"
+		{
+			$Configuration
+			{
+				$CustomBuildStep
+				{
+					$Description	"Running SchemaCompiler..."
+					$CommandLine	"$SRCDIR\gcsdk\bin\schemacompiler.exe $SRCDIR\game\gc\infested\swarm_gcschema.sch $GENERATED_PROTO_DIR\swarm_gcschema.cpp $GENERATED_PROTO_DIR\swarm_gcschema.h"
+					$Outputs		"$GENERATED_PROTO_DIR\swarm_gcschema.cpp;$GENERATED_PROTO_DIR\swarm_gcschema.h"
+					$AdditionalDependencies	"$SRCDIR\gcsdk\bin\schemacompiler.exe;$SRCDIR\game\gc\base_gcschema.sch;$SRCDIR\game\gc\econ\econ_gcschema.sch"
+				}
+			}
+		}
+		$File	"$GENERATED_PROTO_DIR\swarm_gcschema.cpp"
+		$File	"$GENERATED_PROTO_DIR\swarm_gcschema.h"
+	}
+
+	$Folder	"Source Files"
+	{
+		$Folder	"Infested"
+		{
+			$File	"infested\swarm_gc.cpp"
+			$File	"infested\swarm_gc.h"
+			$File	"infested\swarm_gs_session.cpp"
+			$File	"infested\swarm_gs_session.h"
+			$File	"infested\swarm_user_session.cpp"
+			$File	"infested\swarm_user_session.h"
+		}
+	}
+
+	$Folder	"Shared Files"
+	{
+		$File	"$SRCDIR\game\shared\generic_gcmessages.h"
+		$Folder	"Infested"
+		{
+			$File	"$SRCDIR\game\shared\infested\swarm_gcmessages.h"
+			$File	"$SRCDIR\game\shared\infested\swarm_gcmessages.cpp"
+		}
+	}
+}

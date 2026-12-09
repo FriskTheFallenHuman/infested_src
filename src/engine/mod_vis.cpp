@@ -278,10 +278,6 @@ void Map_VisMark( bool forcenovis, model_t *worldmodel )
 		vis.rgVisClusters[ i ].oldviewcluster = vis.rgVisClusters[ i ].viewcluster;
 		// Outside world?
 		//
-		// When using the Portal2 visibility optimization, it is possible that one or more of the
-		// vis origins will be outside of the world.  We should still try and compute visibility
-		// from all of the clusters which are valid instead of flagging everything as visible by default.
-		//
 		// When noclip is enabled, we can't use this optimization because we're outside of the world 
 		// and yet we want to be able to see everything.
 		if ( vis.rgVisClusters[ i ].viewcluster == -1 && ( !r_portal_use_pvs_optimization.GetBool() || g_bNoClipEnabled ) )

@@ -139,7 +139,7 @@ typedef enum _D3DFORMAT
 		D3DFMT_VERTEXDATA,
 		D3DFMT_INDEX32,
 
-		// new d3d format enums for Source main engine (i.e Portal2, AS, Dota)
+		// new d3d format enums for Source main engine
 		D3DFMT_D24FS8,
 		D3DFMT_A8B8G8R8,
 		D3DFMT_P8,

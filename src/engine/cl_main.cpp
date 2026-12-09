@@ -310,81 +310,6 @@ const CPrecacheUserData* CL_GetPrecacheUserData( INetworkStringTable *table, int
 	return data;
 }
 
-
-//-----------------------------------------------------------------------------
-// Purpose: setup the demo flag, split from CL_IsHL2Demo so CL_IsHL2Demo can be inline
-//-----------------------------------------------------------------------------
-static bool s_bIsHL2Demo = false;
-void CL_InitHL2DemoFlag()
-{
-#if defined(_GAMECONSOLE)
-	s_bIsHL2Demo = false;
-#else
-	static bool initialized = false;
-	if ( !initialized )
-	{
-#ifndef NO_STEAM
-		if ( Steam3Client().SteamApps() && !Q_stricmp( COM_GetModDirectory(), "hl2" ) && g_pFileSystem->IsSteam() )
-		{
-			initialized = true;
-
-			// if user didn't buy HL2 yet, this must be the free demo
-			s_bIsHL2Demo = !Steam3Client().SteamApps()->BIsSubscribedApp( GetAppSteamAppId( k_App_HL2 ) );
-		}
-#endif
-
-		if ( !Q_stricmp( COM_GetModDirectory(), "hl2" ) && CommandLine()->CheckParm( "-demo" ) ) 
-		{
-			s_bIsHL2Demo = true;
-		}
-	}
-#endif
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Returns true if the user is playing the HL2 Demo (rather than the full game)
-//-----------------------------------------------------------------------------
-bool CL_IsHL2Demo()
-{
-	CL_InitHL2DemoFlag();
-	return s_bIsHL2Demo;
-}
-
-static bool s_bIsPortalDemo = false;
-void CL_InitPortalDemoFlag()
-{
-#if defined(_GAMECONSOLE) || defined( NO_STEAM )
-	s_bIsPortalDemo = false;
-#else
-	static bool initialized = false;
-	if ( !initialized )
-	{
-		if ( Steam3Client().SteamApps() && !Q_stricmp( COM_GetModDirectory(), "portal" ) && g_pFileSystem->IsSteam() )
-		{
-			initialized = true;
-		
-			// if user didn't buy Portal yet, this must be the free demo
-			s_bIsPortalDemo = !Steam3Client().SteamApps()->BIsSubscribedApp( GetAppSteamAppId( k_App_PORTAL ) );
-		}
-		
-		if ( !Q_stricmp( COM_GetModDirectory(), "portal" ) && CommandLine()->CheckParm( "-demo" ) ) 
-		{
-			s_bIsPortalDemo = true;
-		}
-	}
-#endif
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Returns true if the user is playing the Portal Demo (rather than the full game)
-//-----------------------------------------------------------------------------
-bool CL_IsPortalDemo()
-{
-	CL_InitPortalDemoFlag();
-	return s_bIsPortalDemo;
-}
-
-
 //-----------------------------------------------------------------------------
 // Purpose: If the client is in the process of connecting and the GetBaseLocalClient().signon hits
 //  is complete, make sure the client thinks its totally connected.
@@ -896,11 +821,10 @@ void CL_Retry()
 	Cbuf_AddText( Cbuf_GetCurrentPlayer(), va( "connect %s\n", cnx.String() ) );
 }
 
-// REMOVED FOR PORTAL2:
-// CON_COMMAND_F( retry, "Retry connection to last server.", FCVAR_DONTRECORD | FCVAR_SERVER_CAN_EXECUTE | FCVAR_CLIENTCMD_CAN_EXECUTE )
-// {
-// 	CL_Retry();
-// }
+CON_COMMAND_F( retry, "Retry connection to last server.", FCVAR_DONTRECORD | FCVAR_SERVER_CAN_EXECUTE | FCVAR_CLIENTCMD_CAN_EXECUTE )
+{
+	CL_Retry();
+}
 
 
 void SplitString( char const *pchString, CUtlVector< CUtlString > &list )
@@ -2832,9 +2756,6 @@ CON_COMMAND_F( cl_showents, "Dump entity list to console.", FCVAR_CHEAT )
 //-----------------------------------------------------------------------------
 bool CL_ShouldLoadBackgroundLevel( const CCommand &args )
 {
-	// portal2 is not using a background map
-	return false;
-
 	if ( CommandLine()->CheckParm( "-nostartupmenu" ) )
 		return false;
 	if ( CommandLine()->CheckParm("-makereslists") )
@@ -3006,17 +2927,6 @@ unsigned int CL_GetStartupIndex()
 }
 
 //-----------------------------------------------------------------------------
-// Isolated startup from menu backgrounds, which are not used for startup but
-// may be used for different cases. Needs to be the same for everybody, isolated here.
-//-----------------------------------------------------------------------------
-void CL_GetStartupImage( char *pOutBuffer, int nOutBufferSize )
-{
-	const AspectRatioInfo_t &aspectRatioInfo = materials->GetAspectRatioInfo();
-	int nWhich = CL_GetStartupIndex();
-	V_snprintf( pOutBuffer, nOutBufferSize, "console/portal2_product_%d%s", nWhich, ( aspectRatioInfo.m_bIsWidescreen ? "_widescreen" : "" ) );
-}
-
-//-----------------------------------------------------------------------------
 // Purpose: Callback to open the game menus
 //-----------------------------------------------------------------------------
 void CL_CheckToDisplayStartupMenus( const CCommand &args )
@@ -3029,85 +2939,6 @@ void CL_CheckToDisplayStartupMenus( const CCommand &args )
 		char cmd[256];
 		Q_snprintf( cmd, sizeof(cmd), "map_background %s\n", szBackgroundName );
 		Cbuf_AddText( Cbuf_GetCurrentPlayer(), cmd );
-	}
-}
-
-static float s_fDemoRevealGameUITime = -1;
-float s_fDemoPlayMusicTime = -1;
-static bool s_bIsRavenHolmn = false;
-//-----------------------------------------------------------------------------
-// Purpose: run the special demo logic when transitioning from the trainstation levels
-//----------------------------------------------------------------------------
-void CL_DemoTransitionFromTrainstation()
-{
-	// kick them out to GameUI instead and bring up the chapter page with raveholm unlocked
-	sv_unlockedchapters.SetValue(6); // unlock ravenholm
-	Cbuf_AddText( Cbuf_GetCurrentPlayer(), "sv_cheats 1; fadeout 1.5; sv_cheats 0;");
-	Cbuf_Execute();
-	s_fDemoRevealGameUITime = Sys_FloatTime() + 1.5;
-	s_bIsRavenHolmn = false;
-}
-
-void CL_DemoTransitionFromRavenholm()
-{
-	Cbuf_AddText( Cbuf_GetCurrentPlayer(), "sv_cheats 1; fadeout 2; sv_cheats 0;");
-	Cbuf_Execute();
-	s_fDemoRevealGameUITime = Sys_FloatTime() + 1.9;
-	s_bIsRavenHolmn = true;
-}
-
-void CL_DemoTransitionFromTestChmb()
-{
-	Cbuf_AddText( Cbuf_GetCurrentPlayer(), "sv_cheats 1; fadeout 2; sv_cheats 0;");
-	Cbuf_Execute();
-	s_fDemoRevealGameUITime = Sys_FloatTime() + 1.9;	
-}
-
-
-//-----------------------------------------------------------------------------
-// Purpose: make the gameui appear after a certain interval
-//----------------------------------------------------------------------------
-void V_RenderVGuiOnly();
-bool V_CheckGamma();
-void CL_DemoCheckGameUIRevealTime( ) 
-{
-	if ( s_fDemoRevealGameUITime > 0 )
-	{
-		if ( s_fDemoRevealGameUITime < Sys_FloatTime() )
-		{
-			s_fDemoRevealGameUITime = -1;
-
-			SCR_BeginLoadingPlaque();
-			Cbuf_AddText( Cbuf_GetCurrentPlayer(), "disconnect;");
-
-			CCommand args;
-			CL_CheckToDisplayStartupMenus( args );
-
-			s_fDemoPlayMusicTime = Sys_FloatTime() + 1.0;
-		}
-	}
-
-	if ( s_fDemoPlayMusicTime > 0 )
-	{
-		V_CheckGamma();
-		V_RenderVGuiOnly();
-		if ( s_fDemoPlayMusicTime < Sys_FloatTime() )
-		{
-			s_fDemoPlayMusicTime = -1;
-			EngineVGui()->ActivateGameUI();
-
-			if ( CL_IsHL2Demo() )
-			{
-				if ( s_bIsRavenHolmn )
-				{
-					Cbuf_AddText( Cbuf_GetCurrentPlayer(), "play music/ravenholm_1.mp3;" );
-				}
-// 				else
-// 				{
-// 					EngineVGui()->ShowNewGameDialog(6);// bring up the new game dialog in game UI
-// 				}
-			}
-		}
 	}
 }
 
@@ -3368,13 +3199,8 @@ void CL_InitCloudSettingsCvar()
 
 		if ( !bFound )
 		{
-			#ifndef PORTAL2
 			// No key yet, use the uninitialized value
 			iCloudSettings = -1;
-			#else
-			// Portal 2 will cloud everything by default if no registry key
-			iCloudSettings = STEAMREMOTESTORAGE_CLOUD_ALL;
-			#endif
 		}
 #else
 		iCloudSettings = STEAMREMOTESTORAGE_CLOUD_ALL;

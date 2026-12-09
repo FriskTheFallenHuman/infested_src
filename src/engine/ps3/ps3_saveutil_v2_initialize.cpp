@@ -102,7 +102,7 @@ void SaveUtilV2_Initialize( CPS3SaveRestoreAsyncStatus *pAsync, IPS3SaveSteamInf
 	g_saveUtilVjobInstance.Init();
 
 	// Indicate that we are running V2
-	V_snprintf( g_chSaveUtilContainerName, 32, "%s-%s", g_pPS3PathInfo->GetWWMASTER_TitleID(), "PORTAL2-AUTOSAVE3" );
+	V_snprintf( g_chSaveUtilContainerName, 32, "%s-%s", g_pPS3PathInfo->GetWWMASTER_TitleID(), "SOURCE-AUTOSAVE3" );
 	SaveUtilV2_InitAndClearSaveShadow();
 
 	// First of all start our thread pool

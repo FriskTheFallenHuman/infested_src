@@ -118,13 +118,6 @@
 #include "portal_player.h"
 #endif
 
-#ifdef PORTAL2
-#include "info_placement_helper.h"
-#include "paint_saverestore.h"
-#include "prop_portal_shared.h"
-#include "portal_shareddefs.h"
-#endif // PORTAL2
-
 #ifdef DOTA_DLL
 #include "dota/dota_bot_commander.h"
 #endif
@@ -838,10 +831,6 @@ bool CServerGameDLL::DLLInit( CreateInterfaceFn appSystemFactory,
 	g_pGameSaveRestoreBlockSet->AddBlockHandler( GetEventQueueSaveRestoreBlockHandler() );
 	g_pGameSaveRestoreBlockSet->AddBlockHandler( GetVScriptSaveRestoreBlockHandler() );
 
-#if defined( PORTAL2 )
-	g_pGameSaveRestoreBlockSet->AddBlockHandler( GetPaintSaveRestoreBlockHandler() );
-#endif
-
 	bool bInitSuccess = false;
 	if ( sv_threaded_init.GetBool() )
 	{
@@ -915,10 +904,6 @@ void CServerGameDLL::DLLShutdown( void )
 
 	// Due to dependencies, these are not autogamesystems
 	ModelSoundsCacheShutdown();
-
-#ifdef PORTAL2
-	g_pGameSaveRestoreBlockSet->RemoveBlockHandler( GetPaintSaveRestoreBlockHandler() );
-#endif
 
 	g_pGameSaveRestoreBlockSet->RemoveBlockHandler( GetVScriptSaveRestoreBlockHandler() );
 	g_pGameSaveRestoreBlockSet->RemoveBlockHandler( GetCommentarySaveRestoreBlockHandler() );
@@ -2026,18 +2011,6 @@ CEG_NOINLINE void CServerGameDLL::ApplyGameSettings( KeyValues *pKV )
 			ZombieDifficulty.SetValue( "normal" );
 			DirectorMinStartPlayers.SetValue( 0 );
 #endif
-#ifdef PORTAL2
-			extern ConVar sv_portal_players;
-			sv_portal_players.SetValue( 1 );
-
-			static ConVarRef coop_ref( "coop" );
-			if ( coop_ref.IsValid() )
-			{
-				coop_ref.SetValue( 0 );
-			}
-
-			pKV->SetInt( "members/numSlots", 1 );		// PORTAL2 HACK: fixes maxplayers
-#endif
 			return;
 		}
 
@@ -2053,10 +2026,6 @@ CEG_NOINLINE void CServerGameDLL::ApplyGameSettings( KeyValues *pKV )
 #endif
 #ifdef INFESTED_DLL
 			numSlots = 4;
-#endif
-#ifdef PORTAL2
-			extern ConVar sv_portal_players;
-			numSlots = sv_portal_players.GetInt();
 #endif
 #ifdef DOTA_DLL
 			numSlots = 10;
@@ -2111,31 +2080,6 @@ CEG_NOINLINE void CServerGameDLL::ApplyGameSettings( KeyValues *pKV )
 #endif
 
 		CEG_PROTECT_VIRTUAL_FUNCTION( CServerGameDLL_ApplyGameSettings );
-
-#ifdef PORTAL2
-		// Determine player slots
-		{
-			int numSlots = 1;
-			if ( FindLaunchOptionByValue( pLaunchOptions, "*mp" ) )
-				numSlots = 2;
-			else if ( FindLaunchOptionByValue( pLaunchOptions, "*sp" ) )
-				numSlots = 1;
-			else if ( V_stristr( szNewMap, "mp_coop_" ) != NULL )
-				numSlots = 2;
-			else if ( cm_is_current_community_map_coop.GetBool() )
-				numSlots = 2;
-			else
-				numSlots = 1;
-
-			if( (numSlots == 2) && CommandLine()->FindParm( "-allowspectators" ) )
-			{
-				numSlots = 3;
-			}
-
-			pKV->SetInt( "members/numSlots", numSlots );
-			DevMsg( "  Adjusting game players %d.\n", numSlots );
-		}
-#endif
 
 		pKV->SetName( moddir );
 	}
@@ -2239,100 +2183,6 @@ CEG_NOINLINE void CServerGameDLL::ApplyGameSettings( KeyValues *pKV )
 
 	szBspName = pInfoChapter->GetString( "map" );
 #endif
-
-#ifdef PORTAL2
-	if ( int numSlots = pKV->GetInt( "members/numSlots" ) )
-	{
-		extern ConVar sv_portal_players;
-		sv_portal_players.SetValue( numSlots );
-
-		static ConVarRef coop_ref( "coop" );
-		if ( coop_ref.IsValid() )
-		{
-			if ( numSlots <= 1 )
-			{
-				coop_ref.SetValue( 0 );
-			}
-			else
-			{
-				coop_ref.SetValue( 1 );
-			}
-		}
-
-		DevMsg( "            game players = %d\n", numSlots );
-	}
-
-	//
-	// Game extras
-	//
-	if ( int iExtra = pKV->GetInt( "gameextras/skins" ) )
-	{
-		DevMsg( "            extras skins = %s\n", ( iExtra > 0 ) ? "enabled" : "disabled" );
-
-		if ( iExtra > 0 )
-		{
-			g_nPortal2PromoFlags |= PORTAL2_PROMO_SKINS;
-		}
-		else
-		{
-			g_nPortal2PromoFlags &= ~PORTAL2_PROMO_SKINS;
-		}
-	}
-	if ( int iExtra = pKV->GetInt( "gameextras/helmets" ) )
-	{
-		DevMsg( "            extras helmets = %s\n", ( iExtra > 0 ) ? "enabled" : "disabled" );
-
-		if ( iExtra > 0 )
-		{
-			g_nPortal2PromoFlags |= PORTAL2_PROMO_HELMETS;
-		}
-		else
-		{
-			g_nPortal2PromoFlags &= ~PORTAL2_PROMO_HELMETS;
-		}
-	}
-	if ( int iExtra = pKV->GetInt( "gameextras/antenna" ) )
-	{
-		DevMsg( "            extras antenna = %s\n", ( iExtra > 0 ) ? "enabled" : "disabled" );
-
-		if ( iExtra > 0 )
-		{
-			g_nPortal2PromoFlags |= PORTAL2_PROMO_ANTENNA;
-		}
-		else
-		{
-			g_nPortal2PromoFlags &= ~PORTAL2_PROMO_ANTENNA;
-		}
-	}
-
-	// Force promo flags for debugging
-	//g_nPortal2PromoFlags |= PORTAL2_PROMO_SKINS;
-	//g_nPortal2PromoFlags |= PORTAL2_PROMO_HELMETS;
-	//g_nPortal2PromoFlags |= PORTAL2_PROMO_ANTENNA;
-
-
-	static ConVarRef sv_bonus_challenge("sv_bonus_challenge");
-	if ( sv_bonus_challenge.IsValid() )
-	{
-		char const *szGameMode = pKV->GetString( "game/mode", "" );
-		if ( !szGameMode[ 0 ] )
-		{
-			szGameMode = mp_dev_gamemode.GetString();
-		}
-
-		if ( !Q_stricmp( szGameMode, "sp" ) )
-		{
-			sv_bonus_challenge.SetValue( !Q_stricmp( "challenge", pKV->GetString( "options/play", "" ) ) );
-		}
-		else
-		{
-			sv_bonus_challenge.SetValue( !Q_stricmp( szGameMode, "coop_challenge" ) );
-		}
-	}
-
-	szBspName = pKV->GetString( "game/map" );
-#endif
-
 
 #ifdef DOTA_DLL
 	szBspName = pKV->GetString( "game/bspname" );
@@ -3650,20 +3500,6 @@ void CServerGameClients::GetBugReportInfo( char *buf, int buflen )
 			Q_snprintf( buf, buflen, "%sCurrent time: %6.3f\n", buf, gpGlobals->curtime );
 		}
 	}
-
-#if defined ( PORTAL2 )
-	int iPortalCount = CProp_Portal_Shared::AllPortals.Count();
-	if( iPortalCount != 0 )
-	{
-		CProp_Portal **pPortals = CProp_Portal_Shared::AllPortals.Base();
-		Q_snprintf( buf, buflen, "%sPortal Locations:\n", buf );
-		for( int nPortalIndex = 0; nPortalIndex != iPortalCount; ++nPortalIndex )
-		{
-			CProp_Portal *pTempPortal = pPortals[nPortalIndex];
-			Q_snprintf( buf, buflen, "%slinkid:%d loc: %f %f %f\n", buf, pTempPortal->GetLinkageGroup(), XYZ( pTempPortal->GetAbsOrigin() ) );
-		}
-	}
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -3984,9 +3820,4 @@ void CServerGameTags::GetTaggedConVarList( KeyValues *pCvarTagList )
 	{
 		g_pGameRules->GetTaggedConVarList( pCvarTagList );
 	}
-}
-
-CON_COMMAND_F( give_promo_helmet, "Gives the gamestop promo helmets for coop bots. Requires a respawn or changelevel to start showing.", FCVAR_DEVELOPMENTONLY )
-{
-	g_nPortal2PromoFlags |= PORTAL2_PROMO_HELMETS;
 }

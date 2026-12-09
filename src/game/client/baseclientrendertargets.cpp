@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Implementation for CBaseClientRenderTargets class.
 //			Provides Init functions for common render textures used by the engine.
@@ -154,8 +154,6 @@ void CBaseClientRenderTargets::ShutdownClientRenderTargets()
 
 }
 
-#ifndef PORTAL2
 static CBaseClientRenderTargets g_BaseClientRenderTargets;
 EXPOSE_SINGLE_INTERFACE_GLOBALVAR( CBaseClientRenderTargets, IClientRenderTargets, 
 	CLIENTRENDERTARGETS_INTERFACE_VERSION, g_BaseClientRenderTargets );
-#endif

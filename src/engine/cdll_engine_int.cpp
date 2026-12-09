@@ -647,8 +647,6 @@ public:
 	// Returns the requested input context
 	virtual InputContextHandle_t GetInputContext( EngineInputContextId_t id );
 
-	virtual void GetStartupImage( char *pOutBuffer, int nOutBufferSize );
-
 	virtual bool IsUsingLocalNetworkBackdoor();
 
 	virtual bool SaveGame( const char *pSaveFilename, bool bIsXSave, char *pOutName, int nOutNameSize, char *pOutComment, int nOutCommentSize );
@@ -1336,11 +1334,6 @@ bool CEngineClient::IsLevelMainMenuBackground( void )
 void CEngineClient::GetMainMenuBackgroundName( char *dest, int destlen )
 {
 	CL_GetBackgroundLevelName( dest, destlen, false );
-}
-
-void CEngineClient::GetStartupImage( char *dest, int destlen )
-{
-	CL_GetStartupImage( dest, destlen );
 }
 
 bool CEngineClient::IsUsingLocalNetworkBackdoor()

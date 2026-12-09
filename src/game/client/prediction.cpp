@@ -25,10 +25,6 @@
 #include "c_basehlplayer.h"
 #endif
 
-#ifdef PORTAL2
-#include "c_portal_player.h"
-#endif
-
 #include "tier0/vprof.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -1042,10 +1038,6 @@ void CPrediction::RunCommand( C_BasePlayer *player, CUserCmd *ucmd, IMoveHelper 
 	PREDICTION_TRACKVALUECHANGESCOPE( sz );
 #endif
 
-#ifdef PORTAL2
-	assert_cast<CPortal_Player*>( player )->PreventCrouchJump( ucmd );
-#endif
-
 	StartCommand( player, ucmd );
 
 	// Set globals appropriately
@@ -1796,10 +1788,8 @@ bool CPrediction::PerformPrediction( int nSlot, C_BasePlayer *localPlayer, bool 
 	// This is a hack to get the CTriggerAutoGameMovement auto duck triggers to correctly deal with prediction.
 	// Here we just untouch any triggers the player was touching (since we might have teleported the origin 
 	// backward from it's previous position) and then re-touch any triggers it's currently in
-#if !defined( PORTAL2 )	 //portal2 coop likes trigger touch behavior consistent with serverside trigger touch behavior
 	localPlayer->SetCheckUntouch( true );
 	localPlayer->PhysicsCheckForEntityUntouch();
-#endif
 	localPlayer->PhysicsTouchTriggers();
 
 	// undo interpolation changes for entities we stand on

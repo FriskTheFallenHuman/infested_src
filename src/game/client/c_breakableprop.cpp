@@ -13,7 +13,6 @@
 #include "physics.h"
 #include "c_breakableprop.h"
 #include "view.h"
-#include "portal_grabcontroller_shared.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -74,12 +73,11 @@ QAngle C_BreakableProp::PreferredCarryAngles( void )
 
 bool C_BreakableProp::ShouldPredict( void )
 {
-	C_BasePlayer *pPredOwner = GetPlayerHoldingEntity( this );
-	return (pPredOwner && pPredOwner->IsLocalPlayer()) ? true : BaseClass::ShouldPredict();
+	return false;
 }
 
 C_BasePlayer *C_BreakableProp::GetPredictionOwner( void )
 {
-	return GetPlayerHoldingEntity( this );
+	return NULL;
 }
 

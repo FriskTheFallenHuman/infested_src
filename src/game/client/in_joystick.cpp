@@ -39,10 +39,6 @@
 #include "../common/xbox/xboxstubs.h"
 #endif
 
-#ifdef PORTAL2
-#include "radialmenu.h"
-#endif
-
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -1232,11 +1228,6 @@ void CInput::JoyStickMove( float frametime, CUserCmd *cmd )
 	// Don't move if GameUI is visible
 	if ( enginevgui->IsGameUIVisible() )
 		return;
-
-#ifdef PORTAL2
-	if ( IsRadialMenuOpen() )
-		return;
-#endif
 
 	int nSlot = GET_ACTIVE_SPLITSCREEN_SLOT();
 	PerUserInput_t &user = GetPerUser( nSlot );

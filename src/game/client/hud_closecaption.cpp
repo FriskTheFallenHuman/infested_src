@@ -41,9 +41,6 @@ int wcsnlen( wchar_t const *wsz, int nMaxLen )
 #include "tier3/tier3.h"
 #include "characterset.h"
 #include "gamerules.h"
-#ifdef PORTAL2_PUZZLEMAKER
-#include "puzzlemaker/puzzlemaker.h"
-#endif // PORTAL2_PUZZLEMAKER
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -953,11 +950,6 @@ void CHudCloseCaption::TogglePaintDebug()
 //-----------------------------------------------------------------------------
 void CHudCloseCaption::Paint( void )
 {
-#ifdef PORTAL2_PUZZLEMAKER
-	if ( g_pPuzzleMaker->IsVisible() )
-		return;
-#endif // PORTAL2_PUZZLEMAKER
-
 	int w, h;
 	GetSize( w, h );
 

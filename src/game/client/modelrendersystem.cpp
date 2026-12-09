@@ -1343,7 +1343,7 @@ void CModelRenderSystem::RenderModels( StudioModelArrayInfo2_t *pInfo, int nMode
 			#endif
 
 			// PC renders all models in one go regardless of stencil state
-			// PS/3 renders all models in one go because models have a lot of vertices and few pixels (as of Portal2). So we end Z Pass earlier, before we RenderModels()
+			// PS/3 renders all models in one go because models have a lot of vertices and few pixels. So we end Z Pass earlier, before we RenderModels()
 			g_pStudioRender->DrawModelArray( *pInfo, nModelTypeCount, rdArray.Base(), sizeof(RenderModelInfo_t), nFlags );
 		}
 		g_pStudioRender->ForcedMaterialOverride( NULL );

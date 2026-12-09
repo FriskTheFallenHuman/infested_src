@@ -43,10 +43,6 @@ ConVar hl2_episodic( "hl2_episodic", "0", FCVAR_REPLICATED );
 	#include "portal_base2d_shared.h"
 #endif
 
-#ifdef PORTAL2
-	#include "trigger_tractorbeam_shared.h"
-#endif
-
 #include "rumble_shared.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -1402,10 +1398,6 @@ void CBaseEntity::VPhysicsDestroyObject( void )
 #endif
 		PhysDestroyObject( m_pPhysicsObject, this );
 		m_pPhysicsObject = NULL;
-
-#ifdef PORTAL2
-		g_TractorBeamManager.RemoveHistoryFromEnt( this );
-#endif
 	}
 }
 
@@ -2645,7 +2637,7 @@ bool CBaseEntity::IsToolRecording() const
 }
 #endif
 
-#if defined( CLIENT_DLL ) && !defined( PORTAL2 )
+#if defined( CLIENT_DLL )
 #define FAST_TRIGGER_TOUCH
 extern void TouchTriggerPlayerMovement( C_BaseEntity *pEntity );
 #endif

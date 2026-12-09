@@ -40,9 +40,6 @@ enum EEconTypeID
 	k_EEconTypeGameServerAccount			=29,
 	k_EEconTypeCoachRating					=30,
 	k_EEconTypeEquipInstance				=31,
-#if defined( PORTAL2_PUZZLEMAKER )
-	k_EEconTypeCommunityMap					=33,
-#endif // PORTAL2_PUZZLEMAKER
 
 	k_EEconTypeSelectedItemPreset			=35,
 	k_EEconTypeItemPresetInstance			=36,

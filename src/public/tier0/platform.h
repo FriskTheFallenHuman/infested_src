@@ -178,10 +178,6 @@
 #define BINK_ENABLED_FOR_CONSOLE
 #endif
 
-#if !defined( PORTAL2 )
-//#define PORTAL2
-#endif
-
 // C functions for external declarations that call the appropriate C++ methods
 #ifndef EXPORT
 	#ifdef _WIN32

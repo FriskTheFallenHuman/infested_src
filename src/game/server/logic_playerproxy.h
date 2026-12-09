@@ -18,14 +18,6 @@ class CLogicPlayerProxy : public CLogicalEntity
 
 public:
 	// FIXME: Subclass
-#ifdef PORTAL2
-	COutputEvent m_OnStartSlowingTime;
-	COutputEvent m_OnStopSlowingTime;
-	COutputEvent m_OnCoopPing;
-
-	COutputEvent m_OnPrimaryPortalPlaced;
-	COutputEvent m_OnSecondaryPortalPlaced;
-#endif // PORTAL2
 
 #if defined( HL2_DLL )
 	COutputEvent m_OnFlashlightOn;
@@ -55,18 +47,6 @@ public:
 	void InputRequestAmmoState( inputdata_t &inputdata );
 	void InputEnableCappedPhysicsDamage( inputdata_t &inputdata );
 	void InputDisableCappedPhysicsDamage( inputdata_t &inputdata );
-
-#if defined ( PORTAL2 )
-	void InputAddPotatosToPortalgun( inputdata_t &inputdata );
-	void InputRemovePotatosFromPortalgun( inputdata_t &inputdata );
-
-	void InputSetDropEnabled( inputdata_t &inputdata );
-	void InputForceVMGrabController( inputdata_t &inputdata );
-	void InputForcePhysicsGrabController( inputdata_t &inputdata );
-	void InputResetGrabControllerBehavior( inputdata_t &inputdata );
-	void InputPaintPlayerWithPortalPaint( inputdata_t &inputdata );
-	void InputSetMotionBlurAmount( inputdata_t &inputdata );
-#endif
 
 	void Activate( void );
 

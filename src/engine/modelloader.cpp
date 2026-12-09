@@ -3287,22 +3287,16 @@ class CResourcePreloadModel : public CResourcePreload
 				loaderJobBSP.m_Priority = LOADERPRIORITY_DURINGPRELOAD;
 				g_pQueuedLoader->AddJob( &loaderJobBSP );
 
-				bool bPreventAIN = false;
-				const char *pGame = V_UnqualifiedFileName( com_gamedir );
-				bPreventAIN = StringHasPrefix( pGame, "portal2" ) || StringHasPrefix( pGame, "left4dead" );
-				if ( !bPreventAIN )
-				{
-					// create an anonymous job to perform i/o operation to mount the .ain
-					// the .ain gets claimed later
-					char szLoadName[MAX_PATH];
-					V_FileBase( pMapModel->szPathName, szLoadName, sizeof( szLoadName ) );
-					V_snprintf( szNameOnDisk, sizeof( szNameOnDisk ), "maps/graphs/%s" PLATFORM_EXT ".ain", szLoadName );
-					LoaderJob_t loaderJobAIN;
-					loaderJobAIN.m_pFilename = szNameOnDisk;
-					loaderJobAIN.m_pPathID = "GAME";
-					loaderJobAIN.m_Priority = LOADERPRIORITY_DURINGPRELOAD;
-					g_pQueuedLoader->AddJob( &loaderJobAIN );
-				}
+				// create an anonymous job to perform i/o operation to mount the .ain
+				// the .ain gets claimed later
+				char szLoadName[MAX_PATH];
+				V_FileBase( pMapModel->szPathName, szLoadName, sizeof( szLoadName ) );
+				V_snprintf( szNameOnDisk, sizeof( szNameOnDisk ), "maps/graphs/%s" PLATFORM_EXT ".ain", szLoadName );
+				LoaderJob_t loaderJobAIN;
+				loaderJobAIN.m_pFilename = szNameOnDisk;
+				loaderJobAIN.m_pPathID = "GAME";
+				loaderJobAIN.m_Priority = LOADERPRIORITY_DURINGPRELOAD;
+				g_pQueuedLoader->AddJob( &loaderJobAIN );
 
 				return true;
 			}
@@ -3753,12 +3747,7 @@ model_t	*CModelLoader::LoadModel( model_t *mod, REFERENCETYPE *pReferencetype )
 			if ( IsGameConsole() || mat_excludetextures.GetBool() )
 			{
 				char szExcludePath[MAX_PATH] = "";
-				// PORTAL2: we aren't using per-map excludes, we just need a few textures excluded in SP
-				//sprintf( szExcludePath, "//MOD/maps/%s_exclude.lst", m_szBaseName );
-				if ( V_stristr( m_szBaseName, "sp_" ) )
-				{
-					sprintf( szExcludePath, "//MOD/maps/sp_exclude.lst" );
-				}
+				sprintf( szExcludePath, "//MOD/maps/%s_exclude.lst", mod->szPathName );
 				if ( developer.GetInt() > 1 )
 				{
 					DevMsg( "Setting excluded textures: %s\n", szExcludePath );
@@ -5838,7 +5827,7 @@ int ComputeSize( studiohwdata_t *hwData, int *numVerts, int *pTriCount, bool onl
 
 				// This doesn't seem relevant since it has no bearing on GPU memory, but keeping it here
 				// on the PC, since the reason it's being aded back in is to look at differences between
-				// main and portal2.
+				// pc and console.
 #if defined( PLATFORM_WINDOWS_PC )
 				size += 2 * pMeshGroup->m_NumVertices;	// Size of m_pGroupIndexToMeshIndex[] array
 #endif

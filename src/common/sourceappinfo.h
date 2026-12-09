@@ -7,18 +7,7 @@
 enum ESourceApp
 {
 	k_App_SDK_BASE = 0,
-	k_App_HL2,
-	k_App_CSS,
-	k_App_DODS,
-	k_App_HL2MP,
-	k_App_LOST_COAST,
-	k_App_HL1DM,
-	k_App_HL2_EP1,
-	k_App_PORTAL,
-	k_App_HL2_EP2,
-	k_App_TF2,
-	k_App_L4D,
-	k_App_PORTAL2,
+	k_App_INFESTED,
 	k_App_MAX
 };
 

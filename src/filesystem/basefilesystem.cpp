@@ -2706,7 +2706,7 @@ void CBaseFileSystem::AddSearchPath( const char *pPath, const char *pathID, Sear
 	// The PC has no concept of update/dlc discovery, it explicitly adds them now
 	// This layout matches the Xbox's search path layout, when the Xbox does late bind the DLC
 	// any platform, game, or mod search paths get subverted in order to prepend the DLC path
-	const char *pGameName = "portal2";
+	const char *pGameName = "infested";
 
 	if ( V_stristr( pPath, pGameName ) &&
 		( !Q_stricmp( pathID, "GAME" ) || !Q_stricmp( pathID, "MOD" ) || !Q_stricmp( pathID, "PLATFORM" ) ) )
@@ -2924,141 +2924,6 @@ void CBaseFileSystem::AddSearchPath( const char *pPath, const char *pathID, Sear
 //-----------------------------------------------------------------------------
 bool CBaseFileSystem::FixupSearchPathsAfterInstall()
 {
-#if defined( _X360 )
-	if ( m_bSearchPathsPatchedAfterInstall )
-	{
-		// do not want to ever call this twice
-		return true;
-	}
-
-	AsyncFinishAll();
-
-	// this is incredibly hardcoded and fragile
-	// after shipping need to revisit and generalize for installs
-	// this assumes exact knowledge of how zips are mounted and the install footprint
-	for ( int i = 0; i < m_SearchPaths.Count(); i++ )
-	{
-		const char *pPathID = m_SearchPaths[i].GetPathIDString();
-		if ( V_stricmp( pPathID, "GAME" ) && V_stricmp( pPathID, "MOD" ) )
-		{
-			// only consider these paths
-			continue;
-		}
-
-		const char *pPath = m_SearchPaths[i].GetPathString();
-		const char *pColon = strchr( pPath, ':' );
-		if ( !pColon || 
-			!V_stristr( pPath, "portal2" ) || 
-			V_stristr( pPath, "_lv" ) || 
-			V_stristr( pPath, "_dlc" ) ||
-			V_stristr( pPath, "_tempcontent" ) )
-		{
-			// ignore relative paths, can't patch those
-			// ignore any non portal2 path
-			// ignore lv, dlc, tempcontent path, not installing those zips
-			continue;
-		}
-		if ( !m_SearchPaths[i].GetPackFile() || m_SearchPaths[i].GetPackFile()->m_bIsMapPath )
-		{
-			// ignore non pack based paths
-			// ignore bsps
-			continue;
-		}
-		if ( !V_stristr( m_SearchPaths[i].GetPackFile()->m_ZipName.String(), "zip0" PLATFORM_EXT ".zip" ) )
-		{
-			// only patching zip0
-			continue;
-		}
-
-		// Not installing localized data
-		if ( m_SearchPaths[i].m_bIsLocalizedPath )
-		{
-			continue;
-		}
-
-		char szNewPath[MAX_PATH];
-		V_snprintf( szNewPath, sizeof( szNewPath ), "%s%s", CACHE_PATH_PORTAL2, pColon+1 );
-		V_FixSlashes( szNewPath );
-
-		int lastCount = m_SearchPaths.Count();
-		AddSearchPathInternal( szNewPath, pPathID, PATH_ADD_TO_TAIL_ATINDEX, true, i );
-		int numNewPaths = m_SearchPaths.Count() - lastCount;
-		if ( numNewPaths )
-		{
-			// skip paths all the paths we just added
-			i += numNewPaths;
-			// this is really bad, skip past the zip we just considered, the next iteration will skip us to the next zip
-			i++;
-		}
-
-		m_bSearchPathsPatchedAfterInstall = true;
-	}
-
-	if ( m_bSearchPathsPatchedAfterInstall )
-	{
-		// cache paths got added
-		// shutdown non cache paths
-		// must do multiple passes until no removal occurs
-		bool bRemoved;
-		while ( 1 )
-		{
-			bRemoved = false;
-
-			for ( int i = 0; i < m_SearchPaths.Count(); i++ )
-			{
-				const char *pPathID = m_SearchPaths[i].GetPathIDString();
-				if ( V_stricmp( pPathID, "GAME" ) && V_stricmp( pPathID, "MOD" ) )
-				{
-					// only consider these paths
-					continue;
-				}
-			
-				const char *pPath = m_SearchPaths[i].GetPathString();
-				const char *pColon = strchr( pPath, ':' );
-				if ( !pColon || 
-					!V_stristr( pPath, "portal2" ) || 
-					V_stristr( pPath, "_lv" ) || 
-					V_stristr( pPath, "_dlc" ) ||
-					V_stristr( pPath, "_tempcontent" ) )
-				{
-					// ignore relative paths, can't patch those
-					// ignore any non portal2 path
-					// ignore lv, dlc, or tempcontent path, not installing those zips
-					continue;
-				}
-				if ( !m_SearchPaths[i].GetPackFile() || m_SearchPaths[i].GetPackFile()->m_bIsMapPath )
-				{
-					// ignore non pack based paths
-					// ignore bsps
-					continue;
-				}
-
-				// Not installing localized data
-				if ( m_SearchPaths[i].m_bIsLocalizedPath )
-				{
-					continue;
-				}
-
-				if ( V_stristr( pPath, "cache:" ) || !V_stristr( m_SearchPaths[i].GetPackFile()->m_ZipName.String(), "zip0" PLATFORM_EXT ".zip" ) )
-				{
-					// ignore any cache oriented paths
-					// only want to remove non-cache paths of zip0.360.zip
-					continue;
-				}
-
-				m_SearchPaths.Remove( i );
-				bRemoved = true;
-				break;
-			}
-
-			if ( !bRemoved )
-			{
-				break;
-			}
-		}
-	}
-#endif
-
 	return m_bSearchPathsPatchedAfterInstall;
 }
 
@@ -7863,7 +7728,7 @@ bool CBaseFileSystem::AddDLCSearchPaths()
 		unsigned int nDLCType = DLC_LICENSE_ID( m_DLCContents[iDLC].m_LicenseMask );
 
 		char szDLCPath[MAX_PATH];
-		V_snprintf( szDLCPath, sizeof( szDLCPath ), "%s:\\portal2_dlc%d", m_DLCContents[iDLC].m_szVolume, nDLCType );
+		V_snprintf( szDLCPath, sizeof( szDLCPath ), "%s:\\infested_dlc%d", m_DLCContents[iDLC].m_szVolume, nDLCType );
 
 		char szDLCLanguagePath[MAX_PATH];
 		const char *pLanguageString = NULL;
@@ -8748,7 +8613,7 @@ void CFiosConfiguration::PrintPrefetch( int nSlot )
 
 	int nPriority = pOp->getPriority();
 	const float ONE_MEGABYTE = 1024.0f * 1024.0f;
-	int64_t nRequestedSize = pOp->getRequestedSize();		// Note that if the file is 1.2 Gb (like the sound zip file in Portal2), the reported size will be incorrect.
+	int64_t nRequestedSize = pOp->getRequestedSize();		// Note that if the file is 1.2 Gb, the reported size will be incorrect.
 	if ( nRequestedSize == FIOS_OFF_T_MAX )
 	{
 		// We only get the size when we print it (not in normal process).
@@ -9008,7 +8873,7 @@ CON_COMMAND( fs_fios_prefetch_file, "Prefetches a file: </PS3_GAME/USRDIR/filena
 	}
 }
 
-CON_COMMAND( fs_fios_prefetch_file_in_pack, "Prefetches a file in a pack: <portal2/models/container_ride/fineDebris_part5.ani>.\nThe preftech is medium priority and non-persistent.")
+CON_COMMAND( fs_fios_prefetch_file_in_pack, "Prefetches a file in a pack.\nThe preftech is medium priority and non-persistent.")
 {
 	if ( fs_fios_enabled.GetBool() )
 	{
@@ -9047,7 +8912,7 @@ CON_COMMAND( fs_fios_prefetch_file_in_pack, "Prefetches a file in a pack: <porta
 		}
 		else
 		{
-			Warning( "Incorrect parameter for the command 'fs_fios_prefetch_file_in_pack'. Please use a file name (like \"portal2/models/container_ride/fineDebris_part5.ani\".\n" );
+			Warning( "Incorrect parameter for the command 'fs_fios_prefetch_file_in_pack'. Please use a file name (like \"mymod/models/prop_mics/stuff.ani\".\n" );
 		}
 	}
 }
@@ -9075,7 +8940,7 @@ CON_COMMAND( fs_fios_prefetch_file, "Prefetches a file: </PS3_GAME/USRDIR/filena
 {
 }
 
-CON_COMMAND( fs_fios_prefetch_file_in_pack, "Prefetches a file in a pack: <portal2/models/container_ride/fineDebris_part5.ani>.\nThe preftech is medium priority and non-persistent.")
+CON_COMMAND( fs_fios_prefetch_file_in_pack, "Prefetches a file in a pack: <mymod/models/prop_mics/stuff.ani>.\nThe preftech is medium priority and non-persistent.")
 {
 }
 

@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose:  baseclientstate.cpp: implementation of the CBaseClientState class.
 //
@@ -513,14 +513,6 @@ bool CBaseClientState::PrepareSteamConnectResponse( uint64 unGSSteamID, bool bGS
 		checkAdr.Clear();
 	}
 
-#ifdef PORTAL2
-	// Portal 2 doesn't support joining friends from Friends UI by IP:port, must go exclusively via lobby invites
-	if ( GetSteamUniverse() != k_EUniverseBeta && GetSteamUniverse() != k_EUniverseInternal )
-	{
-		checkAdr.Clear();
-	}
-#endif
-
 #ifndef DEDICATED
 	// now append the steam3 cookie
 	char steam3Cookie[ STEAM_KEYSIZE ];
@@ -768,18 +760,7 @@ void CBaseClientState::Disconnect( bool bShowMainMenu )
 		m_ListenServerSteamID = 0ull;
 	}
 
-#ifdef PORTAL2
-	if ( GetSteamUniverse() != k_EUniverseBeta && GetSteamUniverse() != k_EUniverseInternal )
-	{
-		// Portal 2 doesn't initialize game server with valid IP:port, so avoid warning on termination
-		Steam3Client().TerminateConnection( 0, 0 );
-	}
-	else
-#else
-	{
-		Steam3Client().TerminateConnection( checkAdr.GetIP(), adr.GetPort() );
-	}
-#endif
+	Steam3Client().TerminateConnection( checkAdr.GetIP(), adr.GetPort() );
 #endif
 
 	if ( m_NetChannel )
@@ -926,7 +907,7 @@ void CBaseClientState::CheckForResend ( bool bForceResendNow /* = false */ )
 
 	if ( IsX360() )
 		bShouldSendSteamRetry = false;
- 	else if ( m_ListenServerSteamID ) // PORTAL2-specific: force Steam cnx for P2P (todo: need latest Steam P2P APIs)
+ 	else if ( m_ListenServerSteamID ) // force Steam cnx for P2P (todo: need latest Steam P2P APIs)
  		bShouldSendSteamRetry = true;
 
 	if ( !bShouldSendSteamRetry )

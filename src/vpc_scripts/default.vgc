@@ -10,7 +10,7 @@
 
 $Games
 {
-	"PORTAL2"
+	"INFESTED"
 }
 
 $Include "vpc_scripts\projects.vgc"

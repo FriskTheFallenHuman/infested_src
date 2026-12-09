@@ -1548,14 +1548,7 @@ netpacket_t *NET_GetPacket (int sock, byte *scratch )
 	// Check loopback first
 	if ( !NET_GetLoopPacket( &inpacket ) )
 	{
-#ifdef PORTAL2
-		extern IVEngineClient *engineClient;
-		// PORTAL2-specific hack for console perf - don't waste time reading from the actual socket (expensive Steam code)
-		if ( !NET_IsMultiplayer() || engineClient->IsSplitScreenActive() 
-			|| ( !IsGameConsole() && sv.IsActive() && !sv. IsMultiplayer() ) )
-#else // PORTAL2
 		if ( !NET_IsMultiplayer() )
-#endif // !PORTAL2
 		{
 			return NULL;
 		}
@@ -1885,8 +1878,6 @@ int NET_SendToImpl( SOCKET s, const char * buf, int len, const struct sockaddr *
 //			tolen - 
 // Output : int
 //-----------------------------------------------------------------------------
-bool CL_IsHL2Demo();
-bool CL_IsPortalDemo();
 static int NET_SendTo( bool verbose, SOCKET s, const char * buf, int len, const struct sockaddr * to, int tolen, int iGameDataLength )
 {	
 	int nSend = 0;
@@ -1904,14 +1895,6 @@ static int NET_SendTo( bool verbose, SOCKET s, const char * buf, int len, const 
 	{		
 		return len;
 	}
-
-	// Don't send anything out in VCR mode.. it just annoys other people testing in multiplayer.
-#ifndef DEDICATED
-	if ( ( CL_IsHL2Demo() || CL_IsPortalDemo() ) && !net_dedicated )
-	{
-		Error("");
-	}
-#endif // _WIN32
 
 	nSend = NET_SendToImpl
 	( 

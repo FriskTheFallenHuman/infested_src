@@ -3091,10 +3091,10 @@ CSaveRestoreData *SaveInit( int size )
 	CSaveRestoreData	*pSaveData;
 #if defined( _PS3 )
 	if ( size <= 0 )
-		size = 1024*1024*1.65f; // (iestyn 12/22/2010) Max size determined empirically for Portal2 (worst map: sp_a3_00)
+		size = 1024*1024*1.65f;
 #elif defined( _X360 )
 	if ( size <= 0 )
-		size = 1024*1024*2.0f;  // (iestyn 12/22/2010) Max size determined empirically for Portal2 (worst map: mp_coop_start)
+		size = 1024*1024*2.0f;
 #elif ( defined( CLIENT_DLL ) || defined( DISABLE_DEBUG_HISTORY ) )
 	if ( size <= 0 )
 		size = 2*1024*1024;

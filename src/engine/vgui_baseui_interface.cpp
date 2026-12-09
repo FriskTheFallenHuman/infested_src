@@ -333,91 +333,6 @@ public:
 	}
 };
 
-#if defined( PORTAL2_PUZZLEMAKER )
-//-----------------------------------------------------------------------------
-// Purpose: 
-//-----------------------------------------------------------------------------
-class CPuzzleMakerPanel : public EditablePanel
-{
-	typedef CPuzzleMakerPanel ThisClass;
-	typedef EditablePanel BaseClass;
-
-public:
-	CPuzzleMakerPanel( Panel *pParent, const char *pName )
-	 :	BaseClass( pParent, pName ),
-		m_hChild( 0 ),
-		m_bShowing( false )
-	{
-		SetMouseInputEnabled( true );
-		SetKeyBoardInputEnabled( true );
-		if ( SteamClient() )
-		{
-			SteamAPI_InitSafe();
-			s_SteamAPIContext.Init();
-			steamapicontext = &s_SteamAPIContext;
-		}
-	}
-
-	void OnChildAdded( VPANEL child )
-	{
-		Assert( !m_hChild );
-		if ( !m_hChild )
-			m_hChild = child;
-	}
-
-	void ShowPuzzleMaker( bool bShow )
-	{
-		if ( m_hChild )
-		{
-			if ( bShow )
-			{
-				// Send a message to the child to have them start transitioning in... we are instantly visible
-				ivgui()->PostMessage( m_hChild, new KeyValues( "Show", "show", 1 ), GetVPanel() );
-				SetVisible( true );
-				m_bShowing = true;
-
-				if ( g_pInputSystem->IsSteamControllerActive() )
-				{
-					g_pInputSystem->ActivateSteamControllerActionSetForSlot( STEAM_CONTROLLER_HANDLE_ALL_CONTROLLERS, GAME_ACTION_SET_PUZZLEMAKER );
-				}
-			}
-			else
-			{
-				// Send a message to the child to have them start transitioning out... we remain visible until the transition completes
-				ivgui()->PostMessage( m_hChild, new KeyValues( "Show", "show", 0 ), GetVPanel() );
-				m_bShowing = false;
-				if ( g_pInputSystem->IsSteamControllerActive() )
-				{
-					g_pInputSystem->ActivateSteamControllerActionSetForSlot( STEAM_CONTROLLER_HANDLE_ALL_CONTROLLERS, GAME_ACTION_SET_FPSCONTROLS );
-				}
-			}
-		}
-	}
-
-	MESSAGE_FUNC( OnEndTransitionOut, "EndTransitionOut" )
-	{
-		// The child frame has completed its 'transition out' animation, so turn the frame off
-		// [ NOTE: we check m_bShowing because the 'Show 1' message may not reach the child panel until the frame after its next OnThink... ]
-		Assert( IsVisible() );
-		if ( !m_bShowing )
-			SetVisible( false );
-	}
-
-	void OnGameUIHidden( void )
-	{
-		if ( IsVisible() && m_bShowing )
-		{
-			// Prevent the GameUI unpausing the game when it closes, if the puzzlemaker is still showing:
-			engineClient->ClientCmd_Unrestricted( "setpause nomsg" );
-		}
-	}
-
-private:
-	VPANEL m_hChild;
-	bool m_bShowing;
-};
-#endif // PORTAL2_PUZZLEMAKER
-
 //-----------------------------------------------------------------------------
 //
 // Purpose: Centerpoint for handling all user interface in the engine
@@ -527,10 +442,6 @@ public:
 
 	virtual bool IsPlayingFullScreenVideo();
 
-#if defined( PORTAL2_PUZZLEMAKER )
-	virtual void ShowPuzzleMaker( bool bShow );
-#endif // PORTAL2_PUZZLEMAKER
-
 private:
 	Panel *GetRootPanel( VGuiPanel_t type );
 	void SetEngineVisible( bool state );
@@ -578,9 +489,6 @@ private:
 	CEnginePanel *staticSteamOverlayPanel;
 	CFocusOverlayPanel *staticFocusOverlayPanel;
 	CTransitionEffectPanel *staticTransitionPanel;
-#if defined( PORTAL2_PUZZLEMAKER )
-	CPuzzleMakerPanel *staticPuzzleMakerPanel;
-#endif // PORTAL2_PUZZLEMAKER
 
 #ifdef VPROF_ENABLED
 	CVProfPanel *m_pVProfPanel;
@@ -712,9 +620,6 @@ CEngineVGui::CEngineVGui()
 	staticSteamOverlayPanel = NULL;
 	staticFocusOverlayPanel = NULL;
 	staticTransitionPanel = NULL;
-#if defined( PORTAL2_PUZZLEMAKER )
-	staticPuzzleMakerPanel = NULL;
-#endif // PORTAL2_PUZZLEMAKER
 
 	m_hGameUIInputContext = INPUT_CONTEXT_HANDLE_INVALID;
 	m_hStaticGameUIModule = NULL;
@@ -784,27 +689,15 @@ void CEngineVGui::PreparePanel( Panel *panel, int nZPos, bool bVisible /*= true*
 //-----------------------------------------------------------------------------
 void CEngineVGui::Init()
 {
-	const char *szDllName = "";
-	
-	if ( CommandLine()->FindParm( "-gameuidll" ) )
-	{
-		COM_TimestampedLog( "Loading gameui.dll" );
+	COM_TimestampedLog( "Loading gameui.dll" );
 
-		// load the GameUI dll
-		szDllName = "gameui";
-		m_hStaticGameUIModule = g_pFileSystem->LoadModule(szDllName, "GAMEBIN", true); // LoadModule() does a GetLocalCopy() call
-		m_GameUIFactory = Sys_GetFactory(m_hStaticGameUIModule);
-		if ( !m_GameUIFactory )
-		{
-			Error( "Could not load: %s\n", szDllName );
-		}
-	}
-	else
+	// load the GameUI dll
+	const char *szDllName = "GameUI";
+	m_hStaticGameUIModule = g_pFileSystem->LoadModule(szDllName, "EXECUTABLE_PATH", true); // LoadModule() does a GetLocalCopy() call
+	m_GameUIFactory = Sys_GetFactory(m_hStaticGameUIModule);
+	if ( !m_GameUIFactory )
 	{
-		// Get the gameui interfaces from client.dll
-		extern CreateInterfaceFn g_ClientFactory;
-		m_GameUIFactory = g_ClientFactory;
-		szDllName = "client";
+		Error( "Could not load: %s\n", szDllName );
 	}
 	
 	// get the initialization func
@@ -906,12 +799,6 @@ void CEngineVGui::Init()
 	COM_TimestampedLog( "Building Panels (staticGameUIBackgroundPanel)" );
 	staticGameUIBackgroundPanel = new CEnginePanel( staticPanel, "GameUI Background Panel" );
 	PreparePanel( staticGameUIBackgroundPanel, 0 );
-
-#if defined( PORTAL2_PUZZLEMAKER )
-	COM_TimestampedLog( "Building Panels (staticPuzzleMakerPanel)" );
-	staticPuzzleMakerPanel = new CPuzzleMakerPanel( staticPanel, "staticPuzzleMakerPanel" );
-	PreparePanel( staticPuzzleMakerPanel, 10, false );
-#endif // PORTAL2_PUZZLEMAKER
 
 	COM_TimestampedLog( "Building Panels (staticClientDLLPanel)" );
 	staticClientDLLPanel = new CEnginePanel( staticPanel, "staticClientDLLPanel" );
@@ -1221,16 +1108,6 @@ void CEngineVGui::Shutdown()
 		m_pConstantColorMaterial = NULL;
 	}
 
-	if ( IsPC() && CL_IsHL2Demo() ) // if they are playing the demo then open the storefront on shutdown
-	{
-		system()->ShellExecute("open", "steam://store_demo/220");
-	}
-
-	if ( IsPC() && CL_IsPortalDemo() ) // if they are playing the demo then open the storefront on shutdown
-	{
-		vgui::system()->ShellExecute("open", "steam://store_demo/400");
-	}
-
 	DestroyVProfPanels();
 	bugreporter->Shutdown();
 	colorcorrectiontools->Shutdown();
@@ -1326,10 +1203,6 @@ inline Panel *CEngineVGui::GetRootPanel( VGuiPanel_t type )
 		return staticClientDLLToolsPanel;
 	case PANEL_GAMEUIBACKGROUND:
 		return staticGameUIBackgroundPanel;
-#if defined( PORTAL2_PUZZLEMAKER )
-	case PANEL_PUZZLEMAKER:
-		return staticPuzzleMakerPanel;
-#endif // PORTAL2_PUZZLEMAKER
 	case PANEL_TRANSITIONEFFECT:
 		return staticTransitionPanel;
 	case PANEL_STEAMOVERLAY:
@@ -1433,11 +1306,6 @@ bool CEngineVGui::HideGameUI()
 		SetEngineVisible( true );
 
 		staticGameUIFuncs->OnGameUIHidden();
-
-#if defined( PORTAL2_PUZZLEMAKER )
-		if ( staticPuzzleMakerPanel )
-			staticPuzzleMakerPanel->OnGameUIHidden();
-#endif // PORTAL2_PUZZLEMAKER
 	}
 
 	VGui_MoveDrawTreePanelToFront();
@@ -1771,8 +1639,8 @@ void CEngineVGui::UpdateProgressBar( LevelLoadingProgress_e progress )
 
 	// Early time-based throttle for UpdateProgressBar
 	float t = Plat_FloatTime();
-    float dt = t - g_flLastUpdateTime;
-    if ( ( !bNewCheckpoint && ( dt < LOADING_PRESENT_UPDATE_INTERVAL ) ) || 
+	float dt = t - g_flLastUpdateTime;
+	if ( ( !bNewCheckpoint && ( dt < LOADING_PRESENT_UPDATE_INTERVAL ) ) || 
 		g_pMaterialSystem->IsInFrame() )
 	{
 		return;
@@ -1963,9 +1831,6 @@ bool CEngineVGui::Key_Event( const InputEvent_t &event )
 				}
 			}
 			else
-#if defined( PORTAL2_PUZZLEMAKER )
-			if ( !g_ClientDLL->IsPuzzleMakerBlockingInGameMenu() )
-#endif // PORTAL2_PUZZLEMAKER
 			{
 				Cbuf_AddText( Cbuf_GetCurrentPlayer(), "gameui_activate" );
 			}
@@ -2274,18 +2139,6 @@ void CEngineVGui::Paint( PaintMode_t mode )
 		break;
 	}
 
-#if defined( PORTAL2_PUZZLEMAKER )
-	bool bPuzzleMakerEnabled = staticPuzzleMakerPanel && ( mode & PAINT_UIPANELS ) && staticPuzzleMakerPanel->IsVisible();
-	if ( bPuzzleMakerEnabled )
-	{
-		VPANEL vPanelRememberParent = ipanel()->GetParent( staticPuzzleMakerPanel->GetVPanel() );
-		ipanel()->SetParent( staticPuzzleMakerPanel->GetVPanel(), 0 );
-		surface()->PaintTraverseEx( staticPuzzleMakerPanel->GetVPanel(), false );
-		ipanel()->SetParent( staticPuzzleMakerPanel->GetVPanel(), vPanelRememberParent );
-		ipanel()->SetVisible( staticPuzzleMakerPanel->GetVPanel(), false );
-	}
-#endif // PORTAL2_PUZZLEMAKER
-
 #if defined( TOOLFRAMEWORK_VGUI_REFACTOR )
 	helper.AddUIPanel( staticGameUIPanel->GetVPanel() );
 #endif
@@ -2304,13 +2157,6 @@ void CEngineVGui::Paint( PaintMode_t mode )
 
 	// It's either the full screen, or just the client .dll stuff
 	helper.Paint( pVPanel, mode );
-
-#if defined( PORTAL2_PUZZLEMAKER )
-	if ( bPuzzleMakerEnabled )
-	{
-		ipanel()->SetVisible( staticPuzzleMakerPanel->GetVPanel(), true );
-	}
-#endif // PORTAL2_PUZZLEMAKER
 
 	if ( staticTransitionPanel && ( mode & PAINT_UIPANELS ) && staticTransitionPanel->IsEffectEnabled() )
 	{
@@ -2938,25 +2784,6 @@ bool CEngineVGui::IsPlayingFullScreenVideo()
 {
 	return staticGameUIFuncs->IsPlayingFullScreenVideo();
 }
-
-#if defined( PORTAL2_PUZZLEMAKER )
-
-void CEngineVGui::ShowPuzzleMaker( bool bShow )
-{
-	if ( staticPuzzleMakerPanel )
-	{
-		staticPuzzleMakerPanel->ShowPuzzleMaker( bShow );
-	}
-}
-
-void puzzlemaker_show_ChangeCallback( IConVar *var, const char *pOldValue, float flOldValue )
-{
-	EngineVGui()->ShowPuzzleMaker( ((ConVar *)var)->GetBool() );
-}
-ConVar puzzlemaker_show( "puzzlemaker_show", "0", 0, "1 shows the puzzle maker,  0 hides it", puzzlemaker_show_ChangeCallback );
-
-#endif // PORTAL2_PUZZLEMAKER
-
 
 //-----------------------------------------------------------------------------
 // Dump the panel hierarchy

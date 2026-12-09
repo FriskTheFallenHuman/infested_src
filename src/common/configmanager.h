@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -24,12 +24,7 @@
 
 // STEAM CLOUD FLAGS
 #define STEAMREMOTESTORAGE_CLOUD_CONFIG		(1<<0)
-#ifndef PORTAL2
 #define STEAMREMOTESTORAGE_CLOUD_SPRAY		(1<<1)
-#else // Portal 2 doesn't cloud sprays
-#define STEAMREMOTESTORAGE_CLOUD_SPRAY 0
-#endif
-
 #define STEAMREMOTESTORAGE_CLOUD_ALL		0x7fff // all bits set, so any new items added will be on by default
 
 struct defaultConfigInfo_t
@@ -45,10 +40,7 @@ struct defaultConfigInfo_t
 
 enum eSDKEpochs
 {
-	SDK_EPOCH_HL2 = 1,
-	SDK_EPOCH_EP1 = 2,
-	SDK_EPOCH_EP2 = 3,
-	SDK_EPOCH_PORTAL2 = 4
+	SDK_EPOCH_INFESTED = 1
 };
 
 extern defaultConfigInfo_t *gDefaultConfigs[];

@@ -136,7 +136,7 @@ void CSosOperatorSourceInfo::Execute( void *pVoidMem, channel_t *pChannel, CScra
 		}
 
 #ifndef DEDICATED
-		// extra, non-entity related, game specific processing (portal2, multi-source, etc.)
+		// extra, non-entity related, game specific processing (multi-source, etc.)
 		if( pStructMem->m_bGameExtraOrigins )
 		{
 			g_ClientDLL->GetSoundSpatialization( si );

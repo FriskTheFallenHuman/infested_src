@@ -206,14 +206,6 @@ void Con_ShowConsole_f( void )
 		return;
 	}
 
-#if defined( PORTAL2_PUZZLEMAKER )
-	// Dont allow the console up during compiling
-	if( g_ClientDLL->IsPuzzleMakerCompiling() )
-	{
-		return;
-	}
-#endif // PORTAL2_PUZZLEMAKER
-
 	// make sure we're allowed to see the console
 	if ( con_enable.GetBool() || developer.GetInt() || CommandLine()->CheckParm("-console") || CommandLine()->CheckParm("-rpt") )
 	{

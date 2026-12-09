@@ -73,7 +73,7 @@ $LoadAddressMacro LOADADDRESS_RETAIL
 }
 
 // DLL address ranges padded to avoid overlap even for debug builds (160MB of 64KB-page virtual memory available for this)
-$LoadAddressMacroAuto LOADADDRESS_DEVELOPMENT	0x82200000 [$X360 && !$PORTAL2 && !$SWARM]
+$LoadAddressMacroAuto LOADADDRESS_DEVELOPMENT	0x82200000 [$X360 && !$INFESTED]
 {
 	// top of chain, due to licensee lack of source restrictions
 	vphysics				5.5
@@ -116,7 +116,7 @@ $LoadAddressMacroAuto LOADADDRESS_DEVELOPMENT	0x82200000 [$X360 && !$PORTAL2 && 
 }
 
 //Automatically generated! VPC with /define:VPCINFO . Build full debug, run with -dllinfo and paste the spewed table from vxconsole to realign
-$LoadAddressMacroAuto_Padded LOADADDRESS_DEVELOPMENT	0x82200000 [$X360 && $PORTAL2]
+$LoadAddressMacroAuto_Padded LOADADDRESS_DEVELOPMENT	0x82200000 [$X360 && $INFESTED]
 {
 
 	vphysics				4.625

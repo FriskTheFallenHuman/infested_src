@@ -74,6 +74,8 @@ typedef void *HDC;
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
+void CL_GetBackgroundLevelName(char *pszBackgroundName, int bufSize, bool bMapName);
+
 //-----------------------------------------------------------------------------
 // HDRFIXME: move this somewhere else.
 //-----------------------------------------------------------------------------
@@ -207,7 +209,6 @@ protected:
 	// loading image
 	IVTFTexture			*m_pBackgroundTexture;
 	IVTFTexture			*m_pLoadingTexture;
-	IVTFTexture			*m_pTitleTexture;
 };
 
 
@@ -255,7 +256,6 @@ CVideoMode_Common::CVideoMode_Common( void )
     m_bClientViewRectDirty = false;
     m_pBackgroundTexture   = NULL;
     m_pLoadingTexture      = NULL;
-	m_pTitleTexture        = NULL;
     m_bWindowed            = false;
     m_nModeWidth           = IsPC() ? 1024 : 640;
     m_nModeHeight          = IsPC() ? 768 : 480;
@@ -632,49 +632,74 @@ IVTFTexture *CVideoMode_Common::LoadVTF( CUtlBuffer &temp, const char *szFileNam
 //-----------------------------------------------------------------------------
 void CVideoMode_Common::ComputeStartupGraphicName( char *pBuf, int nBufLen )
 {
-	// get the image to load
-	char startupName[MAX_PATH];
-	CL_GetStartupImage( startupName, sizeof( startupName ) );
-	Q_snprintf( pBuf, nBufLen, "materials/%s.vtf", startupName );
+    char szBackgroundName[_MAX_PATH];
+    CL_GetBackgroundLevelName( szBackgroundName, sizeof(szBackgroundName), false );
+
+    float aspectRatio = (float)GetModeWidth() / GetModeHeight();
+    if ( aspectRatio >= 1.6f )
+    {
+        // use the widescreen version
+        Q_snprintf( pBuf, nBufLen, "materials/console/%s_widescreen.vtf", szBackgroundName );
+    }
+    else
+    {
+        Q_snprintf( pBuf, nBufLen, "materials/console/%s.vtf", szBackgroundName );
+    }
+
+    if ( !g_pFileSystem->FileExists( pBuf, "GAME" ) )
+    {
+        Q_strncpy( pBuf, ( aspectRatio >= 1.6f ) ? "materials/console/background01_widescreen.vtf" : "materials/console/background01.vtf", nBufLen );
+    }
 }
 
 bool CVideoMode_Common::SetupStartupGraphic()
 {
-	COM_TimestampedLog( "CVideoMode_Common::Init  SetupStartupGraphic" );
+    COM_TimestampedLog( "CVideoMode_Common::Init  SetupStartupGraphic" );
 
-	char startupName[MAX_PATH];
-	ComputeStartupGraphicName( startupName, sizeof( startupName ) );
+    char szBackgroundName[_MAX_PATH];
+    CL_GetBackgroundLevelName( szBackgroundName, sizeof(szBackgroundName), false );
 
-	// load in the background vtf
-	CUtlBuffer buf;
-	m_pBackgroundTexture = LoadVTF( buf, startupName );
-	if ( !m_pBackgroundTexture )
-	{
-		Error( "Can't find background image '%s'\n", startupName );
-		return false;
-	}
+    // get the image to load
+    char material[_MAX_PATH];
+    CUtlBuffer buf;
 
-	// loading vtf
-	// added this Clear() because we saw cases where LoadVTF was not emptying the buf fully in the above section
+    float aspectRatio = (float)GetModeWidth() / GetModeHeight();
+    if ( aspectRatio >= 1.6f )
+    {
+        // use the widescreen version
+        Q_snprintf( material, sizeof(material), 
+            "materials/console/%s_widescreen.vtf", szBackgroundName );
+    }
+    else
+    {
+        Q_snprintf( material, sizeof(material), 
+            "materials/console/%s.vtf", szBackgroundName );
+    }
+
+    // load in the background vtf
 	buf.Clear();
-	const char *pLoadingName = "materials/console/startup_loading.vtf";
-	m_pLoadingTexture = LoadVTF( buf, pLoadingName );
-	if ( !m_pLoadingTexture )
-	{
-		Error( "Can't find background image %s\n", pLoadingName );
-		return false;
-	}
+    m_pBackgroundTexture = LoadVTF( buf, material );
+    if ( !m_pBackgroundTexture )
+    {
+        // fallback to opening just the default background
+        m_pBackgroundTexture = LoadVTF( buf, ( aspectRatio >= 1.6f ) ? "materials/console/background01_widescreen.vtf" : "materials/console/background01.vtf" );
+        if ( !m_pBackgroundTexture )
+        {
+            Error( "Can't find background image '%s'\n", material );
+            return false;
+        }
+    }
 
-	buf.Clear();
-	const char *pTitleName = "materials/vgui/portal2logo.vtf";
-	m_pTitleTexture = LoadVTF( buf, pTitleName );
-	if ( !m_pTitleTexture )
-	{
-		Error( "Can't find title image %s\n", pTitleName );
-		return false;
-	}
+    // loading.vtf
+	buf.Clear();	// added this Clear() because we saw cases where LoadVTF was not emptying the buf fully in the above section
+    m_pLoadingTexture = LoadVTF( buf, "materials/console/startup_loading.vtf" );
+    if ( !m_pLoadingTexture )
+    {
+        Error( "Can't find background image materials/console/startup_loading.vtf\n" );
+        return false;
+    }
 
-	return true;
+    return true;
 }
 
 
@@ -716,6 +741,8 @@ void CVideoMode_Common::DrawStartupGraphic()
         return;
 	}
 
+	char debugstartup = CommandLine()->FindParm("-debugstartupscreen");
+
 	if ( !SetupStartupGraphic() )
         return;
 
@@ -724,6 +751,13 @@ void CVideoMode_Common::DrawStartupGraphic()
     char pStartupGraphicName[MAX_PATH];
     ComputeStartupGraphicName( pStartupGraphicName, sizeof(pStartupGraphicName) );
 
+	if(debugstartup)
+	{
+		// slam the startup graphic name for sanity - take your pick
+		strcpy( pStartupGraphicName, "materials/console/background01.vtf");
+		//strcpy( pStartupGraphicName, "materials/console/testramp.vtf");
+	}
+	
     // Allocate a white material
     KeyValues *pVMTKeyValues = new KeyValues( "UnlitGeneric" );
     pVMTKeyValues->SetString( "$basetexture", pStartupGraphicName + 10 );
@@ -742,15 +776,6 @@ void CVideoMode_Common::DrawStartupGraphic()
     pVMTKeyValues->SetInt( "$nocull", 1 );
     IMaterial *pLoadingMaterial = g_pMaterialSystem->CreateMaterial( "__loading", pVMTKeyValues );
 
-	pVMTKeyValues = new KeyValues( "UnlitGeneric" );
-	pVMTKeyValues->SetString( "$basetexture", "vgui/portal2logo.vtf" );
-	pVMTKeyValues->SetInt( "$translucent", 1 );
-	pVMTKeyValues->SetInt( "$ignorez", 1 );
-	pVMTKeyValues->SetInt( "$nofog", 1 );
-	pVMTKeyValues->SetInt( "$no_fullbright", 1 );
-	pVMTKeyValues->SetInt( "$nocull", 1 );
-	IMaterial *pTitleMaterial = g_pMaterialSystem->CreateMaterial( "__title", pVMTKeyValues );
-
     int w = GetModeWidth();
     int h = GetModeHeight();
     int tw = m_pBackgroundTexture->Width();
@@ -758,7 +783,6 @@ void CVideoMode_Common::DrawStartupGraphic()
     int lw = m_pLoadingTexture->Width();
     int lh = m_pLoadingTexture->Height();
 
-	char debugstartup = CommandLine()->FindParm("-debugstartupscreen");
 	if (debugstartup)
 	{
 		for ( int repeat = 0; repeat<1000; repeat++)
@@ -777,6 +801,9 @@ void CVideoMode_Common::DrawStartupGraphic()
 				{
 					slide = 200-slide;		// aka 100-(slide-100).
 				}
+				
+				// stop sliding about
+				slide = 0;
 				
 				DrawScreenSpaceRectangle( pMaterial, 0, 0+slide, w, h-50, 0, 0, tw-1, th-1, tw, th, NULL,1,1,depth );
 				DrawScreenSpaceRectangle( pLoadingMaterial, w-lw, h-lh+slide/2, lw, lh, 0, 0, lw-1, lh-1, lw, lh, NULL,1,1,depth-0.1 );
@@ -819,18 +846,16 @@ void CVideoMode_Common::DrawStartupGraphic()
 		pRenderContext->SetToneMappingScaleLinear( Vector(1,1,1) );
 		
 		float depth = 0.5f;
-		DrawScreenSpaceRectangle( pMaterial, 0, 0, w, h, 0, 0, tw-1, th-1, tw, th, NULL,1,1,depth );
-//		DrawScreenSpaceRectangle( pLoadingMaterial, w-lw, h-lh, lw, lh, 0, 0, lw-1, lh-1, lw, lh, NULL,1,1,depth );
 
-		// center align at bottom
-		int title_y = vgui::scheme()->GetProportionalScaledValue( 390 );
-		int title_w = vgui::scheme()->GetProportionalScaledValue( 240 );
-		int title_h = vgui::scheme()->GetProportionalScaledValue( 60 );
-		int title_x = (w/2 - title_w/2);
-
-		DrawScreenSpaceRectangle( pTitleMaterial, title_x, title_y, title_w, title_h, 0, 0, title_w-1, title_h-1, title_w, title_h, NULL,1,1,depth );
-
-		g_pMaterialSystem->SwapBuffers();
+		// Make sure we clear both front & back buffer.
+		for (int i = 0; i < 2; ++i)
+		{
+			pRenderContext->ClearColor3ub( 0, 0, 0 );
+			pRenderContext->ClearBuffers( true, true, true );
+			DrawScreenSpaceRectangle( pMaterial, 0, 0, w, h, 0, 0, tw-1, th-1, tw, th, NULL,1,1,depth );
+			DrawScreenSpaceRectangle( pLoadingMaterial, w-lw, h-lh, lw, lh, 0, 0, lw-1, lh-1, lw, lh, NULL,1,1,depth );
+			g_pMaterialSystem->SwapBuffers();
+		}
 	}
 
 #if defined( DX_TO_GL_ABSTRACTION ) && !defined( _GAMECONSOLE )
@@ -845,8 +870,6 @@ void CVideoMode_Common::DrawStartupGraphic()
     m_pBackgroundTexture = NULL;
     DestroyVTFTexture( m_pLoadingTexture );
     m_pLoadingTexture = NULL;
-	DestroyVTFTexture( m_pTitleTexture );
-	m_pTitleTexture = NULL;
 }
 
 //-----------------------------------------------------------------------------

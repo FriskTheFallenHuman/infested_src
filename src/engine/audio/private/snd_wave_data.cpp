@@ -41,7 +41,6 @@ extern float realtime;
 
 // XBox has enough memory, and needs to lighten the i/o for the DVD (not using the HDD on this product)
 // NOTE: in the case of asian languages, we need to spend an extra 7MB loading a large font file - this is taken from the audio cache.
-# define CONSOLE_STREAMING_AUDIO_PORTAL2	( 20 * 1024 * 1024 )
 # define ASIAN_FONT_MEMORY_USAGE			(  7 * 1024 * 1024 )
 #elif IsPS3()
 # define STREAM_BUFFER_COUNT				4				// Don't use memory for 4 buffers but 3, as in most case it is enough. In rare cases, we may have a latency issue.
@@ -50,12 +49,10 @@ extern float realtime;
 # define STREAM_BUFFER_DATASIZE				( 32 * 1024 )	// Blu-Ray has a block size of 64 Kb. We could reduce this to 32 Kb to allow more different sounds, but this would make the loading less optimal.
 															// We actually reduced it to 32 Kb (like for X360) as we are now using FIOS for caching on the HDD. 32 Kb is a good size for the HDD.
 // We should be good in term of memory on PS3 now.
-# define CONSOLE_STREAMING_AUDIO_PORTAL2	( 4 * 1024 * 1024 )
 # define ASIAN_FONT_MEMORY_USAGE			( 0 )
 #else
 # define STREAM_BUFFER_COUNT				4
 # define STREAM_BUFFER_DATASIZE				( 64 * 1024 )
-# define CONSOLE_STREAMING_AUDIO_PORTAL2	( 4 * 1024 * 1024 )
 # define ASIAN_FONT_MEMORY_USAGE			( 0 )
 #endif
 
@@ -71,7 +68,6 @@ extern float realtime;
 
 // console static pool
 #define CONSOLE_STATIC_AUDIO_DEFAULT			( 8.7 * 1024 * 1024 )
-#define CONSOLE_STATIC_AUDIO_PORTAL2			( 2 * 1024 * 1024 )
 
 #define DEFAULT_WAV_MEMORY_CACHE				( 20 * 1024 * 1024 )
 
@@ -1369,16 +1365,6 @@ bool CAsyncWavDataCache::Init( unsigned int memSize )
 			else
 			{
 				memSize = CONSOLE_STREAMING_AUDIO_LEFT4DEAD;
-			}
-		}
-		else if ( StringHasPrefix( Q_UnqualifiedFileName( pGame ), "portal2") )
-		{
-			nStaticPoolSize = CONSOLE_STATIC_AUDIO_PORTAL2;
-			memSize = CONSOLE_STREAMING_AUDIO_PORTAL2;
-			if ( IsX360() && XBX_IsRestrictiveLanguage() )
-			{
-				COMPILE_TIME_ASSERT( !IsX360() || ( CONSOLE_STREAMING_AUDIO_PORTAL2 == 20*1024*1024 ) ); // Might want to revisit this tradeoff if this changes
-				memSize -= ASIAN_FONT_MEMORY_USAGE;
 			}
 		}
 		else

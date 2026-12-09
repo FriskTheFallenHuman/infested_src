@@ -336,16 +336,6 @@ PRECACHE_REGISTER_BEGIN( GLOBAL, ClientPrecache )
 	PRECACHE( GAMESOUND, "BaseEntity.ExitWater" )
 #endif
 
-#ifdef PORTAL2
-	PRECACHE( GAMESOUND, "GameUI.UiCoopHudActivate" )
-	PRECACHE( GAMESOUND, "GameUI.UiCoopHudClick" )
-	PRECACHE( GAMESOUND, "GameUI.UiCoopHudClickLow" )
-	PRECACHE( GAMESOUND, "GameUI.UiCoopHudClickHigh" )
-	PRECACHE( GAMESOUND, "GameUI.UiCoopHudDeactivate" )
-	PRECACHE( GAMESOUND, "GameUI.UiCoopHudFocus" )
-	PRECACHE( GAMESOUND, "GameUI.UiCoopHudUnfocus" )
-#endif
-
 	// Game Instructor sounds
 	PRECACHE( GAMESOUND, "Instructor.LessonStart" )
 	PRECACHE( GAMESOUND, "Instructor.ImportantLessonStart" )

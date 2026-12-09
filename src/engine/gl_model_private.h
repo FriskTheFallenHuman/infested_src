@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright ï¿½ 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -451,12 +451,8 @@ inline class IDispInfo *MLeaf_Disaplcement( mleaf_t *pLeaf, int index, worldbrus
 #define SURFDRAW_UNDERWATER		0x00020000
 #define SURFDRAW_ABOVEWATER		0x00040000
 #define SURFDRAW_HASDLIGHT		0x00080000	// Has some kind of dynamic light that must be checked
-
-// BEGIN HACK PORTAL2
 #define SURFDRAW_NOPAINT		0x00100000	// nopaint
 #define SURFDRAW_PAINTED		0x00200000	// painted surface
-// END HACK PORTAL2
-
 #define SURFDRAW_VERTCOUNT_MASK	0xFF000000	// 8 bits of vertex count
 #define SURFDRAW_SORTGROUP_MASK	0x00C00000	// 2 bits of sortgroup
 
