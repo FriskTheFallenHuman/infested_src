@@ -1394,7 +1394,7 @@ public:
 		return sv.GetTimescale() * host_timescale.GetFloat();
 	}
 
-	virtual void SetFakeClientConVarValue( edict_t *pEntity, const char *cvar, const char *value )
+	virtual void SetFakeClientConVarValue( edict_t *pEntity, const char *pszCvarName, const char *value )
 	{
 		int clientnum = NUM_FOR_EDICT( pEntity );
 		if (clientnum < 1 || clientnum > sv.GetClientCount() )

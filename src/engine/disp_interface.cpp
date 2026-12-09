@@ -529,15 +529,15 @@ struct VisitedNodeData_t
 void CDispInfo::FindNodesInShadowFrustum( const Frustum_t& frustum, unsigned short* pNodeArray, int* pNumNodes, int iNodeBit, int iLevel )
 {
 	VisitedNodeData_t nodeList[85];
-	nodeList[0].nQueuedNodeBit = 0;
-	nodeList[0].nQueuedNodeLevel = 0;
+	nodeList[0].iNodeBit = 0;
+	nodeList[0].iLevel = 0;
 	int listIndex = 0;
 	int maxIndex = 0;
 
 	while ( listIndex <= maxIndex )
 	{
-		int nQueuedNodeBit = nodeList[listIndex].nQueuedNodeBit;
-		int nQueuedNodeLevel = nodeList[listIndex].nQueuedNodeLevel;
+		int nQueuedNodeBit = nodeList[listIndex].iNodeBit;
+		int nQueuedNodeLevel = nodeList[listIndex].iLevel;
 		++listIndex;
 
 		DispNodeInfo_t& nodeInfo = m_pNodeInfo[nQueuedNodeBit];
@@ -561,8 +561,8 @@ void CDispInfo::FindNodesInShadowFrustum( const Frustum_t& frustum, unsigned sho
 			for( int iChild=0; iChild < 4; iChild++ )
 			{
 				++maxIndex;
-				nodeList[maxIndex].nQueuedNodeBit = iChildNodeBit;
-				nodeList[maxIndex].nQueuedNodeLevel = nQueuedNodeLevel + 1;
+				nodeList[maxIndex].iNodeBit = iChildNodeBit;
+				nodeList[maxIndex].iLevel = nQueuedNodeLevel + 1;
 				iChildNodeBit += m_pPowerInfo->m_NodeIndexIncrements[nQueuedNodeLevel];
 			}
 		}

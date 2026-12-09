@@ -523,7 +523,7 @@ void CToolEntitySprinkle::RemoveMapObjects( Vector &vOrigin, KeyValues *pSprinkl
 		Vector vecEntityOrigin;
 		pEntity->GetOrigin( vecEntityOrigin );
 		Vector vecDelta = vecEntityOrigin - m_CheckOrigin;
-		if ( vDelta.LengthSqr() > flCheckSizeSq )
+		if ( vecDelta.LengthSqr() > flCheckSizeSq )
 		{
 			continue;
 		}

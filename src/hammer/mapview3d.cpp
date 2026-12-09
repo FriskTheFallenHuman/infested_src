@@ -508,18 +508,14 @@ void CMapView3D::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 	//
 	if (((char)tolower(nChar) == 'z') && !(nFlags & 0x4000) && (Options.view3d.bUseMouseLook))
 	{
-		CMapMouseLookDoc *pMouseLookDoc = GetMapMouseLookDoc();
-		if (pMouseLookDoc != NULL)
-		{
-			EnableMouseLook(!m_bMouseLook);
+		EnableMouseLook(!m_bMouseLook);
 
-			//
-			// If we just stopped mouse looking, update the camera variables.
-			//
-			if (!m_bMouseLook)
-			{
-				UpdateCameraVariables();
-			}
+		//
+		// If we just stopped mouse looking, update the camera variables.
+		//
+		if (!m_bMouseLook)
+		{
+			UpdateCameraVariables();
 		}
 		
 		return;

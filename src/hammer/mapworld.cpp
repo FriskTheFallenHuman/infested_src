@@ -420,7 +420,7 @@ void CMapWorld::EntityList_Add(CMapClass *pObject)
 		CMapEntity *pEntity = dynamic_cast<CMapEntity *>(pChild);
 		if ((pEntity != NULL) && (m_EntityList.Find(pEntity) == -1))
 		{
-			AddEntity(pDescendantEntity);
+			AddEntity(pRootEntity);
 		}
 
 		pChild = pObject->GetNextDescendent(pos);

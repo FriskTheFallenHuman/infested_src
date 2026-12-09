@@ -2060,10 +2060,10 @@ void SV_BroadcastVoiceData(IClient * cl, int nBytes, char * data, int64 xuid )
 		voiceData.m_bProximity = pDestClient->IsProximityHearingClient( voiceData.m_nFromClient );
 
 		// If any of the parasites of the host can hear it, send it to the host
-		for ( int i = 1; i < ARRAYSIZE( pDestClient->m_SplitScreenUsers ); ++i )
+		for ( int nSplitScreenUserIndex = 1; nSplitScreenUserIndex < ARRAYSIZE( pDestClient->m_SplitScreenUsers ); ++nSplitScreenUserIndex )
 		{
 			voiceData.m_bAudible[nSplitScreenUserIndex] = true;
-			CBaseClient *splitUser = pDestClient->m_SplitScreenUsers[ i ];
+			CBaseClient *splitUser = pDestClient->m_SplitScreenUsers[ nSplitScreenUserIndex ];
 			if ( splitUser )
 			{
 				// Set which splitscreen players can hear this voice packet
