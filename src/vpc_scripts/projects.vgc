@@ -1672,9 +1672,9 @@ $Project "valvepython_python2.6"
 	"sdktools/python/valvePython/valvePython_python2.6.vpc" [$WIN32]
 }
 
-$Project "vaudio_miles"
+$Project "vaudio_minimp3"
 {
-	"engine/voice_codecs/miles/vaudio_miles.vpc" [$WIN32||$POSIX]
+	"engine/voice_codecs/minimp3/vaudio_minimp3.vpc" [$WIN32||$POSIX]
 }
 
 $Project "vbsp"
