@@ -1,0 +1,4 @@
+// DO NOT CHANGE THESE UI TEXTURES
+console\*.*
+vgui\loading_screens\*.*
+vgui\backgrounds\*.*

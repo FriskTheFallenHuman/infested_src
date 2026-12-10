@@ -1,0 +1,5 @@
+"substitution"
+{
+	// SAMPLE DATA - use the "sub" key to create a new substitution entry.  
+	// DO NOT specify file extensions; the code will automatically handle VVD, VTX, MDL, and ANI
+}
