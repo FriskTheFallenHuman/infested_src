@@ -362,12 +362,12 @@ $Project "FileSystemOpenDialog"
 
 $Project "filesystem_stdio"
 {
-        "filesystem/filesystem_stdio.vpc" [$WIN32||$X360||$POSIX||$PS3]
+		"filesystem/filesystem_stdio.vpc" [$WIN32||$X360||$POSIX||$PS3]
 }
 
 $Project "filesystem_steam"
 {
-        "filesystem/filesystem_steam.vpc" [$WIN32||$POSIX]
+		"filesystem/filesystem_steam.vpc" [$WIN32||$POSIX]
 }
 
 $Project "finddbgdll"
@@ -903,7 +903,7 @@ $Project "mysql_wrapper"
 
 $Project "missionchooser"
 {
-	"missionchooser/missionchooser.vpc" [$WIN32]
+	"game/missionchooser/missionchooser_infested.vpc" [($WIN32 || $X360 || $PS3|| $POSIX) && $INFESTED]
 }
 
 //$Project "networksystem"

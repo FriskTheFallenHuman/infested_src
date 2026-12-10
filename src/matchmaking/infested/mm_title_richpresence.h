@@ -17,4 +17,9 @@ void MM_Title_RichPresence_PlayersChanged( KeyValues *pFullSettings );
 
 KeyValues * MM_Title_RichPresence_PrepareForSessionCreate( KeyValues *pSettings );
 
+extern ContextValue_t g_pcv_CONTEXT_ACCESS[];
+extern ContextValue_t g_pcv_CONTEXT_GAME_MODE[];
+extern ContextValue_t g_pcv_CONTEXT_STATE[];
+extern ContextValue_t g_pcv_CONTEXT_DIFFICULTY[];
+
 #endif // MM_TITLE_H

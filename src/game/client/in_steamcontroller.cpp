@@ -29,6 +29,9 @@
 #include "inputsystem/iinputsystem.h"
 #include "inputsystem/iinputstacksystem.h"
 #include "ienginevgui.h"
+#if !defined( NO_STEAM )
+#include <steam/steam_api.h>
+#endif
 
 #if defined( _X360 )
 #include "xbox/xbox_win32stubs.h"
@@ -243,7 +246,7 @@ void CInput::SteamControllerMove( int nSlot, float flFrametime, CUserCmd *cmd )
 	if( bWasUIVisible )
 	{
 		bWasUIVisible = false;
-		g_pInputSystem->ActivateSteamControllerActionSetForSlot( STEAM_CONTROLLER_HANDLE_ALL_CONTROLLERS,( g_pPuzzleMaker->GetActive() && g_pPuzzleMaker->IsVisible() )?GAME_ACTION_SET_PUZZLEMAKER:GAME_ACTION_SET_FPSCONTROLS );
+		g_pInputSystem->ActivateSteamControllerActionSetForSlot( STEAM_CONTROLLER_HANDLE_ALL_CONTROLLERS, GAME_ACTION_SET_FPSCONTROLS );
 	}
 
 	uint64 nControllerHandles[STEAM_CONTROLLER_MAX_COUNT];

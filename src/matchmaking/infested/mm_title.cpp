@@ -6,6 +6,8 @@
 
 #include "mm_title.h"
 #include "mm_title_richpresence.h"
+#include "infested.spa.h"
+#include "matchext_swarm.h"
 
 #include "fmtstr.h"
 
@@ -39,6 +41,16 @@ InitReturnVal_t CMatchTitle::Init()
 		mgr->AddListener( this, "round_end", false );
 		mgr->AddListener( this, "difficulty_changed", false );
 	}
+
+	// Initialize all the campaigns
+	g_pMatchExtSwarm->Initialize();
+
+#ifdef _X360
+	// Initialize Title Update version
+	extern ConVar mm_tu_string;
+	mm_tu_string.SetValue( "00000000" );
+#endif
+
 	return INIT_OK;
 }
 
@@ -151,7 +163,6 @@ char const * CMatchTitle::GetGuestPlayerName( int iUserIndex )
 	return "";
 }
 
-
 // Sets up all necessary client-side convars and user info before
 // connecting to server
 void CMatchTitle::PrepareClientForConnect( KeyValues *pSettings )
@@ -194,20 +205,21 @@ void CMatchTitle::PrepareClientForConnect( KeyValues *pSettings )
 
 bool CMatchTitle::StartServerMap( KeyValues *pSettings )
 {
-
 	int numPlayers = 1;
 #ifdef _X360
 	numPlayers = XBX_GetNumGameUsers();
 #endif
 
-	char const *szMap = pSettings->GetString( "game/bspname", NULL );
-	if ( !szMap )
+	KeyValues *pInfoMission = NULL;
+	KeyValues *pInfoChapter = g_pMatchExtSwarm->GetMapInfo( pSettings, &pInfoMission );
+	Assert( pInfoChapter );
+	if ( !pInfoChapter || !pInfoMission )
 		return false;
 
 	// Check that we have the server interface and that the map is valid
 	if ( !g_pMatchExtensions->GetIVEngineServer() )
 		return false;
-	if ( !g_pMatchExtensions->GetIVEngineServer()->IsMapValid( szMap ) )
+	if ( !g_pMatchExtensions->GetIVEngineServer()->IsMapValid( pInfoChapter->GetString( "map" ) ) )
 		return false;
 
 	//
@@ -374,6 +386,9 @@ void CMatchTitle::FireGameEvent( IGameEvent *pIGameEvent )
 		( !szSystemLock || !*szSystemLock ) )
 		return;
 
+	char const *szGameMode = pSessionSettings->GetString( "game/mode", "coop" );
+	szGameMode;
+
 	// Also don't run on the client when there's a host
 	char const *szSessionType = pMatchSession->GetSessionSystemData()->GetString( "type", NULL );
 	if ( szSessionType && !Q_stricmp( szSessionType, "client" ) )
@@ -395,6 +410,12 @@ void CMatchTitle::FireGameEvent( IGameEvent *pIGameEvent )
 			" } "
 			) ) );
 	}
+	else if ( !Q_stricmp( "round_end", szGameEvent ) )
+	{
+		g_pMatchFramework->GetEventsSubscription()->BroadcastEvent( new KeyValues(
+			"OnProfilesWriteOpportunity", "reason", "checkpoint"
+			) );
+	}
 	else if ( !Q_stricmp( "finale_start", szGameEvent ) )
 	{
 		pMatchSession->UpdateSessionSettings( KeyValues::AutoDeleteInline( KeyValues::FromString(
@@ -408,6 +429,8 @@ void CMatchTitle::FireGameEvent( IGameEvent *pIGameEvent )
 	}
 	else if ( !Q_stricmp( "game_newmap", szGameEvent ) )
 	{
+		const char *szMapName = pIGameEvent->GetString( "mapname", "" );
+
 		KeyValues *kvUpdate = KeyValues::FromString(
 			"update",
 			" update { "
@@ -418,7 +441,20 @@ void CMatchTitle::FireGameEvent( IGameEvent *pIGameEvent )
 			);
 		KeyValues::AutoDelete autodelete( kvUpdate );
 
+		KeyValues *pInfoMission = NULL;
+		KeyValues *pInfoChapter = g_pMatchExtSwarm->GetMapInfoByBspName( pSessionSettings, szMapName, &pInfoMission );
+		Assert( pInfoChapter && pInfoMission );
+		if ( pInfoChapter && pInfoMission )
+		{
+			kvUpdate->SetString( "update/game/campaign", pInfoMission->GetString( "name" ) );
+			kvUpdate->SetInt( "update/game/chapter", pInfoChapter->GetInt( "chapter" ) );
+		}
+
 		pMatchSession->UpdateSessionSettings( kvUpdate );
+
+		g_pMatchFramework->GetEventsSubscription()->BroadcastEvent( new KeyValues(
+			"OnProfilesWriteOpportunity", "reason", "checkpoint"
+			) );
 	}
 	else if ( !Q_stricmp( "difficulty_changed", szGameEvent ) )
 	{

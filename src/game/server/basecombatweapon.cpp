@@ -26,7 +26,6 @@
 #include "collisionutils.h"
 #include "iservervehicle.h"
 #include "func_break.h"
-#include "weapon_portalgun.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -647,10 +646,6 @@ void CBaseCombatWeapon::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_
 		if ( pPlayer->BumpWeapon( this ) )
 		{
 			OnPickedUp( pPlayer );
-		}
-		else if ( dynamic_cast<CWeaponPortalgun*>( this ) == NULL )
-		{
-			pPlayer->PickupObject( this );
 		}
 	}
 }

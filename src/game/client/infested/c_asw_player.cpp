@@ -1231,7 +1231,7 @@ void C_ASW_Player::UpdateHordeSound()
 	float flMidVolume = 0;
 	if ( m_flHordeSize > asw_sound_group_min_count.GetInt() )
 	{
-		float flOverallVolume = clamp( m_flHordeSize, 0.0f, 1.0f );
+		float flOverallVolume = clamp( m_flHordeSize.Get(), 0.0f, 1.0f );
 		// crossfade to higher frequency as horde moves onscreen
 		float flDistanceScale = MAX( m_flHordeDistance - asw_sound_group_volume_distance_min.GetFloat(), 0 ) / ( asw_sound_group_volume_distance_max.GetFloat() - asw_sound_group_volume_distance_min.GetFloat() );
 		flDistanceScale = 1.0f - clamp( flDistanceScale, 0.0f, 1.0f );
@@ -1364,7 +1364,7 @@ void C_ASW_Player::UpdateCombatArenaSound()
 /*
 	When the arena battle is underway, call "asw_song.arena_loop".
 
-		When the battle is over fade out and stop “arena_loop” over N seconds, and simultaneously fade in "asw_song.arena_success" over X seconds. 
+		When the battle is over fade out and stop Â“arena_loopÂ” over N seconds, and simultaneously fade in "asw_song.arena_success" over X seconds. 
 
 		N and X need to be separate convars if possible; that gives me a lot more control relatively cheaply for more musical sounding results. 
 */

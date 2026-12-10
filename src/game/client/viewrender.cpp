@@ -2912,12 +2912,7 @@ void CViewRender::RenderView( const CViewSetup &viewSetup, const CViewSetup &hud
 
 		if( IsPS3() )
 		{
-			extern bool ShouldDrawHudViewfinder();
-			// HUD viewfinder has complex material that isn't handled correctly by deferred queuing in material system, so we shouldn't attempt to 
-			if( !ShouldDrawHudViewfinder() )
-			{
-				pRenderContext->AntiAliasingHint( AA_HINT_TEXT );	
-			}
+			pRenderContext->AntiAliasingHint( AA_HINT_TEXT );
 		}
 
 		if ( true )

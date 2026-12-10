@@ -446,7 +446,6 @@ void CASW_VGUI_Computer_Tumbler_Hack::OnThink()
 			if (fMarkerFraction < 0)
 				fMarkerFraction = 0;
 
-			int w = GetWide();
 			float status_box_left_edge = 0.614f * w;		// 664
 			float status_box_width = 0.295f * w;
 						

@@ -81,6 +81,10 @@
 #include "weapon_physcannon.h"
 #endif
 
+#ifdef INFESTED_DLL
+#include "CegClientWrapper.h"
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 

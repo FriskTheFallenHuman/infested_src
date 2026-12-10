@@ -147,7 +147,7 @@ public:
 		while ( m_pTSQueueFreeObjects->PopItem( &pObject ) )
 		{
 			Destruct( pObject );
-			FreePv( pObject );
+			free( pObject );
 		}
 		m_pTSQueueFreeObjects->Purge();
 		delete m_pTSQueueFreeObjects;
@@ -208,7 +208,7 @@ public:
 				if ( m_pTSQueueFreeObjects->PopItem( &pThrowAway ) && pThrowAway )
 				{
 					Destruct( pThrowAway );
-					FreePv( pThrowAway );
+					free( pThrowAway );
 				}
 			}
 		}
@@ -498,7 +498,7 @@ public:
 	{
 		if ( m_bAllocatedHeader && m_pubHdr )
 		{
-			FreePv( m_pubHdr );
+			free( m_pubHdr );
 			m_pubHdr = NULL;
 		}
 
