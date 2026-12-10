@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -326,12 +326,12 @@ bool CToolBlock::OnMouseMove2D(CMapView2D *pView, UINT nFlags, const Vector2D &v
 
 		// Start the new box with the extents of the last selected thing.
 
-		Vector bmins,bmaxs;		
-		m_pDocument->GetSelection()->GetLastValidBounds(bmins, bmaxs);
+		Vector selectionMins, selectionMaxs;		
+		m_pDocument->GetSelection()->GetLastValidBounds(selectionMins, selectionMaxs);
 
-		vecStart[pView->axThird] = bmins[pView->axThird];
+		vecStart[pView->axThird] = selectionMins[pView->axThird];
 
-		StartNew(pView, vPoint, vecStart, pView->GetViewAxis() * (bmaxs-bmins) );
+		StartNew(pView, vPoint, vecStart, pView->GetViewAxis() * (selectionMaxs-selectionMins) );
 	}
 	else if ( !IsEmpty() )
 	{

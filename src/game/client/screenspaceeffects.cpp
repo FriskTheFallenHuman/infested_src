@@ -37,6 +37,8 @@ class CScreenSpaceEffectManager : public IScreenSpaceEffectManager
 {
 public:
 
+	CScreenSpaceEffectManager() : m_bInitialized( false ) {}
+
 	virtual void InitScreenSpaceEffects( );
 	virtual void ShutdownScreenSpaceEffects( );
 
@@ -54,6 +56,9 @@ public:
 	virtual void DisableAllScreenSpaceEffects( );
 
 	virtual void RenderEffects( int x, int y, int w, int h );
+
+private:
+	bool m_bInitialized;
 };
 
 CScreenSpaceEffectManager g_ScreenSpaceEffectManager;
@@ -64,6 +69,11 @@ IScreenSpaceEffectManager *g_pScreenSpaceEffects = &g_ScreenSpaceEffectManager;
 //---------------------------------------------------------------------------------------
 void CScreenSpaceEffectManager::InitScreenSpaceEffects( )
 {
+	if ( m_bInitialized )
+		return;
+
+	m_bInitialized = true;
+
 	if ( CommandLine()->FindParm( "-filmgrain" ) )
 	{
 		GetScreenSpaceEffect( "filmgrain" )->Enable( true );
@@ -87,6 +97,12 @@ void CScreenSpaceEffectManager::InitScreenSpaceEffects( )
 //----------------------------------------------------------------------------------------
 void CScreenSpaceEffectManager::ShutdownScreenSpaceEffects( )
 {
+	if ( !m_bInitialized )
+		return;
+
+	// Clear the state before invoking callbacks so re-entrant shutdown remains safe.
+	m_bInitialized = false;
+
 	for( CScreenSpaceEffectRegistration *pReg=CScreenSpaceEffectRegistration::s_pHead; pReg!=NULL; pReg=pReg->m_pNext )
 	{
 		IScreenSpaceEffect *pEffect = pReg->m_pEffect;

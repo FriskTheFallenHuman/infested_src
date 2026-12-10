@@ -123,14 +123,14 @@ static bool ZLibDecompress( const void *pInput, int inputLen, void *pOut, int ou
 		decompressStream.next_out = (unsigned char*)pOutChar;
 		decompressStream.avail_out = outLen - (pOutChar - (char*)pOut);
 
-		int ret = inflate( &decompressStream, Z_NO_FLUSH );
-		if ( ret != Z_OK && ret != Z_STREAM_END )
+		int inflateResult = inflate( &decompressStream, Z_NO_FLUSH );
+		if ( inflateResult != Z_OK && inflateResult != Z_STREAM_END )
 			return false;
 
 
 		pOutChar += decompressStream.total_out;
 
-		if ( ret == Z_STREAM_END )
+		if ( inflateResult == Z_STREAM_END )
 		{
 			if ( (pOutChar - (char*)pOut) == outLen )
 			{

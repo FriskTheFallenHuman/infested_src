@@ -956,13 +956,13 @@ public:
 		pRet->m_RemoteAddr = connectAddr;
 		pRet->m_pHandlerCreator = pHandlerCreator;
 
-		int ret = connect( pRet->m_Socket, (struct sockaddr*)&addr, sizeof( addr ) );
-		if ( ret == 0 )
+		int connectResult = connect( pRet->m_Socket, (struct sockaddr*)&addr, sizeof( addr ) );
+		if ( connectResult == 0 )
 		{
 			pRet->m_bConnected = true;
 			return pRet;
 		}
-		else if ( ret == SOCKET_ERROR && WSAGetLastError() == WSAEWOULDBLOCK )
+		else if ( connectResult == SOCKET_ERROR && WSAGetLastError() == WSAEWOULDBLOCK )
 		{
 			return pRet;
 		}

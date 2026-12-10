@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -27,12 +27,12 @@ SetConsoleCXCY
 
 ==============
 */
-BOOL SetConsoleCXCY(HANDLE hStdout, int cx, int cy)
+BOOL SetConsoleCXCY(HANDLE hConsoleOutput, int cx, int cy)
 {
 	CONSOLE_SCREEN_BUFFER_INFO	info;
 	COORD						coordMax;
  
-	coordMax = GetLargestConsoleWindowSize(hStdout);
+	coordMax = GetLargestConsoleWindowSize(hConsoleOutput);
 
 	if (cy > coordMax.Y)
 		cy = coordMax.Y;
@@ -40,7 +40,7 @@ BOOL SetConsoleCXCY(HANDLE hStdout, int cx, int cy)
 	if (cx > coordMax.X)
 		cx = coordMax.X;
  
-	if (!GetConsoleScreenBufferInfo(hStdout, &info))
+	if (!GetConsoleScreenBufferInfo(hConsoleOutput, &info))
 		return FALSE;
 
 // height
@@ -51,26 +51,26 @@ BOOL SetConsoleCXCY(HANDLE hStdout, int cx, int cy)
  
 	if (cy < info.dwSize.Y)
 	{
-		if (!SetConsoleWindowInfo(hStdout, TRUE, &info.srWindow))
+		if (!SetConsoleWindowInfo(hConsoleOutput, TRUE, &info.srWindow))
 			return FALSE;
  
 		info.dwSize.Y = cy;
  
-		if (!SetConsoleScreenBufferSize(hStdout, info.dwSize))
+		if (!SetConsoleScreenBufferSize(hConsoleOutput, info.dwSize))
 			return FALSE;
     }
     else if (cy > info.dwSize.Y)
     {
 		info.dwSize.Y = cy;
  
-		if (!SetConsoleScreenBufferSize(hStdout, info.dwSize))
+		if (!SetConsoleScreenBufferSize(hConsoleOutput, info.dwSize))
 			return FALSE;
  
-		if (!SetConsoleWindowInfo(hStdout, TRUE, &info.srWindow))
+		if (!SetConsoleWindowInfo(hConsoleOutput, TRUE, &info.srWindow))
 			return FALSE;
     }
  
-	if (!GetConsoleScreenBufferInfo(hStdout, &info))
+	if (!GetConsoleScreenBufferInfo(hConsoleOutput, &info))
 		return FALSE;
  
 // width
@@ -81,22 +81,22 @@ BOOL SetConsoleCXCY(HANDLE hStdout, int cx, int cy)
  
 	if (cx < info.dwSize.X)
 	{
-		if (!SetConsoleWindowInfo(hStdout, TRUE, &info.srWindow))
+		if (!SetConsoleWindowInfo(hConsoleOutput, TRUE, &info.srWindow))
 			return FALSE;
  
 		info.dwSize.X = cx;
     
-		if (!SetConsoleScreenBufferSize(hStdout, info.dwSize))
+		if (!SetConsoleScreenBufferSize(hConsoleOutput, info.dwSize))
 			return FALSE;
 	}
 	else if (cx > info.dwSize.X)
 	{
 		info.dwSize.X = cx;
  
-		if (!SetConsoleScreenBufferSize(hStdout, info.dwSize))
+		if (!SetConsoleScreenBufferSize(hConsoleOutput, info.dwSize))
 			return FALSE;
  
-		if (!SetConsoleWindowInfo(hStdout, TRUE, &info.srWindow))
+		if (!SetConsoleWindowInfo(hConsoleOutput, TRUE, &info.srWindow))
 			return FALSE;
 	}
  
@@ -109,11 +109,11 @@ GetMappedBuffer
 
 ==============
 */
-LPVOID GetMappedBuffer (HANDLE hfileBuffer)
+LPVOID GetMappedBuffer (HANDLE hFileBuffer)
 {
 	LPVOID pBuffer;
 
-	pBuffer = MapViewOfFile (hfileBuffer,
+	pBuffer = MapViewOfFile (hFileBuffer,
 							FILE_MAP_READ | FILE_MAP_WRITE, 0, 0, 0);
 
 	return pBuffer;

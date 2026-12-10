@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2009, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2009, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -237,9 +237,9 @@ void CServerManager::OnEvent( KeyValues *pEvent )
 				if ( !pServerPinging )
 					return;
 				
-				if ( float flTimeSent = pGameDetailsServer->GetFloat( "InetSearchServerDetails/timestamp" ) )
+				if ( float flInternetTimeSent = pGameDetailsServer->GetFloat( "InetSearchServerDetails/timestamp" ) )
 				{
-					float flSeconds = Plat_FloatTime() - flTimeSent;
+					float flSeconds = Plat_FloatTime() - flInternetTimeSent;
 					nPing = flSeconds * 1000;
 					if ( nPing < 0 )
 						nPing = 0;

@@ -405,6 +405,14 @@ public:
 	{
 	}
 
+	virtual CSysModule *LoadModuleDLL( const char *pDLLName )
+	{
+		if ( !g_pFileSystem )
+			return NULL;
+
+		return g_pFileSystem->LoadModule( pDLLName, "GAMEBIN", false );
+	}
+
 	CreateInterfaceFn GetFactory()
 	{
 		return CAppSystemGroup::GetFactory();

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -414,12 +414,12 @@ CNewGameDialog::CNewGameDialog(vgui::Panel *parent, bool bCommentaryMode) : Base
 			if ( ChapterStringIndex == 10 )
 			{				
 				Q_snprintf( szFullFileName, sizeof( szFullFileName ), "cfg/chapter9a.cfg" );
-				FileHandle_t f = g_pFullFileSystem->Open( szFullFileName, "rb", "MOD" );
-				if ( f )
+				FileHandle_t chapter9aFile = g_pFullFileSystem->Open( szFullFileName, "rb", "MOD" );
+				if ( chapter9aFile )
 				{		
 					Q_strncpy(chapters[chapterIndex].filename, szFullFileName + 4, sizeof(chapters[chapterIndex].filename));
 					++chapterIndex;
-					g_pFullFileSystem->Close( f );
+					g_pFullFileSystem->Close( chapter9aFile );
 				}		
 			}
 

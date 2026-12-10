@@ -1010,6 +1010,9 @@ bool CParticleMgr::Init(unsigned long count, IMaterialSystem *pMaterials)
 
 void CParticleMgr::Term()
 {
+	if ( !m_pMaterialSystem )
+		return;
+
 	// Free all the effects.
 	int iNext;
 	for ( int i = m_Effects.Head(); i != m_Effects.InvalidIndex(); i = iNext )

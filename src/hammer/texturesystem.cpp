@@ -367,12 +367,12 @@ IEditorTexture *CTextureSystem::FindActiveTexture(LPCSTR pszInputName, int *piIn
 		int nDummyCount = m_pActiveContext->Dummies.Count();
 		for (int nDummy = 0; nDummy < nDummyCount; nDummy++)
 		{
-			IEditorTexture *pTex = m_pActiveContext->Dummies.Element(nDummy);
-			if (!strcmpi(pszName, pTex->GetName()))
+			IEditorTexture *pCachedTexture = m_pActiveContext->Dummies.Element(nDummy);
+			if (!strcmpi(pszName, pCachedTexture->GetName()))
 			{
-				m_pLastTex = pTex;
+				m_pLastTex = pCachedTexture;
 				m_nLastIndex = -1;
-				return(pTex);
+				return(pCachedTexture);
 			}
 		}
 

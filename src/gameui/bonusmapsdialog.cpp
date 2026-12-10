@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -495,7 +495,7 @@ void CBonusMapsDialog::RefreshMedalDisplay( BonusMapDescription_t *pMap )
 		SetControlVisible( "ChallengeNextMedal", false );
 		SetControlVisible( "ChallengeNextLabel", false );
 
-		int iFirstChildIndex = FindChildIndexByName( "ChallengeMedalOverview00" );
+		int iChallengeMedalChildIndex = FindChildIndexByName( "ChallengeMedalOverview00" );
 		for ( int iChallengeIndex = 0; iChallengeIndex < m_pChallengeSelection->GetItemCount(); ++iChallengeIndex )
 		{
 			KeyValues *pUserDataKey = m_pChallengeSelection->GetItemUserData( iChallengeIndex );
@@ -529,7 +529,7 @@ void CBonusMapsDialog::RefreshMedalDisplay( BonusMapDescription_t *pMap )
 						Q_snprintf( szBuff, 256, "medals/medal_%i_%s", iChallengeNum, g_pszMedalNames[ iEarnedMedal ] );
 				}
 
-				CBitmapImagePanel *pBitmap = dynamic_cast<CBitmapImagePanel*>( GetChild( iFirstChildIndex + iChallengeNum ) );
+				CBitmapImagePanel *pBitmap = dynamic_cast<CBitmapImagePanel*>( GetChild( iChallengeMedalChildIndex + iChallengeNum ) );
 				pBitmap->SetVisible( true );
 				pBitmap->setTexture( szBuff );
 			}

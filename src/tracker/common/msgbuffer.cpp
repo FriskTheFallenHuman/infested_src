@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2001, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2001, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -412,10 +412,10 @@ void *CMsgBuffer::GetSpace( int length )
 
 //-----------------------------------------------------------------------------
 // Purpose: 
-// Input  : *m_rgData - 
+// Input  : data - 
 //			length - 
 //-----------------------------------------------------------------------------
-void CMsgBuffer::Write(const void *m_rgData, int length)
+void CMsgBuffer::Write(const void *data, int length)
 {
-	memcpy( GetSpace(length), m_rgData, length );         
+	memcpy( GetSpace(length), data, length );         
 }

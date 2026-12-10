@@ -222,7 +222,6 @@ struct SGameActionSet
 static SGameActionSet g_GameActionSets[] = {
 	{ "MenuControls", GAME_ACTION_SET_MENUCONTROLS, 0 },
 	{ "FPSControls", GAME_ACTION_SET_FPSCONTROLS, 0 },
-	{ "PuzzleMaker", GAME_ACTION_SET_PUZZLEMAKER, 0 },
 	{ "RadialMenu", GAME_ACTION_SET_RADIALMENU, 0 },
 };
 

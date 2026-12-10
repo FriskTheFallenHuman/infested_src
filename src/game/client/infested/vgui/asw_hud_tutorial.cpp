@@ -116,7 +116,9 @@ CASWHudTutorial::~CASWHudTutorial()
 void CASWHudTutorial::PerformLayout()
 {
 	BaseClass::PerformLayout();
-	
+
+	SetSize( ScreenWidth(), ScreenHeight() );
+
 	float fScale = ScreenWidth() / 1024.0f;
 	int border = 8 * fScale;
 	int width, tall;
