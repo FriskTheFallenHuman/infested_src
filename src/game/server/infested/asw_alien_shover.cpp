@@ -355,7 +355,7 @@ void CASW_Alien_Shover::Shove( void )
 
 void CASW_Alien_Shover::HandleAnimEvent( animevent_t *pEvent )
 {	
-	if ( pEvent->event == AE_ALIEN_SHOVER_SHOVE_PHYSOBJECT )
+	if ( pEvent->Event() == AE_ALIEN_SHOVER_SHOVE_PHYSOBJECT )
 	{
 		if ( m_hPhysicsTarget == NULL )
 		{
@@ -420,7 +420,7 @@ void CASW_Alien_Shover::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 	
-	if ( pEvent->event == AE_ALIEN_SHOVER_SHOVE )
+	if ( pEvent->Event() == AE_ALIEN_SHOVER_SHOVE )
 	{
 		EmitSound("NPC_AntlionGuard.StepLight", pEvent->eventtime );
 		Shove();
@@ -428,7 +428,7 @@ void CASW_Alien_Shover::HandleAnimEvent( animevent_t *pEvent )
 	}
 
 	
-	if ( pEvent->event == AE_ALIEN_SHOVER_ROAR )
+	if ( pEvent->Event() == AE_ALIEN_SHOVER_ROAR )
 	{
 		EmitSound( "NPC_AntlionGuard.Roar" );
 		return;

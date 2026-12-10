@@ -2,6 +2,8 @@
 #define _ASW_WEAPON_SUITABITILY_H
 #pragma once
 
+#include "asw_shareddefs.h"
+
 #ifdef CLIENT_DLL
 	#include "c_asw_weapon.h"
 	#define CASW_Weapon_Ability C_ASW_Weapon_Ability

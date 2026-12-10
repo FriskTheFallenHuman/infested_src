@@ -293,28 +293,28 @@ bool CASW_Queen::OverrideMoveFacing( const AILocalMoveGoal_t &move, float flInte
 
 void CASW_Queen::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == AE_QUEEN_SLASH_HIT )
+	if ( pEvent->Event() == AE_QUEEN_SLASH_HIT )
 	{
 		SlashAttack(false);
 		return;
 	}
-	else if ( pEvent->event == AE_QUEEN_R_SLASH_HIT )
+	else if ( pEvent->Event() == AE_QUEEN_R_SLASH_HIT )
 	{
 		SlashAttack(true);
 		return;
 	}
-	else if (pEvent->event == AE_QUEEN_START_SLASH )
+	else if (pEvent->Event() == AE_QUEEN_START_SLASH )
 	{
 		AttackSound();
 		m_vecLastClawPos = vec3_origin;
 		return;
 	}
-	else if (pEvent->event == AE_QUEEN_START_SPIT)
+	else if (pEvent->Event() == AE_QUEEN_START_SPIT)
 	{
 		m_iSpitNum = 0;
 		return;
 	}
-	else if (pEvent->event == AE_QUEEN_SPIT)
+	else if (pEvent->Event() == AE_QUEEN_SPIT)
 	{
 		SpitProjectile();
 		m_iSpitNum++;
@@ -1044,9 +1044,9 @@ void CASW_Queen::SlashAttack(bool bRightClaw)
 			Vector sparkNormal = GetAbsOrigin() - position;
 			sparkNormal.z = 0;
 			sparkNormal.NormalizeInPlace();
-			CPVSFilter filter( position );
-			filter.SetIgnorePredictionCull(true);		
-			te->Sparks( filter, 0.0, &position, 1, 1, &sparkNormal );
+			CPVSFilter sentrySparkFilter( position );
+			sentrySparkFilter.SetIgnorePredictionCull(true);		
+			te->Sparks( sentrySparkFilter, 0.0, &position, 1, 1, &sparkNormal );
 		}
 
 		// change damage type to make sure we burst explosive barrels

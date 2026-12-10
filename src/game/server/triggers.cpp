@@ -4090,8 +4090,7 @@ void CTriggerCameraMultiplayer::Enable( void )
 
 	for( int i = 1; i <= gpGlobals->maxClients; ++i )
 	{
-		CPortal_Player *pPlayer = ToPortalPlayer( UTIL_PlayerByIndex( i ) );
-
+		CBasePlayer *pPlayer = ToBasePlayer( UTIL_PlayerByIndex( i ) );
 		if( pPlayer == NULL )
 			continue;
 
@@ -4266,7 +4265,7 @@ void CTriggerViewProxy::InputTeleportPlayerToProxy( inputdata_t &inputdata )
 { 
 	if( m_hPlayer )
 	{
-		CPortal_Player *pBasePlayer = (CPortal_Player *)m_hPlayer.Get();
+		CBasePlayer *pBasePlayer = ToBasePlayer( m_hPlayer.Get() );
 		
 		QAngle vecPlayerView = GetAbsAngles();
 		Vector vecEyeOffset = pBasePlayer->EyePosition() - pBasePlayer->GetAbsOrigin();
@@ -4430,7 +4429,7 @@ void CTriggerViewProxy::TranslateViewToProxy( )
 		}
 	}
 	
-	CPortal_Player *pOtherAsPlayer = (CPortal_Player *)(m_hPlayer.Get());
+	CBasePlayer *pOtherAsPlayer = ToBasePlayer( m_hPlayer.Get() );
 	if ( m_bEaseAnglesToCamera )
 	{
 		QAngle playerAngles = pOtherAsPlayer->pl.v_angle;

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -435,16 +435,16 @@ void CASW_Marine::HandleAnimEvent( animevent_t *pEvent )
 {
 	if ( GetCurrentMeleeAttack() )
 	{
-		if ( !GetCurrentMeleeAttack()->AllowNormalAnimEvent( this, pEvent->event ) )
+		if ( !GetCurrentMeleeAttack()->AllowNormalAnimEvent( this, pEvent->Event() ) )
 			return;
 	}
-	if ( pEvent->event == AE_MARINE_UNFREEZE )
+	if ( pEvent->Event() == AE_MARINE_UNFREEZE )
 	{
 		Msg("AE_MARINE_UNFREEZE\n");
 		RemoveFlag(FL_FROZEN);
 		return;
 	}
-	else if ( pEvent->event == AE_ASW_FOOTSTEP )
+	else if ( pEvent->Event() == AE_ASW_FOOTSTEP )
 	{
 		// footsteps are played clientside
 		return;
@@ -4156,9 +4156,9 @@ void CASW_Marine::Event_Killed( const CTakeDamageInfo &info )
 			if ( asw_realistic_death_chatter.GetBool() )
 			{
 				int iNumNearby = 0;
-				for (int i=0;i<pGameResource->GetMaxMarineResources();i++)
+				for (int iMarineResourceIndex=0;iMarineResourceIndex<pGameResource->GetMaxMarineResources();iMarineResourceIndex++)
 				{
-					CASW_Marine_Resource *pMR = pGameResource->GetMarineResource(i);
+					CASW_Marine_Resource *pMR = pGameResource->GetMarineResource(iMarineResourceIndex);
 					CASW_Marine *pOtherMarine = pMR ? pMR->GetMarineEntity() : NULL;
 					if (pOtherMarine && pOtherMarine != this 
 						&& pOtherMarine->GetHealth() > 0
@@ -4207,9 +4207,9 @@ void CASW_Marine::Event_Killed( const CTakeDamageInfo &info )
 
 					// count how many marines this player has
 					int iNumMarines = 0;
-					for (int i=0;i<pGameResource->GetMaxMarineResources();i++)
+					for (int iCandidateResourceIndex=0;iCandidateResourceIndex<pGameResource->GetMaxMarineResources();iCandidateResourceIndex++)
 					{
-						CASW_Marine_Resource *pMR = pGameResource->GetMarineResource(i);
+						CASW_Marine_Resource *pMR = pGameResource->GetMarineResource(iCandidateResourceIndex);
 						CASW_Marine *pOtherMarine = pMR ? pMR->GetMarineEntity() : NULL;
 						if (pOtherMarine && pOtherMarine != this 
 							&& pOtherMarine->GetHealth() > 0
@@ -4221,9 +4221,9 @@ void CASW_Marine::Event_Killed( const CTakeDamageInfo &info )
 
 					// now choose one to play the sound
 					int iChosen = random->RandomInt(1, iNumMarines);
-					for (int i=0;i<pGameResource->GetMaxMarineResources();i++)
+					for (int iSelectedResourceIndex=0;iSelectedResourceIndex<pGameResource->GetMaxMarineResources();iSelectedResourceIndex++)
 					{
-						CASW_Marine_Resource *pMR = pGameResource->GetMarineResource(i);
+						CASW_Marine_Resource *pMR = pGameResource->GetMarineResource(iSelectedResourceIndex);
 						CASW_Marine *pOtherMarine = pMR ? pMR->GetMarineEntity() : NULL;
 						if (pOtherMarine && pOtherMarine != this 
 							&& pOtherMarine->GetHealth() > 0
@@ -4734,8 +4734,8 @@ void CASW_Marine::SetKnockedOut(bool bKnockedOut)
 		Vector centerDelta( 0.0f, 0.0f, 0.0f );
 		if ( GetRagdollProp() )
 		{
-			QAngle newAngles( 0, GetRagdollProp()->GetAbsAngles()[YAW], 0 );
-			Vector centerDelta = GetRagdollProp()->WorldSpaceCenter() - WorldSpaceCenter();
+			newAngles = QAngle( 0, GetRagdollProp()->GetAbsAngles()[YAW], 0 );
+			centerDelta = GetRagdollProp()->WorldSpaceCenter() - WorldSpaceCenter();
 			centerDelta.z = 0;	// don't put us in the floor
 		}
 		Vector newOrigin = GetAbsOrigin() + centerDelta;
@@ -4768,19 +4768,19 @@ void CASW_Marine::SetKnockedOut(bool bKnockedOut)
 				{
 					// check the spot is clear
 					Vector vecPos = pNode->GetOrigin();
-					trace_t tr;			
+					trace_t nodeTrace;			
 					UTIL_TraceHull( vecPos + Vector( 0, 0, 50 ),
 						vecPos - Vector( 0, 0, 50 ),
 						WorldAlignMins(), WorldAlignMaxs(),
 						MASK_PLAYERSOLID,
 						this,
 						COLLISION_GROUP_NONE,
-						&tr );
-					if( !tr.startsolid && !tr.allsolid )
+						&nodeTrace );
+					if( !nodeTrace.startsolid && !nodeTrace.allsolid )
 					{
 						fNearestDist = dist;
 						pNearest = pNode;
-						vecNearestOrigin = tr.endpos;
+						vecNearestOrigin = nodeTrace.endpos;
 					}
 				}
 			}
@@ -5242,9 +5242,9 @@ inline CASW_Body_Snatch_State *CASW_Marine::GetBodySnatchStateEvenIfInvalid( voi
 CASW_Body_Snatch_State *CASW_Marine::GetBodySnatchState( void ) const
 {
 	CASW_Marine_Resource * RESTRICT pResource = GetMarineResource();
-	CASW_Body_Snatch_State *ret = pResource->m_BodySnatching.IsValid() ? &pResource->m_BodySnatching : NULL;
-	if (ret) AssertMsg( ret->m_hMarine.Get() == this, "Bodysnatch state in marine resource points to someone else's marine" );
-	return ret;
+	CASW_Body_Snatch_State *pBodySnatchState = pResource->m_BodySnatching.IsValid() ? &pResource->m_BodySnatching : NULL;
+	if (pBodySnatchState) AssertMsg( pBodySnatchState->m_hMarine.Get() == this, "Bodysnatch state in marine resource points to someone else's marine" );
+	return pBodySnatchState;
 }
 
 // Marines cannot be frozen. Do not chain to base class, do not do anything.

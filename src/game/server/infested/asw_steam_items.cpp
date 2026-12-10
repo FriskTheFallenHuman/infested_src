@@ -80,7 +80,7 @@ void CASW_Steam_Items::OnGSItemCount( GSItemCount_t *pResponse )
 	uint64 ulItemID;
 		uint32 unItemDefIndex;
 	uint32 unItemLevel;
-	int32 eQuality;
+	EItemQuality eQuality;
 	uint32 unInventoryPos; 
 	uint32 unAttributeCount;
 	uint32 unQuantity;
@@ -240,7 +240,7 @@ bool CASW_Steam_Items::FilloutItemFromBackend( CScriptCreatedItem *pItem, uint64
 	uint32 iNumAttribs = 0;
 	uint32 iItemDefinitionIndex = 0;
 	uint32 iEntityLevel = 0;
-	int32 iEntityQuality = AE_ITEM_INVALID;
+	EItemQuality iEntityQuality = k_EItemQuality_Invalid;
 	uint32 iInventoryPosition = 0;
 	uint32 unQuantityThatIsntUsedByAnythingYet;
 
@@ -324,7 +324,7 @@ void CASW_Steam_Items::ConvertPickupsToRandomWeapons()
 		CASW_Pickup_Weapon *pPickup = dynamic_cast<CASW_Pickup_Weapon*>(ent);
 		if ( pPickup )
 		{
-			EItemQuality desiredQuality = AE_RARITY2;
+			EItemQuality desiredQuality = k_EItemQuality_Rare;
 			//uint32 iDesiredItemLevel = 1;
 
 			float flMinItemLevel = 2;
@@ -409,22 +409,22 @@ void CASW_Steam_Items::DebugCreateItem( const CCommand& args )
 
 	for ( int i = 0; i < iNumDrops; i++ )
 	{
-		EItemQuality desiredQuality = AE_NORMAL;
+		EItemQuality desiredQuality = k_EItemQuality_Normal;
 		if ( args.ArgC() > 5 )
 		{
 			desiredQuality = (EItemQuality) atoi( args[4] );
 		}
-		if ( desiredQuality == AE_UNDEFINED )
+		if ( desiredQuality == k_EItemQuality_Any )
 		{
-			desiredQuality = AE_NORMAL;
+			desiredQuality = k_EItemQuality_Normal;
 			float fQuality = RandomFloat();
 			if ( fQuality < 0.15f )
 			{
-				desiredQuality = AE_RARITY2;
+				desiredQuality = k_EItemQuality_Rare;
 			}
 			else if ( fQuality < 0.5f )
 			{
-				desiredQuality = AE_RARITY1;
+				desiredQuality = k_EItemQuality_Common;
 			}
 		}
 		float flMinItemLevel = 1;

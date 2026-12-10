@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Implements the headcrab, a tiny, jumpy alien parasite.
 //
@@ -584,7 +584,7 @@ void CASW_BaseHeadcrab::JumpAttack( bool bRandomJump, const Vector &vecPos, bool
 //-----------------------------------------------------------------------------
 void CASW_BaseHeadcrab::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == AE_HEADCRAB_JUMPATTACK )
+	if ( pEvent->Event() == AE_HEADCRAB_JUMPATTACK )
 	{
 		// Ignore if we're in mid air
 		if ( m_bMidJump )
@@ -625,7 +625,7 @@ void CASW_BaseHeadcrab::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 	
-	if ( pEvent->event == AE_HEADCRAB_CEILING_DETACH )
+	if ( pEvent->Event() == AE_HEADCRAB_CEILING_DETACH )
 	{
 		SetMoveType( MOVETYPE_STEP );
 		RemoveFlag( FL_ONGROUND );
@@ -634,7 +634,7 @@ void CASW_BaseHeadcrab::HandleAnimEvent( animevent_t *pEvent )
 		SetAbsVelocity( Vector ( 0, 0, -128 ) );
 		return;
 	}
-	if ( pEvent->event == AE_HEADCRAB_JUMP_TELEGRAPH )
+	if ( pEvent->Event() == AE_HEADCRAB_JUMP_TELEGRAPH )
 	{
 		TelegraphSound();
 
@@ -651,7 +651,7 @@ void CASW_BaseHeadcrab::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_HEADCRAB_BURROW_IN )
+	if ( pEvent->Event() == AE_HEADCRAB_BURROW_IN )
 	{
 		EmitSound( "NPC_Headcrab.BurrowIn" );
 		CreateDust();
@@ -659,13 +659,13 @@ void CASW_BaseHeadcrab::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_HEADCRAB_BURROW_IN_FINISH )
+	if ( pEvent->Event() == AE_HEADCRAB_BURROW_IN_FINISH )
 	{
 		SetBurrowed( true );
 		return;
 	}
 
-	if ( pEvent->event == AE_HEADCRAB_BURROW_OUT )
+	if ( pEvent->Event() == AE_HEADCRAB_BURROW_OUT )
 	{
 		Assert( m_bBurrowed );
 		if ( m_bBurrowed )
@@ -3414,7 +3414,7 @@ void CASW_BlackHeadcrab::JumpFlinch( const Vector *pvecDir )
 //-----------------------------------------------------------------------------
 void CASW_BlackHeadcrab::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == AE_POISONHEADCRAB_FOOTSTEP )
+	if ( pEvent->Event() == AE_POISONHEADCRAB_FOOTSTEP )
 	{
 		bool walk = ( GetActivity() == ACT_WALK );   // ? 1.0 : 0.6; !!cgreen! old code had bug
 
@@ -3430,7 +3430,7 @@ void CASW_BlackHeadcrab::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_HEADCRAB_JUMP_TELEGRAPH )
+	if ( pEvent->Event() == AE_HEADCRAB_JUMP_TELEGRAPH )
 	{
 		EmitSound( "NPC_BlackHeadcrab.Telegraph" );
 
@@ -3447,7 +3447,7 @@ void CASW_BlackHeadcrab::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_POISONHEADCRAB_THREAT_SOUND )
+	if ( pEvent->Event() == AE_POISONHEADCRAB_THREAT_SOUND )
 	{
 		EmitSound( "NPC_BlackHeadcrab.Threat" );
 		EmitSound( "NPC_BlackHeadcrab.Alert" );
@@ -3455,7 +3455,7 @@ void CASW_BlackHeadcrab::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_POISONHEADCRAB_FLINCH_HOP )
+	if ( pEvent->Event() == AE_POISONHEADCRAB_FLINCH_HOP )
 	{
 		//
 		// Hop in a random direction, then run and hide. If we're already running

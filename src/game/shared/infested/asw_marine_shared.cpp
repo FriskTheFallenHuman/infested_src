@@ -1017,17 +1017,17 @@ void CASW_Marine::DoDamageAttributeEffects( CBaseEntity *pTarget, CTakeDamageInf
 					// shock this thing
 					vecAIPos = shockTR.endpos;
 					CTakeDamageInfo shockDmgInfo( this, this, flShockDamage, DMG_SHOCK );					
-					Vector vecDir = vecAIPos - vecShockSrc;
-					VectorNormalize( vecDir );
+					Vector vecShockDirection = vecAIPos - vecShockSrc;
+					VectorNormalize( vecShockDirection );
 					shockDmgInfo.SetDamagePosition( shockTR.endpos );
-					shockDmgInfo.SetDamageForce( vecDir );
+					shockDmgInfo.SetDamageForce( vecShockDirection );
 					shockDmgInfo.ScaleDamageForce( 1.0 );
 					shockDmgInfo.SetAmmoType( info.GetAmmoType() );								
 
-					shockTR.m_pEnt->DispatchTraceAttack( shockDmgInfo, vecDir, &shockTR );
-					CASW_Alien *pAlien = dynamic_cast<CASW_Alien*>( shockTR.m_pEnt );
-					if ( pAlien )
-						pAlien->ElectroShockSmall();
+					shockTR.m_pEnt->DispatchTraceAttack( shockDmgInfo, vecShockDirection, &shockTR );
+					CASW_Alien *pShockedAlien = dynamic_cast<CASW_Alien*>( shockTR.m_pEnt );
+					if ( pShockedAlien )
+						pShockedAlien->ElectroShockSmall();
 
 					// spawn a shock effect
 					CBaseEntity *pHelpHelpImBeingSupressed = (CBaseEntity*) te->GetSuppressHost();

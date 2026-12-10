@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -499,7 +499,7 @@ void item_add_attribute_f( const CCommand &args )
 		return;
 
 	CASW_Marine *pMarine = pPlayer->GetMarine();
-	CBaseCombatWeapon *pWeapon = pMarine->GetActiveWeapon();
+	CASW_Weapon *pWeapon = dynamic_cast<CASW_Weapon *>( pMarine->GetActiveWeapon() );
 	if ( !pWeapon || !pWeapon->GetAttributeContainer() || !pWeapon->GetAttributeContainer()->GetItem() )
 		return;
 

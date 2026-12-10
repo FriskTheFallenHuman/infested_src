@@ -371,25 +371,25 @@ void CASW_Flamer_Projectile::CollideThink()
 	// scan for setting on fire nearby NPCs
 	if (!bHit)
 	{
-		trace_t tr;
+		trace_t nearbyTrace;
 		Ray_t ray;
 		CTraceFilterAliensEggsGoo filter( this, COLLISION_GROUP_NONE );				
-		//UTIL_TraceHull(GetAbsOrigin(), GetAbsOrigin() + Vector(0,0,1), ASW_FLAMER_HULL_MINS, ASW_FLAMER_HULL_MAXS, MASK_SOLID, this, COLLISION_GROUP_NONE, &tr); 
+		//UTIL_TraceHull(GetAbsOrigin(), GetAbsOrigin() + Vector(0,0,1), ASW_FLAMER_HULL_MINS, ASW_FLAMER_HULL_MAXS, MASK_SOLID, this, COLLISION_GROUP_NONE, &nearbyTrace); 
 		float size_scale = 0.5f + 0.5f * (1.0f - clamp<float>(m_fDieTime - gpGlobals->curtime, 0.0f, 1.0f));	// NOTE: assumes 1.0 lifetime
 		ray.Init( GetAbsOrigin(), m_vecOldPos, ASW_FLAMER_HULL_MINS * size_scale, ASW_FLAMER_HULL_MAXS * size_scale );
-		enginetrace->TraceRay( ray, MASK_SOLID, &filter, &tr );
-		if ( tr.m_pEnt )
+		enginetrace->TraceRay( ray, MASK_SOLID, &filter, &nearbyTrace );
+		if ( nearbyTrace.m_pEnt )
 		{						
-			FlameHit(tr.m_pEnt, tr.endpos, true);
-			//NDebugOverlay::Cross3D(tr.endpos, 10, 255, 0, 0, true, 10.0f);
+			FlameHit(nearbyTrace.m_pEnt, nearbyTrace.endpos, true);
+			//NDebugOverlay::Cross3D(nearbyTrace.endpos, 10, 255, 0, 0, true, 10.0f);
 			if (asw_flamer_debug.GetBool())
 			{
-				Msg("Flame hit %d %s\n", tr.m_pEnt->entindex(), tr.m_pEnt->GetClassname());
+				Msg("Flame hit %d %s\n", nearbyTrace.m_pEnt->entindex(), nearbyTrace.m_pEnt->GetClassname());
 				NDebugOverlay::SweptBox(GetAbsOrigin(), m_vecOldPos, ASW_FLAMER_HULL_MINS * size_scale, ASW_FLAMER_HULL_MAXS * size_scale, vec3_angle, 255, 255, 0, 0 ,0.1f);
-				NDebugOverlay::Line(GetAbsOrigin(), tr.m_pEnt->GetAbsOrigin(), 255, 255, 0, false, 0.1f );
+				NDebugOverlay::Line(GetAbsOrigin(), nearbyTrace.m_pEnt->GetAbsOrigin(), 255, 255, 0, false, 0.1f );
 			}
 		}
-		else if (tr.allsolid || tr.startsolid)
+		else if (nearbyTrace.allsolid || nearbyTrace.startsolid)
 		{
 			if (asw_flamer_debug.GetBool())
 				NDebugOverlay::Box(GetAbsOrigin(), ASW_FLAMER_HULL_MINS * size_scale, ASW_FLAMER_HULL_MAXS * size_scale, 0, 0, 255, 0 ,0.1f);

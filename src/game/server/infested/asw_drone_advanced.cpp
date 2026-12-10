@@ -1008,7 +1008,7 @@ int CASW_Drone_Advanced::MeleeAttack2Conditions( float flDot, float flDist )
 
 void CASW_Drone_Advanced::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == AE_DRONE_JUMPATTACK )
+	if ( pEvent->Event() == AE_DRONE_JUMPATTACK )
 	{
 		// Ignore if we're in mid air
 		//if ( m_bMidPounce )
@@ -1047,7 +1047,7 @@ void CASW_Drone_Advanced::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_DRONE_HOP )
+	if ( pEvent->Event() == AE_DRONE_HOP )
 	{
 		m_flNextHopTime = gpGlobals->curtime + asw_drone_hop_interval.GetFloat();
 		// TODO: pick a side with room, or abort
@@ -1062,25 +1062,25 @@ void CASW_Drone_Advanced::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_DRONE_WALK_FOOTSTEP )
+	if ( pEvent->Event() == AE_DRONE_WALK_FOOTSTEP )
 	{
 		//EmitSound( "NPC_Antlion.Footstep", pEvent->eventtime );
 		return;
 	}
 
-	if ( pEvent->event == AE_DRONE_FOOTSTEP_SOFT )
+	if ( pEvent->Event() == AE_DRONE_FOOTSTEP_SOFT )
 	{
 		//EmitSound( "NPC_Antlion.FootstepSoft", pEvent->eventtime );
 		return;
 	}
 
-	if ( pEvent->event == AE_DRONE_FOOTSTEP_HEAVY )
+	if ( pEvent->Event() == AE_DRONE_FOOTSTEP_HEAVY )
 	{
 		//EmitSound( "NPC_Antlion.FootstepHeavy", pEvent->eventtime );
 		return;
 	}
 
-	if ( pEvent->event == AE_ALIEN_MELEE_HIT1 )
+	if ( pEvent->Event() == AE_ALIEN_MELEE_HIT1 )
 	{
 		float flDamage = ASWGameRules()->ModifyDamageByLevel( sk_asw_drone_damage.GetFloat(), GetLevel() );
 		CALL_ATTRIB_HOOK_FLOAT( flDamage, mod_melee_damage );
@@ -1091,7 +1091,7 @@ void CASW_Drone_Advanced::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ALIEN_MELEE_HIT2 )
+	if ( pEvent->Event() == AE_ALIEN_MELEE_HIT2 )
 	{
 		float flDamage = ASWGameRules()->ModifyDamageByLevel( sk_asw_drone_damage.GetFloat(), GetLevel() );
 		CALL_ATTRIB_HOOK_FLOAT( flDamage, mod_melee_damage );
@@ -1102,19 +1102,19 @@ void CASW_Drone_Advanced::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}	
 	
-	if ( pEvent->event == AE_DRONE_MELEE1_SOUND )
+	if ( pEvent->Event() == AE_DRONE_MELEE1_SOUND )
 	{
 		EmitSound( "ASW_Drone.Attack" );
 		return;
 	}
 	
-	if ( pEvent->event == AE_DRONE_MELEE2_SOUND )
+	if ( pEvent->Event() == AE_DRONE_MELEE2_SOUND )
 	{
 		EmitSound( "ASW_Drone.Attack" );
 		return;
 	}
 
-	if ( pEvent->event == AE_DRONE_MOUTH_BLEED )
+	if ( pEvent->Event() == AE_DRONE_MOUTH_BLEED )
 	{
 		Vector vecOrigin, vecDir;
 		if (GetAttachment( LookupAttachment("mouth") , vecOrigin, &vecDir ))
@@ -1122,13 +1122,13 @@ void CASW_Drone_Advanced::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_DRONE_ALERT_SOUND )
+	if ( pEvent->Event() == AE_DRONE_ALERT_SOUND )
 	{
 		EmitSound( "ASW_Drone.Alert" );
 		return;
 	}
 
-	if ( pEvent->event == AE_DRONE_BURROW_OUT )
+	if ( pEvent->Event() == AE_DRONE_BURROW_OUT )
 	{
 		//EmitSound( "NPC_Antlion.BurrowOut" );
 
@@ -1144,13 +1144,13 @@ void CASW_Drone_Advanced::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if (pEvent->event == AE_DRONE_SHADOW_ON)
+	if (pEvent->Event() == AE_DRONE_SHADOW_ON)
 	{
 		RemoveEffects( EF_NOSHADOW );
 		return;
 	}
 
-	if ( pEvent->event == AE_ASW_FOOTSTEP )
+	if ( pEvent->Event() == AE_ASW_FOOTSTEP )
 	{
 		// footsteps are played clientside
 		return;

@@ -267,9 +267,9 @@ void CASW_Edit_Entities::UpdateVMF()
 		{
 			pEntityKeys->SetString( "angles", UTIL_VarArgs( "%f %f %f", pEnt->GetAbsOrigin().x, pEnt->GetAbsOrigin().y, pEnt->GetAbsOrigin().z ) );
 		}
-		for ( KeyValues *pKey = pChanged->m_pChangedKeys->GetFirstSubKey(); pKey; pKey = pKey->GetNextKey() )
+		for ( KeyValues *pChangedKey = pChanged->m_pChangedKeys->GetFirstSubKey(); pChangedKey; pChangedKey = pChangedKey->GetNextKey() )
 		{
-			pEntityKeys->SetString( pKey->GetName(), pKey->GetString() );
+			pEntityKeys->SetString( pChangedKey->GetName(), pChangedKey->GetString() );
 		}
 	}
 

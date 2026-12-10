@@ -137,7 +137,7 @@ void CASW_Ammo_Quest_Item::ConvertAmmoPickupToAmmoItem( void )
 	randomitemcriteria_t pCriteria;
 	pCriteria.iItemLevel = 1;
 	pCriteria.pszItemName = GetClassname();
-	pCriteria.iItemQuality = AE_RARITY1;
+	pCriteria.iItemQuality = PIQ_RARITY1;
 	pCriteria.vecAbsOrigin = GetAbsOrigin();
 	pCriteria.vecAbsAngles = GetAbsAngles();
 	CASW_Ammo *pAmmo = dynamic_cast<CASW_Ammo*>( ItemGeneration()->GenerateRandomItem( &pCriteria ) );

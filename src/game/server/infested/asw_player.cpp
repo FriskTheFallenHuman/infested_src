@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2001, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2001, Valve LLC, All rights reserved. ============
 //
 // Purpose:		Player for Swarm.  This is an invisible entity that doesn't move, representing the commander.
 //                  The player drives movement of CASW_Marine NPC entities
@@ -683,15 +683,15 @@ void CASW_Player::DoRandomItemPurchase( int iSpendAmount, int iMoneyPurchase )
 		float fQuality = RandomFloat();
 		if ( fQuality < 0.15f ) // 15%
 		{
-			iQuality = AE_RARITY2;
+			iQuality = k_EItemQuality_Rare;
 		}
 		else if ( fQuality < 0.5f ) // 35%
 		{
-			iQuality = AE_RARITY1;
+			iQuality = k_EItemQuality_Common;
 		}
 		else // 50%
 		{
-			iQuality = AE_NORMAL;
+			iQuality = k_EItemQuality_Normal;
 		}
 
 		if ( iMoneyPurchase == -1 )
@@ -744,10 +744,10 @@ void CASW_Player::DoRandomItemPurchase( int iSpendAmount, int iMoneyPurchase )
 			requiredItemTypes.AddToTail( szMarineClass );
 			nLevel = ItemSystem()->GetHighestItemLevel( 1, nLevel, NULL, NULL, requiredItemTypes );
 
-			if ( iQuality == AE_NORMAL )
+			if ( iQuality == k_EItemQuality_Normal )
 			{
 				// Don't allow armor with no attributes... reroll (30% rare)
-				iQuality = ( RandomFloat() < 0.3f ? AE_RARITY2 : AE_RARITY1 );
+				iQuality = ( RandomFloat() < 0.3f ? k_EItemQuality_Rare : k_EItemQuality_Common );
 			}
 			bSentNewItemRequest = pStash->AddInventoryItem( pMarineResource, ADD_INVENTORY_ITEM_ARMOR, ASW_DS_GAMBLING, NULL, -1, flMinLevel, flMaxLevel, iQuality, szMarineClass );
 		}

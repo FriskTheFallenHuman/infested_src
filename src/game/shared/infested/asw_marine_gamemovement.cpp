@@ -4035,8 +4035,8 @@ void CASW_MarineGameMovement::CategorizePosition( void )
 		if ( player->IsInAVehicle() == false )
 		{
 			// If our gamematerial has changed, tell any player surface triggers that are watching
-			IPhysicsSurfaceProps *physprops = MoveHelper()->GetSurfaceProps();
-			surfacedata_t *pSurfaceProp = physprops->GetSurfaceData( pm.surface.surfaceProps );
+			IPhysicsSurfaceProps *pSurfaceProperties = MoveHelper()->GetSurfaceProps();
+			surfacedata_t *pSurfaceProp = pSurfaceProperties->GetSurfaceData( pm.surface.surfaceProps );
 			char cCurrGameMaterial = pSurfaceProp->game.material;
 			if ( !marine->GetGroundEntity() )
 			{

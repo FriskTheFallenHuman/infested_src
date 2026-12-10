@@ -5,7 +5,7 @@
 class CASW_Player;
 class CASW_Marine;
 class CASW_Sentry_Base;
-class ITraceFilter;
+class CASWTraceFilterShot;
 
 class CASW_Sentry_Top : public CBaseAnimating
 {
@@ -39,7 +39,7 @@ public:
 	virtual void Fire() { AssertMsg( false, "Abstract baseclass CASW_Sentry_Top was instanced\n" ); }
 	virtual void MakeTracer( const Vector &vecTracerSrc, const trace_t &tr, int iTracerType );
 	bool CanSee(CBaseEntity* pEnt);
-	virtual ITraceFilter *GetVisibilityTraceFilter(); // new's up and returns a pointer to a trace filter. you must delete this trace filter after use.
+	virtual CASWTraceFilterShot *GetVisibilityTraceFilter(); // new's up and returns a pointer to a trace filter. you must delete this trace filter after use.
 	float GetYawTo(CBaseEntity* pEnt);
 	float GetPitchTo(CBaseEntity* pEnt);
 	Vector GetFiringPosition();

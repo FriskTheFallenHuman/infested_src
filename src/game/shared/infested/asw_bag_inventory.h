@@ -82,7 +82,7 @@ public:
 #ifdef GAME_DLL
 	void AddStartingWeapons( CASW_Marine_Resource *pMR, bool bGiveStarting );
 	bool AddInventoryItem( CASW_Marine_Resource *pMR, AddInventoryItem_t nInventoryItemType, ASW_Drop_Source_t DropSource, const char *szWeaponClass = NULL, int iSlot=-1,
-							float flMinItemLevel=0, float flMaxItemLevel=0, EItemQuality desiredQuality=AE_UNDEFINED,
+							float flMinItemLevel=0, float flMaxItemLevel=0, EItemQuality desiredQuality=k_EItemQuality_Any,
 							const char *szRequiredItemType = NULL);
 	void DeleteItemAtSlot( int iSlot );
 	void OnGSNewItemRequestResponse( GSNewItemRequestResponse_t *pResponse );

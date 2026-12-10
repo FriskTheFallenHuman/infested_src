@@ -1238,13 +1238,13 @@ CBaseEntity *CASW_Alien::CheckTraceHullAttack( const Vector &vStart, const Vecto
 
 	for ( int i = 0; i < traceFilter.m_nNumHits; i++ )
 	{
-		trace_t *tr = &traceFilter.m_HitTraces[i];
-		CBaseEntity *pHitEntity = tr->m_pEnt;
+		trace_t *pHitTrace = &traceFilter.m_HitTraces[i];
+		CBaseEntity *pHitEntity = pHitTrace->m_pEnt;
 
 		Vector attackDir = pHitEntity->WorldSpaceCenter() - vecAttackerCenter;
 		VectorNormalize( attackDir );
 		CalculateMeleeDamageForce( &dmgInfo, attackDir, vecAttackerCenter, flForceScale );
-		tr->m_pEnt->DispatchTraceAttack( dmgInfo, tr->endpos - vecAttackerCenter, tr );
+		pHitTrace->m_pEnt->DispatchTraceAttack( dmgInfo, pHitTrace->endpos - vecAttackerCenter, pHitTrace );
 #ifdef GAME_DLL
 		ApplyMultiDamage();
 #endif
@@ -1993,7 +1993,7 @@ void CASW_Alien::SetupPushawayVector()
 	CASW_Alien *pOtherAlien;
 	Vector vecPush;
 	vecPush.Init();
-	bool m_bPushed = false;
+	bool bPushed = false;
 	float flSpringColRadius = asw_springcol_radius.GetFloat();
 	// go through all aliens
 	int iAliens = ASWDirector()->GetNPCListCount();
@@ -2014,7 +2014,7 @@ void CASW_Alien::SetupPushawayVector()
 					dist = 1;
 				float push_amount = flSpringColRadius / dist;
 				vecPush += push_amount * diff_flat * asw_springcol_force_scale.GetFloat();
-				m_bPushed = true;
+				bPushed = true;
 			}
 		}
 	}
@@ -2052,7 +2052,7 @@ void CASW_Alien::SetupPushawayVector()
 			}
 			float push_amount = flSpringColRadius / dist;
 			vecPush += push_amount * diff_flat * asw_springcol_force_scale.GetFloat();
-			m_bPushed = true;
+			bPushed = true;
 		}
 	}
 	// cap the push vector
@@ -3381,7 +3381,7 @@ void CASW_Alien::FromScript_AddBehavior( const char *pBehaviorName, HSCRIPT hTab
 {
 	VPROF("CASW_Alien::FromScript_AddBehavior");
 	ScriptVariant_t	KeyVariant, ValueVariant;
-	CAI_BehaviorBase *pBehavior = CAI_BehaviorBase::m_BehaviorClasses.CreateInstance( pBehaviorName );
+	CAI_BehaviorBase *pBehavior = CAI_BehaviorBase::GetBehaviorClasses()->CreateInstance( pBehaviorName );
 	if ( pBehavior )
 	{
 		CAI_ASW_Behavior *pNewBehavior = static_cast< CAI_ASW_Behavior * >( pBehavior ); 
@@ -3542,7 +3542,7 @@ bool CASW_Alien::HandleScriptedAnimEvent( animevent_t *pEvent )
 {
 	if ( m_HandleAnimEventFunction != INVALID_HSCRIPT )
 	{
-		const char *pszEventName = EventList_NameForIndex( pEvent->event );
+		const char *pszEventName = EventList_NameForIndex( pEvent->Event() );
 		ScriptVariant_t FunctionReturn;
 
 		m_ScriptScope.Call( m_HandleAnimEventFunction, &FunctionReturn, pszEventName );
@@ -3560,7 +3560,7 @@ bool CASW_Alien::HandleBehaviorAnimEvent( animevent_t *pEvent )
 	if ( !pBehavior )
 		return false;
 
-	int nIndex = m_AnimEventToBehaviorEvent.Find( pEvent->event );
+	int nIndex = m_AnimEventToBehaviorEvent.Find( pEvent->Event() );
 	if ( m_AnimEventToBehaviorEvent.IsValidIndex( nIndex ) == false )
 	{	// no translation from anim event to behavior event
 		return false;
@@ -4360,25 +4360,25 @@ CAI_ASW_Behavior* CASW_Alien::GetPrimaryASWBehavior()
 
 void CASW_Alien::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == AE_WEAK_FRONT )
+	if ( pEvent->Event() == AE_WEAK_FRONT )
 	{
 		m_bWeakFront = true;
 		return;
 	}
 
-	if ( pEvent->event == AE_WEAK_FRONT_END )
+	if ( pEvent->Event() == AE_WEAK_FRONT_END )
 	{
 		m_bWeakFront = false;
 		return;
 	}
 
-	if ( pEvent->event == AE_WEAK_BEHIND )
+	if ( pEvent->Event() == AE_WEAK_BEHIND )
 	{
 		m_bWeakBehind = true;
 		return;
 	}
 
-	if ( pEvent->event == AE_WEAK_BEHIND_END )
+	if ( pEvent->Event() == AE_WEAK_BEHIND_END )
 	{
 		m_bWeakBehind = true;
 		return;

@@ -1,4 +1,4 @@
-//====== Copyright ©, Valve Corporation, All rights reserved. =======
+//====== Copyright Â©, Valve Corporation, All rights reserved. =======
 //
 // Purpose: Base class for objects that are kept in synch between client and server
 //
@@ -9,6 +9,9 @@
 #ifdef _WIN32
 #pragma once
 #endif
+
+#include "msgbase.h"
+#include "messagelist.h"
 
 #include "tier0/memdbgon.h"
 

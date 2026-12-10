@@ -187,7 +187,7 @@ void CASW_ZombieGrenade::HandleAnimEvent( animevent_t *pEvent )
 {
 
 	
-	if ( pEvent->event == AE_ZOMBINE_PULLPIN )
+	if ( pEvent->Event() == AE_ZOMBINE_PULLPIN )
 	{
 		//inflate
 		SetFlexWeight( "inflate", 1.0 );
@@ -261,7 +261,7 @@ void CASW_ZombieGrenade::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_NPC_ATTACK_BROADCAST )
+	if ( pEvent->Event() == AE_NPC_ATTACK_BROADCAST )
 	{
 		if ( HasGrenade() )
 			return;

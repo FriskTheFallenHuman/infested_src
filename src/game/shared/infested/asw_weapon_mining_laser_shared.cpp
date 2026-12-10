@@ -224,11 +224,11 @@ void CASW_Weapon_Mining_Laser::PrimaryAttack( void )
 			// facing another direction
 			Vector vecAttach = hShockEntity->GetAbsOrigin() - pMarine->GetAbsOrigin();
 			Vector vecForward;
-			CASW_Player *pPlayer = pMarine->GetCommander();
+			CASW_Player *pShockCommander = pMarine->GetCommander();
 
-			if ( pPlayer )
+			if ( pShockCommander )
 			{
-				AngleVectors( pPlayer->EyeAngles(), &vecForward );
+				AngleVectors( pShockCommander->EyeAngles(), &vecForward );
 				if ( DotProduct( vecForward, vecAttach ) < 0.0f )
 				{
 					ShockDetach();

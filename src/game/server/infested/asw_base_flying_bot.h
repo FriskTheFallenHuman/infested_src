@@ -1,5 +1,6 @@
 #ifndef _ASW_BASE_FLYING_BOT_H
 #define _ASW_BASE_FLYING_BOT_H
+#include "asw_shareddefs.h"
 #ifdef _WIN32
 #pragma once
 #endif

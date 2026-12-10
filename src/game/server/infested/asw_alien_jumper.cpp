@@ -108,12 +108,12 @@ void CASW_Alien_Jumper::ManageFleeCapabilities( bool bEnable )
 
 void CASW_Alien_Jumper::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == AE_ASW_ALIEN_START_JUMP )
+	if ( pEvent->Event() == AE_ASW_ALIEN_START_JUMP )
 	{
 		StartJump();
 		return;
 	}
-	else if ( pEvent->event == AE_ASW_ALIEN_GLIDE )
+	else if ( pEvent->Event() == AE_ASW_ALIEN_GLIDE )
 	{
 		SetActivity(ACT_GLIDE);
 		return;

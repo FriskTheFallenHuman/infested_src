@@ -551,8 +551,8 @@ void CASW_Player::SortUsePair(int iIndex)
 		if (pMarine != NULL)
 		{
 			Vector v;
-			float FirstDist = (pMarine->GetAbsOrigin() - m_hUseEntities[index]->WorldSpaceCenter()).LengthSqr();
-			float SecondDist = (pMarine->GetAbsOrigin() - m_hUseEntities[index+1]->WorldSpaceCenter()).LengthSqr();
+			float FirstDist = (pMarine->GetAbsOrigin() - m_hUseEntities[iIndex]->WorldSpaceCenter()).LengthSqr();
+			float SecondDist = (pMarine->GetAbsOrigin() - m_hUseEntities[iIndex+1]->WorldSpaceCenter()).LengthSqr();
 			if (SecondDist < FirstDist)
 				bSwap = true;
 		}
@@ -564,9 +564,9 @@ void CASW_Player::SortUsePair(int iIndex)
 
 	if (bSwap)
 	{
-		CBaseEntity* pEnt = m_hUseEntities[index];
-		m_hUseEntities[index] = m_hUseEntities[index+1];
-		m_hUseEntities[index+1] = pEnt;
+		CBaseEntity* pEnt = m_hUseEntities[iIndex];
+		m_hUseEntities[iIndex] = m_hUseEntities[iIndex+1];
+		m_hUseEntities[iIndex+1] = pEnt;
 	}
 }
 

@@ -612,7 +612,7 @@ void CASW_Marine_Skills::GiveAbilities( CASW_Marine *pMarine )
 			randomitemcriteria_t pCriteria;
 			pCriteria.iItemLevel = 1;
 			pCriteria.pszItemName = pDetails->m_szAbilityItemName;
-			pCriteria.iItemQuality = AE_RARITY1;
+			pCriteria.iItemQuality = PIQ_RARITY1;
 			CASW_Weapon_Ability *pAbility = dynamic_cast<CASW_Weapon_Ability*>( ItemGeneration()->GenerateRandomItem( &pCriteria ) );
 			if ( pAbility )
 			{

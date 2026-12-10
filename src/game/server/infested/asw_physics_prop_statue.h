@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -6,6 +6,7 @@
 
 #ifndef ASW_PHYSICS_PROP_STATUE_H
 #define ASW_PHYSICS_PROP_STATUE_H
+#include "asw_shareddefs.h"
 #ifdef _WIN32
 #pragma once
 #endif

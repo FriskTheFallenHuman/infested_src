@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -167,44 +167,44 @@ void CASW_BagInventory::AddStartingWeapons( CASW_Marine_Resource *pMR, bool bGiv
 	{
 	case MARINE_CLASS_NCO:
 		{
-			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, "asw_weapon_gauntlet", 0, 1, 3, AE_NORMAL );
-			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ARMOR, ASW_DS_START_EQUIPMENT, "suit_torso_1", 0, 1, 1, AE_NORMAL );
-			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ARMOR, ASW_DS_START_EQUIPMENT, "suit_legs_1", 0, 1, 1, AE_NORMAL );
-			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ARMOR, ASW_DS_START_EQUIPMENT, "suit_shoulders_1", 0, 1, 1, AE_NORMAL );
+			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, "asw_weapon_gauntlet", 0, 1, 3, k_EItemQuality_Normal );
+			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ARMOR, ASW_DS_START_EQUIPMENT, "suit_torso_1", 0, 1, 1, k_EItemQuality_Normal );
+			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ARMOR, ASW_DS_START_EQUIPMENT, "suit_legs_1", 0, 1, 1, k_EItemQuality_Normal );
+			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ARMOR, ASW_DS_START_EQUIPMENT, "suit_shoulders_1", 0, 1, 1, k_EItemQuality_Normal );
 
-			//AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, "asw_weapon_vindicator", 0, 1, 3, AE_NORMAL );
+			//AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, "asw_weapon_vindicator", 0, 1, 3, k_EItemQuality_Normal );
 			//if ( !asw_use_item_identification.GetBool() )
 			//{
-				//AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ANY, ASW_DS_START_EQUIPMENT, "asw_ammo_vindicator", 1, 1, 3, AE_NORMAL );
+				//AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ANY, ASW_DS_START_EQUIPMENT, "asw_ammo_vindicator", 1, 1, 3, k_EItemQuality_Normal );
 			//}
 		}
 		break;
 	case MARINE_CLASS_SPECIAL_WEAPONS:
 		{
-			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, "asw_weapon_autogun", 0, 1, 3, AE_NORMAL );
+			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, "asw_weapon_autogun", 0, 1, 3, k_EItemQuality_Normal );
 			if ( !asw_use_item_identification.GetBool() )
 			{
-				AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ANY, ASW_DS_START_EQUIPMENT, "asw_ammo_autogun", 1, 1, 3, AE_NORMAL );
+				AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ANY, ASW_DS_START_EQUIPMENT, "asw_ammo_autogun", 1, 1, 3, k_EItemQuality_Normal );
 			}
 		}
 		break;
 	case MARINE_CLASS_MEDIC:
 		{
-			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, "asw_weapon_rifle", 0, 1, 3, AE_NORMAL );
+			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, "asw_weapon_rifle", 0, 1, 3, k_EItemQuality_Normal );
 			if ( !asw_use_item_identification.GetBool() )
 			{
-				AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ANY, ASW_DS_START_EQUIPMENT, "asw_ammo_pistol", 1, 1, 3, AE_NORMAL );
+				AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ANY, ASW_DS_START_EQUIPMENT, "asw_ammo_pistol", 1, 1, 3, k_EItemQuality_Normal );
 			}
 		}
 		break;
 	case MARINE_CLASS_TECH:
 		{
-			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, "asw_weapon_prifle", 0, 1, 3, AE_NORMAL );
+			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, "asw_weapon_prifle", 0, 1, 3, k_EItemQuality_Normal );
 			if ( !asw_use_item_identification.GetBool() )
 			{
-				AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ANY, ASW_DS_START_EQUIPMENT, "asw_ammo_rifle", 1, 1, 3, AE_NORMAL );
+				AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ANY, ASW_DS_START_EQUIPMENT, "asw_ammo_rifle", 1, 1, 3, k_EItemQuality_Normal );
 			}
-			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ARMOR, ASW_DS_START_EQUIPMENT, "suit_tech_back", 0, 1, 3, AE_NORMAL );
+			AddInventoryItem( pMR, ADD_INVENTORY_ITEM_ARMOR, ASW_DS_START_EQUIPMENT, "suit_tech_back", 0, 1, 3, k_EItemQuality_Normal );
 		}
 		break;
 	}
@@ -239,17 +239,17 @@ bool CASW_BagInventory::AddInventoryItem( CASW_Marine_Resource *pMR, AddInventor
 			return false;
 	}
 
-	if ( desiredQuality == AE_UNDEFINED )
+	if ( desiredQuality == k_EItemQuality_Any )
 	{
-		desiredQuality = AE_NORMAL;
+		desiredQuality = k_EItemQuality_Normal;
 		float fQuality = RandomFloat();
 		if ( fQuality < 0.15f )
 		{
-			desiredQuality = AE_RARITY2;
+			desiredQuality = k_EItemQuality_Rare;
 		}
 		else if ( fQuality < 0.5f )
 		{
-			desiredQuality = AE_RARITY1;
+			desiredQuality = k_EItemQuality_Common;
 		}
 	}
 	
@@ -426,7 +426,7 @@ void CASW_BagInventory::OnGSNewItemRequestResponse( GSNewItemRequestResponse_t *
 				uint32 iNumAttribs = 0;
 				uint32 iItemDefinitionIndex = 0;
 				uint32 iEntityLevel = 0;
-				int32 iEntityQuality = AE_ITEM_INVALID;
+				EItemQuality iEntityQuality = k_EItemQuality_Invalid;
 				uint32 iInventoryPosition = 0;
 				uint32 unQuantityThatIsntUsedByAnythingYet;
 

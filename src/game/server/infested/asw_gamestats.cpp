@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2006, Valve Corporation, All rights reserved. =======//
+//====== Copyright Â© 1996-2006, Valve Corporation, All rights reserved. =======//
 //
 // Purpose: 
 //
@@ -10,7 +10,6 @@
 #include "usermessages.h"
 #include "player_resource.h"
 #include "team.h"
-#include "hl2orange.spa.h"
 #include "asw_marine.h"
 #include "asw_marine_profile.h"
 #include "asw_game_resource.h"
@@ -665,9 +664,9 @@ void CASWGameStats::AddEndOfMissionStats()
 			iMarineClass = 120;
 		}
 		lump.iMarineClass = (byte) iMarineClass;
-		for ( int i = 0; i < 4; i++ )
+		for ( int iSkill = 0; iSkill < 4; iSkill++ )
 		{
-			lump.iAbility[i] = pProfile->GetSelectedSkill( i );
+			lump.iAbility[iSkill] = pProfile->GetSelectedSkill( iSkill );
 		}
 		// TODO: store weapons taken into the mission outside of the marine entity, so we can track this even when marines die
 		for ( int w = 0; w < 2; w++ )
@@ -735,22 +734,22 @@ void CASWGameStats::AddEndOfMissionStats()
 			IASW_Room_Details* pRoom = missionchooser->RandomMissions()->GetRoomDetails( i );
 			if ( pRoom )
 			{
-				ASW_Gamestats_LevelStats_t::RoomLump_t lump;
+				ASW_Gamestats_LevelStats_t::RoomLump_t roomLump;
 
 				pRoom->GetWorldBounds( &vecWorldMins, &vecWorldMaxs );
 
-				lump.iPosX = (int) vecWorldMins.x;
-				lump.iPosY = (int) vecWorldMins.y;
-				lump.iSizeX = (int) (vecWorldMaxs.x - vecWorldMins.x);
-				lump.iSizeY = (int) (vecWorldMaxs.y - vecWorldMins.y);
+				roomLump.iPosX = (int) vecWorldMins.x;
+				roomLump.iPosY = (int) vecWorldMins.y;
+				roomLump.iSizeX = (int) (vecWorldMaxs.x - vecWorldMins.x);
+				roomLump.iSizeY = (int) (vecWorldMaxs.y - vecWorldMins.y);
 
-				pRoom->GetFullRoomName( lump.szRoomName, sizeof( lump.szRoomName ) );
-				Q_FixSlashes( lump.szRoomName, '/' );				
+				pRoom->GetFullRoomName( roomLump.szRoomName, sizeof( roomLump.szRoomName ) );
+				Q_FixSlashes( roomLump.szRoomName, '/' );				
 
 				// add it to the list
 				if ( map->m_aRooms.Count() < MAX_STATS_REPORTED )
 				{
-					map->m_aRooms.AddToTail( lump );
+					map->m_aRooms.AddToTail( roomLump );
 				}
 			}
 		}

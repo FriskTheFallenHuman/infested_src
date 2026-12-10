@@ -24,7 +24,7 @@ public:
 
 	virtual float GetSentryDamage();
 
-	virtual ITraceFilter *GetVisibilityTraceFilter();
+	virtual CASWTraceFilterShot *GetVisibilityTraceFilter();
 
 };
 

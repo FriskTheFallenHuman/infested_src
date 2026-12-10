@@ -12,6 +12,7 @@
 
 #include "gamerules.h"
 #include "singleplay_gamerules.h"
+#include "asw_shareddefs.h"
 
 #ifdef CLIENT_DLL
 	#define CAlienSwarm C_AlienSwarm

@@ -1478,7 +1478,7 @@ void asw_item_by_id_f( const CCommand& args )
 	uint32 iNumAttribs = 0;
 	uint32 iItemDefinitionIndex = 0;
 	uint32 iEntityLevel = 0;
-	int32 iEntityQuality = AE_ITEM_INVALID;
+	EItemQuality iEntityQuality = k_EItemQuality_Invalid;
 	uint32 iInventoryPosition = 0;
 	uint32 iItemQuantity = 48879;
 
@@ -1870,15 +1870,15 @@ void CheatGiveWeapon( CASW_Marine_Resource *pMR, const char *szWeaponClass, int 
 	int iLevel = ItemSystem()->GetHighestItemLevel( 1, iMaxLevel, NULL, szWeaponClass, requiredItemTypes );
 	if ( iLevel != -1 )
 	{
-		EItemQuality desiredQuality = AE_NORMAL;
+		EItemQuality desiredQuality = k_EItemQuality_Normal;
 		float fQuality = RandomFloat();
 		if ( fQuality < 0.15f )
 		{
-			desiredQuality = AE_RARITY2;
+			desiredQuality = k_EItemQuality_Rare;
 		}
 		else if ( fQuality < 0.3f )
 		{
-			desiredQuality = AE_RARITY1;
+			desiredQuality = k_EItemQuality_Common;
 		}
 
 		pInventory->AddInventoryItem( pMR, ADD_INVENTORY_ITEM_WEAPON, ASW_DS_START_EQUIPMENT, szWeaponClass, 0, iLevel, iLevel, desiredQuality );

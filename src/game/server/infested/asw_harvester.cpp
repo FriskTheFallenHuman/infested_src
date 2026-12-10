@@ -243,7 +243,7 @@ bool CASW_Harvester::OverrideMoveFacing( const AILocalMoveGoal_t &move, float fl
 
 void CASW_Harvester::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == AE_HARVESTER_SPAWN_CRITTER )
+	if ( pEvent->Event() == AE_HARVESTER_SPAWN_CRITTER )
 	{
 		// The point in our laying animation where we should actually spawn the critter		
 		SpawnAlien();
@@ -251,7 +251,7 @@ void CASW_Harvester::HandleAnimEvent( animevent_t *pEvent )
 		m_flNextAttack = gpGlobals->curtime + spawn_interval;
 		return;
 	}
-	if ( pEvent->event == AE_HARVESTER_SPAWN_SOUND )
+	if ( pEvent->Event() == AE_HARVESTER_SPAWN_SOUND )
 	{
 		AttackSound();
 		return;
@@ -1238,7 +1238,7 @@ void CASW_Harvester::RunTask( const Task_t *pTask )
 				Vector vSpawnPoint = pSnatchee->GetAbsOrigin();
 				vSpawnPoint.z += WorldAlignSize().z + asw_bodysnatcher_appear_height.GetFloat() ;
 
-				Teleport( &vSpawnPoint, NULL, NULL );
+				CBaseEntity::Teleport( &vSpawnPoint, NULL, NULL, true );
 				TaskComplete();
 			}
 			else

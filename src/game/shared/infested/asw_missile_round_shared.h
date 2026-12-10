@@ -2,6 +2,8 @@
 #define _DEFINED_ASW_MISSILE_ROUND_H
 #pragma once
 
+#include "asw_shareddefs.h"
+
 #ifdef CLIENT_DLL
 #include "c_basecombatcharacter.h"
 #define CASW_Missile_Round C_ASW_Missile_Round

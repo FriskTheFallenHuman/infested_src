@@ -105,7 +105,7 @@ private:
 	bool				m_bSuppressUnburrowEffects;	// Don't kick up dust when spawning
 	bool				m_bHasDoneAirAttack;  ///< only allowed to apply this damage once per glide
 
-	HSOUNDSCRIPTHANDLE	m_hFootstep;
+	HSOUNDSCRIPTHASH	m_hFootstep;
 
 	float				m_flZapDuration;
 

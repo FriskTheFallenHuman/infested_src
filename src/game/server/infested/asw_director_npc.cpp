@@ -1067,12 +1067,12 @@ bool CASW_Director_NPC::CreateHorde()
 						SpawnNPCData_t *pSpawnData = CreateSpawnData();
 						if ( pSpawnData )
 						{
-							IASWSpawnDefinition *pSpawnDef = missionchooser->SpawnSelection()->GetSpawnDefinition( ASW_NPC_SPAWN_TYPE_WANDERER );
-							if ( pSpawnDef && pSpawnDef->GetEntryCount() > 0 )
+							IASWSpawnDefinition *pWandererSpawnDefinition = missionchooser->SpawnSelection()->GetSpawnDefinition( ASW_NPC_SPAWN_TYPE_WANDERER );
+							if ( pWandererSpawnDefinition && pWandererSpawnDefinition->GetEntryCount() > 0 )
 							{
 								// TODO: Support more than just the first alien type in the spawn def
-								IASWSpawnDefinitionEntry *pEntry = pSpawnDef->GetEntry( 0 );
-								pSpawnData->m_pSpawnEntry = pEntry;
+								IASWSpawnDefinitionEntry *pWandererSpawnEntry = pWandererSpawnDefinition->GetEntry( 0 );
+								pSpawnData->m_pSpawnEntry = pWandererSpawnEntry;
 								pSpawnData->m_nType = ASW_NPC_SPAWN_TYPE_WANDERER;
 								pSpawnData->m_nCount = RandomInt( 2, ( nPlayerCount + 1 ) );
 								pSpawnData->m_spawnPos = hordePosition;

@@ -420,26 +420,26 @@ void CASW_Antlion::Event_Killed( const CTakeDamageInfo &info )
 //-----------------------------------------------------------------------------
 void CASW_Antlion::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == AE_ANTLION_WALK_FOOTSTEP )
+	if ( pEvent->Event() == AE_ANTLION_WALK_FOOTSTEP )
 	{
 		MakeAIFootstepSound( 240.0f );
 		EmitSound( "NPC_Antlion.Footstep", m_hFootstep, pEvent->eventtime );
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLION_OPEN_WINGS )
+	if ( pEvent->Event() == AE_ANTLION_OPEN_WINGS )
 	{
 		SetWings( true );
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLION_CLOSE_WINGS )
+	if ( pEvent->Event() == AE_ANTLION_CLOSE_WINGS )
 	{
 		SetWings( false );
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLION_VANISH )
+	if ( pEvent->Event() == AE_ANTLION_VANISH )
 	{
 		AddSolidFlags( FSOLID_NOT_SOLID );
 		m_takedamage	= DAMAGE_NO;
@@ -449,7 +449,7 @@ void CASW_Antlion::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLION_BURROW_IN )
+	if ( pEvent->Event() == AE_ANTLION_BURROW_IN )
 	{
 		//Burrowing sound
 		EmitSound( "NPC_Antlion.BurrowIn" );
@@ -468,7 +468,7 @@ void CASW_Antlion::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLION_BURROW_OUT )
+	if ( pEvent->Event() == AE_ANTLION_BURROW_OUT )
 	{
 		EmitSound( "NPC_Antlion.BurrowOut" );
 
@@ -484,32 +484,32 @@ void CASW_Antlion::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLION_FOOTSTEP_SOFT )
+	if ( pEvent->Event() == AE_ANTLION_FOOTSTEP_SOFT )
 	{
 		EmitSound( "NPC_Antlion.FootstepSoft", pEvent->eventtime );
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLION_FOOTSTEP_HEAVY )
+	if ( pEvent->Event() == AE_ANTLION_FOOTSTEP_HEAVY )
 	{
 		EmitSound( "NPC_Antlion.FootstepHeavy", pEvent->eventtime );
 		return;
 	}
 
 
-	if ( pEvent->event == AE_ANTLION_MELEE1_SOUND )
+	if ( pEvent->Event() == AE_ANTLION_MELEE1_SOUND )
 	{
 		EmitSound( "NPC_Antlion.MeleeAttackSingle" );
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLION_MELEE2_SOUND )
+	if ( pEvent->Event() == AE_ANTLION_MELEE2_SOUND )
 	{
 		EmitSound( "NPC_Antlion.MeleeAttackDouble" );
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLION_START_JUMP )
+	if ( pEvent->Event() == AE_ANTLION_START_JUMP )
 	{
 		//		StartJump();
 		m_bHasDoneAirAttack = false;

@@ -2,6 +2,7 @@
 #define _INCLUDED_ASW_STEAM_ITEMS_H
 
 #include "steam/ISteamGameServerItems.h"
+#include "asw_persistent_items.h"
 
 class CASW_Item_Crate;
 

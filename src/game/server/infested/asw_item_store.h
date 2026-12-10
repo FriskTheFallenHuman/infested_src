@@ -65,7 +65,7 @@ public:
 	CUtlVector<CASW_Pending_Store_Item*> m_PendingStoreItems;
 
 	bool AddStoreItem( AddInventoryItem_t nInventoryItemType, const char *szWeaponClass = NULL, int iSlot  =0,
-		float flMinItemLevel = 0, float flMaxItemLevel = 0, EItemQuality desiredQuality = AE_NORMAL, const char *szRequiredItemType = NULL );
+		float flMinItemLevel = 0, float flMaxItemLevel = 0, EItemQuality desiredQuality = k_EItemQuality_Normal, const char *szRequiredItemType = NULL );
 
 #if !defined(NO_STEAM)
 	STEAM_GAMESERVER_CALLBACK( CASW_Item_Store, OnGSNewItemRequestResponse, GSNewItemRequestResponse_t, m_CallbackGSNewItemRequestResponse );

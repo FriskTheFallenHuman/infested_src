@@ -429,13 +429,13 @@ void CASW_Hack_Wire_Tile::JumbleWire(int iWire)
 				{
 					if (GetTileLit(iWire, x, y))
 					{
-						int k=0;
-						while (GetTileLit(iWire, x, y) && k < 10)
+						int nRotationAttempt=0;
+						while (GetTileLit(iWire, x, y) && nRotationAttempt < 10)
 						{
 							SetTileRotation(iWire, x, y, random->RandomInt(0, 3));
 							SetTileLit(iWire, x, y, false);
 							UpdateLitTiles(iWire);
-							k++;
+							nRotationAttempt++;
 						}
 						iMistakes++;
 						if (iMistakes >= 5)	// don't make more than 5 mistakes per wire (cutting out early and working from the back biases mistakes to the end, but that's cool)

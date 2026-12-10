@@ -55,6 +55,7 @@
 #include "props.h"
 #include "timedeventmgr.h"
 #include "gameinterface.h"
+#include "item_inventory.h"
 #include "eventqueue.h"
 #include "hltvdirector.h"
 #if defined( REPLAY_ENABLED )
@@ -1303,7 +1304,8 @@ void CServerGameDLL::GameServerSteamAPIActivated( void )
 #endif
 
 #if !defined( NO_STEAM ) && !defined( NO_STEAM_GAMECOORDINATOR )
-	InventoryManager()->GameServerSteamAPIActivated();
+	// Resolve the game-server items interface now that the Steam API is initialized.
+	(void)SteamUserItems();
 #endif //!defined( NO_STEAM ) && !defined( NO_STEAM_GAMECOORDINATOR )
 	
 }

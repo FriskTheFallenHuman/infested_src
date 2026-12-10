@@ -1,5 +1,6 @@
 #ifndef _INCLUDED_ASW_ITEM_CRATE_H
 #define _INCLUDED_ASW_ITEM_CRATE_H
+#include "asw_shareddefs.h"
 #pragma once
 
 #include "props.h"

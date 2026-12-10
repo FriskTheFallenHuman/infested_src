@@ -327,7 +327,7 @@ int CASW_Parasite::RangeAttack1Conditions( float flDot, float flDist )
 
 void CASW_Parasite::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == AE_HEADCRAB_JUMPATTACK )
+	if ( pEvent->Event() == AE_HEADCRAB_JUMPATTACK )
 	{
 		// Ignore if we're in mid air
 		if ( m_bMidJump )
@@ -358,7 +358,7 @@ void CASW_Parasite::HandleAnimEvent( animevent_t *pEvent )
 
 		return;
 	}
-	else if (pEvent->event == AE_PARASITE_INFEST_SPURT)
+	else if (pEvent->Event() == AE_PARASITE_INFEST_SPURT)
 	{
 		// spurt some blood from our front claws
 		Vector vecBloodPos;
@@ -368,7 +368,7 @@ void CASW_Parasite::HandleAnimEvent( animevent_t *pEvent )
 			SpawnBlood( vecBloodPos, Vector(0,0,1), BLOOD_COLOR_RED, 30 );
 		return;
 	}
-	else if (pEvent->event == AE_PARASITE_INFEST)
+	else if (pEvent->Event() == AE_PARASITE_INFEST)
 	{
 		// we're done infesting, make ourselves vanish
 		FinishedInfesting();

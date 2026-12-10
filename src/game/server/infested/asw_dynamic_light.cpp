@@ -136,8 +136,8 @@ void CASW_Dynamic_Light::Spawn( void )
 	m_OuterAngle = 45;
 	m_SpotRadius = 80;
 	
-	int clampedExponent = clamp( m_Exponent, MIN_DL_EXPONENT_VALUE, MAX_DL_EXPONENT_VALUE );
-	if ( m_Exponent != clampedExponent )
+	int clampedExponent = clamp( m_Exponent.Get(), MIN_DL_EXPONENT_VALUE, MAX_DL_EXPONENT_VALUE );
+	if ( m_Exponent.Get() != clampedExponent )
 	{
 		Warning( "light_dynamic at [%d %d %d] has invalid exponent value (%d must be between %d and %d).\n",
 			(int)GetAbsOrigin().x, (int)GetAbsOrigin().x, (int)GetAbsOrigin().x, 

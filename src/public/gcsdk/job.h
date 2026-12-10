@@ -22,6 +22,8 @@ class CJobMgr;
 class CLock;
 class CJob;
 class IMsgNetPacket;
+struct GCMsgHdrEx_t;
+typedef CMsgBase_t<GCMsgHdrEx_t> CGCMsgBase;
 
 // job creation function
 typedef CJob *(*JobCreationFunc_t)( void *pvServerParent, void * pvStartParam );

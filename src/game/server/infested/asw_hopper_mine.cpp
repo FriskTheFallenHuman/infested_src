@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -18,6 +18,7 @@
 #include "particle_parse.h"
 #include "world.h"
 #include "asw_gamerules.h"
+#include "asw_shareddefs.h"
 #include "asw_util_shared.h"
 
 enum

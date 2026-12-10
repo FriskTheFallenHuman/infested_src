@@ -373,7 +373,7 @@ m_pNavMeshBuilder( NULL )
 		extern ConVar server_precompute_nav_data;
 		server_precompute_nav_data.SetValue( 1 );
 	}
-	m_pNavMeshBuilder = new CServerNavMeshBuilder();
+	m_pNavMeshBuilder = new CServerNavMeshBuilder( "InfestedServerNavMeshBuilder" );
 
 	m_nNumAliveMarines = 0;
 }
@@ -1309,10 +1309,10 @@ void CAlienSwarm::RestartMission(CASW_Player *pPlayer)
 	// respawn players
 	for (int i=1;i<=gpGlobals->maxClients;i++)
 	{
-		CBaseEntity *pPlayer = UTIL_PlayerByIndex(i);
+		CBaseEntity *pRespawnPlayer = UTIL_PlayerByIndex(i);
 
-		if (pPlayer)
-			pPlayer->Spawn();
+		if (pRespawnPlayer)
+			pRespawnPlayer->Spawn();
 	}
 
 	// reset our game state and setup game resource, etc
@@ -1390,8 +1390,8 @@ void CAlienSwarm::VerifySpawnLocation( CASW_Marine *pMarine )
 	// found a valid node, teleport there
 	if (pNearest)
 	{
-		Vector vecPos = pNearest->GetOrigin();
-		pMarine->Teleport( &vecPos, NULL, NULL );
+		Vector vecNearestPos = pNearest->GetOrigin();
+		pMarine->Teleport( &vecNearestPos, NULL, NULL );
 	}
 }
 
@@ -1637,7 +1637,6 @@ void CAlienSwarm::Think()
 				CheckForceReady();
 			}
 
-			m_pNavMeshBuilder->Update();
 		}
 		break;
 	case ASW_GS_OUTRO:
@@ -1683,7 +1682,7 @@ void CAlienSwarm::ThinkUpdateTimescale() RESTRICT
 
 	if ( gpGlobals->curtime >= ( m_fObjectiveSlowDownEndTime - asw_objective_slowdown_time.GetFloat() ) && gpGlobals->curtime < m_fObjectiveSlowDownEndTime )
 	{
-		GameTimescale()->SetDesiredTimescale( asw_objective_update_time_scale.GetFloat(), 0.08f, 0.1f, 2.0f );
+		GameTimescale()->SetDesiredTimescale( asw_objective_update_time_scale.GetFloat(), 0.08f, CGameTimescale::INTERPOLATOR_LINEAR, 2.0f );
 		return;
 	}
 
@@ -2045,7 +2044,7 @@ void CAlienSwarm::ConvertPickupsToRandomWeapons()
 			randomitemcriteria_t pCriteria;
 			pCriteria.iItemLevel = 1;
 			pCriteria.pszItemName = pPickup->GetWeaponClass();
-			pCriteria.iItemQuality = AE_RARITY2;
+			pCriteria.iItemQuality = PIQ_RARITY2;
 			pCriteria.vecAbsOrigin = pPickup->GetAbsOrigin();
 			pCriteria.vecAbsAngles = pPickup->GetAbsAngles();
 			CASW_Weapon *pWeapon = dynamic_cast<CASW_Weapon*>( ItemGeneration()->GenerateRandomItem( &pCriteria ) );
@@ -2087,7 +2086,7 @@ void CAlienSwarm::ConvertAmmoPickupsToAmmoItems()
 			randomitemcriteria_t pCriteria;
 			pCriteria.iItemLevel = 1;
 			pCriteria.pszItemName = pPickup->GetClassname();
-			pCriteria.iItemQuality = AE_RARITY1;
+			pCriteria.iItemQuality = PIQ_RARITY1;
 			pCriteria.vecAbsOrigin = pPickup->GetAbsOrigin();
 			pCriteria.vecAbsAngles = pPickup->GetAbsAngles();
 			CASW_Ammo *pAmmo = dynamic_cast<CASW_Ammo*>( ItemGeneration()->GenerateRandomItem( &pCriteria ) );
@@ -2186,11 +2185,11 @@ bool CAlienSwarm::GetDropPositionForSpawnedItem( CASW_Weapon *pWeapon, const Vec
 			int nearbyCount = UTIL_EntitiesInBox( pNearby, ARRAYSIZE(pNearby), vecGridPos + Vector(-flNearbyDist,-flNearbyDist,-64), vecGridPos + Vector(flNearbyDist,flNearbyDist,16), 0 );
 			if ( asw_item_spawn_flip_debug.GetBool() )
 				NDebugOverlay::Box(Vector( 0, 0, 0 ), vecGridPos + Vector(-flNearbyDist,-flNearbyDist,-64), vecGridPos + Vector(flNearbyDist,flNearbyDist,16), 0, 0, 255, 0, 4.0f );
-			for ( int i = 0; i < nearbyCount; i++ )
+			for ( int iNearbyEntity = 0; iNearbyEntity < nearbyCount; iNearbyEntity++ )
 			{
 				// if there is a weapon here, we don't want to do the trace below and just want to mark it as a bad spot
-				CASW_Weapon *pGroundWep = dynamic_cast<CASW_Weapon*>( pNearby[i] );
-				CInfoWeaponReserveSpot *pSpot = dynamic_cast<CInfoWeaponReserveSpot*>( pNearby[i] );
+				CASW_Weapon *pGroundWep = dynamic_cast<CASW_Weapon*>( pNearby[iNearbyEntity] );
+				CInfoWeaponReserveSpot *pSpot = dynamic_cast<CInfoWeaponReserveSpot*>( pNearby[iNearbyEntity] );
 				if ( ( pGroundWep && (pGroundWep != pWeapon) && !pGroundWep->GetOwner() && !pGroundWep->m_bSpawnDelayDenyPickup ) || pSpot )
 				{
 					bWeaponNear = true;
@@ -3046,15 +3045,15 @@ void CAlienSwarm::AlienKilled(CBaseEntity *pAlien, const CTakeDamageInfo &info)
 		randomitemcriteria_t pCriteria;
 		pCriteria.iItemLevel = 1;
 		pCriteria.pszItemName = NULL; // weapon class
-		pCriteria.iItemQuality = AE_NORMAL;
+		pCriteria.iItemQuality = PIQ_NORMAL;
 		float fQuality = RandomFloat();
 		if ( fQuality < 0.25f )
 		{
-			pCriteria.iItemQuality = AE_RARITY2;
+			pCriteria.iItemQuality = PIQ_RARITY2;
 		}
 		else if ( fQuality < 0.5f )
 		{
-			pCriteria.iItemQuality = AE_RARITY1;
+			pCriteria.iItemQuality = PIQ_RARITY1;
 		}
 		pCriteria.vecAbsOrigin = pAlien->GetAbsOrigin() + Vector(0, 0, 40 );
 		pCriteria.vecAbsAngles = pAlien->GetAbsAngles();

@@ -49,7 +49,7 @@ float CASW_Sentry_Top_Icer::GetSentryDamage()
 }
 
 
-ITraceFilter *CASW_Sentry_Top_Icer::GetVisibilityTraceFilter()
+CASWTraceFilterShot *CASW_Sentry_Top_Icer::GetVisibilityTraceFilter()
 {
 	return new CASWTraceFilterShot( GetSentryBase(), NULL, COLLISION_GROUP_NONE );
 }
@@ -100,7 +100,7 @@ void CASW_Sentry_Top_Icer::Fire() RESTRICT
 	vecAiming.y = vecAiming2DNormalized.y * flIdeal2DLength;
 	vecAiming.z = vIdealToEnemyNormalized.z  ;
 
-	m_flPitchHack = -RAD2DEG(sin(vecAiming.z));
+	m_flPitchHack.Set( -RAD2DEG(sin(vecAiming.z)) );
 
 	CShotManipulator Manipulator( vecAiming );
 	const AngularImpulse rotSpeed(0,0,720);

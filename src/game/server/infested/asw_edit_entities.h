@@ -1,5 +1,6 @@
 #ifndef _INCLUDED_ASW_EDIT_ENTITIES_H
 #define _INCLUDED_ASW_EDIT_ENTITIES_H
+#include "asw_shareddefs.h"
 #pragma once
 
 // This stores information about an entity that's we've edited

@@ -1,5 +1,6 @@
 #ifndef	_INCLUDED_ASW_COLONIST_H
 #define	_INCLUDED_ASW_COLONIST_H
+#include "asw_shareddefs.h"
 #ifdef _WIN32
 #pragma once
 #endif

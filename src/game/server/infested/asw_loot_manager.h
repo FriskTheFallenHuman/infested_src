@@ -1,5 +1,6 @@
 #ifndef _INCLUDED_ASW_LOOT_MANAGER_H
 #define _INCLUDED_ASW_LOOT_MANAGER_H
+#include "asw_shareddefs.h"
 
 class CASW_Loot_Table;
 class CASW_Loot_Table_Selection;

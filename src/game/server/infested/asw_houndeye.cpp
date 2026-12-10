@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Houndeye - a spooky sonic dog.
 //
@@ -236,15 +236,15 @@ float CASW_Houndeye::MaxYawSpeed ( void )
 //=========================================================
 void CASW_Houndeye::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == HOUND_AE_WARN )
+	if ( pEvent->Event() == HOUND_AE_WARN )
 	{
 		WarnSound();
 	}
-	else if ( pEvent->event == HOUND_AE_STARTATTACK )
+	else if ( pEvent->Event() == HOUND_AE_STARTATTACK )
 	{
 		WarmUpSound();
 	}
-	else if ( pEvent->event == HOUND_AE_HOPBACK )
+	else if ( pEvent->Event() == HOUND_AE_HOPBACK )
 	{
 		float flGravity = sv_gravity.GetFloat();
 
@@ -257,28 +257,28 @@ void CASW_Houndeye::HandleAnimEvent( animevent_t *pEvent )
 		vecNewVelocity.z += sqrt( 2 * flGravity * 36 );
 		SetAbsVelocity( vecNewVelocity );
 	}
-	else if ( pEvent->event == HOUND_AE_THUMP )
+	else if ( pEvent->Event() == HOUND_AE_THUMP )
 	{
 		// emit the shockwaves
 		SonicAttack();
 		m_flNextAttack = gpGlobals->curtime + random->RandomFloat( 5.0, 8.0 );
 	}
-	else if ( pEvent->event == HOUND_AE_ANGERSOUND1 )
+	else if ( pEvent->Event() == HOUND_AE_ANGERSOUND1 )
 	{
 		EmitSound( "NPC_Houndeye.Anger1" );
 	}
-	else if ( pEvent->event == HOUND_AE_ANGERSOUND2 )
+	else if ( pEvent->Event() == HOUND_AE_ANGERSOUND2 )
 	{
 		EmitSound( "NPC_Houndeye.Anger2" );
 	}
-	else if ( pEvent->event == HOUND_AE_CLOSE_EYE )
+	else if ( pEvent->Event() == HOUND_AE_CLOSE_EYE )
 	{
 		if ( !m_fDontBlink )
 		{
 			//<<TEMP>>	pev->skin = HOUNDEYE_EYE_FRAMES - 1;
 		}
 	}
-	else if ( pEvent->event == HOUND_AE_LEAP_HIT )
+	else if ( pEvent->Event() == HOUND_AE_LEAP_HIT )
 	{
 		SetGroundEntity( NULL );
 
@@ -381,8 +381,8 @@ void CASW_Houndeye::Spawn()
 // damage when closest to the houndeye (falls off with distance)
 float CASW_Houndeye::GetSonicDamage()
 {
-	float m_flMultDamage = 1.0f;
-	float flDamage = sk_Houndeye_dmg_blast.GetFloat() * m_flMultDamage;
+	float flDamageMultiplier = 1.0f;
+	float flDamage = sk_Houndeye_dmg_blast.GetFloat() * flDamageMultiplier;
 
 	return ASWGameRules()->ModifyDamageByLevel( flDamage, GetLevel() );
 }
@@ -697,11 +697,11 @@ void CASW_Houndeye::SonicAttack ( void )
 				//if ( pEntity->IsPlayer() )
 				if ( pEntity->Classify() == CLASS_ASW_MARINE )	// throw marines
 				{
-					Vector forward;
-					AngleVectors( GetLocalAngles(), &forward );
+					Vector vecMarineForward;
+					AngleVectors( GetLocalAngles(), &vecMarineForward );
 
 					Vector vecVelocity = pEntity->GetAbsVelocity();
-					vecVelocity	+= forward * 250 * flDamageAdjuster;
+					vecVelocity	+= vecMarineForward * 250 * flDamageAdjuster;
 					vecVelocity.z = 300 * flDamageAdjuster;
 					pEntity->SetAbsVelocity( vecVelocity );
 					pEntity->ViewPunch( QAngle(random->RandomInt(-20,20), 0, random->RandomInt(-20,20)) );
@@ -710,12 +710,12 @@ void CASW_Houndeye::SonicAttack ( void )
 			// ------------------------------
 			//  Apply physics forces
 			// ------------------------------
-			IPhysicsObject *pPhysicsObject = pEntity->VPhysicsGetObject();
-			if (pPhysicsObject)
+			IPhysicsObject *pEntityPhysicsObject = pEntity->VPhysicsGetObject();
+			if (pEntityPhysicsObject)
 			{
 				float flForce	= flDamageAdjuster * 8000;
-				pPhysicsObject->ApplyForceCenter( (vEntDir+Vector(0,0,0.2)) * flForce );
-				pPhysicsObject->ApplyTorqueCenter( vEntDir * flForce );
+				pEntityPhysicsObject->ApplyForceCenter( (vEntDir+Vector(0,0,0.2)) * flForce );
+				pEntityPhysicsObject->ApplyTorqueCenter( vEntDir * flForce );
 			}
 		}
 	}	

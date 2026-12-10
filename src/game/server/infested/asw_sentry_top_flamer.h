@@ -32,7 +32,7 @@ public:
 
 	virtual float GetSentryDamage();
 
-	virtual ITraceFilter *GetVisibilityTraceFilter();
+	virtual CASWTraceFilterShot *GetVisibilityTraceFilter();
 
 protected:
 	CNetworkVar(bool, m_bFiring);

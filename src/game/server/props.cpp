@@ -1975,7 +1975,9 @@ void CDynamicProp::Spawn( )
 
 	BaseClass::Spawn();
 
+	#ifdef PORTAL
 	AddFlag( FL_UNPAINTABLE );
+	#endif // PORTAL
 
 	if ( IsMarkedForDeletion() )
 		return;

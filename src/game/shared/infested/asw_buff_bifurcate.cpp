@@ -92,9 +92,9 @@ void CASW_Buff_Bifurcate::BifurcateAlien()
 		{
 			// Adjust value of buffs based on skill points
 			int iAttribs = pShrinkBuff->GetNumAttributes();
-			for ( int i = 0; i < iAttribs; i++ )
+			for ( int iAttribute = 0; iAttribute < iAttribs; iAttribute++ )
 			{
-				CScriptCreatedAttribute *pAttrib = pShrinkBuff->GetAttribute( i );
+				CScriptCreatedAttribute *pAttrib = pShrinkBuff->GetAttribute( iAttribute );
 				if ( !pAttrib )
 					continue;
 

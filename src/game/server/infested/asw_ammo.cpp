@@ -274,7 +274,7 @@ CASW_Ammo* CASW_Ammo::CreateAmmoFromAmmoType( int nAmmoType )
 	randomitemcriteria_t cCriteria;
 	cCriteria.iItemLevel = 1;
 	cCriteria.pszItemName = GetASWAmmoDef()->GetAmmoClassname( nAmmoType );
-	cCriteria.iItemQuality = AE_NORMAL;
+	cCriteria.iItemQuality = PIQ_NORMAL;
 	return assert_cast< CASW_Ammo* >( ItemGeneration()->GenerateRandomItem( &cCriteria ) );
 }
 

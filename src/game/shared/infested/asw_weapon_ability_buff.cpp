@@ -412,23 +412,23 @@ void CASW_Weapon_Ability_Buff::InitAbilityData()
 				}
 				else if ( !Q_stricmp( szBuffTargetMode, "AOE" ) )
 				{
-					m_Buffs[ index ].m_BuffTargetMode = ASW_BTM_AOE;
+					m_Buffs[ iBuffIndex ].m_BuffTargetMode = ASW_BTM_AOE;
 				}
 				else if ( !Q_stricmp( szBuffTargetMode, "Target" ) )
 				{
-					m_Buffs[ index ].m_BuffTargetMode = ASW_BTM_TARGET;
+					m_Buffs[ iBuffIndex ].m_BuffTargetMode = ASW_BTM_TARGET;
 				}
 				else
 				{
 					ASW_WPN_WAR( "Unknown buff targeting mode \"%s\"", szBuffTargetMode );
-					m_Buffs[ index ].m_BuffTargetMode = ASW_BTM_TARGET;
+					m_Buffs[ iBuffIndex ].m_BuffTargetMode = ASW_BTM_TARGET;
 				}
 				
-				m_Buffs[ index ].m_bPassive = pKey->GetBool( "Passive", false );
-				m_Buffs[ index ].m_bCancelOnRebuff = pKey->GetBool( "CancelOnRebuff", false );
-				m_Buffs[ index ].m_bAllowRebuff = pKey->GetBool( "AllowRebuff", true );
-				m_Buffs[ index ].m_bCancelOnRebuff = pKey->GetBool( "CancelOnRebuff", false );
-				m_Buffs[ index ].m_bTriggerBuffOnAnimEvent = pKey->GetBool( "TriggerBuffOnAnimEvent" );
+				m_Buffs[ iBuffIndex ].m_bPassive = pKey->GetBool( "Passive", false );
+				m_Buffs[ iBuffIndex ].m_bCancelOnRebuff = pKey->GetBool( "CancelOnRebuff", false );
+				m_Buffs[ iBuffIndex ].m_bAllowRebuff = pKey->GetBool( "AllowRebuff", true );
+				m_Buffs[ iBuffIndex ].m_bCancelOnRebuff = pKey->GetBool( "CancelOnRebuff", false );
+				m_Buffs[ iBuffIndex ].m_bTriggerBuffOnAnimEvent = pKey->GetBool( "TriggerBuffOnAnimEvent" );
 			}
 		}
 

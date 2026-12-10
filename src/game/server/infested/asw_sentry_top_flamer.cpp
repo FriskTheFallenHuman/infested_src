@@ -89,7 +89,7 @@ void CASW_Sentry_Top_Flamer::CheckFiring()
 }
 
 
-ITraceFilter *CASW_Sentry_Top_Flamer::GetVisibilityTraceFilter()
+CASWTraceFilterShot *CASW_Sentry_Top_Flamer::GetVisibilityTraceFilter()
 {
 	return new CASWTraceFilterShot( GetSentryBase(), NULL, COLLISION_GROUP_NONE );
 }
@@ -130,7 +130,7 @@ void CASW_Sentry_Top_Flamer::Fire() RESTRICT
 	vecAiming.y = vecAiming2DNormalized.y * flIdeal2DLength;
 	vecAiming.z = vIdealToEnemyNormalized.z  ;
 
-	m_flPitchHack = -RAD2DEG(sin(vecAiming.z));
+	m_flPitchHack.Set( -RAD2DEG(sin(vecAiming.z)) );
 
 	CShotManipulator Manipulator( vecAiming );
 	const AngularImpulse rotSpeed(0,0,720);
@@ -180,11 +180,11 @@ void CASW_Sentry_Top_Flamer::Fire() RESTRICT
 
 void CASW_Sentry_Top_Flamer::StartFiring()
 {
-	m_bFiring = true;
+	m_bFiring.Set( true );
 	m_flLastFireTime = gpGlobals->curtime;
 }
 
 void CASW_Sentry_Top_Flamer::StopFiring()
 {
-	m_bFiring = false;
+	m_bFiring.Set( false );
 }

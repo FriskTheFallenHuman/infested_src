@@ -130,15 +130,15 @@ void CASW_Weapon_Flechette::PrimaryAttack()
 			m_iClip1 -= iShots;
 
 #ifdef GAME_DLL
-			CASW_Marine *pMarine = GetMarine();
-			if (pMarine && m_iClip1 <= 0 && pMarine->GetAmmoCount(m_iPrimaryAmmoType) <= 0 )
+			CASW_Marine *pAmmoMarine = GetMarine();
+			if (pAmmoMarine && m_iClip1 <= 0 && pAmmoMarine->GetAmmoCount(m_iPrimaryAmmoType) <= 0 )
 			{
 				// check he doesn't have ammo in an ammo bay
-				CASW_Weapon_Ammo_Bag* pAmmoBag = dynamic_cast<CASW_Weapon_Ammo_Bag*>(pMarine->GetASWWeapon(0));
+				CASW_Weapon_Ammo_Bag* pAmmoBag = dynamic_cast<CASW_Weapon_Ammo_Bag*>(pAmmoMarine->GetASWWeapon(0));
 				if (!pAmmoBag)
-					pAmmoBag = dynamic_cast<CASW_Weapon_Ammo_Bag*>(pMarine->GetASWWeapon(1));
+					pAmmoBag = dynamic_cast<CASW_Weapon_Ammo_Bag*>(pAmmoMarine->GetASWWeapon(1));
 				if (!pAmmoBag || !pAmmoBag->CanGiveAmmoToWeapon(this))
-					pMarine->OnOutOfAmmo(true);
+					pAmmoMarine->OnOutOfAmmo(true);
 			}
 #endif
 			

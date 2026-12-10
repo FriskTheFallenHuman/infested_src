@@ -25,14 +25,14 @@ extern ConVar asw_crystal_pickup_delay;
 
 EItemQuality ItemQualityFromString( const char *szQuality )
 {
-	if ( !Q_stricmp( szQuality, "Invalid" ) )		return AE_ITEM_INVALID;
-	else if ( !Q_stricmp( szQuality, "Any" ) )		return AE_UNDEFINED;
-	else if ( !Q_stricmp( szQuality, "Normal" ) )	return AE_NORMAL;
-	else if ( !Q_stricmp( szQuality, "Common" ) )	return AE_RARITY1;
-	else if ( !Q_stricmp( szQuality, "Rare" ) )		return AE_RARITY2;
-	else if ( !Q_stricmp( szQuality, "Unique" ) )	return AE_UNIQUE;
+	if ( !Q_stricmp( szQuality, "Invalid" ) )		return k_EItemQuality_Invalid;
+	else if ( !Q_stricmp( szQuality, "Any" ) )		return k_EItemQuality_Any;
+	else if ( !Q_stricmp( szQuality, "Normal" ) )	return k_EItemQuality_Normal;
+	else if ( !Q_stricmp( szQuality, "Common" ) )	return k_EItemQuality_Common;
+	else if ( !Q_stricmp( szQuality, "Rare" ) )		return k_EItemQuality_Rare;
+	else if ( !Q_stricmp( szQuality, "Unique" ) )	return k_EItemQuality_Unique;
 
-	return AE_ITEM_INVALID;
+	return k_EItemQuality_Invalid;
 }
 
 CASW_Loot_Drop_t DropTypeFromString( const char *szDropType )
@@ -57,8 +57,8 @@ CASW_Loot_Entry::CASW_Loot_Entry()
 	m_iMaxQuantity = 0;
 	m_iMinRelativeLevel = 0;
 	m_iMaxRelativeLevel = 0;
-	m_MinQuality = AE_UNDEFINED;
-	m_MaxQuality = AE_UNDEFINED;
+	m_MinQuality = k_EItemQuality_Any;
+	m_MaxQuality = k_EItemQuality_Any;
 	m_bEnabled = true;
 	m_pOtherLootTable = NULL;
 }
@@ -174,17 +174,17 @@ void CASW_Loot_Entry::SpawnPersistentItem( CBaseEntity *pSource, const CTakeDama
 	CSteamID GSSteamID = *pGSSteamID;
 
 	EItemQuality desiredQuality = (EItemQuality) RandomInt( m_MinQuality, m_MaxQuality );
-	if ( desiredQuality == AE_UNDEFINED )
+	if ( desiredQuality == k_EItemQuality_Any )
 	{
-		desiredQuality = AE_NORMAL;
+		desiredQuality = k_EItemQuality_Normal;
 		float fQuality = RandomFloat();
 		if ( fQuality < 0.15f )
 		{
-			desiredQuality = AE_RARITY2;
+			desiredQuality = k_EItemQuality_Rare;
 		}
 		else if ( fQuality < 0.3f )
 		{
-			desiredQuality = AE_RARITY1;
+			desiredQuality = k_EItemQuality_Common;
 		}
 	}
 	float flMinItemLevel = 2;
@@ -305,18 +305,18 @@ void CASW_Loot_Entry::SpawnNonPersistentItem( CBaseEntity *pSource, const CTakeD
 		flMaxItemLevel = clamp( ASWGameRules()->GetMissionDifficulty() + m_iMaxRelativeLevel, 1, 99 );
 	}
 
-	entityquality_t desiredQuality = (entityquality_t) RandomInt( m_MinQuality, m_MaxQuality );
-	if ( desiredQuality == AE_UNDEFINED )
+	persistent_item_quality_t desiredQuality = (persistent_item_quality_t) RandomInt( m_MinQuality, m_MaxQuality );
+	if ( desiredQuality == PIQ_UNDEFINED )
 	{
-		desiredQuality = AE_NORMAL;
+		desiredQuality = PIQ_NORMAL;
 		float fQuality = RandomFloat();
 		if ( fQuality < 0.15f )
 		{
-			desiredQuality = AE_RARITY2;
+			desiredQuality = PIQ_RARITY2;
 		}
 		else if ( fQuality < 0.3f )
 		{
-			desiredQuality = AE_RARITY1;
+			desiredQuality = PIQ_RARITY1;
 		}
 	}
 

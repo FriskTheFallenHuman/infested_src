@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose:	Antlion Guard
 //
@@ -1473,7 +1473,7 @@ void CASW_Antlion_Guard::GetPhysicsShoveDir( CBaseEntity *pObject, float flMass,
 //-----------------------------------------------------------------------------
 void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 {
-	if ( pEvent->event == AE_ANTLIONGUARD_CHARGE_EARLYOUT )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_CHARGE_EARLYOUT )
 	{
 		// Robin: Removed this because it usually made him look less intelligent, not more.
 		//		  This code left here so we don't get warnings in the console.
@@ -1496,7 +1496,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLIONGUARD_SHOVE_PHYSOBJECT )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_SHOVE_PHYSOBJECT )
 	{
 		if ( m_hPhysicsTarget == NULL )
 		{
@@ -1607,7 +1607,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 	
-	if ( pEvent->event == AE_ANTLIONGUARD_CHARGE_HIT )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_CHARGE_HIT )
 	{
 		UTIL_ScreenShake( GetAbsOrigin(), 32.0f, 4.0f, 1.0f, 512, SHAKE_START );
 		EmitSound( "NPC_AntlionGuard.HitHard" );
@@ -1644,14 +1644,14 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLIONGUARD_SHOVE )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_SHOVE )
 	{
 		EmitSound("NPC_AntlionGuard.StepLight", pEvent->eventtime );
 		Shove();
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLIONGUARD_FOOTSTEP_LIGHT )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_FOOTSTEP_LIGHT )
 	{
 		if ( HasSpawnFlags(SF_ANTLIONGUARD_INSIDE_FOOTSTEPS) )
 		{
@@ -1666,7 +1666,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLIONGUARD_FOOTSTEP_HEAVY )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_FOOTSTEP_HEAVY )
 	{
 		if ( HasSpawnFlags(SF_ANTLIONGUARD_INSIDE_FOOTSTEPS) )
 		{
@@ -1681,7 +1681,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 	
-	if ( pEvent->event == AE_ANTLIONGUARD_VOICE_GROWL )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_VOICE_GROWL )
 	{
 		StartSounds();
 
@@ -1710,7 +1710,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 	}
 		
 
-	if ( pEvent->event == AE_ANTLIONGUARD_VOICE_BARK )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_VOICE_BARK )
 	{
 		StartSounds();
 
@@ -1726,7 +1726,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 	
-	if ( pEvent->event == AE_ANTLIONGUARD_VOICE_ROAR )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_VOICE_ROAR )
 	{
 		StartSounds();
 
@@ -1743,7 +1743,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLIONGUARD_VOICE_PAIN )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_VOICE_PAIN )
 	{
 		StartSounds();
 
@@ -1757,7 +1757,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLIONGUARD_VOICE_SQUEEZE )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_VOICE_SQUEEZE )
 	{	
 		StartSounds();
 
@@ -1774,7 +1774,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLIONGUARD_VOICE_SCRATCH )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_VOICE_SCRATCH )
 	{	
 		StartSounds();
 
@@ -1791,7 +1791,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 		
-	if ( pEvent->event == AE_ANTLIONGUARD_VOICE_GRUNT )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_VOICE_GRUNT )
 	{	
 		StartSounds();
 
@@ -1805,7 +1805,7 @@ void CASW_Antlion_Guard::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_ANTLIONGUARD_BURROW_OUT )
+	if ( pEvent->Event() == AE_ANTLIONGUARD_BURROW_OUT )
 	{
 		EmitSound( "NPC_Antlion.BurrowOut" );
 

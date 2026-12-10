@@ -1,6 +1,8 @@
 #ifndef _INCLUDED_ASW_SPAWNABLE_NPC_H
 #define _INCLUDED_ASW_SPAWNABLE_NPC_H
 
+#include "asw_shareddefs.h"
+
 class CASW_Spawner;
 class CAI_BaseNPC;
 class CASW_NPC_Group;

@@ -196,14 +196,14 @@ void CASW_Hack_Computer::SelectHackOption(int i)
 	else if (iOptionType == ASW_COMPUTER_OPTION_TYPE_TURRET_1)
 	{
 		Msg("This option is a turret 1\n");
-		CASW_Computer_Area *pArea = GetComputerArea();
-		if (!pArea || !pArea->m_hTurret1.Get())
+		CASW_Computer_Area *pTurretArea = GetComputerArea();
+		if (!pTurretArea || !pTurretArea->m_hTurret1.Get())
 		{
 			Msg("Area is null or no turret handle\n");
 			return;
 		}
 		
-		CASW_Remote_Turret* pTurret = dynamic_cast<CASW_Remote_Turret*>(pArea->m_hTurret1.Get());			
+		CASW_Remote_Turret* pTurret = dynamic_cast<CASW_Remote_Turret*>(pTurretArea->m_hTurret1.Get());			
 		if (pTurret && GetHackingMarine())
 		{
 			pTurret->StartedUsingTurret(GetHackingMarine());

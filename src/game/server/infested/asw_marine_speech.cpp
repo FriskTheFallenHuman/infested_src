@@ -527,15 +527,15 @@ void CASW_MarineSpeech::InternalPlayChatter(CASW_Marine* pMarine, const char* sz
 
 		if (!pOnlyForPlayer)
 		{
-			CPASFilter filter( data.m_vOrigin );
-			filter.SetIgnorePredictionCull(true);
-			DispatchEffect( filter, 0.0, "ASWSpeech", data );
+			CPASFilter audienceFilter( data.m_vOrigin );
+			audienceFilter.SetIgnorePredictionCull(true);
+			DispatchEffect( audienceFilter, 0.0, "ASWSpeech", data );
 		}
 		else
 		{
-			CSingleUserRecipientFilter filter( pOnlyForPlayer );
-			filter.SetIgnorePredictionCull(true);
-			DispatchEffect( filter, 0.0, "ASWSpeech", data );
+			CSingleUserRecipientFilter singleUserFilter( pOnlyForPlayer );
+			singleUserFilter.SetIgnorePredictionCull(true);
+			DispatchEffect( singleUserFilter, 0.0, "ASWSpeech", data );
 		}
 	}			
 }
@@ -670,8 +670,8 @@ void CASW_MarineSpeech::QueueChatter(int iChatterType, float fPlayTime, float fM
 
 	if (iChatterType == CHATTER_HOLDING_POSITION)		// if marine is holding
 	{
-		int iCount = m_SpeechQueue.Count();
-		for (int i=iCount-1;i>=0;i--)
+		int nQueuedMoveSpeechCount = m_SpeechQueue.Count();
+		for (int i=nQueuedMoveSpeechCount-1;i>=0;i--)
 		{
 			if (m_SpeechQueue[i].iChatterType == CHATTER_USE)		// then remove any 'confirming move order' type speech queued up
 				m_SpeechQueue.Remove(i);
@@ -679,8 +679,8 @@ void CASW_MarineSpeech::QueueChatter(int iChatterType, float fPlayTime, float fM
 	}
 	else if (iChatterType == CHATTER_USE)		// if marine is confirming move order
 	{
-		int iCount = m_SpeechQueue.Count();
-		for (int i=iCount-1;i>=0;i--)
+		int nQueuedHoldSpeechCount = m_SpeechQueue.Count();
+		for (int i=nQueuedHoldSpeechCount-1;i>=0;i--)
 		{
 			if (m_SpeechQueue[i].iChatterType == CHATTER_HOLDING_POSITION)		// then remove any holding position speech queued up
 				m_SpeechQueue.Remove(i);

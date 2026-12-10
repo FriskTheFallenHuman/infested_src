@@ -2,13 +2,13 @@
 #include "props.h"
 #include "asw_sentry_base.h"
 #include "asw_sentry_top.h"
+#include "asw_trace_filter_shot.h"
 #include "asw_player.h"
 #include "asw_marine.h"
 #include "asw_marine_skills.h"
 #include "ammodef.h"
 #include "asw_gamerules.h"
 #include "beam_shared.h"
-#include "asw_trace_filter_shot.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -285,7 +285,7 @@ void CASW_Sentry_Top::StopTurnSound()
 	}
 }
 
-ITraceFilter *CASW_Sentry_Top::GetVisibilityTraceFilter()
+CASWTraceFilterShot *CASW_Sentry_Top::GetVisibilityTraceFilter()
 {
 	return new CASWTraceFilterShot( GetSentryBase(), NULL, COLLISION_GROUP_NONE );
 }
@@ -328,7 +328,7 @@ bool CASW_Sentry_Top::CanSee(CBaseEntity* pEnt)
 	// do a trace from our shoot position to the enemy
 	trace_t		tr;
 	{
-		ITraceFilter *pFilter = GetVisibilityTraceFilter();
+		CASWTraceFilterShot *pFilter = GetVisibilityTraceFilter();
 		UTIL_TraceLine(GetFiringPosition() , pEnt->GetAbsOrigin()+Vector(0,0,ASW_SENTRY_FIRING_HEIGHT), MASK_OPAQUE_AND_NPCS,	// MASK_SHOT
 			pFilter, &tr);
 		delete pFilter;

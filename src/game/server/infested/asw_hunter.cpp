@@ -1,4 +1,4 @@
-//==== Copyright © 1996-2007, Valve Corporation, All rights reserved. =========
+//==== Copyright Â© 1996-2007, Valve Corporation, All rights reserved. =========
 //
 // Small, fast version of the strider. Goes where striders cannot, such
 // as into buildings. Best killed with physics objects and explosives.
@@ -332,11 +332,11 @@ void ShootFlechettes( Vector vOrigin, QAngle angles, CBaseEntity *pOwner )
 		pPlayer->EyeVectors( &forward );
 		entity->Shoot( forward * 2000.0f, false );
 
-		QAngle angles;
+		QAngle shotAngles;
 
-		VectorAngles( forward, angles );
+		VectorAngles( forward, shotAngles );
 
-		entity->SetAbsAngles( angles );
+		entity->SetAbsAngles( shotAngles );
 	}
 }
 
@@ -3248,7 +3248,7 @@ void CASW_Hunter::StartTask( const Task_t *pTask )
 		case TASK_HUNTER_STAGGER:
 		{
 			// Stagger in the direction the impact force would push us.
-			VMatrix worldToLocalRotation = EntityToWorldTransform();
+			VMatrix worldToLocalRotation( EntityToWorldTransform() );
 			Vector vecLocalStaggerDir = worldToLocalRotation.InverseTR().ApplyRotation( m_vecStaggerDir );
 			
 			float flStaggerYaw = VecToYaw( vecLocalStaggerDir );
@@ -4041,25 +4041,25 @@ void CASW_Hunter::HandleAnimEvent( animevent_t *pEvent )
 	Vector footPosition;
 	QAngle angles;
 	
-	if ( pEvent->event == AE_HUNTER_FOOTSTEP_LEFT )
+	if ( pEvent->Event() == AE_HUNTER_FOOTSTEP_LEFT )
 	{
 		LeftFootHit( pEvent->eventtime );
 		return;
 	}
 
-	if ( pEvent->event == AE_HUNTER_FOOTSTEP_RIGHT )
+	if ( pEvent->Event() == AE_HUNTER_FOOTSTEP_RIGHT )
 	{
 		RightFootHit( pEvent->eventtime );
 		return;
 	}
 
-	if ( pEvent->event == AE_HUNTER_FOOTSTEP_BACK )
+	if ( pEvent->Event() == AE_HUNTER_FOOTSTEP_BACK )
 	{
 		BackFootHit( pEvent->eventtime );
 		return;
 	}
 	
-	if ( pEvent->event == AE_HUNTER_START_EXPRESSION )
+	if ( pEvent->Event() == AE_HUNTER_START_EXPRESSION )
 	{
 		if ( pEvent->options && Q_strlen( pEvent->options ) )
 		{
@@ -4069,7 +4069,7 @@ void CASW_Hunter::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_HUNTER_END_EXPRESSION )
+	if ( pEvent->Event() == AE_HUNTER_END_EXPRESSION )
 	{
 		if ( pEvent->options && Q_strlen( pEvent->options ) )
 		{
@@ -4079,13 +4079,13 @@ void CASW_Hunter::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_HUNTER_MELEE_ANNOUNCE )
+	if ( pEvent->Event() == AE_HUNTER_MELEE_ANNOUNCE )
 	{
 		EmitSound( "ASW_Hunter.MeleeAnnounce" );
 		return;
 	}
 		
-	if ( pEvent->event == AE_HUNTER_MELEE_ATTACK_LEFT )
+	if ( pEvent->Event() == AE_HUNTER_MELEE_ATTACK_LEFT )
 	{
 		Vector right, forward;
 		AngleVectors( GetLocalAngles(), &forward, &right, NULL );
@@ -4097,7 +4097,7 @@ void CASW_Hunter::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_HUNTER_MELEE_ATTACK_RIGHT )
+	if ( pEvent->Event() == AE_HUNTER_MELEE_ATTACK_RIGHT )
 	{
 		Vector right, forward;
 		AngleVectors( GetLocalAngles(), &forward, &right, NULL );
@@ -4109,7 +4109,7 @@ void CASW_Hunter::HandleAnimEvent( animevent_t *pEvent )
 		return;
 	}
 
-	if ( pEvent->event == AE_HUNTER_SPRAY_BLOOD )
+	if ( pEvent->Event() == AE_HUNTER_SPRAY_BLOOD )
 	{
 		Vector vecOrigin;
 		Vector vecDir;
@@ -5594,8 +5594,8 @@ void CASW_Hunter::GetShootDir( Vector &vecDir, const Vector &vecSrc, CBaseEntity
 		// If we can't see them, shoot where we last saw them.
 		else if ( !HasCondition( COND_SEE_ENEMY ) )
 		{
-			Vector vecDelta = vecTarget - pTargetEntity->GetAbsOrigin();
-			vecTarget = m_vecEnemyLastSeen + vecDelta;
+			Vector vecLastSeenDelta = vecTarget - pTargetEntity->GetAbsOrigin();
+			vecTarget = m_vecEnemyLastSeen + vecLastSeenDelta;
 		}
 	}
 	else

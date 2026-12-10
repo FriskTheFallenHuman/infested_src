@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -340,8 +340,8 @@ void CASW_MarineInventory::GiveInventoryToMarine( CASW_Marine *pMarine )
 
 		if ( pWeapon->IsOffensiveWeapon() && !bActivatedWeapon && i < GetInventoryEquipSlots() )
 		{
-			CASWScriptCreatedItem *pItem = static_cast<CASWScriptCreatedItem*>( pWeapon->GetAttributeContainer()->GetItem() );
-			if ( !pItem || pItem->IsUsableByMarineClass( pMarine ) )
+			CASWScriptCreatedItem *pActiveItem = static_cast<CASWScriptCreatedItem*>( pWeapon->GetAttributeContainer()->GetItem() );
+			if ( !pActiveItem || pActiveItem->IsUsableByMarineClass( pMarine ) )
 			{
 				pMarine->Weapon_Switch( pWeapon );
 				bActivatedWeapon = true;
@@ -359,7 +359,7 @@ void CASW_MarineInventory::GiveInventoryToMarine( CASW_Marine *pMarine )
 	// all marines get level zero helmet and legs by default
 	randomitemcriteria_t pCriteria;
 	pCriteria.iItemLevel = 1;
-	pCriteria.iItemQuality = AE_NORMAL;
+	pCriteria.iItemQuality = PIQ_NORMAL;
 	pCriteria.vecAbsOrigin = pMarine->GetLocalOrigin();
 	pCriteria.vecAbsAngles = vec3_angle;
 

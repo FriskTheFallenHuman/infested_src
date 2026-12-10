@@ -5,6 +5,7 @@
 #endif
 
 #include "baseflex.h"
+#include "asw_shareddefs.h"
 #include "iasw_spawnable_npc.h"
 
 class CASW_Alien;

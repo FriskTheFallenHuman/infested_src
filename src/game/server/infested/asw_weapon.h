@@ -3,6 +3,7 @@
 #pragma once
 
 #include "asw_weapon_shared.h"
+#include "asw_shareddefs.h"
 #include "basecombatweapon_shared.h"
 #include "ihasattributes.h"
 #include "iasw_server_usable_entity.h"

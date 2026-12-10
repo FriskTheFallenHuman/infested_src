@@ -177,7 +177,7 @@ void CASW_Weapon_Medical_Satchel::GiveHealthTo(CASW_Marine *pTarget)
 		if (!bSkipChatter)
 		{
 			// try and do a special chatter?
-			bool bSkipChatter = false;
+			bool bSkipSpecialChatter = false;
 			if (pMarine->GetMarineSpeech()->AllowCalmConversations(CONV_HEALING_CRASH))
 			{
 				if (!pTarget->m_bDoneWoundedRebuke && pTarget->GetMarineResource() && pTarget->GetMarineResource()->m_bTakenWoundDamage)
@@ -187,7 +187,7 @@ void CASW_Weapon_Medical_Satchel::GiveHealthTo(CASW_Marine *pTarget)
 					{
 						if (CASW_MarineSpeech::StartConversation(CONV_SERIOUS_INJURY, pMarine, pTarget))
 						{
-							bSkipChatter = true;
+							bSkipSpecialChatter = true;
 							pTarget->m_bDoneWoundedRebuke = true;
 						}
 					}
@@ -195,7 +195,7 @@ void CASW_Weapon_Medical_Satchel::GiveHealthTo(CASW_Marine *pTarget)
 
 				// if we didn't complaint about a serious injury, check for doing a different kind of conv
 				float fRand = random->RandomFloat();
-				if (!bSkipChatter && fRand < asw_marine_special_heal_chatter_chance.GetFloat())
+				if (!bSkipSpecialChatter && fRand < asw_marine_special_heal_chatter_chance.GetFloat())
 				{
 					if (pTarget->GetMarineProfile() && pTarget->GetMarineProfile()->GetVoiceType() == ASW_VOICE_CRASH
 						&& pMarine->GetMarineProfile() && pMarine->GetMarineProfile()->GetVoiceType() == ASW_VOICE_BASTILLE)	// bastille healing crash
@@ -203,22 +203,22 @@ void CASW_Weapon_Medical_Satchel::GiveHealthTo(CASW_Marine *pTarget)
 						if (random->RandomFloat() < 0.5f)
 						{
 							if (CASW_MarineSpeech::StartConversation(CONV_HEALING_CRASH, pMarine, pTarget))
-								bSkipChatter = true;						
+								bSkipSpecialChatter = true;						
 						}
 						else
 						{
 							if (CASW_MarineSpeech::StartConversation(CONV_MEDIC_COMPLAIN, pMarine, pTarget))
-								bSkipChatter = true;
+								bSkipSpecialChatter = true;
 						}
 					}
 					else
 					{
 						if (CASW_MarineSpeech::StartConversation(CONV_MEDIC_COMPLAIN, pMarine, pTarget))
-							bSkipChatter = true;
+							bSkipSpecialChatter = true;
 					}
 				}
 			}
-			if (!bSkipChatter)
+			if (!bSkipSpecialChatter)
 				pMarine->GetMarineSpeech()->Chatter(CHATTER_HEALING);
 		}
 	}	

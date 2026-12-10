@@ -1689,8 +1689,8 @@ void CASW_Door::CheckForDoorShootChatter( const CTakeDamageInfo &info )
 
 void CASW_Door::HandleAnimEvent(animevent_t *pEvent)
 {
-	//Msg("door anim event %d\n", pEvent->event);
-	if (pEvent->event == AE_START_SCRIPTED_EFFECT)
+	//Msg("door anim event %d\n", pEvent->Event());
+	if (pEvent->Event() == AE_START_SCRIPTED_EFFECT)
 	{
 		m_iFallingStage++;
 		//Msg("Door fallen!\n");

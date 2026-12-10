@@ -5,6 +5,7 @@
 //=============================================================================
 #ifndef ASW_DIRECTOR_NPC_H
 #define ASW_DIRECTOR_NPC_H
+#include "asw_shareddefs.h"
 #ifdef _WIN32
 #pragma once
 #endif

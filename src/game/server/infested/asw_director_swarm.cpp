@@ -566,7 +566,7 @@ void CASW_Swarm_NPC::Spawn( CASW_Swarm_GroupInstance *pGroupInstance )
 		UTIL_TraceLine( StartTrace, EndTrace, MASK_SOLID, NULL, COLLISION_GROUP_NPC, &tr );
 
 		tr.endpos.z += 12;
-		entity->Teleport( &tr.endpos, NULL, NULL );
+		entity->CBaseEntity::Teleport( &tr.endpos, NULL, NULL, true );
 		DispatchSpawn(entity);
 
 //		Msg( "Spawning %s at (%g,%g,%g)\n", m_SpawnName, tr.endpos.x, tr.endpos.y, tr.endpos.z );
