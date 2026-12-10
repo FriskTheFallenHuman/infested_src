@@ -48,6 +48,7 @@ END_NETWORK_TABLE()
 IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Weapon, DT_ASW_Weapon )
 
 BEGIN_NETWORK_TABLE( CASW_Weapon, DT_ASW_Weapon )
+	RecvPropDataTable( RECVINFO_DT( m_AttributeManager ), 0, &REFERENCE_RECV_TABLE( DT_AttributeContainer ) ),
 	RecvPropBool		( RECVINFO( m_bIsFiring ) ),
 	RecvPropBool		( RECVINFO( m_bInReload ) ),	
 	//RecvPropFloat		( RECVINFO( m_flDamage ) ),	  //don't need to network these as they get set in shared code
@@ -113,7 +114,9 @@ CUtlVector<IASW_Client_Usable_Entity*>	g_ClientPickups;
 C_ASW_Weapon::C_ASW_Weapon() :
 m_GlowObject( this ),
 m_flGlowPulseStartTime( 0.0f )
-{
+{	m_GlowObject.SetAlpha( 0.0f );
+
+	m_bAutoGenerateAttributes = false;
 	SetPredictionEligible( true );
 	m_iEquipmentListIndex = -1;
 	m_fLastMuzzleFlashTime = 0;
@@ -201,6 +204,7 @@ void C_ASW_Weapon::OnDataChanged( DataUpdateType_t type )
 	}
 
 	BaseClass::OnDataChanged( type );
+	GetAttributeManager()->OnDataChanged( type );
 
 	if ( GetPredictable() && !bPredict )
 		ShutdownPredictable();
@@ -418,13 +422,9 @@ bool C_ASW_Weapon::Simulate()
 
 void C_ASW_Weapon::ClientThink()
 {
-	bool bIsUsingGlow = asw_item_glow_enabled.GetBool();
-	if ( ( bIsUsingGlow && m_hSparkles ) || ( !bIsUsingGlow && m_GlowObject.IsRendering() ) )
-	{
-		UpdateGroundHighlightEffects();
-	}
-	
-	if ( bIsUsingGlow && m_GlowObject.IsRendering() )
+	UpdateGroundHighlightEffects();
+
+	if ( asw_item_glow_enabled.GetBool() && m_GlowObject.IsRendering() )
 	{
 		float flTime = gpGlobals->curtime - m_flGlowPulseStartTime;
 		m_GlowObject.SetAlpha( cosf( flTime * 6.0f ) * 0.1f + 0.5f );
@@ -619,7 +619,7 @@ const char *C_ASW_Weapon::GetSparkleEffectName( void )
 	{
 		CScriptCreatedItem *pItem = pAttributeContainer->GetItem();
 
-		if ( pItem && pItem->GetItemQuality() == AE_RARITY2 )
+		if ( pItem && pItem->GetItemQuality() == PIQ_RARITY2 )
 		{
 			return "rare_item_sparkle";
 		}
@@ -806,19 +806,19 @@ void C_ASW_Weapon::QualityVisualization()
 	int m_iQuality = GetAttributeContainer()->GetItem()->GetItemQuality();
 	switch ( m_iQuality )
 	{
-		case ( AE_NORMAL ):
+		case ( PIQ_NORMAL ):
 			SetSkin( 0 );
 			break;
 
-		case ( AE_RARITY1 ):
+		case ( PIQ_RARITY1 ):
 			SetSkin( 1 );
 			break;
 
-		case ( AE_RARITY2 ):
+		case ( PIQ_RARITY2 ):
 			SetSkin( 2 );
 			break;
 
-		case ( AE_UNIQUE ):
+		case ( PIQ_UNIQUE ):
 			SetSkin( 3 );
 			break;
 	}
@@ -907,12 +907,12 @@ void C_ASW_Weapon::AttributeVisualization()
 		float flSightValues[] = {  flCritDamage, flPiercingDamage, flFlyingDamage, flDoorDamage };
 		float flMax = 0;
 		int iMaxPos = 0;
-		for ( int i = 0; i < 5; i++ ) 
+		for ( int iValueIndex = 0; iValueIndex < ARRAYSIZE( flSightValues ); iValueIndex++ )
 		{
-			if ( flSightValues[i] > flMax )
+			if ( flSightValues[iValueIndex] > flMax )
 			{
-				flMax = flSightValues[i];
-				iMaxPos = i;
+				flMax = flSightValues[iValueIndex];
+				iMaxPos = iValueIndex;
 			}
 		}
 
@@ -1145,7 +1145,8 @@ void C_ASW_Weapon::RemoveLaserPointerEffect( void )
 
 void C_ASW_Weapon::UpdateGroundHighlightEffects()
 {
-	if ( asw_item_glow_enabled.GetBool() )
+	const bool bUseGlow = asw_item_glow_enabled.GetBool();
+	if ( bUseGlow )
 	{
 		if ( m_hSparkles )
 		{
@@ -1155,10 +1156,12 @@ void C_ASW_Weapon::UpdateGroundHighlightEffects()
 	}
 	else
 	{
-		m_GlowObject.SetRenderFlags( false, false );
+		// The glow object remains registered; a zero alpha disables it while the
+		// particle-ring fallback is active.
+		m_GlowObject.SetAlpha( 0.0f );
 	}
 
-	bool bIsRenderingEffect = m_hSparkles || m_GlowObject.IsRendering();
+	bool bIsRenderingEffect = m_hSparkles || ( bUseGlow && m_GlowObject.IsRendering() );
 	
 	bool bUsableByMarine = false;
 	bool bUsableByClass = true;
@@ -1217,7 +1220,7 @@ void C_ASW_Weapon::UpdateGroundHighlightEffects()
 			ParticleProp()->StopEmissionAndDestroyImmediately( m_hSparkles );
 			m_hSparkles = NULL;
 		}
-		m_GlowObject.SetRenderFlags( false, false );
+		m_GlowObject.SetAlpha( 0.0f );
 	}
 	else if ( !bIsRenderingEffect && bShouldRenderEffect )
 	{
@@ -1227,14 +1230,14 @@ void C_ASW_Weapon::UpdateGroundHighlightEffects()
 		// Display the correct color based on the quality
 		switch ( pItem->GetItemQuality() )
 		{
-		case AE_RARITY1: 
+		case PIQ_RARITY1: 
 			flBaseAlpha = 0.8f;
 			vItemQualityColor = Vector( 75, 145, 255 );
 			break;
-		case AE_RARITY2: 
+		case PIQ_RARITY2: 
 			vItemQualityColor = Vector( 104, 218, 89 ); 
 			break;
-		case AE_UNIQUE: 
+		case PIQ_UNIQUE: 
 			vItemQualityColor = Vector( 229, 229, 86 ); 
 			break;
 		default: 
@@ -1251,9 +1254,8 @@ void C_ASW_Weapon::UpdateGroundHighlightEffects()
 		}
 
 
-		if ( asw_item_glow_enabled.GetBool() )
+		if ( bUseGlow )
 		{
-			m_GlowObject.SetRenderFlags( true, true );
 			m_GlowObject.SetColor( vItemQualityColor / 255.0f );
 			m_GlowObject.SetAlpha( flGlowAlpha );
 			m_flGlowPulseStartTime = gpGlobals->curtime;

@@ -373,20 +373,20 @@ void MissionGridPanel::OnThink()
 			if ( !pMR )
 				continue;
 
-			C_ASW_Player *pPlayer = pMR->GetCommander();
-			if ( !pPlayer )
+			C_ASW_Player *pCursorPlayer = pMR->GetCommander();
+			if ( !pCursorPlayer )
 				continue;
 
 			vgui::ImagePanel *pCursor = m_pCursorPos[ nCursor ];
 
-			if ( pPlayer == C_BasePlayer::GetLocalPlayer() &&  !asw_multicursors_debug.GetBool() )
+			if ( pCursorPlayer == C_BasePlayer::GetLocalPlayer() &&  !asw_multicursors_debug.GetBool() )
 			{
 				pCursor->SetAlpha( 0 );
 			}
 			else
 			{
 				// Show crosshair for remote player
-				if ( pPlayer == pGameResource->GetLeader() )
+				if ( pCursorPlayer == pGameResource->GetLeader() )
 				{
 					pCursor->SetAlpha( 200 );
 					pCursor->SetSize( 64, 64 );
@@ -400,8 +400,8 @@ void MissionGridPanel::OnThink()
 				int nX, nY;
 				pCursor->GetPos( nX, nY );
 
-				int nDesiredX = ( ScreenWidth() / 2 ) + ( pPlayer->m_fCursorPosX * ScreenHeight() );
-				int nDesiredY = ( ScreenHeight() / 2 ) + ( pPlayer->m_fCursorPosY * ScreenHeight() );
+				int nDesiredX = ( ScreenWidth() / 2 ) + ( pCursorPlayer->m_fCursorPosX * ScreenHeight() );
+				int nDesiredY = ( ScreenHeight() / 2 ) + ( pCursorPlayer->m_fCursorPosY * ScreenHeight() );
 
 				int nNewX = nX;
 				if ( nX < nDesiredX )

@@ -10,7 +10,7 @@
 
 #include "gcsdk/gcsession.h"
 #include "gcsdk/sqlaccess/sqlaccess.h"
-#include "swarm/swarm_gcmessages.h"
+#include "infested/swarm_gcmessages.h"
 
 //---------------------------------------------------------------------------------
 // Purpose: Adds useful swarm-specific functionality to the generic user session class
@@ -18,7 +18,7 @@
 class CSwarmUserSession : public GCSDK::CGCUserSession
 {
 public:
-	CSwarmUserSession( const CSteamID & steamID, GCSDK::CSharedObjectCache *pCache );
+	CSwarmUserSession( const CSteamID & steamID, GCSDK::CGCSharedObjectCache *pCache );
 	bool BInit();
 
 	// Overrides of base functions

@@ -73,9 +73,9 @@ CASW_VGUI_Info_Message::CASW_VGUI_Info_Message( vgui::Panel *pParent, const char
 	{
 		m_pLogButton = new ImageButton(this, "LogButton", "#asw_message_log");
 		m_pLogButton->AddActionSignalTarget(this);
-		KeyValues *msg = new KeyValues("Command");	
-		msg->SetString("command", "MessageLog");
-		m_pLogButton->SetCommand(msg);
+		KeyValues *pLogCommand = new KeyValues("Command");
+		pLogCommand->SetString("command", "MessageLog");
+		m_pLogButton->SetCommand(pLogCommand);
 	}
 	else
 	{
@@ -243,15 +243,15 @@ void CASW_VGUI_Info_Message::PerformLayout()
 		{
 			int linew = GetWide()- (ScreenWidth() * TEXT_BORDER_X * 2);
 			m_pLine[i]->SetWide(linew);
-			int w, h;
-			m_pLine[i]->GetTextImage()->GetContentSize(w, h);
-			m_pLine[i]->SetTall(h);
+			int textWide, textTall;
+			m_pLine[i]->GetTextImage()->GetContentSize(textWide, textTall);
+			m_pLine[i]->SetTall(textTall);
 			//Msg("setting line %d to %d %d\n", i, linew,  h);			
 			int posx = ScreenWidth() * TEXT_BORDER_X;
 			int posy = panel_y;
 			//Msg(" and pos %d %d\n", posx, posy);
 			m_pLine[i]->SetPos(posx, posy);
-			panel_y += h + ScreenHeight() * 0.015f;
+			panel_y += textTall + ScreenHeight() * 0.015f;
 		}
 	}
 
@@ -303,9 +303,9 @@ void CASW_VGUI_Info_Message::ApplySchemeSettings(vgui::IScheme *pScheme)
 		m_pLogButton->SetPaintBackgroundEnabled(true);
 		m_pLogButton->SetContentAlignment(vgui::Label::a_center);
 		m_pLogButton->SetBorders("TitleButtonBorder", "TitleButtonBorder");
-		Color white(255,255,255,255);
-		Color blue(19,20,40, 255);
-		m_pLogButton->SetColors(white, white, white, white, blue);
+		Color logButtonWhite(255,255,255,255);
+		Color logButtonBlue(19,20,40, 255);
+		m_pLogButton->SetColors(logButtonWhite, logButtonWhite, logButtonWhite, logButtonWhite, logButtonBlue);
 		m_pLogButton->SetPaintBackgroundType(2);
 	}
 

@@ -232,7 +232,7 @@ ConVar asw_vote_kick_fraction("asw_vote_kick_fraction", "0.6", FCVAR_REPLICATED 
 ConVar asw_vote_leader_fraction("asw_vote_leader_fraction", "0.6", FCVAR_REPLICATED | FCVAR_ARCHIVE, "Fraction of players needed to activate a leader vote");
 ConVar asw_vote_map_fraction("asw_vote_map_fraction", "0.6", FCVAR_REPLICATED | FCVAR_ARCHIVE, "Fraction of players needed to activate a map vote");
 ConVar asw_marine_collision("asw_marine_collision", "0", FCVAR_REPLICATED, "Whether marines collide with each other or not, in a multiplayer game");
-ConVar asw_skill( "asw_skill","2", FCVAR_REPLICATED | FCVAR_ARCHIVE | FCVAR_ARCHIVE_XBOX, "Game skill level (1-4)." );
+ConVar asw_skill( "asw_skill","2", FCVAR_REPLICATED | FCVAR_ARCHIVE, "Game skill level (1-4)." );
 ConVar asw_money( "asw_money", "1", FCVAR_REPLICATED, "Can players collect money?" );
 ConVar asw_client_build_maps("asw_client_build_maps", "0", FCVAR_REPLICATED, "Whether clients compile random maps rather than getting sent them");
 ConVar asw_item_spawn_flip_debug("asw_item_spawn_flip_debug", "0", FCVAR_REPLICATED | FCVAR_CHEAT, "Turn on to see debug output for the item spawn flipping");
@@ -294,7 +294,6 @@ BEGIN_DATADESC( CAlienSwarmProxy )
 	DEFINE_KEYFIELD( m_iMapDifficultyModifier, FIELD_INTEGER, "difficultymodifier" ),
 END_DATADESC()
 
-LINK_ENTITY_TO_CLASS( asw_gamerules, CAlienSwarmProxy );
 IMPLEMENT_NETWORKCLASS_ALIASED( AlienSwarmProxy, DT_AlienSwarmProxy )
 
 #ifdef CLIENT_DLL
@@ -308,6 +307,7 @@ IMPLEMENT_NETWORKCLASS_ALIASED( AlienSwarmProxy, DT_AlienSwarmProxy )
 	BEGIN_RECV_TABLE( CAlienSwarmProxy, DT_AlienSwarmProxy )
 		RecvPropDataTable( "asw_gamerules_data", 0, 0, &REFERENCE_RECV_TABLE( DT_ASWGameRules ), RecvProxy_ASWGameRules )		
 	END_RECV_TABLE()
+LINK_ENTITY_TO_CLASS( asw_gamerules, C_AlienSwarmProxy );
 #else
 	void* SendProxy_ASWGameRules( const SendProp *pProp, const void *pStructBase, const void *pData, CSendProxyRecipients *pRecipients, int objectID )
 	{

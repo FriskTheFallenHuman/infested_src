@@ -13,10 +13,10 @@
 
 using namespace GCSDK;
 
-GCConVar cv_user_session_stale_seconds( "user_session_stale_seconds", "300" );
+extern GCConVar cv_user_session_stale_seconds;
 
 
-CSwarmUserSession::CSwarmUserSession( const CSteamID & steamID, GCSDK::CSharedObjectCache *pCache ) : CGCUserSession( steamID, pCache )
+CSwarmUserSession::CSwarmUserSession( const CSteamID & steamID, GCSDK::CGCSharedObjectCache *pCache ) : CGCUserSession( steamID, pCache )
 {
 }
 

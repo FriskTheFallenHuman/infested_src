@@ -121,6 +121,42 @@ void C_ASW_Voting_Mission_Chooser_Source::Think()
 	}
 }
 
+ASW_Mission_Chooser_Mission* C_ASW_Voting_Mission_Chooser_Source::GetMission( int nIndex, bool bRequireOverview )
+{
+	const int nFirstMission = m_iMissionPage * m_iNumMissionSlots;
+	if ( nIndex < nFirstMission || nIndex >= nFirstMission + m_iNumMissionSlots ||
+		nIndex >= GetNumMissions( bRequireOverview ) || nIndex < 0 )
+	{
+		return NULL;
+	}
+
+	return &m_missions[ nIndex - nFirstMission ];
+}
+
+ASW_Mission_Chooser_Mission* C_ASW_Voting_Mission_Chooser_Source::GetCampaign( int nIndex )
+{
+	const int nFirstCampaign = m_iCampaignPage * m_iNumCampaignSlots;
+	if ( nIndex < nFirstCampaign || nIndex >= nFirstCampaign + m_iNumCampaignSlots ||
+		nIndex >= GetNumCampaigns() || nIndex < 0 )
+	{
+		return NULL;
+	}
+
+	return &m_campaigns[ nIndex - nFirstCampaign ];
+}
+
+ASW_Mission_Chooser_Saved_Campaign* C_ASW_Voting_Mission_Chooser_Source::GetSavedCampaign( int nIndex, bool bMultiplayer, const char *szFilterID )
+{
+	const int nFirstSave = m_iSavedPage * m_iNumSavedSlots;
+	if ( nIndex < nFirstSave || nIndex >= nFirstSave + m_iNumSavedSlots ||
+		nIndex >= GetNumSavedCampaigns( bMultiplayer, szFilterID ) || nIndex < 0 )
+	{
+		return NULL;
+	}
+
+	return &m_savedcampaigns[ nIndex - nFirstSave ];
+}
+
 int C_ASW_Voting_Mission_Chooser_Source::GetNumMissions(bool bRequireOverview)
 {
 	if (m_hVotingMission.Get())

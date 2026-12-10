@@ -38,6 +38,11 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Pistol, DT_ASW_Weapon_Pistol )
 	SendPropTime( SENDINFO( m_fSlowTime ) ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_pistol, C_ASW_Weapon_Pistol );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_pistol, CASW_Weapon_Pistol );
+#endif
 
 
 #ifdef CLIENT_DLL
@@ -55,7 +60,6 @@ BEGIN_DATADESC( CASW_Weapon_Pistol )
 END_DATADESC()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_pistol, CASW_Weapon_Pistol );
 PRECACHE_WEAPON_REGISTER(asw_weapon_pistol);
 
 #ifndef CLIENT_DLL

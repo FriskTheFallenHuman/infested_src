@@ -28,12 +28,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Buff, DT_ASW_Weapon_Ability_Buff )
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_buff, C_ASW_Weapon_Ability_Buff );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_buff, CASW_Weapon_Ability_Buff );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Buff )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability_buff, CASW_Weapon_Ability_Buff );
 
 ConVar asw_buff_range( "asw_buff_range", "700", FCVAR_REPLICATED | FCVAR_CHEAT, "Max range of projectile buffs" );
 ConVar asw_buff_debug( "asw_buff_debug", "0", FCVAR_CHEAT | FCVAR_REPLICATED, "Show AoE buff ranges and successful buff targets");
@@ -397,14 +401,14 @@ void CASW_Weapon_Ability_Buff::InitAbilityData()
 		{
 			if ( !Q_stricmp( pKey->GetName(), "BUFF" ) )
 			{
-				int index = m_Buffs.AddToTail();
-				m_Buffs[ index ].m_szBuffName = pKey->GetString( "BuffName" );
+				int iBuffIndex = m_Buffs.AddToTail();
+				m_Buffs[ iBuffIndex ].m_szBuffName = pKey->GetString( "BuffName" );
 				
 				const char *szBuffTargetMode = pKey->GetString ( "BuffTargetMode" );
 
 				if ( !Q_stricmp( szBuffTargetMode, "Self" ) ) 
 				{
-					m_Buffs[ index ].m_BuffTargetMode = ASW_BTM_SELF;
+					m_Buffs[ iBuffIndex ].m_BuffTargetMode = ASW_BTM_SELF;
 				}
 				else if ( !Q_stricmp( szBuffTargetMode, "AOE" ) )
 				{

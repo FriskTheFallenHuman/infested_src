@@ -45,6 +45,11 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Flamer, DT_ASW_Weapon_Flamer )
 	SendPropExclude( "DT_BaseAnimating", "m_nSkin" ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_flamer, C_ASW_Weapon_Flamer );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_flamer, CASW_Weapon_Flamer );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Flamer )
 #ifdef CLIENT_DLL
@@ -53,7 +58,6 @@ BEGIN_PREDICTION_DATA( CASW_Weapon_Flamer )
 #endif
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_flamer, CASW_Weapon_Flamer );
 PRECACHE_WEAPON_REGISTER(asw_weapon_flamer);
 
 #ifndef CLIENT_DLL

@@ -144,13 +144,13 @@ bool CASW_Suit_Upgrade::ShouldDraw()
 		DECLARE_NETWORKCLASS(); \
 		DECLARE_PREDICTABLE(); \
 	}; \
-	LINK_ENTITY_TO_CLASS( suit_##upgrade_name, C_ASW_Suit_Upgrade_##upgrade_name ); \
-	PRECACHE_WEAPON_REGISTER( suit_##upgrade_name ); \
 	IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Suit_Upgrade_##upgrade_name, DT_ASW_Suit_Upgrade_##upgrade_name ) \
 	BEGIN_NETWORK_TABLE( C_ASW_Suit_Upgrade_##upgrade_name, DT_ASW_Suit_Upgrade_##upgrade_name ) \
 	END_NETWORK_TABLE() \
 	BEGIN_PREDICTION_DATA( C_ASW_Suit_Upgrade_##upgrade_name ) \
-	END_PREDICTION_DATA()
+	END_PREDICTION_DATA() \
+	LINK_ENTITY_TO_CLASS( suit_##upgrade_name, C_ASW_Suit_Upgrade_##upgrade_name ); \
+	PRECACHE_WEAPON_REGISTER( suit_##upgrade_name );
 
 #else
 #define DECLARE_SUIT_UPGRADE( upgrade_name ) \
@@ -161,13 +161,13 @@ bool CASW_Suit_Upgrade::ShouldDraw()
 		DECLARE_NETWORKCLASS(); \
 		DECLARE_PREDICTABLE(); \
 	}; \
-	LINK_ENTITY_TO_CLASS( suit_##upgrade_name, CASW_Suit_Upgrade_##upgrade_name ); \
-	PRECACHE_WEAPON_REGISTER( suit_##upgrade_name ); \
 	IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Suit_Upgrade_##upgrade_name, DT_ASW_Suit_Upgrade_##upgrade_name ) \
 	BEGIN_NETWORK_TABLE( CASW_Suit_Upgrade_##upgrade_name, DT_ASW_Suit_Upgrade_##upgrade_name ) \
 	END_NETWORK_TABLE() \
 	BEGIN_PREDICTION_DATA( CASW_Suit_Upgrade_##upgrade_name ) \
-	END_PREDICTION_DATA()
+	END_PREDICTION_DATA() \
+	LINK_ENTITY_TO_CLASS( suit_##upgrade_name, CASW_Suit_Upgrade_##upgrade_name ); \
+	PRECACHE_WEAPON_REGISTER( suit_##upgrade_name );
 
 void CASW_Suit_Upgrade::InitWeaponVisibility()
 {
@@ -206,13 +206,17 @@ public:
 #endif
 };
 
-LINK_ENTITY_TO_CLASS( suit_default_head, CASW_Default_Head );
-PRECACHE_WEAPON_REGISTER( suit_default_head );
 IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Default_Head, DT_ASW_Default_Head )
 BEGIN_NETWORK_TABLE( CASW_Default_Head, DT_ASW_Default_Head )
 END_NETWORK_TABLE()
 BEGIN_PREDICTION_DATA( CASW_Default_Head )
 END_PREDICTION_DATA()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( suit_default_head, C_ASW_Default_Head );
+#else
+LINK_ENTITY_TO_CLASS( suit_default_head, CASW_Default_Head );
+#endif
+PRECACHE_WEAPON_REGISTER( suit_default_head );
 
 #ifdef GAME_DLL
 CASW_Default_Head::CASW_Default_Head()

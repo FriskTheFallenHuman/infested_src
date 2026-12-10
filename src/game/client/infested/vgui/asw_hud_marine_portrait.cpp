@@ -235,8 +235,8 @@ void CASW_HUD_Marine_Portrait::PerformLayout()
 	}
 	else
 	{
-		int portrait_y = GetFaceY();
-		int portrait_size = GetFaceSize();
+		portrait_y = GetFaceY();
+		portrait_size = GetFaceSize();
 
 		int healthbar_y = portrait_y + (2 * m_fScale);
 		if ( asw_portrait_face.GetBool() )

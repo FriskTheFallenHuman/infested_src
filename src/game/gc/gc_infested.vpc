@@ -19,6 +19,10 @@ $Configuration
 		$AdditionalIncludeDirectories	".\hl2;.\hl2\elements;.\infested;..\statemachine;$SRCDIR\game\shared\multiplayer;$SRCDIR\game\shared\swarm;$SRCDIR\gcsdk;$SRCDIR\gcsdk\steamextra;$BASE"
 		$PreprocessorDefinitions		"$BASE;INFESTED_GC_DLL;INFESTED_DLL"
 	}
+	$Linker [$WIN32]
+	{
+		$AdditionalDependencies			"$BASE ws2_32.lib"
+	}
 }
 
 $Project "GC (Infested)"

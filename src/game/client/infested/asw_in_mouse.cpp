@@ -197,18 +197,16 @@ void CASWInput::SetMouseOverEntity( C_BaseEntity* pEnt )
 		trace_t tr2;
 		Vector vecWeaponPos = pMarine->m_vecLastRenderedPos + Vector( 0,0, ASW_MARINE_GUN_OFFSET_Z );
 		UTIL_TraceLine( vecWeaponPos, pAimEnt->GetAimTargetRadiusPos( vecWeaponPos ), MASK_OPAQUE, &traceFilter, &tr2 );
-		C_BaseEntity *pEnt = pAimEnt->GetEntity();
-		bool bHasLOS = (!tr2.startsolid && (tr2.fraction >= 1.0 || tr2.m_pEnt == pEnt));
+		C_BaseEntity *pAimTargetEntity = pAimEnt->GetEntity();
+		bool bHasLOS = (!tr2.startsolid && (tr2.fraction >= 1.0 || tr2.m_pEnt == pAimTargetEntity));
 		// we can't shoot it, so skip it
 		if ( bHasLOS )
 		{
-			m_MouseOverGlowObject.SetRenderFlags( true, true );
 			m_MouseOverGlowObject.SetColor( Vector( 0.65f, 0.45f, 0.15f ) );
 			m_MouseOverGlowObject.SetAlpha( 0.875f );
 		}
 		else
 		{
-			m_MouseOverGlowObject.SetRenderFlags( true, true );
 			m_MouseOverGlowObject.SetColor( Vector( 0.4f, 0.35f, 0.3f ) );
 			m_MouseOverGlowObject.SetAlpha( 0.8f );
 		}

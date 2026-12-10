@@ -77,6 +77,15 @@ public:
 		m_GlowObjectDefinitions[nGlowObjectHandle].m_flGlowAlpha = flAlpha;
 	}
 
+	bool IsRendering( int nGlowObjectHandle ) const
+	{
+		if ( nGlowObjectHandle < 0 || nGlowObjectHandle >= m_GlowObjectDefinitions.Count() )
+			return false;
+
+		const GlowObjectDefinition_t &object = m_GlowObjectDefinitions[nGlowObjectHandle];
+		return !object.IsUnused() && object.m_hEntity.Get() != NULL && object.m_flGlowAlpha > 0.0f;
+	}
+
 	void RenderGlowEffects( const CViewSetup *pSetup, int nSplitScreenSlot );
 
 private:
@@ -136,6 +145,11 @@ public:
 	void SetAlpha( float flAlpha )
 	{
 		g_GlowObjectManager.SetAlpha( m_nGlowObjectHandle, flAlpha );
+	}
+
+	bool IsRendering() const
+	{
+		return g_GlowObjectManager.IsRendering( m_nGlowObjectHandle );
 	}
 
 	// Add more accessors/mutators here as needed

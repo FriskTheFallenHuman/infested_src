@@ -49,8 +49,8 @@ public:
 	void DestroyAllItems();
 	void PurchaseItem( int iStoreSlot );
 
-	CScriptCreatedItem* GetScriptItem( int index );
-	CASW_Weapon*		GetWeapon( int index );
+	CScriptCreatedItem* GetScriptItem( int iItemIndex );
+	CASW_Weapon*		GetWeapon( int iItemIndex );
 
 #ifdef ASW_FIXED_ITEM_STORE_ARRAY
 #ifdef ASW_ITEM_STORE_USE_ENTITIES

@@ -6,6 +6,7 @@
 #include "c_asw_player.h"
 #include "c_asw_weapon.h"
 #include "c_asw_marine.h"
+#include "c_asw_prop_physics.h"
 #include "prediction.h"
 #else
 #include "asw_marine.h"
@@ -81,7 +82,6 @@ protected:
 	
 };
 
-LINK_ENTITY_TO_CLASS( asw_exploding_jar, CASW_Exploding_Jar );
 // PRECACHE_REGISTER( asw_exploding_jar );
 
 BEGIN_DATADESC( CASW_Exploding_Jar )	
@@ -216,6 +216,11 @@ inline float CASW_Exploding_Jar::GetBoomResultDuration() const
 #endif
 
 
+#ifdef CLIENT_DLL
+typedef C_ASW_Prop_Physics C_ASW_Exploding_Jar;
+#endif
+
+
 IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Weapon_Ability_Summon_Bomb, DT_ASW_Weapon_Ability_Summon_Bomb )
 
 BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Summon_Bomb, DT_ASW_Weapon_Ability_Summon_Bomb )
@@ -225,12 +230,19 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Summon_Bomb, DT_ASW_Weapon_Ability_Summ
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifndef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_exploding_jar, CASW_Exploding_Jar );
+#endif
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_summon_bomb, C_ASW_Weapon_Ability_Summon_Bomb );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_summon_bomb, CASW_Weapon_Ability_Summon_Bomb );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Summon_Bomb )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability_summon_bomb, CASW_Weapon_Ability_Summon_Bomb );
 PRECACHE_WEAPON_REGISTER( asw_weapon_ability_summon_bomb );
 
 #ifdef GAME_DLL

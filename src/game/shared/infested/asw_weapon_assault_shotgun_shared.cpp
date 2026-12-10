@@ -31,12 +31,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Assault_Shotgun, DT_ASW_Weapon_Assault_Shotgun 
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_vindicator, C_ASW_Weapon_Assault_Shotgun );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_vindicator, CASW_Weapon_Assault_Shotgun );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Assault_Shotgun )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_vindicator, CASW_Weapon_Assault_Shotgun );
 PRECACHE_WEAPON_REGISTER(asw_weapon_vindicator);
 
 #ifndef CLIENT_DLL

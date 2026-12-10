@@ -28,14 +28,14 @@ public:
 	virtual bool OnMainLoopOncePerFrame( CLimitTimer &limitTimer );
 
 	virtual bool BYieldingFinishStartup();
-	virtual bool BYieldingLoadSOCache( GCSDK::CSharedObjectCache *pSOCache );
+	virtual bool BYieldingLoadSOCache( GCSDK::CGCSharedObjectCache *pSOCache );
 	virtual void YieldingSessionStartPlaying( CGCUserSession *pSession );
 	virtual void YieldingSessionStopPlaying( CGCUserSession *pSession );
 	virtual void YieldingSessionStartServer( CGCGSSession *pSession );
 	virtual void YieldingSessionStopServer( CGCGSSession *pSession );
 	virtual void YieldingPreTestSetup();
-	virtual CGCUserSession *CreateUserSession( const CSteamID & steamID, CSharedObjectCache *pSOCache ) const;
-	virtual CGCGSSession *CreateGSSession( const CSteamID & steamID, CSharedObjectCache *pSOCache, uint32 unServerAddr, uint16 usServerPort ) const;
+	virtual CGCUserSession *CreateUserSession( const CSteamID & steamID, GCSDK::CGCSharedObjectCache *pSOCache ) const;
+	virtual CGCGSSession *CreateGSSession( const CSteamID & steamID, GCSDK::CGCSharedObjectCache *pSOCache, uint32 unServerAddr, uint16 usServerPort ) const;
 
 	CSwarmUserSession *FindSwarmUserSession( const CSteamID & steamID ) { return (CSwarmUserSession *)FindUserSession( steamID ); }
 	CSwarmUserSession *YieldingGetLockedSwarmUserSession( const CSteamID & steamID ) { return (CSwarmUserSession *)YieldingGetLockedUserSession( steamID ); }
@@ -81,10 +81,10 @@ protected:
 // Purpose: Gets a notification when steam has refreshed metadata and reloads
 //	the stats and achievements schema
 //-----------------------------------------------------------------------------
-class CGCJobAppInfoUpdated : public CGCSwarmJob
+class CGCSwarmJobAppInfoUpdated : public CGCSwarmJob
 {
 public:
-	CGCJobAppInfoUpdated( CGCSwarm *pGC ) : CGCSwarmJob( pGC ) { }
+	CGCSwarmJobAppInfoUpdated( CGCSwarm *pGC ) : CGCSwarmJob( pGC ) { }
 	bool BYieldingRunJobFromMsg( GCSDK::CNetPacket *pNetPacket ) { return BYieldingRunGCJob(); }
 	bool BYieldingRunGCJob();
 };

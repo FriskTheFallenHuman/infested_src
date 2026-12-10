@@ -10,6 +10,7 @@
 #endif
 
 #include "clientsteamcontext.h"
+#include "gcsdk/gcclientsdk.h"
 #include "gc_user.h"
 
 //=============================================================================

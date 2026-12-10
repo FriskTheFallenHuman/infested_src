@@ -1066,28 +1066,28 @@ void CASWGenericEmitter::UseTemplate(const char* templatename, bool bReset, bool
 	// save color nodes
 	for (int i=0;i<5;i++)
 	{
-		char buf[64];
-		Q_snprintf(buf, 64, "Color%dUse", i);		m_Colors[i].bUse = kv->GetBool(buf);
-		Q_snprintf(buf, 64, "Color%dTime", i);		m_Colors[i].fTime = kv->GetFloat(buf);
-		Q_snprintf(buf, 64, "Color%dRed", i);		m_Colors[i].Color.r = kv->GetInt(buf);
-		Q_snprintf(buf, 64, "Color%dGreen", i);		m_Colors[i].Color.g = kv->GetInt(buf);
-		Q_snprintf(buf, 64, "Color%dBlue", i);		m_Colors[i].Color.b = kv->GetInt(buf);
+		char colorBuf[64];
+		Q_snprintf(colorBuf, 64, "Color%dUse", i);		m_Colors[i].bUse = kv->GetBool(colorBuf);
+		Q_snprintf(colorBuf, 64, "Color%dTime", i);		m_Colors[i].fTime = kv->GetFloat(colorBuf);
+		Q_snprintf(colorBuf, 64, "Color%dRed", i);		m_Colors[i].Color.r = kv->GetInt(colorBuf);
+		Q_snprintf(colorBuf, 64, "Color%dGreen", i);		m_Colors[i].Color.g = kv->GetInt(colorBuf);
+		Q_snprintf(colorBuf, 64, "Color%dBlue", i);		m_Colors[i].Color.b = kv->GetInt(colorBuf);
 	}
 	// save scale nodes
 	for (int i=0;i<5;i++)
 	{
-		char buf[64];
-		Q_snprintf(buf, 64, "Scale%dUse", i);		m_Scales[i].bUse = kv->GetBool(buf);
-		Q_snprintf(buf, 64, "Scale%dTime", i);		m_Scales[i].fTime = kv->GetFloat(buf);
-		Q_snprintf(buf, 64, "Scale%dValue", i);		m_Scales[i].fScale = kv->GetFloat(buf);
+		char scaleBuf[64];
+		Q_snprintf(scaleBuf, 64, "Scale%dUse", i);		m_Scales[i].bUse = kv->GetBool(scaleBuf);
+		Q_snprintf(scaleBuf, 64, "Scale%dTime", i);		m_Scales[i].fTime = kv->GetFloat(scaleBuf);
+		Q_snprintf(scaleBuf, 64, "Scale%dValue", i);		m_Scales[i].fScale = kv->GetFloat(scaleBuf);
 	}
 	// save alpha nodes
 	for (int i=0;i<5;i++)
 	{
-		char buf[64];
-		Q_snprintf(buf, 64, "Alpha%dUse", i);		m_Alphas[i].bUse = kv->GetBool(buf);
-		Q_snprintf(buf, 64, "Alpha%dTime", i);		m_Alphas[i].fTime = kv->GetFloat(buf);
-		Q_snprintf(buf, 64, "Alpha%dValue", i);		m_Alphas[i].fAlpha = kv->GetFloat(buf);
+		char alphaBuf[64];
+		Q_snprintf(alphaBuf, 64, "Alpha%dUse", i);		m_Alphas[i].bUse = kv->GetBool(alphaBuf);
+		Q_snprintf(alphaBuf, 64, "Alpha%dTime", i);		m_Alphas[i].fTime = kv->GetFloat(alphaBuf);
+		Q_snprintf(alphaBuf, 64, "Alpha%dValue", i);		m_Alphas[i].fAlpha = kv->GetFloat(alphaBuf);
 	}
 	// collision
 	m_UseCollision = (ASWParticleCollision) kv->GetInt("Collision");

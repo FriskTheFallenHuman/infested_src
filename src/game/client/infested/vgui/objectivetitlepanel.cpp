@@ -116,11 +116,11 @@ void ObjectiveTitlePanel::UpdateElements()
 		pTitle = m_hObjective->GetObjectiveTitle();		
 	else
 	{
-		char buffer[8];
-		Q_snprintf(buffer, sizeof(buffer), "%d", m_Index);
+		char numberBuffer[8];
+		Q_snprintf(numberBuffer, sizeof(numberBuffer), "%d", m_Index);
 
 		wchar_t wnumber[8];
-		g_pVGuiLocalize->ConvertANSIToUnicode(buffer, wnumber, sizeof( wnumber ));
+		g_pVGuiLocalize->ConvertANSIToUnicode(numberBuffer, wnumber, sizeof( wnumber ));
 		
 		wchar_t*pLocal = g_pVGuiLocalize->Find("#asw_objective_titlef");
 		if (!pLocal)

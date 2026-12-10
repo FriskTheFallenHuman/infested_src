@@ -39,6 +39,11 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Shotgun, DT_ASW_Weapon_Shotgun )
 	SendPropTime( SENDINFO( m_fSlowTime ) ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_shotgun, C_ASW_Weapon_Shotgun );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_shotgun, CASW_Weapon_Shotgun );
+#endif
 
 #ifdef CLIENT_DLL
 BEGIN_PREDICTION_DATA( CASW_Weapon_Shotgun )
@@ -46,7 +51,6 @@ BEGIN_PREDICTION_DATA( CASW_Weapon_Shotgun )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_shotgun, CASW_Weapon_Shotgun );
 PRECACHE_WEAPON_REGISTER(asw_weapon_shotgun);
 
 extern ConVar asw_weapon_max_shooting_distance;

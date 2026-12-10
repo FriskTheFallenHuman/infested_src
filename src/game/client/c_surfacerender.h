@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2007, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2007, Valve Corporation, All rights reserved. ============//
 //
 // Purpose:
 //
@@ -14,6 +14,7 @@
 
 #ifdef USE_BLOBULATOR
 
+#include "../../common/blobulator/iblob_renderer.h"
 #include "../../common/blobulator/implicit/impdefines.h"
 #include "../../common/blobulator/implicit/imprenderer.h"
 #include "../../common/blobulator/implicit/imptiler.h"

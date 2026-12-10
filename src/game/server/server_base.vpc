@@ -695,7 +695,7 @@ $Project
 		$File	"vguiscreen.h"
 		$File	"vgui_gamedll_int.cpp"
 		$File	"vgui_gamedll_int.h"
-		$File	"$SRCDIR\Public\mathlib\vmatrix.h"
+		$File	"$SRCDIR\public\mathlib\vmatrix.h"
 		$File	"$SRCDIR\game\shared\voice_common.h"
 		$File	"$SRCDIR\game\shared\voice_gamemgr.cpp"
 		$File	"$SRCDIR\game\shared\voice_gamemgr.h"
@@ -1090,7 +1090,7 @@ $Project
 		$File	"$SRCDIR\game\shared\cellcoord.h"
 		$File   "sendprop_priorities.h"
 		$File	"$SRCDIR\common\CegClientWrapper.h"
-		$File	"$SRCDIR\common\cegclient.h"			[$WIN32 && !$NO_CEG]
+		$File	"$SRCDIR\common\CegClient.h"			[$WIN32 && !$NO_CEG]
 	}
 
 	$Folder	"Tools Framework"

@@ -2,6 +2,7 @@
 #define _INCLUDED_C_ASW_ALIEN_H
 
 #include "asw_alien_shared.h"
+#include "asw_shareddefs.h"
 #include "c_asw_baseai.h"
 #include "iasw_client_aim_target.h"
 #include "ihasattributes.h"

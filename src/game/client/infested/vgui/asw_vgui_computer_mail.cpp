@@ -81,11 +81,11 @@ CASW_VGUI_Computer_Mail::CASW_VGUI_Computer_Mail( vgui::Panel *pParent, const ch
 		m_pMailDate[i] = new vgui::Label(this, "MailDate", "Date:");
 		m_pMailSubject[i] = new ImageButton(this, "MailSubject", "Subject:");
 		m_pMailSubject[i]->AddActionSignalTarget(this);
-		KeyValues *msg = new KeyValues("Command");	
+		KeyValues *pMailCommand = new KeyValues("Command");	
 		char buffer[32];
 		Q_snprintf(buffer, sizeof(buffer), "Mail%d\n", i);
-		msg->SetString("command", buffer);
-		m_pMailSubject[i]->SetCommand(msg);
+		pMailCommand->SetString("command", buffer);
+		m_pMailSubject[i]->SetCommand(pMailCommand);
 	}		
 	//m_pBodyLabel = new vgui::Label(this, "MailBodyLabel", " ");	
 	m_pBodyList = new vgui::PanelListPanel(this, "BodyList");	
@@ -325,10 +325,10 @@ void CASW_VGUI_Computer_Mail::PerformLayout()
 	for (int i=0;i<4;i++)
 	{
 		// these get resized these based on their content in onthink
-		const float ypos = rows_top + row_height * (ASW_MAIL_ROWS) + i *0.12f;
+		const float bodyYPos = rows_top + row_height * (ASW_MAIL_ROWS) + i *0.12f;
 		//m_pBody[i]->SetPos(left_edge, ypos);
 		float body_width = m_pBodyList->GetWide() - (m_pBodyList->GetScrollBar()->GetWide() + 15);
-		m_pBody[i]->SetSize(body_width, 0.7f * h - ypos);
+		m_pBody[i]->SetSize(body_width, 0.7f * h - bodyYPos);
 		m_pBody[i]->GetTextImage()->SetDrawWidth(body_width);
 		int texwide, texttall;
 		//m_pBody[i]->GetTextImage()->PerformLayout(true);

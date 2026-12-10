@@ -52,6 +52,11 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Railgun, DT_ASW_Weapon_Railgun )
 	SendPropInt( SENDINFO(m_iRailBurst), Q_log2( ASW_RAILGUN_BURST_COUNT ) + 1, SPROP_UNSIGNED ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_railgun, C_ASW_Weapon_Railgun );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_railgun, CASW_Weapon_Railgun );
+#endif
 
 #ifdef CLIENT_DLL
 BEGIN_PREDICTION_DATA( CASW_Weapon_Railgun )
@@ -60,7 +65,6 @@ BEGIN_PREDICTION_DATA( CASW_Weapon_Railgun )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_railgun, CASW_Weapon_Railgun );
 PRECACHE_WEAPON_REGISTER(asw_weapon_railgun);
 
 extern ConVar asw_weapon_max_shooting_distance;

@@ -358,7 +358,7 @@ void ThreatMapPanel::Paint()
 	if ( !pMarine )
 		return;
 
-	CASWHudMinimap* pMiniMap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+	CASWHudMinimap* pMiniMap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 	if ( !pMiniMap )
 		return;
 

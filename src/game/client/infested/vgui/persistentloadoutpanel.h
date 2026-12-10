@@ -5,6 +5,7 @@
 #endif
 
 #include <vgui_controls/EditablePanel.h>
+#include "asw_shareddefs.h"
 
 
 #define PERSISTENT_LOADOUT_NUM_DICE 5

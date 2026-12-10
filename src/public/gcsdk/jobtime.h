@@ -1,11 +1,11 @@
-//====== Copyright ©, Valve Corporation, All rights reserved. =======
+//====== Copyright Â©, Valve Corporation, All rights reserved. =======
 //
 // Purpose: Encapsultes the job system's version of time (which is != to wall clock time)
 //
 //=============================================================================
 
-#ifndef JOBTIME_H
-#define JOBTIME_H
+#ifndef GCSDK_JOBTIME_H
+#define GCSDK_JOBTIME_H
 #ifdef _WIN32
 #pragma once
 #endif
@@ -57,4 +57,4 @@ const uint64 k_lJobTimeMaxFuture = (uint64)-1;
 
 
 }
-#endif // JOBTIME_H
+#endif // GCSDK_JOBTIME_H

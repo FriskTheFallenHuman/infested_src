@@ -42,7 +42,7 @@ struct affixpos_t
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-char *g_szQualityStrings[AE_MAX_TYPES] =
+char *g_szPersistentItemQualityStrings[PIQ_MAX_TYPES] =
 {
 	"Normal",
 	"rarity1",
@@ -52,15 +52,15 @@ char *g_szQualityStrings[AE_MAX_TYPES] =
 	"rarity4",
 	"rarity5",
 };
-entityquality_t GetItemQualityFromString( const char *sQuality )
+persistent_item_quality_t GetPersistentItemQualityFromString( const char *sQuality )
 {
-	for ( int i = 0; i < AE_MAX_TYPES; i++ )
+	for ( int i = 0; i < PIQ_MAX_TYPES; i++ )
 	{
-		if ( !Q_strnicmp( sQuality, g_szQualityStrings[i], 16 ) )
-			return (entityquality_t)i;
+		if ( !Q_strnicmp( sQuality, g_szPersistentItemQualityStrings[i], 16 ) )
+			return (persistent_item_quality_t)i;
 	}
 
-	return AE_NORMAL;
+	return PIQ_NORMAL;
 }
 
 #if defined(CLIENT_DLL) || defined(GAME_DLL)
@@ -165,7 +165,7 @@ void CScriptCreatedAttribute::UpdateDescription( void )
 	default:
 		// Unknown value format. 
 		Assert( 0 );
-		_snwprintf( wzValue, ARRAYSIZE( wzValue ), L"%.0f", m_flValue );
+		_snwprintf( wzValue, ARRAYSIZE( wzValue ), L"%.0f", m_flValue.Get() );
 		break;
 	}
 
@@ -256,7 +256,7 @@ END_DATADESC()
 CScriptCreatedItem::CScriptCreatedItem( void )
 {
 	m_iItemDefinitionIndex = 0;
-	m_iEntityQuality = AE_UNDEFINED;
+	m_iEntityQuality = PIQ_UNDEFINED;
 	m_iEntityLevel = 0;
 	SetGlobalIndex(0);
 	m_wszItemName[0] = '\0';
@@ -304,7 +304,7 @@ void CScriptCreatedItem::Init( int iDefIndex, int iQuality, int iLevel, bool bGe
 	if ( !pData )
 		return;
 
-	if ( iQuality == AE_USE_SCRIPT_VALUE )
+	if ( iQuality == PIQ_USE_SCRIPT_VALUE )
 	{
 		m_iEntityQuality = pData->m_itemQuality;
 	}
@@ -313,7 +313,7 @@ void CScriptCreatedItem::Init( int iDefIndex, int iQuality, int iLevel, bool bGe
 		m_iEntityQuality = iQuality;
 	}
 
-	if ( iLevel == AE_USE_SCRIPT_VALUE )
+	if ( iLevel == PIQ_USE_SCRIPT_VALUE )
 	{
 		m_iEntityLevel = RandomInt( pData->m_iMinItemLevel, pData->m_iMaxItemLevel );
 	}
@@ -412,7 +412,7 @@ void CScriptCreatedItem::GenerateAttributes( void )
 	}
 
 	randomattributecriteria_t pRandomCriteria;
-	pRandomCriteria.entityType = (entityquality_t)m_iEntityQuality.Get();
+	pRandomCriteria.entityType = (persistent_item_quality_t)m_iEntityQuality.Get();
 	pRandomCriteria.iAttributeLevel = m_iEntityLevel;
 	pRandomCriteria.pItem = this;
 
@@ -440,12 +440,12 @@ void CScriptCreatedItem::GenerateAttributes( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-void CScriptCreatedItem::UpdateDescription( bool bVerbose, bool bShowHidden )
+void CScriptCreatedItem::UpdateDescription( void )
 {
 #ifndef POSIX
 	BuildItemName();
 
-	BuildAttributeDescription( bShowHidden );
+	BuildAttributeDescription();
 #endif
 }
 
@@ -484,7 +484,7 @@ void CScriptCreatedItem::BuildItemName( void )
 	}
 
 	// Don't do anything with uniques, they have their name in the script files
-	if ( GetItemQuality() != AE_UNIQUE && GetItemQuality() != AE_NORMAL )
+	if ( GetItemQuality() != PIQ_UNIQUE && GetItemQuality() != PIQ_NORMAL )
 	{
 		// Loop through attributes and affix them in the right position
 		int iAttribs = GetNumAttributes();

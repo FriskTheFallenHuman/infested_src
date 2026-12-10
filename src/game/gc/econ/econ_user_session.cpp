@@ -18,7 +18,7 @@
 
 using namespace GCSDK;
 
-GCConVar cv_user_session_stale_seconds( "user_session_stale_seconds", "300" );
+extern GCConVar cv_user_session_stale_seconds;
 
 GCConVar cv_min_players_for_item_points( "min_players_for_item_points", "1" );
 GCConVar cv_max_players_for_item_points( "max_players_for_item_points", "1" );

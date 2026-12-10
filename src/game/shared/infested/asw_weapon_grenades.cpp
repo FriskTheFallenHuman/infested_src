@@ -39,12 +39,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Grenades, DT_ASW_Weapon_Grenades )
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_grenades, C_ASW_Weapon_Grenades );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_grenades, CASW_Weapon_Grenades );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Grenades )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_grenades, CASW_Weapon_Grenades );
 PRECACHE_WEAPON_REGISTER(asw_weapon_grenades);
 
 #ifndef CLIENT_DLL

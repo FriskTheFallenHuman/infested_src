@@ -352,7 +352,8 @@ bool CEconGetSchemaJob::BYieldingHandleGetSchemaV001( CHTTPRequest *pHTTPRequest
 			pOutDefn->CreateChildObject( "item_slot")->SetStringValue( GEconManager()->GetItemSchema()->GetLoadoutStrings()[ pDefn->GetDefaultLoadoutSlot() ] );
 		pOutDefn->CreateChildObject( "model_player")->SetStringValue( pDefn->GetPlayerDisplayModel( 0 ) );
 #else
-		pOutDefn->CreateChildObject( "item_slot")->SetStringValue( pDefn->GetDefaultLoadoutSlot() >= 0 ? GEconManager()->GetItemSchema()->GetLoadoutStrings()[ pDefn->GetDefaultLoadoutSlot() ] : "invalid" );
+		const char *pszSlotToken = pDefn->GetSlotToken();
+		pOutDefn->CreateChildObject( "item_slot")->SetStringValue( pszSlotToken && pszSlotToken[0] ? pszSlotToken : "invalid" );
 #endif // TF_GC_DLL
 
 		pOutDefn->CreateChildObject( "item_quality")->SetInt32Value( pDefn->GetQuality() );

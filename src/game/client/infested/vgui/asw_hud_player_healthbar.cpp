@@ -65,7 +65,7 @@ void CASWPlayerHealthBar::PerformLayout()
 	int iWidth = YRES(ASW_HEALTHBAR_WIDTH);
 	int iHeight = 175;
 
-	CASWHudMinimap* pMap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+	CASWHudMinimap* pMap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 	if ( pMap )
 	{
 		pMap->GetSize( iMapW, iMapH );

@@ -120,8 +120,8 @@ bool WeaponCanBeEquip( CBaseEntity *pVisibleEntity, CBasePlayer *pViewingPlayer 
 
 		for ( int i = GetStartInventoryEquipSlot(); i <= GetEndInventoryEquipSlot(); i++ )
 		{
-			CASW_Weapon *pWeapon = pMarine->GetASWWeapon( i );
-			if ( pWeapon && nAmmoType == pWeapon->GetPrimaryAmmoType() )
+			CASW_Weapon *pEquippedWeapon = pMarine->GetASWWeapon( i );
+			if ( pEquippedWeapon && nAmmoType == pEquippedWeapon->GetPrimaryAmmoType() )
 			{
 				bUseableAmmo = true;
 				break;

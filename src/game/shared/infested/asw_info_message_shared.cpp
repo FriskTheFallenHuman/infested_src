@@ -34,8 +34,12 @@ BEGIN_NETWORK_TABLE( CASW_Info_Message, DT_ASW_Info_Message )
 	SendPropString( SENDINFO( m_MessageImage ) ),
 #endif
 END_NETWORK_TABLE()
-
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_info_message, C_ASW_Info_Message );
+#else
 LINK_ENTITY_TO_CLASS( asw_info_message, CASW_Info_Message );
+#endif
+
 
 #ifndef CLIENT_DLL
 

@@ -1,4 +1,5 @@
 #include "cbase.h"
+#include "econ/econ_item_constants.h"
 #include "inventory_ability_panel.h"
 #include <vgui_controls/Label.h>
 #include <vgui_controls/ImagePanel.h>

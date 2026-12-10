@@ -23,14 +23,17 @@ public:
 	
 	virtual void FindMissions(int page, int iNumSlots, bool bRequireOverview);
 	virtual ASW_Mission_Chooser_Mission* GetMissions() { return m_missions; } // pass an array of mission names back
+	virtual ASW_Mission_Chooser_Mission* GetMission( int nIndex, bool bRequireOverview );
 	virtual int	 GetNumMissions(bool bRequireOverview);
 	
 	virtual void FindCampaigns(int page, int iNumSlots);
 	virtual ASW_Mission_Chooser_Mission* GetCampaigns() { return m_campaigns; }	// Passes an array of campaign names back
+	virtual ASW_Mission_Chooser_Mission* GetCampaign( int nIndex );
 	virtual int	 GetNumCampaigns();
 
 	virtual void FindSavedCampaigns(int page, int iNumSlots, bool bMultiplayer, const char *szFilterID);
 	virtual ASW_Mission_Chooser_Saved_Campaign* GetSavedCampaigns() { return m_savedcampaigns; }	// passes an array of summary data for each save
+	virtual ASW_Mission_Chooser_Saved_Campaign* GetSavedCampaign( int nIndex, bool bMultiplayer, const char *szFilterID );
 	virtual int	 GetNumSavedCampaigns(bool bMultiplayer, const char *szFilterID);
 	virtual void RefreshSavedCampaigns();
 

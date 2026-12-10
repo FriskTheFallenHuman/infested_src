@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -479,7 +479,7 @@ void CInventoryManager::OnUpdateInventoryPosResponse( UpdateInventoryPosResponse
 					uint32 iNumAttribs;
 					uint32 iItemDefinitionIndex;
 					uint32 iEntityLevel;
-					int32 iEntityQuality;
+					EItemQuality iEntityQuality;
 					uint32 iInventoryPosition;
 					uint32 iQuantity;
 
@@ -855,7 +855,7 @@ void CPlayerInventory::RemoveItem( globalindex_t iGlobalIndex )
 	// Don't need to resort because items will still be in order
 }
 
-inline float round( float f )
+inline float RoundFloatToNearestInteger( float f )
 {
 	return (float)( (int)( f + 0.5 ) );
 }
@@ -871,7 +871,7 @@ bool CPlayerInventory::FilloutItemFromBackend( CScriptCreatedItem *pItem, global
 	uint32 iNumAttribs;
 	uint32 iItemDefinitionIndex;
 	uint32 iEntityLevel;
-	int32 iEntityQuality;
+	EItemQuality iEntityQuality;
 	uint32 iInventoryPosition;
 	uint32 iQuantity;
 	CSteamID idOwner;
@@ -958,7 +958,7 @@ bool CPlayerInventory::FilloutItemFromBackend( CScriptCreatedItem *pItem, global
 				}
 				pAttribute->SetAttribIndex( iAttribDefinition );
 #ifdef INFESTED_DLL	// round values to two decimal places to match tooltip descriptions
-				flAttribValue = round( flAttribValue * 100.0f ) / 100.0f;
+				flAttribValue = RoundFloatToNearestInteger( flAttribValue * 100.0f ) / 100.0f;
 #endif
 				pAttribute->SetValue( flAttribValue );
 
@@ -1363,7 +1363,7 @@ void cc_item_dump_direct( const CCommand &args )
 	uint32 iNumAttribs;
 	uint32 iItemDefinitionIndex;
 	uint32 iEntityLevel;
-	int32 iEntityQuality;
+	EItemQuality iEntityQuality;
 	uint32 iInventoryPosition;
 	uint32 iQuantity;
 	CSteamID idOwner;

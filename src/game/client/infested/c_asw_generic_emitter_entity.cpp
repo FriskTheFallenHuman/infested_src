@@ -6,8 +6,6 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-LINK_ENTITY_TO_CLASS( client_asw_emitter, C_ASW_Emitter );
-
 IMPLEMENT_CLIENTCLASS_DT( C_ASW_Emitter, DT_ASW_Emitter, CASW_Emitter )	
 	RecvPropInt( RECVINFO( m_bEmit ) ),
 	RecvPropString( RECVINFO(m_szTemplateName) ),
@@ -15,6 +13,8 @@ IMPLEMENT_CLIENTCLASS_DT( C_ASW_Emitter, DT_ASW_Emitter, CASW_Emitter )
 	RecvPropFloat( RECVINFO(m_fScaleRate) ),
 	RecvPropTime( RECVINFO( m_flDieTime ) ),
 END_RECV_TABLE()
+
+LINK_ENTITY_TO_CLASS( client_asw_emitter, C_ASW_Emitter );
 
 C_ASW_Emitter::C_ASW_Emitter()
 {

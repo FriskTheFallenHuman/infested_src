@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2003, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2003, Valve Corporation, All rights reserved. =======
 //
 // Purpose: Game rules for Alien Swarm: Infested
 //
@@ -22,6 +22,7 @@
 	#define CASW_Pickup C_ASW_Pickup
 	class CASW_Game_Resource;
 	class CScriptCreatedItem;
+	class CScriptCreatedAttribute;
 #else
 	#include "asw_map_reset_filter.h"
 	#include "asw_medals.h"

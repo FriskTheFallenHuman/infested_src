@@ -236,21 +236,21 @@ void CASW_Melee_System::ProcessMovement( CASW_Marine *pMarine, CMoveData *pMoveD
 
 	CASW_Weapon *pWeapon = pMarine->GetActiveASWWeapon();
 
-	int nMeleeButton = MELEE_BUTTON;
+	int nMarineMeleeButton = MELEE_BUTTON;
 	if ( pMarine->GetMarineProfile() && pMarine->GetMarineProfile()->GetMarineClass() == MARINE_CLASS_NCO )
 	{
 		// Melee class uses secondary attack for his heavy melee button
 		// TODO: Fix this if we give him guns that require secondary attack
-		nMeleeButton = IN_ATTACK2;
+		nMarineMeleeButton = IN_ATTACK2;
 	}
-	int nAltPressed = nMeleeButton & ((pMoveData->m_nOldButtons ^ pMoveData->m_nButtons) & pMoveData->m_nButtons);
+	int nAltPressed = nMarineMeleeButton & ((pMoveData->m_nOldButtons ^ pMoveData->m_nButtons) & pMoveData->m_nButtons);
 	
-	if ( nAltPressed || !(pMoveData->m_nOldButtons & nMeleeButton) )
+	if ( nAltPressed || !(pMoveData->m_nOldButtons & nMarineMeleeButton) )
 	{
 		pMarine->m_flMeleeHeavyKeyHoldStart = gpGlobals->curtime;	
 	}
 	
-	if ( (pMoveData->m_nButtons & nMeleeButton) &&
+	if ( (pMoveData->m_nButtons & nMarineMeleeButton) &&
 		gpGlobals->curtime >= (pMarine->m_flMeleeHeavyKeyHoldStart + MELEE_CHARGE_SWITCH_START) )
 	{
 		pMarine->m_bMeleeHeavyKeyHeld = true;
@@ -321,7 +321,7 @@ void CASW_Melee_System::ProcessMovement( CASW_Marine *pMarine, CMoveData *pMoveD
 			nMeleeButton = IN_ATTACK2;
 		}
 
-		bool bMeleePressed = ( ( pMoveData->m_nButtons & nMeleeButton ) || ( nButtonsReleased & nMeleeButton ) );
+		bool bMeleePressed = ( ( pMoveData->m_nButtons & nMeleeButton ) || ( nButtonsReleased & nMarineMeleeButton ) );
 		bool bAttackPressedWithMeleeWeapon = ( ( pMoveData->m_nButtons & IN_ATTACK ) && pWeapon && pWeapon->ASWIsMeleeWeapon() && !pMarine->IsFiringInhibited() );
 		if ( ( pMoveData->m_nButtons & nMeleeButton ) && !( pMoveData->m_nOldButtons & nMeleeButton ) )
 		{
@@ -701,23 +701,23 @@ void CASW_Melee_System::StartMeleeAttack( CASW_Melee_Attack *pAttack, CASW_Marin
 
 			for ( int k = 0 ; k < num_events ; k++ )
 			{
-				if ( pEvent[i].event == s_PredictedAnimEvents[k] )
+				if ( pEvent[i].Event() == s_PredictedAnimEvents[k] )
 				{
 					if ( pEvent[i].cycle == 0 )		// if the animation event is on the first frame, then trigger it now
 					{
 						if ( pMoveData->m_bFirstRunOfFunctions ||
-							pEvent[i].event == AE_START_DETECTING_COMBO ||
-							pEvent[i].event == AE_STOP_DETECTING_COMBO ||
-							pEvent[i].event == AE_COMBO_TRANSITION ||
-							pEvent[i].event == AE_ALLOW_MOVEMENT )
+							pEvent[i].Event() == AE_START_DETECTING_COMBO ||
+							pEvent[i].Event() == AE_STOP_DETECTING_COMBO ||
+							pEvent[i].Event() == AE_COMBO_TRANSITION ||
+							pEvent[i].Event() == AE_ALLOW_MOVEMENT )
 						{
 							m_bAllowNormalAnimEvents = true;
-							pMarine->HandlePredictedAnimEvent( pEvent[i].event, pEvent[i].pszOptions() );
+							pMarine->HandlePredictedAnimEvent( pEvent[i].Event(), pEvent[i].pszOptions() );
 							m_bAllowNormalAnimEvents = false;
 						}
 						break;
 					}
-					pMarine->m_iPredictedEvent[pMarine->m_iNumPredictedEvents] = pEvent[i].event;
+					pMarine->m_iPredictedEvent[pMarine->m_iNumPredictedEvents] = pEvent[i].Event();
 					pMarine->m_flPredictedEventTime[pMarine->m_iNumPredictedEvents] = pEvent[i].cycle;
 					pMarine->m_szPredictedEventOptions[pMarine->m_iNumPredictedEvents] = pEvent[i].pszOptions();
 					pMarine->m_iNumPredictedEvents++;
@@ -1420,7 +1420,7 @@ int GetNumberOfAttacks( CStudioHdr *pStudioHdr, int nSequence )
 		mstudioevent_t *pEvent = GetEventIndexForSequence( seqdesc );
 		for ( int i = 0 ; i < (int) seqdesc.numevents ; i++ )
 		{
-			if (  (pEvent[i].event == AE_MELEE_DAMAGE ) )
+			if (  (pEvent[i].Event() == AE_MELEE_DAMAGE ) )
 			{
 				nNumAttacks++;
 			}

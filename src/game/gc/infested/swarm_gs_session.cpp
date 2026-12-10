@@ -12,7 +12,7 @@ using namespace GCSDK;
 
 GCConVar cv_gs_session_stale_seconds( "gs_session_stale_seconds", "300" );
 
-CSwarmGSSession::CSwarmGSSession( const CSteamID & steamID, CSharedObjectCache *pCache, uint32 unServerAddr, uint16 usServerPort ) 
+CSwarmGSSession::CSwarmGSSession( const CSteamID & steamID, CGCSharedObjectCache *pCache, uint32 unServerAddr, uint16 usServerPort ) 
 : CGCGSSession( steamID, pCache, unServerAddr, usServerPort )
 {
 	MarkAccess();

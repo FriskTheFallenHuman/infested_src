@@ -1,4 +1,5 @@
 #include "cbase.h"
+#include "econ/econ_item_constants.h"
 #include "hud.h"
 #include "hud_macros.h"
 #include "asw_hud_inventory_mode.h"

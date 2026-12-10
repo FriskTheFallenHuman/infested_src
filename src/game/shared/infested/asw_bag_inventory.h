@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: Container that allows client & server access to data in player inventories & loadouts
 //
@@ -10,6 +10,7 @@
 #pragma once
 #endif
 
+#include "econ/econ_item_constants.h"
 #include "item_inventory.h"
 
 class CASW_Player;

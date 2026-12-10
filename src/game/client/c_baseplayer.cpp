@@ -6,6 +6,7 @@
 //
 //===========================================================================//
 #include "cbase.h"
+#include "steam/steam_api.h"
 #include "c_baseplayer.h"
 #include "flashlighteffect.h"
 #include "weapon_selection.h"

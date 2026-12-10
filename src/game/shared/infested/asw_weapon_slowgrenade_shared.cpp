@@ -85,7 +85,6 @@ public:
 };
 
 
-LINK_ENTITY_TO_CLASS( asw_slowgrenade_projectile, CASW_SlowGrenade_Projectile );
 
 BEGIN_DATADESC( CASW_SlowGrenade_Projectile )
 END_DATADESC()
@@ -208,12 +207,21 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_SlowGrenade, DT_ASW_Weapon_SlowGrenade )
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_slowgrenade_projectile, C_ASW_SlowGrenade_Projectile );
+#else
+LINK_ENTITY_TO_CLASS( asw_slowgrenade_projectile, CASW_SlowGrenade_Projectile );
+#endif
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_slowgrenade, C_ASW_Weapon_SlowGrenade );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_slowgrenade, CASW_Weapon_SlowGrenade );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_SlowGrenade )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_slowgrenade, CASW_Weapon_SlowGrenade );
 PRECACHE_WEAPON_REGISTER( asw_weapon_slowgrenade );
 
 #ifndef CLIENT_DLL

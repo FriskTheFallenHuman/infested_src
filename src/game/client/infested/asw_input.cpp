@@ -501,7 +501,7 @@ C_BaseEntity* HUDToWorld(float screenx, float screeny,
 	// EXPERIMENTAL: if we're meleeing and we haven't hit anything in the direction we're facing, look for enemies in the direction we're trying to move
 	if ( !pBestAlien && pMarine->GetCurrentMeleeAttack() )
 	{
-		trace_t tr; 
+		trace_t meleeTrace;
 		Vector vecMove;
 		vecMove.x = flSideMove;
 		vecMove.y = flForwardMove;
@@ -509,9 +509,9 @@ C_BaseEntity* HUDToWorld(float screenx, float screeny,
 
 		VectorNormalize( vecMove );
 
-		UTIL_TraceLine(pMarine->m_vecLastRenderedPos + Vector(0,0,ASW_MARINE_GUN_OFFSET_Z), pMarine->m_vecLastRenderedPos + vecMove * 128.0f, MASK_SOLID, pMarine, COLLISION_GROUP_NONE, &tr);
+		UTIL_TraceLine(pMarine->m_vecLastRenderedPos + Vector(0,0,ASW_MARINE_GUN_OFFSET_Z), pMarine->m_vecLastRenderedPos + vecMove * 128.0f, MASK_SOLID, pMarine, COLLISION_GROUP_NONE, &meleeTrace);
 
-		pBestAlien = dynamic_cast<IASW_Client_Aim_Target*>(tr.m_pEnt);
+		pBestAlien = dynamic_cast<IASW_Client_Aim_Target*>(meleeTrace.m_pEnt);
 
 		if (asw_DebugAutoAim.GetBool())
 		{
@@ -734,9 +734,9 @@ m_nRelativeCursorX( 0 ),
 m_nRelativeCursorY( 0 ),
 m_flDesiredCursorRadius( 0.0f ),
 m_flTimeSinceLastTurn( 0.0f ),
-m_MouseOverGlowObject( NULL, Vector( 1.0f, 0.5f, 0.0f ), 0.5f, true, true ),
-m_HighLightGlowObject( NULL, Vector( 0.6f, 0.6f, 0.8f ), 0.7f, true, true ),
-m_UseGlowObject( NULL, Vector( 0.1f, 0.8f, 0.8f ), 0.7f, true, true )
+m_MouseOverGlowObject( NULL, Vector( 1.0f, 0.5f, 0.0f ), 0.5f ),
+m_HighLightGlowObject( NULL, Vector( 0.6f, 0.6f, 0.8f ), 0.7f ),
+m_UseGlowObject( NULL, Vector( 0.1f, 0.8f, 0.8f ), 0.7f )
 {
 	m_fJoypadPitch = 0;
 	m_fJoypadYaw = 0;

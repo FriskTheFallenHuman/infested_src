@@ -160,8 +160,8 @@ CASWHudAmmo::CASWHudAmmo( const char *pElementName ) : BaseClass( GetClientMode(
 	{
 		m_pAmmoList = new CASW_VGUI_Ammo_List( GetParent(),
 			"AmmoListWindow");
-		vgui::HScheme scheme = vgui::scheme()->LoadSchemeFromFile("resource/swarm/SwarmScheme.res", "SwarmScheme");
-		m_pAmmoList->SetScheme(scheme);
+		vgui::HScheme ammoListScheme = vgui::scheme()->LoadSchemeFromFile("resource/swarm/SwarmScheme.res", "SwarmScheme");
+		m_pAmmoList->SetScheme(ammoListScheme);
 		m_pAmmoList->SetAlpha(0);
 	}
 

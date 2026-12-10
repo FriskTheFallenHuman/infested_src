@@ -13,6 +13,7 @@
 #include "steam/steam_api.h"
 #include "jobmgr.h"
 #include "sharedobject.h"
+#include "gcclient_sharedobjectcache.h"
 
 class ISteamGameCoordinator;
 struct GCMessageAvailable_t;

@@ -371,7 +371,7 @@ void ObjectiveMap::Paint()
 {
 	BaseClass::Paint();
 
-	CASWHudMinimap *pMinimap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();		
+	CASWHudMinimap *pMinimap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();		
 	if ( !pMinimap )
 		return;
 
@@ -453,7 +453,7 @@ ObjectiveMapDrawingPanel::ObjectiveMapDrawingPanel(Panel *parent, const char*nam
 
 void ObjectiveMapDrawingPanel::Paint()
 {
-	CASWHudMinimap *pMinimap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();		
+	CASWHudMinimap *pMinimap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();		
 	if (!pMinimap)
 		return;
 	// paint a black outline over the lines
@@ -656,7 +656,7 @@ void ObjectiveMapDrawingPanel::TextureToLinePanel(CASWHudMinimap* pMap, const Ve
 // drawing a map line at point x and y on the panel
 void ObjectiveMapDrawingPanel::SendMapLine(int x, int y, bool bInitial)
 {
-	CASWHudMinimap *pMinimap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();		
+	CASWHudMinimap *pMinimap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();		
 	if (!pMinimap)
 		return;
 

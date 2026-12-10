@@ -9,7 +9,8 @@ $Macro GAMENAME 	"infested"
 $Macro GENERATED_PROTO_DIR	"$SRCDIR\game\server\infested\generated_proto"
 
 $Include "$SRCDIR\game\server\server_base.vpc"
-$Include "server_econ_base.vpc"		[($WIN32 || $OSXALL || $LINUX) && !$NO_STEAM]
+$Include "$SRCDIR\gcsdk\gcsdk_game_include.vpc"	[($WIN32 || $OSXALL || $LINUX) && !$NO_STEAM]
+$Include "$SRCDIR\game\shared\base_gcmessages_include.vpc"	[($WIN32 || $OSXALL || $LINUX) && !$NO_STEAM]
 
 $Configuration
 {
@@ -33,10 +34,18 @@ $Project "Server (Infested)"
 {
 	$Folder	"Source Files"
 	{
+		$Folder "Game Coordinator"
+		{
+			$File "$SRCDIR\\game\\server\\gc_serversystem.h" [($WIN32 || $OSXALL || $LINUX) && !$NO_STEAM]
+			$File "$SRCDIR\\game\\server\\gc_serversystem.cpp" [($WIN32 || $OSXALL || $LINUX) && !$NO_STEAM]
+			$File "$SRCDIR\\game\\shared\\gc_user.h" [($WIN32 || $OSXALL || $LINUX) && !$NO_STEAM]
+			$File "$SRCDIR\\game\\shared\\gc_user.cpp" [($WIN32 || $OSXALL || $LINUX) && !$NO_STEAM]
+		}
+
 		// from tf2 server vpc
 		$File	"ai_relationship.cpp"
-		$File	"EntityFlame.h"
-		$File	"hl2\Func_Monitor.cpp"
+		$File	"entityflame.h"
+		$File	"hl2\func_monitor.cpp"
 		$File	"grenadethrown.cpp"
 		$File	"grenadethrown.h"
 		$File	"monstermaker.cpp"
@@ -123,7 +132,7 @@ $Project "Server (Infested)"
 			//$File	"hl2\ai_behavior_holster.h"
 			//$File	"hl2\ai_behavior_operator.cpp"
 			//$File	"hl2\ai_behavior_operator.h"
-			$File	"hl2\AI_Interactions.h"
+			$File	"hl2\ai_interactions.h"
 			$File	"hl2\ai_spotlight.cpp"
 			$File	"hl2\ai_spotlight.h"
 			$File	"hl2\antlion_dust.cpp"
@@ -683,13 +692,13 @@ $Project "Server (Infested)"
 			$File	"$SRCDIR\public\missionchooser\iasw_mission_chooser_source.h"
 			$File	"$SRCDIR\public\missionchooser\iasw_random_missions.h"
 			$File	"$SRCDIR\public\missionchooser\iasw_spawn_selection.h"
-			//$File	"$SRCDIR\public\steam\ISteamGameServerItems.h"
+			$File	"$SRCDIR\public\steam\ISteamGameServerItems.h"
 
 			// fgdlib
 			$File	"$SRCDIR/public/fgdlib/fgdlib.h"
-			$File	"$SRCDIR/public/fgdlib/GameData.h"
-			$File	"$SRCDIR/public/fgdlib/GDClass.h"
-			$File	"$SRCDIR/public/fgdlib/InputOutput.h"
+			$File	"$SRCDIR\public\fgdlib\gamedata.h"
+			$File	"$SRCDIR\public\fgdlib\gdclass.h"
+			$File	"$SRCDIR\public\fgdlib\inputoutput.h"
 
 			$Folder	"Shared"
 			{

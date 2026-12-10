@@ -131,9 +131,9 @@ bool CASW_Trace_Filter_Melee::ShouldHitEntity( IHandleEntity *pHandleEntity, int
 
 		if ( m_pAttackDir && m_bConeFilter )
 		{
-			float flAttackDot = m_pAttackDir->Dot( vecAttackDirFlat );
+			float flAttackDirectionDot = m_pAttackDir->Dot( vecAttackDirFlat );
 
-			if ( flAttackDot < m_flMinAttackDot )
+			if ( flAttackDirectionDot < m_flMinAttackDot )
 			{
 				return false;
 			}

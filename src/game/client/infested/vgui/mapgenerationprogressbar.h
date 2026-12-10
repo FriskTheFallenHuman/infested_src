@@ -6,6 +6,7 @@
 
 #include <vgui/VGUI.h>
 #include <vgui_controls/Panel.h>
+#include "asw_shareddefs.h"
 
 namespace vgui
 {

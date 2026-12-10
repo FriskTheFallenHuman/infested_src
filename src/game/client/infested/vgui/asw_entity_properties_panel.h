@@ -5,6 +5,7 @@
 #endif
 
 #include <vgui_controls/Panel.h>
+#include "asw_shareddefs.h"
 
 class CASW_Editable_Entry;
 class GDinputvariable;

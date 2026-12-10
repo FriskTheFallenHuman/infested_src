@@ -13,7 +13,6 @@ class RestartMissionButton;
 class LootStatsPanel;
 class ChatEchoPanel;
 class BriefingPropertySheet;
-class ExperienceReport;
 
 namespace vgui
 {
@@ -51,7 +50,6 @@ public:
 	ChatEchoPanel *m_pChatEcho;		
 
 	BriefingPropertySheet *m_PropertySheet;
-	ExperienceReport *m_pExperienceReport;
 
 	enum
 	{

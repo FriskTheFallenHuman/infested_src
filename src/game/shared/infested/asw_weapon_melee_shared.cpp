@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2009, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2009, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: ASW melee weapons
 //
@@ -29,11 +29,15 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Melee, DT_ASW_Weapon_Melee )
 // send props
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_melee, C_ASW_Weapon_Melee );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_melee, CASW_Weapon_Melee );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Melee )
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_melee, CASW_Weapon_Melee );
 PRECACHE_REGISTER( asw_weapon_melee );
 
 static const float CHARGE_DURATION = 1.5f; // This needs to be replaced with information on duration of available charge transitions

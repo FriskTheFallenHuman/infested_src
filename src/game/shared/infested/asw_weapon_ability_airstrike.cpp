@@ -32,12 +32,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Airstrike, DT_ASW_Weapon_Ability_Airstr
 // sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_airstrike, C_ASW_Weapon_Ability_Airstrike );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_airstrike, CASW_Weapon_Ability_Airstrike );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Airstrike )
 
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability_airstrike, CASW_Weapon_Ability_Airstrike );
 
 #ifndef CLIENT_DLL
 

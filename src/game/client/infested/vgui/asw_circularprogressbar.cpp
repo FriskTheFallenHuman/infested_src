@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -409,15 +409,15 @@ void ASWCircularProgressBar::DrawCircleSegmentAtPosition( int x, int y, int w, i
 				Vertex_t points[3];
 
 				// now go and offset our verts by our position and rotate it;
-				for ( int i=0;i<=2;i++ )
+				for ( int vertexIndex=0;vertexIndex<=2;vertexIndex++ )
 				{
-					Vector vecCorner( v[i].m_Position.x - flHalfWide, v[i].m_Position.y - flHalfTall, 0 );
+					Vector vecCorner( v[vertexIndex].m_Position.x - flHalfWide, v[vertexIndex].m_Position.y - flHalfTall, 0 );
 					Vector vecCorner_rotated;
 
 					// rotate it by our facing yaw
 					VectorRotate(vecCorner, angFacing, vecCorner_rotated);
 
-					points[i] = Vertex_t( Vector2D( x + vecCorner_rotated.x, y + vecCorner_rotated.y), Vector2D( v[i].m_TexCoord.x, v[i].m_TexCoord.y ) );
+					points[vertexIndex] = Vertex_t( Vector2D( x + vecCorner_rotated.x, y + vecCorner_rotated.y), Vector2D( v[vertexIndex].m_TexCoord.x, v[vertexIndex].m_TexCoord.y ) );
 				}
 
 				vgui::surface()->DrawTexturedPolygon( 3, points );
@@ -484,10 +484,10 @@ void ASWCircularProgressBar::DrawCircleSegmentAtPosition( int x, int y, int w, i
 			v[1].m_TexCoord.Init( Segments[i].vert1x, Segments[i].vert1y );
 
 			// now go and offset our verts by our position;
-			for ( int i=0;i<=2;i++ )
+			for ( int vertexIndex=0;vertexIndex<=2;vertexIndex++ )
 			{
-				v[i].m_Position.x += x - (w/2);
-				v[i].m_Position.y += y - (h/2);
+				v[vertexIndex].m_Position.x += x - (w/2);
+				v[vertexIndex].m_Position.y += y - (h/2);
 			}
 
 			vgui::surface()->DrawTexturedPolygon( 3, v );

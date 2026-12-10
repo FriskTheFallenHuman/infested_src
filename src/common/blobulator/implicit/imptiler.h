@@ -1,4 +1,4 @@
-//==== Blobulator. Copyright © 2005-2006, Rosware LLC, All rights reserved. ====//
+//==== Blobulator. Copyright Â© 2005-2006, Rosware LLC, All rights reserved. ====//
 
 #pragma once
 
@@ -53,6 +53,7 @@ public:
 	Point3D getTileOffset(int tileNo);
 
 	void setTileIndexToDraw(int no = -1) { m_nTileIndexToDraw = no; }
+	void SetMaxNoTilesToDraw( int nMaxTiles = -1 ) { m_nMaxNoTilesToDraw = nMaxTiles; }
 	int getTileIndexToDraw() const { return m_nTileIndexToDraw; }
 	Point3D getRenderDim() { return m_RenderDimension; }
 	Point3D getLastTilesOffset() { return m_LastTileOffset; }
@@ -77,6 +78,7 @@ private:
 	SmartArray<ImpTile*> m_Tiles;
 
 	int m_nTileIndexToDraw;
+	int m_nMaxNoTilesToDraw;
 	Point3D m_LastTileOffset;
 
 	Point3D m_Offset;

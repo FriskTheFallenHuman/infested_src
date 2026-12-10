@@ -1,6 +1,7 @@
 #ifndef _INCLUDED_C_ASW_EGG_H
 #define _INCLUDED_C_ASW_EGG_H
 
+#include "asw_shareddefs.h"
 #include "iasw_client_aim_target.h"
 
 class CNewParticleEffect;

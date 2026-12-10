@@ -102,6 +102,7 @@ IMPLEMENT_SERVERCLASS_ST(CASW_Weapon, DT_ASW_Weapon)
 	SendPropExclude( "DT_AnimTimeMustBeFirst" , "m_flAnimTime" ),
 	SendPropBool(SENDINFO(m_bIsFiring)),
 	SendPropBool(SENDINFO(m_bInReload)),
+	SendPropDataTable( SENDINFO_DT( m_AttributeManager ), &REFERENCE_SEND_TABLE( DT_AttributeContainer ) ),
 	SendPropBool( SENDINFO( m_bIsIdentified ) ),	
 	SendPropExclude( "DT_BaseCombatWeapon", "LocalWeaponData" ),
 	SendPropExclude( "DT_BaseCombatWeapon", "LocalActiveWeaponData" ),
@@ -141,6 +142,7 @@ extern ConVar sv_gravity;
 
 CASW_Weapon::CASW_Weapon()
 {
+	m_bAutoGenerateAttributes = false;
 	SetPredictionEligible(true);
 	m_iEquipmentListIndex = -1;
 

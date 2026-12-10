@@ -134,7 +134,7 @@ bool SwarmopediaPanel::ShowDoc(const char *szDoc)
 		g_pFullFileSystem->GetLocalCopy( pPathData );
 		
 		m_pHTML->SetVisible( true );
-		m_pHTML->OpenURL( localURL );
+		m_pHTML->OpenURL( localURL, NULL );
 
 		InvalidateLayout();
 		Repaint();

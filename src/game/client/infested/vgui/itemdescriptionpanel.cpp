@@ -1,4 +1,5 @@
 #include "cbase.h"
+#include "econ/econ_item_constants.h"
 #include "ItemDescriptionPanel.h"
 #include "asw_hud_objective.h"
 #include "asw_gamerules.h"
@@ -1998,9 +1999,9 @@ void CItemDescriptionPanel::SetAttributeLines( CASWScriptCreatedItem* pScriptCre
 			{
 				bool bFound = false;
 				// now check to see if this attribute exists on the new item
-				for ( int i=0; i<pScriptItemNew->GetNumAttributes(); i++ )
+				for ( int iNewAttribute=0; iNewAttribute<pScriptItemNew->GetNumAttributes(); iNewAttribute++ )
 				{
-					CScriptCreatedAttribute *pAttributeNew = pScriptItemNew->GetAttribute(i);
+					CScriptCreatedAttribute *pAttributeNew = pScriptItemNew->GetAttribute(iNewAttribute);
 
 					int iCompareValue = CompareAttributes( pAttribute, pAttributeNew );
 					if ( iCompareValue > -1 )

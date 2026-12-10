@@ -7,6 +7,8 @@
 #include "vgui_BasePanel.h"
 #include <vgui_controls/Panel.h>
 #include <vgui_controls/AnimationController.h>
+#include "asw_shareddefs.h"
+#include "asw_marine_profile.h"
 //#include "asw_weapon_parse.h"
 //#include "asw_persistent_items.h"
 

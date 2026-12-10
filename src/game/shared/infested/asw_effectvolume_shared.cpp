@@ -40,6 +40,11 @@ RecvPropInt		( RECVINFO( m_nEffectType ) ),
 SendPropInt		( SENDINFO( m_nEffectType ) ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_effect_volume, C_ASW_EffectVolume );
+#else
+LINK_ENTITY_TO_CLASS( asw_effect_volume, CASW_EffectVolume );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_EffectVolume )
 END_PREDICTION_DATA()
@@ -59,5 +64,4 @@ static const float ELECTRICITY_DAMAGE = 5.0f;
 // ASW_WEV_FF_SCALE - friendly fire scale on effect volume damege
 static const float FF_SCALE = 0.5;
 
-LINK_ENTITY_TO_CLASS( asw_effect_volume, CASW_EffectVolume );
 PRECACHE_REGISTER( asw_effect_volume );

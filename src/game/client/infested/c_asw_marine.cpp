@@ -433,7 +433,7 @@ void RecvProxy_Marine_LocalVelocityZ( const CRecvProxyData *pData, void *pStruct
 
 C_ASW_Marine::C_ASW_Marine() : 
 m_RecentMeleeHits( 16, 16 ), 
-m_GlowObject( this, Vector( 1.0f, 1.0f, 1.0f ), 0.5f, true, false )
+m_GlowObject( this, Vector( 1.0f, 1.0f, 1.0f ), 0.5f )
 {
 	m_hShoulderCone = NULL;
 	if ( asw_hl_models.GetBool() )
@@ -1466,8 +1466,8 @@ void C_ASW_Marine::PlayStepSound( Vector &vecOrigin, surfacedata_t *psurface, fl
 	if ( !stepSoundName )
 		return;
 
-	IPhysicsSurfaceProps *physprops = MoveHelper( )->GetSurfaceProps();
-	const char *pSoundName = physprops->GetString( stepSoundName );
+	IPhysicsSurfaceProps *pSurfaceProps = MoveHelper( )->GetSurfaceProps();
+	const char *pSoundName = pSurfaceProps->GetString( stepSoundName );
 	CSoundParameters params;
 	if ( !CBaseEntity::GetParametersForSound( pSoundName, params, NULL ) )
 		return;
@@ -2617,13 +2617,13 @@ C_ASW_Pet* C_ASW_Marine::GetPet() const
 bool C_ASW_Marine::IsUsable( C_BaseEntity *pUser )
 {
 	static ConVarRef asw_marine_death_parasite_healdist("asw_marine_death_parasite_healdist");
-	static ConVarRef asw_marine_death_parasite("asw_marine_death_parasite");
+	static ConVarRef asw_marine_death_parasite_ref("asw_marine_death_parasite");
 
 	// no curing marines if we have no cures left
 	if ( !ASWGameResource() || ASWGameResource()->GetInfestationCuresLeft() <= 0 )
 		return false;
 
-	return	asw_marine_death_parasite.GetBool() && 
+	return	asw_marine_death_parasite_ref.GetBool() && 
 			IsInfested()						&& 
 			!assert_cast<C_ASW_Marine *>(pUser)->IsInfested()	&&
 			GetDisinfestor() == NULL			&&

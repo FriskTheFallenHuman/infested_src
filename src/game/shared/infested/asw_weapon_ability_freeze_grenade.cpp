@@ -37,12 +37,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Freeze_Grenade, DT_ASW_Weapon_Ability_F
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_freeze_grenade, C_ASW_Weapon_Ability_Freeze_Grenade );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_freeze_grenade, CASW_Weapon_Ability_Freeze_Grenade );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Freeze_Grenade )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability_freeze_grenade, CASW_Weapon_Ability_Freeze_Grenade );
 PRECACHE_WEAPON_REGISTER( asw_weapon_ability_freeze_grenade );
 
 #ifndef CLIENT_DLL

@@ -2,6 +2,7 @@
 #define _INCLUDED_ASW_NPC_DATA_H
 
 #include "utlmap.h"
+#include "asw_shareddefs.h"
 #ifdef GAME_DLL
 	#include "ai_hull.h"
 #endif

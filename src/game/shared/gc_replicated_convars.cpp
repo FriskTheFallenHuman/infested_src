@@ -8,6 +8,7 @@
 
 #include "base_gcmessages.h"
 #include "convar.h"
+#include "gcsdk/msgprotobuf.h"
 #include "gcsdk/gcclientjob.h"
 #include "gcsdk/jobmgr.h"
 

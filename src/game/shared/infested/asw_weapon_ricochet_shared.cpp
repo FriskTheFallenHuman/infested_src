@@ -45,6 +45,11 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ricochet, DT_ASW_Weapon_Ricochet )
 	SendPropBool	(SENDINFO(m_bBounceLaser)),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ricochet, C_ASW_Weapon_Ricochet );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ricochet, CASW_Weapon_Ricochet );
+#endif
 
 #ifdef CLIENT_DLL
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ricochet )	
@@ -52,7 +57,6 @@ BEGIN_PREDICTION_DATA( CASW_Weapon_Ricochet )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ricochet, CASW_Weapon_Ricochet );
 PRECACHE_WEAPON_REGISTER( asw_weapon_ricochet );
 
 extern ConVar asw_weapon_max_shooting_distance;

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Responsible for drawing the scene
 //
@@ -53,10 +53,10 @@ ConVar asw_generate_overview( "asw_generate_overview", "0", FCVAR_NONE, "Causes 
 //-----------------------------------------------------------------------------
 // Purpose: Renders extra 2D effects in derived classes while the 2D view is on the stack
 //-----------------------------------------------------------------------------
-void CASWViewRender::Render2DEffectsPreHUD( const CViewSetup &view )
+void CASWViewRender::Render2DEffectsPreHUD( const CViewSetup &viewSetup )
 {
-	ApplyAmbientOcclusion( asw_ao_noise.GetFloat(), view, asw_ao_gamma.GetFloat() );
-	DoMotionBlur( view );
+	ApplyAmbientOcclusion( asw_ao_noise.GetFloat(), viewSetup, asw_ao_gamma.GetFloat() );
+	DoMotionBlur( viewSetup );
 	if ( asw_fog_of_war.GetBool() )
 	{
 		UpdateFogOfWar();
@@ -70,7 +70,7 @@ void CASWViewRender::Render2DEffectsPreHUD( const CViewSetup &view )
 }
 
 
-void CASWViewRender::DoMotionBlur( const CViewSetup &view )
+void CASWViewRender::DoMotionBlur( const CViewSetup &viewSetup )
 {	
 	if ( asw_motionblur.GetInt() == 0 && g_fMarinePoisonDuration <= 0)
 	{
@@ -137,7 +137,7 @@ void CASWViewRender::DoMotionBlur( const CViewSetup &view )
 
 	if( gpGlobals->curtime >= fNextDrawTime ) 
 	{
-		UpdateScreenEffectTexture( 0, view.x, view.y, view.width, view.height );
+		UpdateScreenEffectTexture( 0, viewSetup.x, viewSetup.y, viewSetup.width, viewSetup.height );
 
 		// Set the alpha to whatever our console variable is
 		mv = pMatScreen->FindVar( "$alpha", &found, false );
@@ -252,26 +252,26 @@ inline bool ASW_SetMaterialVarVector4D( IMaterial* pMat, const char* pVarName, c
 	return bFound;
 }
 
-void CASWViewRender::ApplyAmbientOcclusion( float fNoiseOffset, CViewSetup view, float fGamma )
+void CASWViewRender::ApplyAmbientOcclusion( float fNoiseOffset, CViewSetup viewSetup, float fGamma )
 {
 	if ( !asw_ao.GetBool() )
 		return;
 
 	CMatRenderContextPtr pRenderContext( g_pMaterialSystem );
 
-	Vector4D vEyePosZnear( view.origin.x, view.origin.y, view.origin.z, view.zNear );
+	Vector4D vEyePosZnear( viewSetup.origin.x, viewSetup.origin.y, viewSetup.origin.z, viewSetup.zNear );
 
 	Vector vForward, vRight, vUp;
-	AngleVectors( view.angles, &vForward, &vRight, &vUp );
-	vForward *= view.zFar;
-	vRight *= view.zFar * tan( DEG2RAD( 0.5f * view.fov ) );
-	vUp *= view.zFar * tan( DEG2RAD( 0.5f * view.fov / view.m_flAspectRatio ) );
+	AngleVectors( viewSetup.angles, &vForward, &vRight, &vUp );
+	vForward *= viewSetup.zFar;
+	vRight *= viewSetup.zFar * tan( DEG2RAD( 0.5f * viewSetup.fov ) );
+	vUp *= viewSetup.zFar * tan( DEG2RAD( 0.5f * viewSetup.fov / viewSetup.m_flAspectRatio ) );
 
 	Vector4D vFarUL, vFarUR, vFarLL, vFarLR;
-	Vector vFarUL3 = view.origin + vForward + vUp - vRight;
-	Vector vFarUR3 = view.origin + vForward + vUp + vRight;
-	Vector vFarLL3 = view.origin + vForward - vUp - vRight;
-	Vector vFarLR3 = view.origin + vForward - vUp + vRight;
+	Vector vFarUL3 = viewSetup.origin + vForward + vUp - vRight;
+	Vector vFarUR3 = viewSetup.origin + vForward + vUp + vRight;
+	Vector vFarLL3 = viewSetup.origin + vForward - vUp - vRight;
+	Vector vFarLR3 = viewSetup.origin + vForward - vUp + vRight;
 	vFarUL.Init( vFarUL3.x, vFarUL3.y, vFarUL3.z );
 	vFarUR.Init( vFarUR3.x, vFarUR3.y, vFarUR3.z );
 	vFarLL.Init( vFarLL3.x, vFarLL3.y, vFarLL3.z );
@@ -304,7 +304,7 @@ void CASWViewRender::ApplyAmbientOcclusion( float fNoiseOffset, CViewSetup view,
 		ASW_SetMaterialVarVector4D( pMatScreen, "$FARUR", vFarUR );
 		ASW_SetMaterialVarVector4D( pMatScreen, "$FARLL", vFarLL );
 		ASW_SetMaterialVarVector4D( pMatScreen, "$FARLR", vFarLR );
-		ASW_SetMaterialVarFloat( pMatScreen, "$FOV", view.fov );
+		ASW_SetMaterialVarFloat( pMatScreen, "$FOV", viewSetup.fov );
 
 		pRenderContext->DrawScreenSpaceQuad( pMatScreen );
 	}
@@ -319,7 +319,7 @@ void CASWViewRender::UpdateFogOfWar()
 	if ( !pMarine )
 		return;
 
-	CASWHudMinimap* pMap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+	CASWHudMinimap* pMap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 	if ( !pMap )
 		return;
 

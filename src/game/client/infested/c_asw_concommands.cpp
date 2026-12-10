@@ -459,7 +459,7 @@ ConCommand asw_snow_test( "asw_snow_test", asw_snow_test_f, "Changes snow emitte
 
 void asw_minimap_scale_f( const CCommand &args )
 {
-	CASWHudMinimap *pMiniMap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+	CASWHudMinimap *pMiniMap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 	if (!pMiniMap)
 		return;
 

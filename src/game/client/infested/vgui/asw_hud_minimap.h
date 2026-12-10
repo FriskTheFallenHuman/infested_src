@@ -9,6 +9,7 @@
 #include <vgui_controls/tgaimagepanel.h>
 #include "hud_numericdisplay.h"
 #include "asw_gamerules.h"
+#include "asw_shareddefs.h"
 #include "asw_vgui_ingame_panel.h"
 
 namespace vgui

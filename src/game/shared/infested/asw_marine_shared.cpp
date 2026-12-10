@@ -232,9 +232,9 @@ const QAngle& CASW_Marine::ASWEyeAngles( void )
 	return EyeAngles();
 }
 
-CASW_Weapon* CASW_Marine::GetASWWeapon(int index) const
+CASW_Weapon* CASW_Marine::GetASWWeapon(int iWeaponIndex) const
 {
-	CASW_Weapon* pWeapon = assert_cast<CASW_Weapon*>(GetWeapon(index));
+	CASW_Weapon* pWeapon = assert_cast<CASW_Weapon*>(GetWeapon(iWeaponIndex));
 	return pWeapon;
 }
 
@@ -244,9 +244,9 @@ CASW_Weapon_Ability* CASW_Marine::GetAbility(int iInventoryIndex) const
 	return pWeapon;
 }
 
-CASW_Ammo* CASW_Marine::GetASWEquippedAmmo(int index)
+CASW_Ammo* CASW_Marine::GetASWEquippedAmmo(int iWeaponIndex)
 {
-	CASW_Ammo* pAmmo = dynamic_cast<CASW_Ammo*>(GetWeapon(index));
+	CASW_Ammo* pAmmo = dynamic_cast<CASW_Ammo*>(GetWeapon(iWeaponIndex));
 	return pAmmo;
 }
 
@@ -378,10 +378,7 @@ bool CASW_Marine::IsInfested() CONST_EXCEPT_ON_CLIENT // not const on client
 
 bool CASW_Marine::IsIncap() CONST_EXCEPT_ON_CLIENT
 {
-#ifdef CLIENT_DLL
-	static ConVarRef asw_marine_death_parasite("asw_marine_death_parasite");
-#endif
-	return ( (  asw_marine_death_parasite.GetBool() && IsInfested( ) ) );
+	return ( ( asw_marine_death_parasite.GetBool() && IsInfested( ) ) );
 }
 
 // forces marine to look towards a certain point
@@ -505,7 +502,6 @@ Vector CASW_Marine::Weapon_ShootPosition()
 float CASW_Marine::GetFireRateModifier()
 {
 #ifdef CLIENT_DLL
-	static ConVarRef asw_marine_death_parasite("asw_marine_death_parasite");
 	static ConVarRef asw_marine_death_parasite_slowby("asw_marine_death_parasite_slowby");
 #endif
 	if ( asw_marine_death_parasite.GetBool() && IsInfested() )
@@ -523,7 +519,6 @@ float CASW_Marine::GetFireRateModifier()
 float CASW_Marine::MaxSpeed()
 {
 #ifdef CLIENT_DLL
-	static ConVarRef asw_marine_death_parasite("asw_marine_death_parasite");
 	static ConVarRef asw_marine_death_parasite_slowby("asw_marine_death_parasite_slowby");
 #endif
 
@@ -2671,27 +2666,27 @@ CBaseEntity *CASW_Marine::MeleeTraceHullAttack( const Vector &vecStart, const Ve
 	// Perform damage on hit entities
 	for ( int i = 0; i < traceFilter.m_nNumHits; i++ )
 	{
-		trace_t* tr = &traceFilter.m_HitTraces[i];
-		CBaseEntity *pHitEntity = tr->m_pEnt;
+		trace_t* pHitTrace = &traceFilter.m_HitTraces[i];
+		CBaseEntity *pHitEntity = pHitTrace->m_pEnt;
 
 		// TODO: TraceAttack should come from the impact fist?  Would need to somehow mark which bone is being used for which melee attack?
 		// allow melee attacks to specify a source offset for effect playback
 		Vector vecTraceAttackOffset;
 		ASWMeleeSystem()->ComputeTraceOffset( this, vecTraceAttackOffset );
 
-		Vector vecHitDir = tr->endpos - (vecAttackerCenter + vecTraceAttackOffset);
+		Vector vecHitDir = pHitTrace->endpos - (vecAttackerCenter + vecTraceAttackOffset);
 		VectorNormalize( vecHitDir );
 
 		// notify melee weapons
 		if ( pMeleeWeapon )
 		{
-			pMeleeWeapon->OnMeleeDamageTraceHit( dmgInfo, vecHitDir, tr );
+			pMeleeWeapon->OnMeleeDamageTraceHit( dmgInfo, vecHitDir, pHitTrace );
 		}
 
-		ASWCalculateMarineMeleeDamageForce( &dmgInfo, this, vecHitDir, tr );
+		ASWCalculateMarineMeleeDamageForce( &dmgInfo, this, vecHitDir, pHitTrace );
 
 		// actually perform the damage
-		ApplyMeleeDamage( pHitEntity, dmgInfo, vecHitDir, tr );
+		ApplyMeleeDamage( pHitEntity, dmgInfo, vecHitDir, pHitTrace );
 
 #ifdef GAME_DLL
 		// Handy debuging tool to visualize HullAttack trace

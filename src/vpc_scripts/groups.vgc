@@ -112,6 +112,7 @@ $Group "gamedlls"
 {
 	"client"
 	"server"
+	"gc"
 	"matchmaking"
 	"matchmaking_ds"
 }

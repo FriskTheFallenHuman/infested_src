@@ -5,6 +5,8 @@
 #endif
 
 #include "asw_buff.h"
+#include "attribute_manager.h"
+#include "ihasattributes.h"
 
 #ifdef CLIENT_DLL
 #define CASW_Buff_Manager C_ASW_Buff_Manager

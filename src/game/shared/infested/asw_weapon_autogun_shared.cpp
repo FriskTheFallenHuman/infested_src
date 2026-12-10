@@ -43,6 +43,11 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Autogun, DT_ASW_Weapon_Autogun )
 	SendPropExclude( "DT_BaseAnimating", "m_nResetEventsParity" ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_autogun, C_ASW_Weapon_Autogun );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_autogun, CASW_Weapon_Autogun );
+#endif
 
 #ifdef CLIENT_DLL
 BEGIN_PREDICTION_DATA( CASW_Weapon_Autogun )
@@ -53,7 +58,6 @@ BEGIN_PREDICTION_DATA( CASW_Weapon_Autogun )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_autogun, CASW_Weapon_Autogun );
 PRECACHE_WEAPON_REGISTER(asw_weapon_autogun);
 
 ConVar asw_autogun_plasma( "asw_autogun_plasma", "0", FCVAR_REPLICATED | FCVAR_CHEAT, "Makes autogun fire plasma projectiles" );

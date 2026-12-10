@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2004, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2004, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -12,6 +12,7 @@
 
 #include "msgbase.h"
 #include "gcmsg.h"
+#include "tier1/fmtstr.h"
 #include "tier0/tslist.h"
 
 // eliminates a conflict with TYPE_BOOL in OSX

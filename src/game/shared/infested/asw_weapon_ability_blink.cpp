@@ -34,12 +34,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Blink, DT_ASW_Weapon_Ability_Blink )
 // sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_blink, C_ASW_Weapon_Ability_Blink );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_blink, CASW_Weapon_Ability_Blink );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Blink )
 
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability_blink, CASW_Weapon_Ability_Blink );
 
 #ifndef CLIENT_DLL
 

@@ -38,12 +38,16 @@ IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Weapon_Medical_Satchel, DT_ASW_Weapon_Medica
 BEGIN_NETWORK_TABLE( CASW_Weapon_Medical_Satchel, DT_ASW_Weapon_Medical_Satchel )
 
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_medical_satchel, C_ASW_Weapon_Medical_Satchel );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_medical_satchel, CASW_Weapon_Medical_Satchel );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Medical_Satchel )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_medical_satchel, CASW_Weapon_Medical_Satchel );
 PRECACHE_WEAPON_REGISTER( asw_weapon_medical_satchel );
 
 #ifndef CLIENT_DLL

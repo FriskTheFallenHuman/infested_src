@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -13,6 +13,7 @@
 #include "convar.h"
 #include "iplayeranimstate.h"
 #include "base_playeranimstate.h"
+#include "asw_shareddefs.h"
 
 #ifdef CLIENT_DLL
 	class C_BaseAnimatingOverlay;

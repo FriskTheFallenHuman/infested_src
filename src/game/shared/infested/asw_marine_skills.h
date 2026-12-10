@@ -8,6 +8,8 @@
 #define ASW_MAX_SKILLS_PER_TREE 15
 #define ASW_MAX_MARINE_SKILLS 45
 
+#include "asw_shareddefs.h"
+
 #ifdef CLIENT_DLL
 class C_ASW_Marine;
 class C_ASW_Marine_Resource;

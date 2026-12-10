@@ -6,6 +6,7 @@
 #endif
 
 #include "c_ai_basenpc.h"
+#include "asw_shareddefs.h"
 
 
 class C_ASW_Pet : public C_AI_BaseNPC

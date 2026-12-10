@@ -31,12 +31,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Fire_Line, DT_ASW_Weapon_Ability_Fire_L
 // sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_fire_line, C_ASW_Weapon_Ability_Fire_Line );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_fire_line, CASW_Weapon_Ability_Fire_Line );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Fire_Line )
 
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability_fire_line, CASW_Weapon_Ability_Fire_Line );
 
 #ifndef CLIENT_DLL
 

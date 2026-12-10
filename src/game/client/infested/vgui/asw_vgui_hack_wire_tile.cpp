@@ -389,13 +389,13 @@ void CASW_VGUI_Hack_Wire_Tile::Paint()
 	if (!m_hHack.Get())
 		return;
 
-	for (int w=1;w<=m_hHack->m_iNumWires;w++)
+	for (int wireIndex=1;wireIndex<=m_hHack->m_iNumWires;wireIndex++)
 	{
-		for (int x=0;x<m_hHack->m_iNumColumns;x++)
+		for (int columnIndex=0;columnIndex<m_hHack->m_iNumColumns;columnIndex++)
 		{
-			for (int y=0;y<m_hHack->m_iNumRows;y++)
+			for (int rowIndex=0;rowIndex<m_hHack->m_iNumRows;rowIndex++)
 			{
-				DrawTile(w, x, y);
+				DrawTile(wireIndex, columnIndex, rowIndex);
 			}
 		}
 		/*
@@ -757,9 +757,9 @@ void CASW_VGUI_Hack_Wire_Tile_Container::PerformLayout()
 {
 	BaseClass::PerformLayout();
 
-	float m_fScale = ScreenHeight() / 768.0f;
-	int border = 10.0f * m_fScale;
-	int title_border = 30.0f * m_fScale;
+	float flScale = ScreenHeight() / 768.0f;
+	int border = 10.0f * flScale;
+	int title_border = 30.0f * flScale;
 
 	// calculate size of our child hack panel
 	int childw = 600;
@@ -786,7 +786,7 @@ void CASW_VGUI_Hack_Wire_Tile_Container::PerformLayout()
 
 	if (m_bFrameMinimized)
 	{
-		w = m_fScale * 0.3f * 1024.0f;
+		w = flScale * 0.3f * 1024.0f;
 		vgui::HFont title_font = m_pTitleLabel->GetFont();
 		int title_tall = vgui::surface()->GetFontTall(title_font);
 		h = title_tall * 1.2f;

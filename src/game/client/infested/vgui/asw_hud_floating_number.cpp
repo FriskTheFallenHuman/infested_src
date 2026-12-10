@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: Draws achievement progress bars on the HUD
 //
@@ -14,8 +14,6 @@
 #include <vgui_controls/TextImage.h>
 #include "vgui/ILocalize.h"
 #include "asw_hud_floating_number.h"
-#include "iachievementmgr.h"
-#include "baseachievement.h"
 #include "iclientmode.h"
 #include "cdll_int.h"
 #include <vgui/ISurface.h>

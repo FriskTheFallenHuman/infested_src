@@ -38,6 +38,11 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_PDW, DT_ASW_Weapon_PDW )
 	SendPropBool(SENDINFO(m_bBulletMod)),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_pdw, C_ASW_Weapon_PDW );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_pdw, CASW_Weapon_PDW );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_PDW )
 #ifdef CLIENT_DLL
@@ -45,7 +50,6 @@ BEGIN_PREDICTION_DATA( CASW_Weapon_PDW )
 #endif
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_pdw, CASW_Weapon_PDW );
 PRECACHE_WEAPON_REGISTER(asw_weapon_pdw);
 
 ConVar asw_pdw_max_shooting_distance( "asw_pdw_max_shooting_distance", "400", FCVAR_REPLICATED, "Maximum distance of the hitscan weapons." );

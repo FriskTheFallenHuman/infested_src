@@ -57,6 +57,11 @@ IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Weapon_Chainsaw, DT_ASW_Weapon_Chainsaw );
 
 BEGIN_NETWORK_TABLE( CASW_Weapon_Chainsaw, DT_ASW_Weapon_Chainsaw )
 END_NETWORK_TABLE()    
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_chainsaw, C_ASW_Weapon_Chainsaw );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_chainsaw, CASW_Weapon_Chainsaw );
+#endif
 
 #if defined( CLIENT_DLL )
 BEGIN_PREDICTION_DATA( CASW_Weapon_Chainsaw )
@@ -64,7 +69,6 @@ END_PREDICTION_DATA()
 #endif
 
 
-LINK_ENTITY_TO_CLASS( asw_weapon_chainsaw, CASW_Weapon_Chainsaw );
 PRECACHE_WEAPON_REGISTER( asw_weapon_chainsaw );
 
 //-----------------------------------------------------------------------------

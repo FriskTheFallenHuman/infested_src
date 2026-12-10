@@ -44,8 +44,12 @@ BEGIN_NETWORK_TABLE( CASW_Remote_Turret, DT_ASW_Remote_Turret )
 	SendPropQAngles	(SENDINFO(m_angViewLimit), 10 ),
 #endif
 END_NETWORK_TABLE()
-
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_remote_turret, C_ASW_Remote_Turret );
+#else
 LINK_ENTITY_TO_CLASS( asw_remote_turret, CASW_Remote_Turret );
+#endif
+
 PRECACHE_WEAPON_REGISTER(asw_remote_turret);
 
 #define ASW_REMOTE_TURRET_MODEL "models/swarm/SentryGun/remoteturret.mdl"

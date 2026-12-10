@@ -37,13 +37,17 @@ IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Weapon_Chain, DT_ASW_Weapon_Chain );
 
 BEGIN_NETWORK_TABLE( CASW_Weapon_Chain, DT_ASW_Weapon_Chain )
 END_NETWORK_TABLE()    
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_chain, C_ASW_Weapon_Chain );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_chain, CASW_Weapon_Chain );
+#endif
 
 #if defined( CLIENT_DLL )
 BEGIN_PREDICTION_DATA( CASW_Weapon_Chain )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_chain, CASW_Weapon_Chain );
 PRECACHE_WEAPON_REGISTER( asw_weapon_chain );
 
 extern ConVar asw_melee_debug;

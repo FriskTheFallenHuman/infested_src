@@ -1492,9 +1492,7 @@ void FX_ProbeStunElectroBeam( CBaseEntity *pEntity, mstudiobbox_t *pHitBox, cons
 		if ( !EffectOccluded( tr.endpos ) )
 		{
 			ASSERT_LOCAL_PLAYER_RESOLVABLE();
-			int nSlot = GET_ACTIVE_SPLITSCREEN_SLOT();
 
-			DispatchParticleEffect
 			/*
 			// Move it towards the camera
 			Vector vecFlash = tr.endpos;

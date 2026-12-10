@@ -564,7 +564,7 @@ void PlayerListPanel::UpdateServerName()
 	const char* szServerName="";
 	if (gpGlobals->maxClients > 1)
 	{
-		CASWHudMinimap *pMinimap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+		CASWHudMinimap *pMinimap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 		if (pMinimap)
 			szServerName = pMinimap->m_szServerName;
 	}

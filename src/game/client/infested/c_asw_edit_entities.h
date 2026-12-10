@@ -4,6 +4,8 @@
 #pragma once
 #endif
 
+#include "asw_shareddefs.h"
+
 class C_ASW_Edit_Entities : public C_BaseEntity
 {
 public:

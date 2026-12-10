@@ -18,7 +18,7 @@ class CSwarmGSSession : public CGCGSSession
 {
 public:
 
-	CSwarmGSSession( const CSteamID & steamID, CSharedObjectCache *pCache, uint32 unServerAddr, uint16 usServerPort );
+	CSwarmGSSession( const CSteamID & steamID, GCSDK::CGCSharedObjectCache *pCache, uint32 unServerAddr, uint16 usServerPort );
 
 	virtual void MarkAccess();
 	virtual void Run();

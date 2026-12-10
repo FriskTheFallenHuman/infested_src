@@ -38,7 +38,7 @@ MissionPanel::MissionPanel(Panel *parent, const char *name) : Panel(parent, name
 	m_pObjectiveDetails = new ObjectiveDetailsPanel(this, "objectivedetails");
 	m_pObjectiveDetails->SetVisible( false );
 
-	m_pMiniMap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+	m_pMiniMap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 	if ( m_pMiniMap )
 	{
 		m_pMiniMapPreviousParent = m_pMiniMap->GetParent();

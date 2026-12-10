@@ -1,6 +1,7 @@
 #ifndef _DEFINED_C_ASW_DOOR_H
 #define _DEFINED_C_ASW_DOOR_H
 
+#include "asw_shareddefs.h"
 #include "c_props.h"
 
 class C_ASW_Door : public C_BasePropDoor

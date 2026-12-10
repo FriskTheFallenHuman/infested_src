@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -52,6 +52,8 @@ void DrawViewmodelAttachedModels( C_BaseAnimating *pEnt, ClientModelRenderInfo_t
 	if ( !pEnt || !pInfo || !pItem )
 		return;
 
+	CMatRenderContextPtr pRenderContext( materials );
+
 	// Draw our attached models as well
 	int iAttachedModels = pItem->GetNumAttachedModels( iTeam );
 	for ( int i = 0; i < iAttachedModels; i++ )
@@ -86,8 +88,8 @@ void DrawViewmodelAttachedModels( C_BaseAnimating *pEnt, ClientModelRenderInfo_t
 
 			DrawModelState_t state;
 			matrix3x4_t *pBoneToWorld;
-			bool bMarkAsDrawn = modelrender->DrawModelSetup( *pAttachedInfo, &state, &pBoneToWorld );
-			pEnt->DoInternalDrawModel( pAttachedInfo, ( bMarkAsDrawn && ( pAttachedInfo->flags & STUDIO_RENDER ) ) ? &state : NULL, pBoneToWorld );
+			bool bMarkAsDrawn = modelrender->DrawModelSetup( pRenderContext, *pAttachedInfo, &state, &pBoneToWorld );
+			pEnt->DoInternalDrawModel( pRenderContext, pAttachedInfo, ( bMarkAsDrawn && ( pAttachedInfo->flags & STUDIO_RENDER ) ) ? &state : NULL, pBoneToWorld );
 		}
 	}
 }
@@ -177,7 +179,7 @@ void CBaseAttributableItem::DebugDescribe( void )
 	Msg("============================================\n");
 	char tempstr[1024];
 	g_pVGuiLocalize->ConvertUnicodeToANSI( pScriptItem->GetItemName(), tempstr, sizeof(tempstr) );
-	Msg("%s \"%s\" (level %d)\n", g_szQualityStrings[pScriptItem->GetItemQuality()], tempstr, pScriptItem->GetItemLevel() );
+	Msg("%s \"%s\" (level %d)\n", g_szPersistentItemQualityStrings[pScriptItem->GetItemQuality()], tempstr, pScriptItem->GetItemLevel() );
 	g_pVGuiLocalize->ConvertUnicodeToANSI( pScriptItem->GetAttributeDescription(), tempstr, sizeof(tempstr) );
 	Msg("%s", tempstr );
 	Msg("\n============================================\n");
@@ -217,7 +219,7 @@ int CBaseAttributableItem::DrawDebugTextOverlays( void )
 		// Print quality & item description
 		char szItemName[1024];
 		g_pVGuiLocalize->ConvertUnicodeToANSI( pItem->GetItemName(), szItemName, sizeof(szItemName) );
-		Q_snprintf(tempstr,sizeof(tempstr), "   %s %s\n", g_szQualityStrings[pItem->GetItemQuality()], szItemName );
+		Q_snprintf(tempstr,sizeof(tempstr), "   %s %s\n", g_szPersistentItemQualityStrings[pItem->GetItemQuality()], szItemName );
 		NDebugOverlay::EntityText(entindex(),text_offset,tempstr,0);
 		text_offset++;
 
@@ -346,7 +348,7 @@ void CBaseAttributableItem::OnDataChanged( DataUpdateType_t updateType )
 			Msg("Client: Received level %d item...\n", pItem->GetItemLevel() );
 			char tempstr[1024];
 			g_pVGuiLocalize->ConvertUnicodeToANSI( pItem->GetItemName(), tempstr, sizeof(tempstr) );
-			Msg("Generated: %s \"%s\"\n", g_szQualityStrings[pItem->GetItemQuality()], tempstr );
+			Msg("Generated: %s \"%s\"\n", g_szPersistentItemQualityStrings[pItem->GetItemQuality()], tempstr );
 			g_pVGuiLocalize->ConvertUnicodeToANSI( pItem->GetAttributeDescription(), tempstr, sizeof(tempstr) );
 			Msg("%s", tempstr );
 			Msg("============================================\n");
@@ -419,9 +421,9 @@ void CBaseAttributableItem::UpdateAttachmentModels( void )
 			// We can't pull data from the viewmodel until we're actually the active weapon.
 			if ( m_bAttachmentDirty && m_hViewmodelAttachment )
 			{
-				CBasePlayer *pOwner = ToBasePlayer( GetOwnerEntity() );
-				C_BaseViewModel *vm = pOwner->GetViewModel( 0 );
-				if ( vm && vm->GetWeapon() == this )
+				CBasePlayer *pAttachmentOwner = ToBasePlayer( GetOwnerEntity() );
+				C_BaseViewModel *vm = pAttachmentOwner->GetViewModel( 0 );
+				if ( vm && static_cast<CBaseEntity*>( vm->GetWeapon() ) == static_cast<CBaseEntity*>( this ) )
 				{
 					m_hViewmodelAttachment->SetSkin( vm->GetSkin() );
 					m_bAttachmentDirty = false;
@@ -612,7 +614,7 @@ int	CBaseAttributableItem::DrawOverriddenViewmodel( C_BaseViewModel *pViewmodel,
 		}
 	}
 
-	int ret = pViewmodel->DrawOverriddenViewmodel( flags, instance );
+	int ret = pViewmodel->DrawOverriddenViewmodel( pViewmodel, flags, instance );
 
 	if ( flags & STUDIO_RENDER )
 	{
@@ -632,6 +634,8 @@ bool CBaseAttributableItem::OnInternalDrawModel( ClientModelRenderInfo_t *pInfo 
 {
 	if ( BaseClass::OnInternalDrawModel( pInfo ) )
 	{
+		CMatRenderContextPtr pRenderContext( materials );
+
 		// Draw our attached models as well
 		int iAttachedModels = m_AttributeManager.GetItem()->GetNumAttachedModels( GetTeamNumber() );
 		for ( int i = 0; i < iAttachedModels; i++ )
@@ -666,8 +670,8 @@ bool CBaseAttributableItem::OnInternalDrawModel( ClientModelRenderInfo_t *pInfo 
 
 				DrawModelState_t state;
 				matrix3x4_t *pBoneToWorld;
-				bool bMarkAsDrawn = modelrender->DrawModelSetup( *pAttachedInfo, &state, &pBoneToWorld );
-				DoInternalDrawModel( pAttachedInfo, ( bMarkAsDrawn && ( pAttachedInfo->flags & STUDIO_RENDER ) ) ? &state : NULL, pBoneToWorld );
+				bool bMarkAsDrawn = modelrender->DrawModelSetup( pRenderContext, *pAttachedInfo, &state, &pBoneToWorld );
+				DoInternalDrawModel( pRenderContext, pAttachedInfo, ( bMarkAsDrawn && ( pAttachedInfo->flags & STUDIO_RENDER ) ) ? &state : NULL, pBoneToWorld );
 			}
 		}
 

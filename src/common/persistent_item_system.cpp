@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -7,6 +7,10 @@
 #include "cbase.h"
 #include "KeyValues.h"
 #include "persistent_item_system.h"
+
+#if defined( INFESTED_DLL )
+#include "asw_shareddefs.h"
+#endif
 
 #include "utldict.h"
 #include "filesystem.h"
@@ -199,11 +203,11 @@ void CPersistentItemSystem::GetGameSpecificItemData( KeyValues *pKVItem, item_sc
 	pItem->m_pszItemIconClassname = pKVItem->GetString( "item_iconname", NULL );
 
 	// Item quality
-	pItem->m_itemQuality = AE_UNDEFINED;
+	pItem->m_itemQuality = PIQ_UNDEFINED;
 	const char *itemquality = pKVItem->GetString( "item_quality", "" );
 	if ( itemquality && itemquality[0] )
 	{
-		pItem->m_itemQuality = GetItemQualityFromString( itemquality );
+		pItem->m_itemQuality = GetPersistentItemQualityFromString( itemquality );
 	}
 
 	// Visuals
@@ -393,14 +397,14 @@ void CPersistentItemSystem::ParseAttributeDataFile( const char *pFilename, KeyVa
 //-----------------------------------------------------------------------------
 // Purpose: Generate a random item matching the specified criteria
 //-----------------------------------------------------------------------------
-int CPersistentItemSystem::GenerateRandomItem( randomitemcriteria_t *pCriteria, entityquality_t *outEntityQuality )
+int CPersistentItemSystem::GenerateRandomItem( randomitemcriteria_t *pCriteria, persistent_item_quality_t *outEntityQuality )
 {
 	if ( !m_bHasItem )
 		return INVALID_ITEM_INDEX;
 
 	// First, pick a random item quality (use the one passed in first)
-	entityquality_t entityQuality = pCriteria->iItemQuality;
-	if ( entityQuality == AE_MAX_TYPES )
+	persistent_item_quality_t entityQuality = pCriteria->iItemQuality;
+	if ( entityQuality == PIQ_MAX_TYPES )
 	{
 		entityQuality = GetRandomQualityForItem();
 	}
@@ -418,8 +422,8 @@ HackMakeValidList:
 			continue;
 
 		// Check the quality, if the item's specified one, or if we're searching for a unique
-		if ( entityQuality != AE_USE_SCRIPT_VALUE && 
-			( pItem->m_itemQuality != AE_UNDEFINED || entityQuality == AE_UNIQUE ) && 
+		if ( entityQuality != PIQ_USE_SCRIPT_VALUE && 
+			( pItem->m_itemQuality != PIQ_UNDEFINED || entityQuality == PIQ_UNIQUE ) && 
 			pItem->m_itemQuality != entityQuality )
 			continue;
 
@@ -475,7 +479,7 @@ HackMakeValidList:
 	if ( !iValidItems )
 	{
 		// If we were searching for a unique item, drop back to a non-unique
-		if ( entityQuality == AE_UNIQUE )
+		if ( entityQuality == PIQ_UNIQUE )
 		{
 			entityQuality = GetRandomQualityForItem( true );
 			goto HackMakeValidList;
@@ -495,10 +499,10 @@ HackMakeValidList:
 	}
 
 	// If we haven't specified an entity quality, we want to use the item's specified one
-	if ( entityQuality == AE_USE_SCRIPT_VALUE )
+	if ( entityQuality == PIQ_USE_SCRIPT_VALUE )
 	{
-		entityquality_t iScriptQuality = pItem->m_itemQuality;
-		entityQuality = (iScriptQuality == AE_UNDEFINED ? GetRandomQualityForItem( true ) : iScriptQuality);
+		persistent_item_quality_t iScriptQuality = pItem->m_itemQuality;
+		entityQuality = (iScriptQuality == PIQ_UNDEFINED ? GetRandomQualityForItem( true ) : iScriptQuality);
 	}
 
 	// If we haven't specified an item level, we want to use the item's specified one
@@ -522,7 +526,7 @@ int CPersistentItemSystem::GenerateBaseItem( baseitemcriteria_t *pCriteria )
 	Assert( pCriteria->iClass != TF_CLASS_UNDEFINED );
 	Assert( pCriteria->iSlot != LOADOUT_POSITION_INVALID );
 
-	entityquality_t entityQuality = AE_NORMAL;
+	persistent_item_quality_t entityQuality = PIQ_NORMAL;
 
 	// Find the base item for the class & loadout slot 
 	int iChosenItem = INVALID_ITEM_INDEX;
@@ -551,22 +555,22 @@ int CPersistentItemSystem::GenerateBaseItem( baseitemcriteria_t *pCriteria )
 //-----------------------------------------------------------------------------
 // Purpose: Return a random quality for the item specified
 //-----------------------------------------------------------------------------
-entityquality_t CPersistentItemSystem::GetRandomQualityForItem( bool bPreventUnique )
+persistent_item_quality_t CPersistentItemSystem::GetRandomQualityForItem( bool bPreventUnique )
 {
 	// Start on the rarest, and work backwards
 	if ( !bPreventUnique )
 	{
 		if ( RandomFloat(0,1) < item_quality_chance_unique.GetFloat() )
-			return AE_UNIQUE;
+			return PIQ_UNIQUE;
 	}
 
 	if ( RandomFloat(0,1) < item_quality_chance_rare.GetFloat() )
-		return AE_RARITY2;
+		return PIQ_RARITY2;
 
 	if ( RandomFloat(0,1) < item_quality_chance_common.GetFloat() )
-		return AE_RARITY1;
+		return PIQ_RARITY1;
 
-	return AE_NORMAL;
+	return PIQ_NORMAL;
 }
 
 //-----------------------------------------------------------------------------
@@ -684,7 +688,7 @@ bool CPersistentItemSystem::AttributePassesCriteria( attribute_scriptfile_data *
 
 	// Ensure the entity doesn't already have an attribute in the affix position.
 	// Only done for common entities, because higher quality entities use different naming methods.
-	if ( pCriteria->pItem->GetItemQuality() == AE_RARITY1 )
+	if ( pCriteria->pItem->GetItemQuality() == PIQ_RARITY1 )
 	{
 		int iAttribs = pCriteria->pItem->GetNumAttributes();
 		for ( int i = 0; i < iAttribs; i++ )
@@ -706,13 +710,13 @@ int CPersistentItemSystem::GenerateNumRandomAttributes( randomattributecriteria_
 
 	switch ( pCriteria->entityType )
 	{
-	case AE_NORMAL:
+	case PIQ_NORMAL:
 		{
 			iAttributes = 0;
 		}
 		break;
 
-	case AE_RARITY1:
+	case PIQ_RARITY1:
 		{
 #define MIN_COMMON_ATT		1
 #define MAX_COMMON_ATT		4
@@ -733,7 +737,7 @@ int CPersistentItemSystem::GenerateNumRandomAttributes( randomattributecriteria_
 		}
 		break;
 
-	case AE_RARITY2:
+	case PIQ_RARITY2:
 		{
 #define MIN_RARE_ATT		3
 #define MAX_RARE_ATT		8
@@ -754,7 +758,7 @@ int CPersistentItemSystem::GenerateNumRandomAttributes( randomattributecriteria_
 		}
 		break;
 
-	case AE_UNIQUE:
+	case PIQ_UNIQUE:
 		{
 			// Uniques have no random attributes.
 			iAttributes = 0;

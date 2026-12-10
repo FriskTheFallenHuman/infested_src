@@ -40,13 +40,17 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Flechette, DT_ASW_Weapon_Flechette )
 	// sendprops	
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_flechette, C_ASW_Weapon_Flechette );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_flechette, CASW_Weapon_Flechette );
+#endif
 
 #ifdef CLIENT_DLL
 BEGIN_PREDICTION_DATA( CASW_Weapon_Flechette )	
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_flechette, CASW_Weapon_Flechette );
 PRECACHE_WEAPON_REGISTER( asw_weapon_flechette );
 
 extern ConVar asw_weapon_max_shooting_distance;

@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -115,7 +115,6 @@ BEGIN_NETWORK_TABLE( CBasePlasmaProjectile, DT_BasePlasmaProjectile )
 #endif
 END_NETWORK_TABLE()
 
-LINK_ENTITY_TO_CLASS( base_plasmaprojectile, CBasePlasmaProjectile );
 PRECACHE_REGISTER(base_plasmaprojectile);
 
 #if defined( CLIENT_DLL )
@@ -788,14 +787,14 @@ void CBasePlasmaProjectile::RenderParticles( CParticleRenderIterator *pIterator 
 
 			TransformParticle( ParticleMgr()->GetModelView(), vecWorldStart, vecScreenStart );
 			TransformParticle( ParticleMgr()->GetModelView(), vecWorldEnd, vecScreenEnd );
-			Vector vecScreenDelta = (vecScreenEnd - vecScreenStart);
-			if ( vecScreenDelta == vec3_origin )
+			Vector vecFragmentScreenDelta = (vecScreenEnd - vecScreenStart);
+			if ( vecFragmentScreenDelta == vec3_origin )
 				continue;
 
 			// See if we should fade
 			float color[4];
 			Color32ToFloat4( color, pParticle->m_color );
-			Tracer_Draw( pDraw, vecScreenStart, vecScreenDelta, pParticle->m_flWidth, color, flStartV, flEndV );
+			Tracer_Draw( pDraw, vecScreenStart, vecFragmentScreenDelta, pParticle->m_flWidth, color, flStartV, flEndV );
 		}
 	}
 }
@@ -980,8 +979,17 @@ BEGIN_NETWORK_TABLE( CPowerPlasmaProjectile, DT_PowerPlasmaProjectile)
 	RecvPropFloat( RECVINFO( m_flPower ) ),
 #endif
 END_NETWORK_TABLE()
-
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( base_plasmaprojectile, C_BasePlasmaProjectile );
+#else
+LINK_ENTITY_TO_CLASS( base_plasmaprojectile, CBasePlasmaProjectile );
+#endif
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( powerplasmaprojectile, C_PowerPlasmaProjectile );
+#else
 LINK_ENTITY_TO_CLASS( powerplasmaprojectile, CPowerPlasmaProjectile );
+#endif
+
 PRECACHE_REGISTER(powerplasmaprojectile);
 
 #if defined( CLIENT_DLL )

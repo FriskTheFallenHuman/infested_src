@@ -5,6 +5,7 @@
 #endif
 
 #include "const.h"
+#include "persistent_items.h"
 
 #define ASW_MAX_MARINE_LEVEL 100
 #define ASW_MAX_CREATURE_LEVEL 100

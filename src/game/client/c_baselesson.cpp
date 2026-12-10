@@ -848,7 +848,7 @@ void CIconLesson::UpdateLocatorTarget( CLocatorTarget *pLocatorTarget, C_BaseEnt
 				C_ASW_Marine_Resource *pMR = pMarine->GetMarineResource();
 				if ( pMR )
 				{
-					pMR->GetDisplayName( szCustomName, sizeof( szCustomName ) );
+					V_strncpy( szCustomName, pMR->GetProfile()->GetShortName(), sizeof( szCustomName ) );
 					pchDisplayParamText = szCustomName;
 					bNoName = false;
 				}

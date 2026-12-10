@@ -7,6 +7,7 @@ class CASWGenericEmitter;
 class C_ASW_Mesh_Emitter : public C_BaseAnimating
 {
 public:
+	DECLARE_CLIENTCLASS();
 	DECLARE_CLASS( C_ASW_Mesh_Emitter, C_BaseAnimating );
 
 	C_ASW_Mesh_Emitter();

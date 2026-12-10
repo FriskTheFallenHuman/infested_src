@@ -209,7 +209,11 @@ void CASWModeManager::Init()
 
 	PanelMetaClassMgr()->LoadMetaClassDefinitionFile( SCREEN_FILE );
 
-	GetClientVoiceMgr()->SetHeadLabelOffset( 40 );
+	ConVarRef headLabelHeight( "voice_head_icon_height" );
+	if ( headLabelHeight.IsValid() )
+	{
+		headLabelHeight.SetValue( 40 );
+	}
 }
 
 void CASWModeManager::LevelInit( const char *newmap )

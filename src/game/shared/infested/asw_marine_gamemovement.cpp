@@ -425,10 +425,10 @@ void CASW_MarineGameMovement::CategorizeGroundSurface( void )
 	// Fill in default values, just in case.
 	trace_t	trace;
 	TraceMarineBBox( start, end, MASK_PLAYERSOLID, COLLISION_GROUP_PLAYER_MOVEMENT, trace ); 
-	IPhysicsSurfaceProps *physprops = MoveHelper()->GetSurfaceProps();
+	IPhysicsSurfaceProps *pSurfaceProps = MoveHelper()->GetSurfaceProps();
 	marine->m_surfaceProps = trace.surface.surfaceProps;
-	marine->m_pSurfaceData = physprops->GetSurfaceData( marine->m_surfaceProps );
-	physprops->GetPhysicsProperties( marine->m_surfaceProps, NULL, NULL, &marine->m_surfaceFriction, NULL );
+	marine->m_pSurfaceData = pSurfaceProps->GetSurfaceData( marine->m_surfaceProps );
+	pSurfaceProps->GetPhysicsProperties( marine->m_surfaceProps, NULL, NULL, &marine->m_surfaceFriction, NULL );
 	
 	// HACKHACK: Scale this to fudge the relationship between vphysics friction values and player friction values.
 	// A value of 0.8f feels pretty normal for vphysics, whereas 1.0f is normal for players.
@@ -1801,9 +1801,9 @@ void CASW_MarineGameMovement::FullHoverMove()
 			flZAccel = flHeightDifference / gpGlobals->frametime;
 		}
 
-		float decay = ExponentialDecay( asw_hover_z_decay.GetFloat(), 1.0, gpGlobals->frametime );
+		float flHoverDecay = ExponentialDecay( asw_hover_z_decay.GetFloat(), 1.0, gpGlobals->frametime );
 		flZAccel  *= gpGlobals->frametime;
-		mv->m_vecVelocity.z = ( decay * mv->m_vecVelocity.z + flZAccel * flThrustDir );
+		mv->m_vecVelocity.z = ( flHoverDecay * mv->m_vecVelocity.z + flZAccel * flThrustDir );
 
 		CheckVelocity();
 
@@ -3670,9 +3670,11 @@ int CASW_MarineGameMovement::CheckStuck( void )
 	if ( developer.GetBool() )
 	{
 		bool isServer = player->IsServer();
-		engine->Con_NPrintf( isServer, "%s stuck on object %i/%s", 
+		const int nHitEntityIndex = hitent.GetEntryIndex();
+		const char *pszHitEntityName = MoveHelper()->GetName( hitent );
+		engine->Con_NPrintf( isServer, "%s stuck on object %i/%s",
 			isServer ? "server" : "client",
-			hitent , MoveHelper()->GetName(hitent) );
+			nHitEntityIndex, pszHitEntityName );
 	}
 #endif
 

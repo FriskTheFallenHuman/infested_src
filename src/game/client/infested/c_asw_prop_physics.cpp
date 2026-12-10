@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -26,6 +26,8 @@ IMPLEMENT_CLIENTCLASS_DT(C_ASW_Prop_Physics, DT_ASW_Prop_Physics, CASW_Prop_Phys
 	RecvPropBool( RECVINFO( m_bIsAimTarget ) ),
 	RecvPropBool( RECVINFO( m_bOnFire ) ),
 END_RECV_TABLE()
+
+LINK_ENTITY_TO_CLASS( asw_exploding_jar, C_ASW_Prop_Physics );
 
 //-----------------------------------------------------------------------------
 // Purpose: 

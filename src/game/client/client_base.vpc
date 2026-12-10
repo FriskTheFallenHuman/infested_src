@@ -57,6 +57,7 @@ $Configuration
 		$Create/UsePrecompiledHeader	"Use Precompiled Header (/Yu)"		[!$PS3]
 		$Create/UsePCHThroughFile		"cbase.h"						 	[!$PS3]
 		$PrecompiledHeaderFile			"$(IntDir)/client.pch"				[!$PS3]
+		$ForceIncludes					"tier0\platform.h"					[ $WIN32 ||  $POSIX  ]
 	}
 
 	$Linker [!$PS3]
@@ -826,7 +827,7 @@ $Project
 		$File	"vgui_video.h"
 		$File	"subtitlepanel.h"
 		$File	"$SRCDIR\common\CegClientWrapper.h"
-		$File	"$SRCDIR\common\cegclient.h"			[$WIN32 && !$NO_CEG]
+		$File	"$SRCDIR\common\CegClient.h"			[$WIN32 && !$NO_CEG]
 	}
 
 	$Folder	"Public Header Files"
@@ -1134,7 +1135,7 @@ $Project
 		$File	"$SRCDIR\game\shared\saverestore_utlvector.h"
 		$File	"$SRCDIR\game\shared\sceneentity_shared.h"
 		$File	"$SRCDIR\game\shared\scriptevent.h"
-		$File	"$SRCDIR\game\shared\sequence_Transitioner.h"
+		$File	"$SRCDIR\game\shared\sequence_transitioner.h"
 		$File	"$SRCDIR\game\shared\shared_classnames.h"
 		$File	"$SRCDIR\game\shared\shareddefs.h"
 		$File	"$SRCDIR\game\shared\sharedinterface.h"

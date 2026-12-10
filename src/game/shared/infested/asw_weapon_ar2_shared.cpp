@@ -28,12 +28,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_AR2, DT_ASW_Weapon_AR2 )
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ar2, C_ASW_Weapon_AR2 );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ar2, CASW_Weapon_AR2 );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_AR2 )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ar2, CASW_Weapon_AR2 );
 PRECACHE_WEAPON_REGISTER(asw_weapon_ar2);
 
 #ifndef CLIENT_DLL

@@ -1,4 +1,4 @@
-//========= Copyright ©, Valve LLC, All rights reserved. ============
+//========= Copyright Â©, Valve LLC, All rights reserved. ============
 //
 // Purpose: declares a variety of constants
 //
@@ -11,7 +11,7 @@
 #pragma once
 #endif
 
-#include "steam/steamtypes.h"
+#include "steam/steamclientpublic.h"
 #include "tier0/t0constants.h"
 #include "gamecoordinator/igcsqlquery.h"
 

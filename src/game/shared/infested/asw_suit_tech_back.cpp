@@ -13,7 +13,6 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-LINK_ENTITY_TO_CLASS( suit_tech_back, CASW_Suit_Tech_Back );
 PRECACHE_WEAPON_REGISTER( suit_tech_back );
 
 IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Suit_Tech_Back, DT_ASW_Suit_Tech_Back )
@@ -25,6 +24,11 @@ BEGIN_NETWORK_TABLE( CASW_Suit_Tech_Back, DT_ASW_Suit_Tech_Back )
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( suit_tech_back, C_ASW_Suit_Tech_Back );
+#else
+LINK_ENTITY_TO_CLASS( suit_tech_back, CASW_Suit_Tech_Back );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Suit_Tech_Back )
 END_PREDICTION_DATA()

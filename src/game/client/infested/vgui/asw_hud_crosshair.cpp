@@ -157,7 +157,7 @@ void CASWHudCrosshair::Paint( void )
 
 	float fCrosshairScale = 1.0f;
 	int nCrosshair = ( asw_crosshair.GetInt() == 1 ) ? m_nCrosshairTexture : m_nCrosshairTexture2;
-	CASWHudMinimap* pMap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+	CASWHudMinimap* pMap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 	bool bMouseIsOverMinimap =  ( pMap && pMap->UseDrawCrosshair( x, y ) );
 	if ( bMouseIsOverMinimap )
 	{
@@ -410,18 +410,18 @@ void CASWHudCrosshair::PaintReloadProgressBar( void )
 		m_bIsReloading = true;
 		m_bIsReloadProgressVisible = true;
 
-		C_ASW_Weapon* pWeapon = pPlayer->GetMarine()->GetActiveASWWeapon();
+		C_ASW_Weapon* pReloadingWeapon = pPlayer->GetMarine()->GetActiveASWWeapon();
 
 		float flProgress = 0.0;
-		if (pWeapon->IsReloading())
+		if (pReloadingWeapon->IsReloading())
 		{
-			float fStart = pWeapon->m_fReloadStart;
-			float fNext = pWeapon->m_flNextPrimaryAttack;
+			float fStart = pReloadingWeapon->m_fReloadStart;
+			float fNext = pReloadingWeapon->m_flNextPrimaryAttack;
 			float fTotalTime = fNext - fStart;
 			if (fTotalTime <= 0)
 				fTotalTime = 0.1f;
 
-			flProgress = RescaleProgessForArt( pWeapon->m_fReloadProgress );
+			flProgress = RescaleProgessForArt( pReloadingWeapon->m_fReloadProgress );
 
 			if ((int(gpGlobals->curtime*10) % 2) == 0)
 				m_pAmmoProgress->SetFgColor( Color( 215, 205, 80, 255) );
@@ -433,8 +433,8 @@ void CASWHudCrosshair::PaintReloadProgressBar( void )
 				m_pActiveReloadBar->SetFgColor( Color( 235, 235, 235, 100) );
 				m_pActiveReloadBar->SetBgColor( Color( 0, 0, 0, 0 ) );
 				// fractions of ammo wide for fast reload start/end
-				float fFastStart = RescaleProgessForArt( (pWeapon->m_fFastReloadStart - fStart) / fTotalTime );
-				float fFastEnd = RescaleProgessForArt( (pWeapon->m_fFastReloadEnd - fStart) / fTotalTime );
+				float fFastStart = RescaleProgessForArt( (pReloadingWeapon->m_fFastReloadStart - fStart) / fTotalTime );
+				float fFastEnd = RescaleProgessForArt( (pReloadingWeapon->m_fFastReloadEnd - fStart) / fTotalTime );
 				m_pActiveReloadBar->SetStartProgress( fFastStart );
 				m_pActiveReloadBar->SetProgress( fFastEnd );
 				m_pActiveReloadBar->SetVisible( true );

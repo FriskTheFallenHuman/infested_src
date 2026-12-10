@@ -28,8 +28,8 @@ public:
 
 	void DebugStoreContents();
 
-	CScriptCreatedItem* GetScriptItem( int index );
-	C_ASW_Weapon*		GetWeapon( int index );
+	CScriptCreatedItem* GetScriptItem( int iItemIndex );
+	C_ASW_Weapon*		GetWeapon( int iItemIndex );
 
 	CNetworkHandle( C_ASW_Player, m_hCommander );
 

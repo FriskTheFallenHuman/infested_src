@@ -5,7 +5,6 @@
 //=============================================================================
 #include "cbase.h"
 #include "gc_serversystem.h"
-#include "econ_item_system.h"
 
 //
 // TODO: NO_STEAM support!

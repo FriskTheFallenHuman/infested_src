@@ -45,12 +45,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ammo_Bag, DT_ASW_Weapon_Ammo_Bag )
 	SendPropBool(SENDINFO(m_bThrowAmmo)),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ammo_bag, C_ASW_Weapon_Ammo_Bag );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ammo_bag, CASW_Weapon_Ammo_Bag );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ammo_Bag )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ammo_bag, CASW_Weapon_Ammo_Bag );
 PRECACHE_WEAPON_REGISTER(asw_weapon_ammo_bag);
 
 #define THROW_INTERVAL 0.5
@@ -473,20 +477,20 @@ bool CASW_Weapon_Ammo_Bag::DropAmmoPickup(int iBagSlot)
 }
 #endif
 
-int CASW_Weapon_Ammo_Bag::AmmoCount(int index)
+int CASW_Weapon_Ammo_Bag::AmmoCount(int iBagSlot)
 {
-	if (index < 0 || index >= ASW_AMMO_BAG_SLOTS)
+	if (iBagSlot < 0 || iBagSlot >= ASW_AMMO_BAG_SLOTS)
 		return 0;
 
-	return m_AmmoCount.Get(index);
+	return m_AmmoCount.Get(iBagSlot);
 }
 
-int CASW_Weapon_Ammo_Bag::MaxAmmoCount(int index)
+int CASW_Weapon_Ammo_Bag::MaxAmmoCount(int iBagSlot)
 {
-	if (index < 0 || index >= ASW_AMMO_BAG_SLOTS)
+	if (iBagSlot < 0 || iBagSlot >= ASW_AMMO_BAG_SLOTS)
 		return 0;
 
-	return m_MaxAmmoCount[index];
+	return m_MaxAmmoCount[iBagSlot];
 }
 
 int CASW_Weapon_Ammo_Bag::FindBagIndexForAmmoType(int iAmmoType)

@@ -1,4 +1,5 @@
 #include "cbase.h"
+#include "econ/econ_item_constants.h"
 #include <vgui_controls/PanelListPanel.h>
 #include <vgui_controls/Label.h>
 #include <vgui_controls/Button.h>
@@ -703,20 +704,20 @@ void PersistentLoadoutPanel::OnThink()
 		{
 			for ( int i = GetStartInventoryEquipSlot(); i <= GetEndInventoryEquipSlot(); i++ )
 			{
-				CASWScriptCreatedItem *pItem = static_cast<CASWScriptCreatedItem*>( pInventory->GetItemByPosition( ASWInventoryManager()->GetBackendPositionFor( iBag, i ) ) );
-				if ( pItem )
+				CASWScriptCreatedItem *pEquippedItem = static_cast<CASWScriptCreatedItem*>( pInventory->GetItemByPosition( ASWInventoryManager()->GetBackendPositionFor( iBag, i ) ) );
+				if ( pEquippedItem )
 				{
-					flTotalProtection += pItem->GetAppliedAttributeValue( pItem->GetBaseArmorValue(), "mod_armor" );
-					flHealth = pItem->GetAppliedAttributeValue( flHealth, "mod_health" );
+					flTotalProtection += pEquippedItem->GetAppliedAttributeValue( pEquippedItem->GetBaseArmorValue(), "mod_armor" );
+					flHealth = pEquippedItem->GetAppliedAttributeValue( flHealth, "mod_health" );
 				}
 			}
 			for ( int i = GetStartInventorySuitUpgradeSlot(); i <= GetEndInventorySuitUpgradeSlot(); i++ )
 			{
-				CASWScriptCreatedItem *pItem = static_cast<CASWScriptCreatedItem*>( pInventory->GetItemByPosition( ASWInventoryManager()->GetBackendPositionFor( iBag, i ) ) );
-				if ( pItem )
+				CASWScriptCreatedItem *pSuitUpgradeItem = static_cast<CASWScriptCreatedItem*>( pInventory->GetItemByPosition( ASWInventoryManager()->GetBackendPositionFor( iBag, i ) ) );
+				if ( pSuitUpgradeItem )
 				{
-					flTotalProtection += pItem->GetAppliedAttributeValue( pItem->GetBaseArmorValue(), "mod_armor" );
-					flHealth = pItem->GetAppliedAttributeValue( flHealth, "mod_health" );
+					flTotalProtection += pSuitUpgradeItem->GetAppliedAttributeValue( pSuitUpgradeItem->GetBaseArmorValue(), "mod_armor" );
+					flHealth = pSuitUpgradeItem->GetAppliedAttributeValue( flHealth, "mod_health" );
 				}
 			}
 		}

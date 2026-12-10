@@ -31,12 +31,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Mines, DT_ASW_Weapon_Mines )
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_mines, C_ASW_Weapon_Mines );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_mines, CASW_Weapon_Mines );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Mines )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_mines, CASW_Weapon_Mines );
 PRECACHE_WEAPON_REGISTER(asw_weapon_mines);
 
 #ifndef CLIENT_DLL

@@ -321,9 +321,9 @@ void CASW_VGUI_Marine_Ammo_Report::SetAmmoTypesVisible()
 			if (pCrosshair && pCrosshair->GetShowGiveAmmoType() != -1
 				&& pCrosshair->GetShowGiveAmmoType() == iAmmoType)
 			{
-				char buffer[32];
-				m_pAmmoName[i]->GetText(buffer, sizeof(buffer));
-				m_pGlowLabel->SetText(buffer);
+				char glowTextBuffer[32];
+				m_pAmmoName[i]->GetText(glowTextBuffer, sizeof(glowTextBuffer));
+				m_pGlowLabel->SetText(glowTextBuffer);
 				int lx, ly, lw, lt;
 				m_pAmmoName[i]->GetBounds(lx, ly, lw, lt);
 				m_pGlowLabel->SetBounds(lx, ly, lw, lt);

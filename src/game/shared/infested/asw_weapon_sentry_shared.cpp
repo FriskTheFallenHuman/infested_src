@@ -34,12 +34,16 @@ SendPropBool(SENDINFO(m_bIsActiveAbility)),
 SendPropBool(SENDINFO(m_bDisplayValid)),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_sentry, C_ASW_Weapon_Sentry );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_sentry, CASW_Weapon_Sentry );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Sentry )
 
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_sentry, CASW_Weapon_Sentry );
 PRECACHE_WEAPON_REGISTER(asw_weapon_sentry);
 
 ConVar asw_sentry_deploy_debug( "asw_sentry_deploy_debug", "0", FCVAR_CHEAT | FCVAR_REPLICATED, "Shows debug lines for deploying sentries" );

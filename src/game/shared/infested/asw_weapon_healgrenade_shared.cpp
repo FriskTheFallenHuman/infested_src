@@ -91,7 +91,6 @@ public:
 };
 
 
-LINK_ENTITY_TO_CLASS( asw_healgrenade_projectile, CASW_HealGrenade_Projectile );
 
 BEGIN_DATADESC( CASW_HealGrenade_Projectile )
 END_DATADESC()
@@ -196,12 +195,21 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_HealGrenade, DT_ASW_Weapon_HealGrenade )
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_healgrenade_projectile, C_ASW_HealGrenade_Projectile );
+#else
+LINK_ENTITY_TO_CLASS( asw_healgrenade_projectile, CASW_HealGrenade_Projectile );
+#endif
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_healgrenade, C_ASW_Weapon_HealGrenade );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_healgrenade, CASW_Weapon_HealGrenade );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_HealGrenade )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_healgrenade, CASW_Weapon_HealGrenade );
 PRECACHE_WEAPON_REGISTER( asw_weapon_healgrenade );
 
 #ifndef CLIENT_DLL

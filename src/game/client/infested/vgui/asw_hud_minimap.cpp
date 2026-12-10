@@ -84,7 +84,7 @@ void MsgFunc_ASWMapLine(bf_read &msg)
 		vecMapLinePos.x = world_x;
 		vecMapLinePos.y = world_y;
 
-		CASWHudMinimap *pMiniMap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+		CASWHudMinimap *pMiniMap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 		if (!pMiniMap)
 			return;
 
@@ -2177,7 +2177,7 @@ void CASWHudMinimap_Border::PaintBackground()
 
 CON_COMMAND_F( asw_get_tile_name, "Dumps the name of the tile that the marine is currently in to the console", FCVAR_CHEAT )
 {
-	CASWHudMinimap *pMinimap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+	CASWHudMinimap *pMinimap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 
 	if ( !pMinimap )
 	{
@@ -2190,7 +2190,7 @@ CON_COMMAND_F( asw_get_tile_name, "Dumps the name of the tile that the marine is
 
 CON_COMMAND_F( asw_map_toggle_full, "Toggles between full and minimap.", FCVAR_NONE )
 {
-	CASWHudMinimap *pMinimap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+	CASWHudMinimap *pMinimap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 
 	if ( !pMinimap )
 	{

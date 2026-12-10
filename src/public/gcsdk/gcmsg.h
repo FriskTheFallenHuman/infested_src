@@ -11,6 +11,8 @@
 #pragma once
 #endif
 
+#include "steam/steamclientpublic.h"
+#include "netpacket.h"
 #include "msgbase.h"
 #include "messagelist.h"
 

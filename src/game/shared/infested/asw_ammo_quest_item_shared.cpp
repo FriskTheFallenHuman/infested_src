@@ -32,12 +32,16 @@ BEGIN_NETWORK_TABLE( CASW_Ammo_Quest_Item, DT_ASW_Ammo_Quest_Item )
 	RecvPropBool( RECVINFO( m_bDisabled ) ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_ammo_quest_item, C_ASW_Ammo_Quest_Item );
+#else
+LINK_ENTITY_TO_CLASS( asw_ammo_quest_item, CASW_Ammo_Quest_Item );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Ammo_Quest_Item )
 
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_ammo_quest_item, CASW_Ammo_Quest_Item );
 PRECACHE_WEAPON_REGISTER(asw_ammo_quest_item);
 
 

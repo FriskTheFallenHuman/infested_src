@@ -1120,10 +1120,6 @@ void CBaseCombatWeapon::SetViewModel()
 //-----------------------------------------------------------------------------
 bool CBaseCombatWeapon::SendWeaponAnim( int iActivity )
 {
-#ifdef USES_PERSISTENT_ITEMS
-	iActivity = TranslateViewmodelHandActivity( (Activity)iActivity );
-#endif
-
 	//For now, just set the ideal activity and be done with it
 	return SetIdealActivity( (Activity) iActivity );
 }

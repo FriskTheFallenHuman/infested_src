@@ -4,6 +4,7 @@
 #include <vgui_controls/Panel.h>
 #include <vgui/ISurface.h>
 #include "BeltPanel.h"
+#include "asw_shareddefs.h"
 
 namespace vgui
 {

@@ -33,6 +33,11 @@ BEGIN_NETWORK_TABLE( CASW_Shotgun_Pellet_Predicted, DT_ASW_Shotgun_Pellet_Predic
 	RecvPropEHandle( RECVINFO( m_hLiveSprite ) ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_shotgun_pellet_predicted, C_ASW_Shotgun_Pellet_Predicted );
+#else
+LINK_ENTITY_TO_CLASS( asw_shotgun_pellet_predicted, CASW_Shotgun_Pellet_Predicted );
+#endif
 
 #ifdef CLIENT_DLL
 BEGIN_PREDICTION_DATA( CASW_Shotgun_Pellet_Predicted )
@@ -40,7 +45,6 @@ BEGIN_PREDICTION_DATA( CASW_Shotgun_Pellet_Predicted )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_shotgun_pellet_predicted, CASW_Shotgun_Pellet_Predicted );
 PRECACHE_REGISTER(asw_shotgun_pellet_predicted);
 
 //-----------------------------------------------------------------------------

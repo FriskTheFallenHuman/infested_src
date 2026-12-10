@@ -533,16 +533,16 @@ void CASW_Player::FindUseEntities()
 
 // finds the priority of the pair of use entities at the specified index
 //  and swaps them so the highest priority one is first
-void CASW_Player::SortUsePair(int index)
+void CASW_Player::SortUsePair(int iIndex)
 {
-	if (index < 0 || index > 2)
+	if (iIndex < 0 || iIndex > 2)
 		return;
 
-	if (m_hUseEntities[index] == NULL || m_hUseEntities[index+1] == NULL)
+	if (m_hUseEntities[iIndex] == NULL || m_hUseEntities[iIndex+1] == NULL)
 		return;
 
-	int FirstPriority = GetUsePriority(m_hUseEntities[index]);
-	int SecondPriority = GetUsePriority(m_hUseEntities[index+1]);
+	int FirstPriority = GetUsePriority(m_hUseEntities[iIndex]);
+	int SecondPriority = GetUsePriority(m_hUseEntities[iIndex+1]);
 
 	bool bSwap = false;
 	if (FirstPriority == SecondPriority)	// if items are the same type, put the closest first

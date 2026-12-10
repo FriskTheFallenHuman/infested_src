@@ -7,11 +7,9 @@
 #include "cbase.h"
 #include "swarm_gc.h"
 #include "tier1/interface.h"
-#include "swarm_gcmessages.h"
+#include "infested/swarm_gcmessages.h"
 #include "gcsdk/sqlaccess/schemaupdate.h"
-#include "swarm_game_account_client.h"
 #include "filesystem.h"
-#include "shared_gcmessages.h"
 #include "tier1/tier1.h"
 #include "tier2/tier2.h"
 
@@ -21,7 +19,6 @@
 using namespace GCSDK;
 
 extern void InitGCSwarmMessageTypes();
-extern void InitGCSharedMessageTypes();
 
 
 CGCSwarm g_GCSwarm;
@@ -51,7 +48,6 @@ CGCSwarm::~CGCSwarm()
 bool CGCSwarm::OnInit()
 {
 	InitGCSwarmMessageTypes();
-	InitGCSharedMessageTypes();
 
 	if( !Base::OnInit() )
 		return false;
@@ -65,7 +61,6 @@ bool CGCSwarm::OnInit()
 
 	SWARM_GCSCHEMA::GenerateIntrinsicSQLSchema( GSchemaFull() );
 
-	REG_SCHEMA_SHARED_OBJECT_SUBCLASS( CSwarmGameAccountClient, k_SOFlag_SendToUsers );
 	
 	CJobUpdateSchema *pUpdateJob = new CJobUpdateSchema( this, SWARM_GCSCHEMA::ITABLE_STATS_BEGIN );
 	pUpdateJob->StartJob( NULL );
@@ -99,14 +94,17 @@ bool CGCSwarm::OnMainLoopOncePerFrame( CLimitTimer &limitTimer )
 //-----------------------------------------------------------------------------
 bool CGCSwarm::BYieldingFinishStartup()
 {
-	return GetStatsSchema()->BYieldingInit();
+	if ( !Base::BYieldingFinishStartup() )
+		return false;
+
+	return BYieldingLoadStats( GetAppID() );
 }
 
 
 //-----------------------------------------------------------------------------
 // Purpose: Loads all Swarm shared objects into the cache
 //-----------------------------------------------------------------------------
-bool CGCSwarm::BYieldingLoadSOCache( CSharedObjectCache *pSOCache )
+bool CGCSwarm::BYieldingLoadSOCache( CGCSharedObjectCache *pSOCache )
 {
 	// Game servers don't have anything in their caches.
 	if( !pSOCache->GetOwner().BIndividualAccount() )
@@ -245,7 +243,7 @@ void CGCSwarm::YieldingPreTestSetup()
 // Input  : steamID - the user to create a session for
 //			pSOCache - the shared object cache of that user
 //-----------------------------------------------------------------------------
-CGCUserSession *CGCSwarm::CreateUserSession( const CSteamID & steamID, CSharedObjectCache *pSOCache ) const
+CGCUserSession *CGCSwarm::CreateUserSession( const CSteamID & steamID, CGCSharedObjectCache *pSOCache ) const
 {
 	CSwarmUserSession *pSession = new CSwarmUserSession( steamID, pSOCache );
 	if ( !pSession->BInit() )
@@ -266,166 +264,17 @@ CGCUserSession *CGCSwarm::CreateUserSession( const CSteamID & steamID, CSharedOb
 // Input  : steamID - the user to create a session for
 //			pSOCache - the shared object cache of that user
 //-----------------------------------------------------------------------------
-CGCGSSession *CGCSwarm::CreateGSSession( const CSteamID & steamID, CSharedObjectCache *pSOCache, uint32 unServerAddr, uint16 usServerPort ) const
+CGCGSSession *CGCSwarm::CreateGSSession( const CSteamID & steamID, CGCSharedObjectCache *pSOCache, uint32 unServerAddr, uint16 usServerPort ) const
 {
 	return new CSwarmGSSession( steamID, pSOCache, unServerAddr, usServerPort );
 }
 
 //-----------------------------------------------------------------------------
-// Purpose: Processes a k_EGCMsgAchievementAwarded message.
-// Input  : pNetPacket - received message
+// Purpose: Reloads the stats and achievements schema after Steam refreshes app metadata.
 //-----------------------------------------------------------------------------
-class CGCJobAchievementEarned : public CGCSwarmJob
+bool CGCSwarmJobAppInfoUpdated::BYieldingRunGCJob()
 {
-public:
-	CGCJobAchievementEarned( CGCSwarm *pGC ) : CGCSwarmJob( pGC ) { }
-	bool BYieldingRunJobFromMsg( CNetPacket *pNetPacket );
-};
-
-bool CGCJobAchievementEarned::BYieldingRunJobFromMsg( CNetPacket *pNetPacket )
-{
-	CGCMsg<MsgGCAchievementAwarded_t> msg( pNetPacket );
-
-	// get the achievement name
-	CUtlString sAchievementName;
-	if( !msg.BReadStr( &sAchievementName ) )
-	{
-		EmitError( SPEW_GC, "Unable to read achievement name out of k_EGCMsgAchievementAwarded message\n" );
-		return false;
-	}
-
-	AppId_t appIdTarget = (AppId_t)m_pGCSwarm->GetAchievementConfig()->GetInt( sAchievementName, (int)k_uAppIdInvalid );
-	if( appIdTarget == k_uAppIdInvalid )
-		return true;
-
-	// forward this if appropriate
-	CGCInterMsg<MsgInterGCAchievementAwarded_t> msgForward( k_EMsgInterGCAchievementAwarded );
-	msgForward.Body().m_ulSteamID = msg.Hdr().m_ulSteamID;
-	msgForward.AddStrData( sAchievementName );
-	msgForward.ExpectingReply( GetJobID() );
-	m_pGC->BSendGCInterMessage( appIdTarget, msgForward );
-
-	CGCInterMsg< MsgInterGCAchievementAwardedResponse_t > msgForwardReply;
-	if( !BYieldingWaitForMsg( &msgForwardReply, k_EMsgInterGCAchievementAwardedResponse ) )
-	{
-		return false;
-	}
-
-	CGCMsg< MsgGCHatCreated_t > msgToClient( k_EMsgGCHatCreated );
-	msgToClient.Body().m_bAppPlayed = msgForwardReply.Body().m_bAppPlayed;
-	msgToClient.Body().m_unItemId = msgForwardReply.Body().m_ulItemID;
-
-	m_pGC->BSendGCMsgToClient( msg.Hdr().m_ulSteamID, msgToClient );
-
-	return true;
+	return m_pGCSwarm->BYieldingLoadStats( m_pGCSwarm->GetAppID(), true );
 }
 
-GC_REG_JOB( CGCSwarm, CGCJobAchievementEarned, "CGCJobAchievementEarned", k_EGCMsgAchievementAwarded, k_EServerTypeGC );
-
-
-//-----------------------------------------------------------------------------
-// Purpose: Gets a notification when steam has refreshed metadata and reloads
-//	the stats and achievements schema
-//-----------------------------------------------------------------------------
-bool CGCJobAppInfoUpdated::BYieldingRunGCJob()
-{
-	return m_pGCSwarm->GetStatsSchema()->BYieldingInit();
-}
-
-GC_REG_JOB( CGCSwarm, CGCJobAppInfoUpdated, "CGCJobAppInfoUpdated", k_EGCMsgAppInfoUpdated, k_EServerTypeGC );
-
-
-//-----------------------------------------------------------------------------
-// Purpose: Responds to a request from another GC to learn if a user has a 
-//			particular set of achievements.
-//-----------------------------------------------------------------------------
-class CGCJobLoadAchievements : public CGCSwarmJob
-{
-public:
-	CGCJobLoadAchievements( CGCSwarm *pGC ) : CGCSwarmJob( pGC ) { }
-	bool BYieldingRunJobFromMsg( CNetPacket *pNetPacket );
-};
-
-bool CGCJobLoadAchievements::BYieldingRunJobFromMsg( CNetPacket *pNetPacket)
-{
-	CGCInterMsg< MsgInterGCLoadAchievements_t > msgInter( pNetPacket );
-
-	// Build a message asking for the stats for this user that contain achievements
-	const CUtlVector<uint16> &vecStatIDs = m_pGCSwarm->GetStatsSchema()->GetAchievementStatIDs();
-	if ( 0 == vecStatIDs.Count() )
-	{
-		EmitError( SPEW_GC, "This game does not have any achievements\n" );
-		return true;
-	}
-
-	CGCMsg<MsgGetUserStats_t> msg( k_EGCMsgGetUserStats );
-	msg.ExpectingReply( GJobCur().GetJobID() );
-	msg.Body().m_ulSteamID = msgInter.Body().m_ulSteamID;
-	msg.Body().m_cStatIDs = vecStatIDs.Count();
-	msg.AddVariableLenData( vecStatIDs.Base(), sizeof(uint16) * vecStatIDs.Count() );
-
-	CGCMsg<MsgGetUserStatsResponse_t> msgReply;
-	if ( !( (CGCJob&)GJobCur() ).BYldSendMessageAndGetReply( CSteamID(), msg, 30, &msgReply, k_EGCMsgGetUserStatsResponse ) ||
-		!msgReply.Body().m_bSuccess )
-	{
-		EmitError( SPEW_GC, "No response from Steam for achievement query for %s from %d\n", CSteamID( msgInter.Body().m_ulSteamID ).Render(), msgInter.Hdr().m_unSourceAppId );
-		return true;
-	}
-
-	Assert( msgInter.Body().m_ulSteamID == msgReply.Body().m_ulSteamID );
-
-	CGCInterMsg< MsgInterGCLoadAchievementsResponse_t > msgInterReply( k_EMsgInterGCLoadAchievementResponse, msgInter );
-	msgInterReply.Body().m_ulSteamID = msgInter.Body().m_ulSteamID;
-	msgInterReply.Body().m_cAchievements = msgInter.Body().m_cAchievements;
-
-	// pull all the stats into a nice map so we can test them quickly
-	CUtlMap<uint16, uint32> mapStats( DefLessFunc( uint16 ) );
-	for ( int i = 0; i < msgReply.Body().m_cStats; i++ )
-	{
-		int16 u16StatID;
-		int32 u32Data;
-		bool bRet = msgReply.BReadInt16Data( &u16StatID );
-		bRet &= msgReply.BReadIntData( &u32Data );
-
-		if ( bRet )
-		{
-			mapStats.Insert( u16StatID, u32Data );
-		}
-		else
-		{
-			EmitError( SPEW_GC, "Got corrupt stats data from steam\n" );
-		}
-	}
-
-	// walk through the list of requested achievements and see if this player has unlocked them
-	for( uint32 i = 0; i< msgInter.Body().m_cAchievements; i++ )
-	{
-		CUtlString sAchievementName;
-		if( !msgInter.BReadStr( &sAchievementName ) )
-		{
-			EmitError( SPEW_GC, "Got corrupt request for achievements from GC %d from steam\n", msgInter.Hdr().m_unSourceAppId );
-			break;
-		}
-
-		uint16 usStatID;
-		uint16 usBitID;
-		bool bUnlocked = false;
-		if( !m_pGCGameBase->GetStatsSchema()->BGetAchievementBit( sAchievementName, &usStatID, &usBitID ) )
-		{
-			EmitError( SPEW_GC, "Request for nonexistent achievement %s from %d\n", sAchievementName.Get(), msgInter.Hdr().m_unSourceAppId );
-		}
-		else
-		{
-			int nStatIndex = mapStats.Find( usStatID );
-			if( mapStats.IsValidIndex( nStatIndex ) )
-			{
-				bUnlocked = 0 != (mapStats[nStatIndex] & ( 0x1<< usBitID ) );
-			}
-		}
-		msgInterReply.AddBoolData( bUnlocked );
-	}
-
-	return m_pGCGameBase->BSendGCInterMessage( msgInter.Hdr().m_unSourceAppId, msgInterReply );
-}
-
-GC_REG_JOB( CGCSwarm, CGCJobLoadAchievements, "CGCJobLoadAchievements", k_EMsgInterGCLoadAchievements, k_EServerTypeGC );
+GC_REG_JOB( CGCSwarm, CGCSwarmJobAppInfoUpdated, "CGCSwarmJobAppInfoUpdated", k_EGCMsgAppInfoUpdated, k_EServerTypeGC );

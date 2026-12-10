@@ -39,6 +39,11 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Hook, DT_ASW_Weapon_Ability_Hook )
 	SendPropInt		( SENDINFO( m_iHookState ) ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_hook, C_ASW_Weapon_Ability_Hook );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_hook, CASW_Weapon_Ability_Hook );
+#endif
 
 #ifdef CLIENT_DLL
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Hook )
@@ -49,7 +54,6 @@ BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Hook )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability_hook, CASW_Weapon_Ability_Hook );
 
 ConVar asw_hook_speed( "asw_hook_speed", "2000", FCVAR_REPLICATED | FCVAR_CHEAT, "Speed of hook as it grows out" );
 ConVar asw_hook_cancel_speed( "asw_hook_cancel_speed", "2500", FCVAR_REPLICATED | FCVAR_CHEAT, "Speed of hook as it retracts" );

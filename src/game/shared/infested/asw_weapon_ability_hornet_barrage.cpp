@@ -36,6 +36,11 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Hornet_Barrage, DT_ASW_Weapon_Ability_H
 	SendPropInt( SENDINFO( m_iRocketsToFire ), 8 ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_hornet_barrage, C_ASW_Weapon_Ability_Hornet_Barrage );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_hornet_barrage, CASW_Weapon_Ability_Hornet_Barrage );
+#endif
 
 #ifdef CLIENT_DLL
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Hornet_Barrage )
@@ -44,7 +49,6 @@ BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Hornet_Barrage )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability_hornet_barrage, CASW_Weapon_Ability_Hornet_Barrage );
 
 #ifndef CLIENT_DLL
 //---------------------------------------------------------

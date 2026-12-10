@@ -3,6 +3,7 @@
 #include "BriefingTooltip.h"
 #include "vgui_controls/Button.h"
 #include "asw_gamerules.h"
+#include "asw_shareddefs.h"
 #include "vprof.h"
 
 // memdbgon must be the last include file in a .cpp file!!!

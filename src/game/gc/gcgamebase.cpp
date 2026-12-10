@@ -29,6 +29,7 @@ GCConVar cv_writeback_delay( "writeback_delay", "30" );
 GCConVar cv_max_cache_count( "max_cache_count", "600000" );
 GCConVar cv_min_cache_unload_count( "min_cache_unload_count", "100" );
 GCConVar cv_mem_dump_interval( "mem_dump_interval", "0" );
+GCConVar cv_user_session_stale_seconds( "user_session_stale_seconds", "300" );
 
 class CGCAppSystemGroup : public CAppSystemGroup
 {

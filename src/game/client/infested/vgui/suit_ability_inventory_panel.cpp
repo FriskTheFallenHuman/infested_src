@@ -66,7 +66,7 @@ void SuitAbilityInventoryPanel::PerformLayout()
 	int iMapW = iMapH;
 	int iBarWidth = YRES(ASW_HEALTHBAR_WIDTH);
 
-	CASWHudMinimap* pMap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+	CASWHudMinimap* pMap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 	if ( pMap )
 		pMap->GetSize( iMapW, iMapH );
 

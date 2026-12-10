@@ -12,8 +12,8 @@
 #include "baseparticleentity.h"
 #include "asw_info_message_shared.h"
 #include <vgui_controls/PHandle.h>
-#include "steam/ISteamUserItems.h"
 #include "steam/steam_api.h"
+#include "steam/ISteamUserItems.h"
 
 class C_ASW_Game_Resource;
 

@@ -116,7 +116,6 @@ bool C_ASW_HealStation_Object::GetUseAction(ASWUseAction &action, C_ASW_Marine *
 #define HEALTHSTATION_MODEL "models/items/healthbeacon/healthbeacon.mdl"
 
 
-LINK_ENTITY_TO_CLASS( asw_healstation_object, CASW_HealStation_Object );
 
 BEGIN_DATADESC( CASW_HealStation_Object )
 	//DEFINE_FIELD(m_fHealProgress, FIELD_FLOAT),
@@ -416,12 +415,21 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_HealStation, DT_ASW_Weapon_HealStation )
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_healstation_object, C_ASW_HealStation_Object );
+#else
+LINK_ENTITY_TO_CLASS( asw_healstation_object, CASW_HealStation_Object );
+#endif
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_healstation, C_ASW_Weapon_HealStation );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_healstation, CASW_Weapon_HealStation );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_HealStation )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_healstation, CASW_Weapon_HealStation );
 PRECACHE_WEAPON_REGISTER( asw_weapon_healstation );
 
 #ifndef CLIENT_DLL

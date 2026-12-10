@@ -42,13 +42,17 @@ IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Weapon_Baton, DT_ASW_Weapon_Baton );
 
 BEGIN_NETWORK_TABLE( CASW_Weapon_Baton, DT_ASW_Weapon_Baton )
 END_NETWORK_TABLE()    
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_baton, C_ASW_Weapon_Baton );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_baton, CASW_Weapon_Baton );
+#endif
 
 #if defined( CLIENT_DLL )
 BEGIN_PREDICTION_DATA( CASW_Weapon_Baton )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_baton, CASW_Weapon_Baton );
 PRECACHE_WEAPON_REGISTER( asw_weapon_baton );
 
 //-----------------------------------------------------------------------------

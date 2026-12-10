@@ -17,7 +17,6 @@
 #include "vgui\DebriefTextPage.h"
 #include "vgui\MissionCompleteFrame.h"
 #include "vgui\MissionGridPanel.h"
-#include "experience_report.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include <tier0/memdbgon.h>
@@ -59,7 +58,6 @@ MissionCompletePanel::MissionCompletePanel(Panel *parent, const char *name, bool
 
 	m_bSuccess = bSuccess;
 
-	vgui::Panel *pParent = m_pMainElements;
 	vgui::HScheme scheme = vgui::scheme()->LoadSchemeFromFile("resource/swarm/SwarmScheme.res", "SwarmScheme");
 
 	m_PropertySheet = new BriefingPropertySheet( m_pMainElements, "MissionCompleteSheet");
@@ -67,16 +65,12 @@ MissionCompletePanel::MissionCompletePanel(Panel *parent, const char *name, bool
 	m_PropertySheet->SetPos(0,0);
 	m_PropertySheet->SetSize(ScreenWidth(), ScreenHeight());
 	m_PropertySheet->SetVisible(true);
-	pParent = m_PropertySheet;
-
-	m_pExperienceReport = new ExperienceReport( pParent, "ExperienceReport" );
 
 	// stats
-	m_pStatsPanel = new LootStatsPanel(pParent, "MissionStatsPanel");
+	m_pStatsPanel = new LootStatsPanel(m_PropertySheet, "MissionStatsPanel");
 	
-	// if we're showing the debrief text tab, we need a property sheet to be the parent of all this stuff
+	// Configure the mission summary and optional persistent-marine pages.
 	m_PropertySheet->SetTabWidth(ScreenWidth()/5.0f);
-	m_pExperienceReport->AddPageCustomButton( m_pExperienceReport, "#asw_experience_report_tab", scheme );
 	m_PropertySheet->AddPageCustomButton( m_pStatsPanel, "#asw_stats_tab", scheme );	
 
 	if ( asw_persistent_marines.GetBool() )
@@ -94,8 +88,20 @@ MissionCompletePanel::MissionCompletePanel(Panel *parent, const char *name, bool
 
 	if (GetControllerFocus())
 	{
-		GetControllerFocus()->AddToFocusList(m_PropertySheet->GetTab(0), false);
-		GetControllerFocus()->AddToFocusList(m_PropertySheet->GetTab(1), false);
+		vgui::Panel *pStatsTab = m_PropertySheet->GetTab( 0 );
+		if ( pStatsTab )
+		{
+			GetControllerFocus()->AddToFocusList( pStatsTab, false );
+		}
+
+		if ( asw_persistent_marines.GetBool() )
+		{
+			vgui::Panel *pMissionGridTab = m_PropertySheet->GetTab( 1 );
+			if ( pMissionGridTab )
+			{
+				GetControllerFocus()->AddToFocusList( pMissionGridTab, false );
+			}
+		}
 	}
 					
 	SetKeyBoardInputEnabled(false);

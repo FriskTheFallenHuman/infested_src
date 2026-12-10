@@ -1,4 +1,4 @@
-//==== Blobulator. Copyright © 2005-2006, Rosware LLC, All rights reserved. ====//
+//==== Blobulator. Copyright Â© 2005-2006, Rosware LLC, All rights reserved. ====//
 
 #include "blobulator/point3d.h"
 #include "blobulator/implicit/impparticle.h"
@@ -111,6 +111,7 @@ ImpTiler::ImpTiler()
 	:
 	m_pRenderer(ImpRendererFactory::GetInstance()->AcquireTilerRenderer()),
 	m_nTileIndexToDraw(-1),
+	m_nMaxNoTilesToDraw(-1),
 	m_pRenderContext(NULL),
 	m_pMatrices(NULL),
 	m_nNumberOfMatrices(0)
@@ -260,7 +261,7 @@ void ImpTiler::drawSurface(bool bUseTwoPasses)
 	#if (MT_ENABLED == 1)
 		drawSurfaceSortedMT(false, Point3D());
 	#else
-		for(int i = 0; i < m_Tiles.size; i++)
+		for(int i = 0; i < m_Tiles.size && (m_nMaxNoTilesToDraw < 0 || i < m_nMaxNoTilesToDraw); i++)
 		{
 			if (m_nTileIndexToDraw != -1)
 			{
@@ -297,7 +298,7 @@ void ImpTiler::drawSurfaceSorted(Point3D const& eye, bool bUseTwoPasses)
 		C sorter;
 		m_Tiles.sort(sorter);
 
-		for(int i = 0; i < m_Tiles.size; i++)
+		for(int i = 0; i < m_Tiles.size && (m_nMaxNoTilesToDraw < 0 || i < m_nMaxNoTilesToDraw); i++)
 		{
 			if (m_nTileIndexToDraw != -1)
 			{
@@ -432,7 +433,8 @@ void ImpTiler::drawSurfaceSortedMT(bool depthSort, Point3D const& eye)
 		m_Tiles.sort<C>();
 	}
 
-	for(int i = m_Tiles.size-1; i >= 0; i--)
+	const int nTilesToDraw = m_nMaxNoTilesToDraw < 0 ? m_Tiles.size : min( m_Tiles.size, m_nMaxNoTilesToDraw );
+	for(int i = nTilesToDraw-1; i >= 0; i--)
 	{
 		m_Tiles[i]->done = false;
 		tilesToRender.pushAutoSize(m_Tiles[i]);
@@ -445,7 +447,7 @@ void ImpTiler::drawSurfaceSortedMT(bool depthSort, Point3D const& eye)
 		Assert(tilesToFlush.size == 0);
 	#endif
 
-	n_tilesToFlush = m_Tiles.size;
+	n_tilesToFlush = nTilesToDraw;
 
 	BlrReleaseLock(&taskListLock);
 
@@ -475,7 +477,7 @@ void ImpTiler::endFrame(bool bUseTwoPasses)
 		m_pRenderer->BeginFrame(m_bTileMode, m_pRenderContext);
 
 		// EndTile is going to do the loop to display each fragments...
-		for (int i = 0 ; i < m_Tiles.size ; ++i)
+		for (int i = 0 ; i < m_Tiles.size && (m_nMaxNoTilesToDraw < 0 || i < m_nMaxNoTilesToDraw); ++i)
 		{
 			if (m_nTileIndexToDraw != -1)
 			{

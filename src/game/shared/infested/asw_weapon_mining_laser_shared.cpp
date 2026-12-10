@@ -69,8 +69,12 @@ SendPropEHandle( SENDINFO( m_hShockEntity ) ),
 SendPropVector( SENDINFO( m_vecShockPos ) ),
 #endif
 END_NETWORK_TABLE()    
-
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_mining_laser, C_ASW_Weapon_Mining_Laser );
+#else
 LINK_ENTITY_TO_CLASS( asw_weapon_mining_laser, CASW_Weapon_Mining_Laser );
+#endif
+
 PRECACHE_WEAPON_REGISTER( asw_weapon_mining_laser );
 
 #if defined( CLIENT_DLL )

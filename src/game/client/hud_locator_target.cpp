@@ -6,6 +6,7 @@
 //=============================================================================//
 
 #include "cbase.h"
+#include "steam/steam_api.h"
 #include "hud_locator_target.h"
 #include "iclientmode.h"
 #include <vgui/ilocalize.h>

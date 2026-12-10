@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -33,7 +33,7 @@ struct randomitemcriteria_t
 		pszItemClassName = NULL;
 		pszItemType = NULL;
 		iItemLevel = -1;
-		iItemQuality = AE_MAX_TYPES;
+		iItemQuality = PIQ_MAX_TYPES;
 		vecAbsOrigin = vec3_origin;
 		vecAbsAngles = vec3_angle;
 	}
@@ -42,7 +42,7 @@ struct randomitemcriteria_t
 	const char			*pszItemClassName;
 	const char			*pszItemType;			// if specified, item must have specified "item_type" subkey
 	int					iItemLevel;
-	entityquality_t		iItemQuality;
+	persistent_item_quality_t		iItemQuality;
 	Vector				vecAbsOrigin;
 	QAngle				vecAbsAngles;
 };
@@ -53,7 +53,7 @@ struct baseitemcriteria_t
 {
 	baseitemcriteria_t()
 	{
-		iClass = TF_CLASS_UNDEFINED;
+		iClass = 0; // TF_CLASS_UNDEFINED is zero in the legacy item schema.
 		iSlot = LOADOUT_POSITION_INVALID;
 		vecAbsOrigin = vec3_origin;
 		vecAbsAngles = vec3_angle;
@@ -71,12 +71,12 @@ struct randomattributecriteria_t
 {
 	randomattributecriteria_t()
 	{
-		entityType = AE_MAX_TYPES;
+		entityType = PIQ_MAX_TYPES;
 		iAttributeLevel = 0;
 		pItem = NULL;
 	}
 
-	entityquality_t		entityType;
+	persistent_item_quality_t		entityType;
 	int					iAttributeLevel;
 	CScriptCreatedItem	*pItem;
 };
@@ -139,13 +139,13 @@ public:
 	}
 
 	// Select and return a random item's definition index matching the specified criteria
-	int				GenerateRandomItem( randomitemcriteria_t *pCriteria, entityquality_t *outEntityQuality );
+	int				GenerateRandomItem( randomitemcriteria_t *pCriteria, persistent_item_quality_t *outEntityQuality );
 
 	// Select and return the base item definition index for a class's load-out slot 
 	int				GenerateBaseItem( baseitemcriteria_t *pCriteria );
 
 	// Return a random item quality
-	entityquality_t GetRandomQualityForItem( bool bPreventUnique = false );
+	persistent_item_quality_t GetRandomQualityForItem( bool bPreventUnique = false );
 
 	// Get a random attribute matching the specified criteria
 	CScriptCreatedAttribute	*GenerateRandomAttribute( randomattributecriteria_t *pCriteria, KeyValues *pKVAttribData );

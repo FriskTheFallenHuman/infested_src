@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2008, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2008, Valve Corporation, All rights reserved. ============//
 //
 // Purpose:		Client handler implementations for instruction players how to play
 //
@@ -846,7 +846,10 @@ void C_GameInstructor::KeyValueBuilder( KeyValues *pKeyValues )
 		CFmtStr tdKey( "GI.lesson.%s", pLesson->GetName() );
 		FixGameInstructorLessonNameForTitleData( tdKey.Access() );
 		TitleDataFieldsDescription_t const *fdKey = TitleDataFieldsDescriptionFindByString( fields, tdKey );
-		Warning( "C_GameInstructor::KeyValueBuilder failed to save %s\n", tdKey.Access() );
+		if ( !fdKey )
+		{
+			Warning( "C_GameInstructor::KeyValueBuilder failed to save %s\n", tdKey.Access() );
+		}
 	}
 }
 

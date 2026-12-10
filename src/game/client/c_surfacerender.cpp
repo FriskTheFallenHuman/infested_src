@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2007, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2007, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -37,7 +37,6 @@ ConVar r_surface_calc_tile_color( "r_surface_calc_tile_color", "0", FCVAR_ARCHIV
 
 ConVar r_surface_debug_use_tiler("r_surface_debug_use_tiler", "1", FCVAR_NONE, "Use the tiler");
 ConVar r_surface_debug_max_tiles( "r_surface_debug_max_tiles", "-1", FCVAR_NONE, "The maximum number of tiles to draw" );
-ConVar r_surface_debug_max_slices( "r_surface_debug_max_slices", "-1", FCVAR_NONE, "The maximum number of slices to draw" );
 ConVar r_surface_debug_tile("r_surface_debug_tile", "1", FCVAR_NONE, "If tiler is enabled, whether we draw all tiles or just the central one.");
 ConVar r_surface_debug_draw_margin("r_surface_debug_draw_margin", "0", FCVAR_NONE, "If tiler is disabled, whether to draw the margin.");
 ConVar r_surface_debug_draw_tile_boundaries("r_surface_debug_draw_tile_boundaries", "0", FCVAR_NONE, "Whether to draw outlines of all tiles.");
@@ -251,7 +250,7 @@ void Surface_DrawSpheres( IMaterial *pMaterial, float flRadius )
 		sort_particles[i].no = i;
 		sort_particles[i].dist = g_SurfaceRenderParticles[i].center.length(eye);
 	}
-	sort_particles.sort<Surface_DrawSpheres_sortParticles_t::C>();
+	sort_particles.sort( Surface_DrawSpheres_sortParticles_t::C() );
 
 	CMatRenderContextPtr pRenderContext( materials );
 
@@ -532,106 +531,91 @@ void Surface_DrawIsoSurface( IClientRenderable *pClientRenderable, const Vector 
 	// (depending on whether we're using the tiler)
 	///////////////////////////////////////////////////////////////
 
-	// TODO: These probably shouldn't be static variables (not thread safe)
-	RENDERER_CLASS::setCubeWidth( flCubeWidth * r_surface_blr_scale.GetFloat() * r_surface_blr_cubewidth.GetFloat());
-	RENDERER_CLASS::setRenderR( flCubeWidth * r_surface_blr_scale.GetFloat() * r_surface_blr_render_radius.GetFloat());
-	RENDERER_CLASS::setCutoffR( flCubeWidth * r_surface_blr_scale.GetFloat() * r_surface_blr_cutoff_radius.GetFloat());
+	
+	// Configure the selected renderer implementation.
+	const float flRenderScale = flCubeWidth * r_surface_blr_scale.GetFloat();
+	const float flBlobCubeWidth = flRenderScale * r_surface_blr_cubewidth.GetFloat();
+	const float flBlobRenderRadius = flRenderScale * r_surface_blr_render_radius.GetFloat();
+	const float flBlobCutoffRadius = flRenderScale * r_surface_blr_cutoff_radius.GetFloat();
+	RENDERER_CLASS::SetCubeWidth( flBlobCubeWidth );
+	RENDERER_CLASS::SetRenderR( flBlobRenderRadius );
+	RENDERER_CLASS::SetCutoffR( flBlobCutoffRadius );
 	SetUpImpRendererUserDefinedFuncs();
 
 	TransformParticles( angle, vecRenderOrigin, transformedCenter, transformedEye, rotationMatrix, invRotationMatrix );
 
 	///////////////////////////////////////////////////////////////
-	// Insert the particles into the tiler/renderer, and do a rendering
-	// pass. If we are tiling, we can also visualize the tiles and slices.
+	// Insert the particles into the tiler/renderer, and render.
 	///////////////////////////////////////////////////////////////
-	if( r_surface_debug_use_tiler.GetBool() )
+	const bool bUseTwoPasses = !r_surface_debug_draw_margin.GetBool();
+	if ( r_surface_debug_use_tiler.GetBool() )
 	{
-		ImpTiler* tiler = ImpTilerFactory::factory->getTiler();
-		RENDERER_CLASS* sweepRenderer = tiler->getRenderer();
+		ImpTiler *pTiler = ImpTilerFactory::GetInstance()->AcquireTiler();
+		pTiler->SetCubeWidth( flBlobCubeWidth );
+		pTiler->SetRenderRadius( flBlobRenderRadius );
+		pTiler->SetCutoffRadius( flBlobCutoffRadius );
+		pTiler->SetRenderContext( (void *)(IMatRenderContext *)pRenderContext );
+		pTiler->SetMaxNoTilesToDraw( r_surface_debug_max_tiles.GetInt() );
+		pTiler->beginFrame( Point3D( 0.0f, 0.0f, 0.0f ), true, bUseTwoPasses );
 
-		tiler->setMaxNoTilesToDraw(r_surface_debug_max_tiles.GetInt());
-		sweepRenderer->setMaxNoSlicesToDraw(r_surface_debug_max_slices.GetInt());
-
-		// TODO: Do we always want to center the tiler on 0,0,0?
-		// I guess if we are centering the render coordinates, then the answer
-		// is a yes.
-		tiler->beginFrame(Point3D(0.0f, 0.0f, 0.0f), (void*)&pRenderContext, !(r_surface_debug_draw_margin.GetBool()));
-
-		for (int i = 0; i < g_SurfaceRenderParticles.Count(); i++)
+		for ( int i = 0; i < g_SurfaceRenderParticles.Count(); ++i )
 		{
-			tiler->insertParticle(&g_SurfaceRenderParticles[i]);
+			pTiler->insertParticle( &g_SurfaceRenderParticles[i] );
 		}
 
-		if(r_surface_debug_tile.GetBool())
+		if ( r_surface_debug_tile.GetBool() )
 		{
-			if(r_surface_rotate.GetBool())
+			if ( r_surface_rotate.GetBool() )
 			{
-				tiler->drawSurfaceSorted(Point3D(transformedEye));
+				pTiler->drawSurfaceSorted( Point3D( transformedEye ), bUseTwoPasses );
 			}
 			else
 			{
-				tiler->drawSurface();
+				pTiler->drawSurface( bUseTwoPasses );
 			}
 
-			// This is code used for visualizing the boundaries of every tile that's drawn
-			// and maybe in the future, slices within the tiles.
-			if( r_surface_debug_draw_tile_boundaries.GetBool() == true )
+			if ( r_surface_debug_draw_tile_boundaries.GetBool() )
 			{
-				for( int i = 0; i < tiler->getNoTiles(); i++ )
+				for ( int i = 0; i < pTiler->getNoTiles(); ++i )
 				{
-					Vector overlayCenter = invRotationMatrix.ApplyRotation(tiler->getTileOffset(i).AsVector());
-					Vector mins = tiler->getRenderDim().AsVector() * -0.5f;
-					Vector maxs = tiler->getRenderDim().AsVector() * 0.5f;
-					debugoverlay->AddBoxOverlay(overlayCenter + vecRenderOrigin, mins, maxs, QAngle( 0, angle, 0 ), 0, 255, 0, 0, 0 );
+					Vector overlayCenter = invRotationMatrix.ApplyRotation( pTiler->getTileOffset( i ).AsVector() );
+					Vector mins = pTiler->getRenderDim().AsVector() * -0.5f;
+					Vector maxs = pTiler->getRenderDim().AsVector() * 0.5f;
+					debugoverlay->AddBoxOverlay( overlayCenter + vecRenderOrigin, mins, maxs, QAngle( 0, angle, 0 ), 0, 255, 0, 0, 0 );
 				}
 			}
 		}
 		else
 		{
-			tiler->drawTile(0,0,0);
+			pTiler->drawTile( 0, 0, 0, bUseTwoPasses );
 
-			// This is code used for visualizing the boundaries of the last tile drawn
-			// slices within that tile
-			if( r_surface_debug_max_tiles.GetInt() > 0 || r_surface_debug_tile.GetBool() == false )
-			{
-				Vector overlayCenter = invRotationMatrix.ApplyRotation(tiler->getLastTilesOffset().AsVector());
-				Vector mins = tiler->getRenderDim().AsVector() * -0.5f;
-				Vector maxs = tiler->getRenderDim().AsVector() * 0.5f;
-				debugoverlay->AddBoxOverlay(overlayCenter + vecRenderOrigin, mins, maxs, QAngle( 0, angle, 0 ), 0, 255, 0, 0, 0 );
-
-				if( r_surface_debug_max_slices.GetInt() > 0 )
-				{
-					Vector sliceMins = mins;
-					Vector sliceMaxs = maxs;
-					sliceMins.x += (sweepRenderer->getLastSliceDrawn() - sweepRenderer->getMarginNCubes()) * sweepRenderer->getCubeWidth();
-					sliceMaxs.x = sliceMins.x + sweepRenderer->getCubeWidth();
-					debugoverlay->AddBoxOverlay( overlayCenter + vecRenderOrigin, sliceMins, sliceMaxs, QAngle( 0, angle, 0 ), 255, 0, 0, 0, 0 );
-				}
-			}
+			Vector overlayCenter = invRotationMatrix.ApplyRotation( pTiler->getLastTilesOffset().AsVector() );
+			Vector mins = pTiler->getRenderDim().AsVector() * -0.5f;
+			Vector maxs = pTiler->getRenderDim().AsVector() * 0.5f;
+			debugoverlay->AddBoxOverlay( overlayCenter + vecRenderOrigin, mins, maxs, QAngle( 0, angle, 0 ), 0, 255, 0, 0, 0 );
 		}
 
-		tiler->endFrame();
-
-		ImpTilerFactory::factory->returnTiler(tiler);
+		pTiler->endFrame( bUseTwoPasses );
+		ImpTilerFactory::GetInstance()->ReleaseTiler( pTiler );
 	}
 	else
 	{
-		RENDERER_CLASS* sweepRenderer = ImpRendererFactory::factory->getRenderer();
+		BLOB_RENDERER_CLASS *pBlobRenderer = ImpRendererFactory::GetInstance()->AcquireTileRenderer();
+		pBlobRenderer->SetCubeWidth( flBlobCubeWidth );
+		pBlobRenderer->SetRenderRadius( flBlobRenderRadius );
+		pBlobRenderer->SetCutoffRadius( flBlobCutoffRadius );
+		pBlobRenderer->BeginFrame( true, (void *)(IMatRenderContext *)pRenderContext );
+		pBlobRenderer->BeginTile( Point3D( 0.0f, 0.0f, 0.0f ) );
 
-		// This is the no tiler version. We just draw the center tile.
-		sweepRenderer->beginFrame(!(r_surface_debug_draw_margin.GetBool()), (void*)&pRenderContext);
-		sweepRenderer->setOffset(Point3D(0.0f, 0.0f, 0.0f));
-		sweepRenderer->beginTile(NULL);
-
-		for (int i = 0; i < g_SurfaceRenderParticles.Count(); i++)
+		for ( int i = 0; i < g_SurfaceRenderParticles.Count(); ++i )
 		{
-			sweepRenderer->addParticle(&(g_SurfaceRenderParticles[i]));
+			pBlobRenderer->AddParticle( g_SurfaceRenderParticles[i], false );
 		}
 
-		sweepRenderer->endTile();
-		sweepRenderer->endFrame();
-
-		ImpRendererFactory::factory->returnRenderer(sweepRenderer);
+		pBlobRenderer->DrawTile();
+		pBlobRenderer->EndTile();
+		pBlobRenderer->EndFrame();
+		ImpRendererFactory::GetInstance()->ReleaseTileRenderer( pBlobRenderer );
 	}
 
 	//////////////////////////////////////

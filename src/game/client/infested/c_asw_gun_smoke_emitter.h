@@ -6,6 +6,7 @@
 class C_ASW_Gun_Smoke_Emitter : public C_ASW_Emitter
 {
 public:
+	DECLARE_CLIENTCLASS();
 	DECLARE_CLASS( C_ASW_Gun_Smoke_Emitter, C_ASW_Emitter );
 
 	C_ASW_Gun_Smoke_Emitter();

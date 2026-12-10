@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -40,7 +40,7 @@ public:
 
 private:
 	// Create a new instance of the chosen item
-	CBaseEntity *SpawnItem( int iChosenItem, const Vector &vecAbsOrigin, const QAngle &vecAbsAngles, int iItemLevel, entityquality_t entityQuality, const char *pszModelName = NULL );
+	CBaseEntity *SpawnItem( int iChosenItem, const Vector &vecAbsOrigin, const QAngle &vecAbsAngles, int iItemLevel, persistent_item_quality_t entityQuality, const char *pszModelName = NULL );
 	CBaseEntity *SpawnItem( CScriptCreatedItem *pData, const Vector &vecAbsOrigin, const QAngle &vecAbsAngles );
 	CBaseEntity *PostSpawnItem( CBaseEntity *pItem, IHasAttributes *pItemInterface, const Vector &vecAbsOrigin, const QAngle &vecAbsAngles, const char *pszModelName = NULL );
 };

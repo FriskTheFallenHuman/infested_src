@@ -36,13 +36,17 @@ IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Weapon_Gauntlet, DT_ASW_Weapon_Gauntlet );
 
 BEGIN_NETWORK_TABLE( CASW_Weapon_Gauntlet, DT_ASW_Weapon_Gauntlet )
 END_NETWORK_TABLE()    
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_gauntlet, C_ASW_Weapon_Gauntlet );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_gauntlet, CASW_Weapon_Gauntlet );
+#endif
 
 #if defined( CLIENT_DLL )
 BEGIN_PREDICTION_DATA( CASW_Weapon_Gauntlet )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_gauntlet, CASW_Weapon_Gauntlet );
 PRECACHE_WEAPON_REGISTER( asw_weapon_gauntlet );
 
 //-----------------------------------------------------------------------------

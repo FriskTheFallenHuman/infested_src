@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -6,6 +6,7 @@
 
 #include "cbase.h"
 #include "attribute_manager.h"
+#include "ihasattributes.h"
 #include "gamestringpool.h"
 #include "saverestore.h"
 #include "saverestore_utlvector.h"

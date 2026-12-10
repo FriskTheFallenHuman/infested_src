@@ -30,12 +30,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Pet_Command, DT_ASW_Weapon_Ability_Pet_
 // sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_pet_command, C_ASW_Weapon_Ability_Pet_Command );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_pet_command, CASW_Weapon_Ability_Pet_Command );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Pet_Command )
 
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability_pet_command, CASW_Weapon_Ability_Pet_Command );
 
 #ifndef CLIENT_DLL
 

@@ -26,12 +26,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Flashlight, DT_ASW_Weapon_Flashlight )
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_flashlight, C_ASW_Weapon_Flashlight );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_flashlight, CASW_Weapon_Flashlight );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Flashlight )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_flashlight, CASW_Weapon_Flashlight );
 PRECACHE_WEAPON_REGISTER(asw_weapon_flashlight);
 
 #ifndef CLIENT_DLL

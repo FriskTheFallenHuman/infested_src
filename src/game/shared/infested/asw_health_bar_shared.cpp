@@ -58,7 +58,6 @@ private:
 };
 
 
-LINK_ENTITY_TO_CLASS( asw_health_bar, CASWHealthBar );
 
 IMPLEMENT_NETWORKCLASS_ALIASED( ASWHealthBar, DT_ASWHealthBar );
 
@@ -73,6 +72,11 @@ BEGIN_NETWORK_TABLE( CASWHealthBar, DT_ASWHealthBar )
 	RecvPropBool( RECVINFO(m_bHideAtFullHealth) ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_health_bar, C_ASWHealthBar );
+#else
+LINK_ENTITY_TO_CLASS( asw_health_bar, CASWHealthBar );
+#endif
 
 #ifndef CLIENT_DLL
 //---------------------------------------------------------

@@ -176,21 +176,21 @@ void C_ASW_AOEGrenade_Projectile::UpdateTargetAOEEffects( void )
 	}
 
 	// Now add any new targets
-	for ( int i = 0; i < m_hAOETargets.Count(); i++ )
+	for ( int iTarget = 0; iTarget < m_hAOETargets.Count(); iTarget++ )
 	{
 
-		C_BaseEntity *pTarget = m_hAOETargets[i].Get();
+		C_BaseEntity *pTarget = m_hAOETargets[iTarget].Get();
 
 		// Loops through the aoe targets, and make sure we have an effect for each of them
 		if ( pTarget )
 		{
 			bool bHaveEffect = false;
 
-			for ( AOEGrenTargetFXList_t::IndexLocalType_t i = m_hAOETargetEffects.Head() ;
-				  m_hAOETargetEffects.IsValidIndex(i) ;
-				  i = m_hAOETargetEffects.Next(i) )
+			for ( AOEGrenTargetFXList_t::IndexLocalType_t iEffect = m_hAOETargetEffects.Head() ;
+				  m_hAOETargetEffects.IsValidIndex(iEffect) ;
+				  iEffect = m_hAOETargetEffects.Next(iEffect) )
 			{
-				if ( m_hAOETargetEffects[i].pTarget == pTarget )
+				if ( m_hAOETargetEffects[iEffect].pTarget == pTarget )
 				{
 					bHaveEffect = true;
 					break;

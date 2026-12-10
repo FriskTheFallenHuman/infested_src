@@ -4,6 +4,7 @@
 
 #include "asw_weapon_shared.h"
 #include "basecombatweapon_shared.h"
+#include "ihasattributes.h"
 #include "iasw_server_usable_entity.h"
 
 class CASW_Player;
@@ -12,13 +13,25 @@ class CASW_WeaponInfo;
 
 static const char *s_pWeaponSpawnFlipThink = "WeaponSpawnFlipThink";
 
-class CASW_Weapon : public CBaseCombatWeapon, public IASW_Server_Usable_Entity
+class CASW_Weapon : public CBaseCombatWeapon, public IASW_Server_Usable_Entity, public IHasAttributes
 {
 public:
 	DECLARE_CLASS( CASW_Weapon, CBaseCombatWeapon );
 	DECLARE_SERVERCLASS();
 	DECLARE_DATADESC();
 	DECLARE_PREDICTABLE();
+
+	CAttributeManager *GetAttributeManager( void ) { return &m_AttributeManager; }
+	CAttributeContainer *GetAttributeContainer( void ) { return &m_AttributeManager; }
+	CBaseEntity *GetAttributeOwner( void ) { return GetOwnerEntity(); }
+	void SetAutoGenerateAttributes( bool bAutoGenerate ) { m_bAutoGenerateAttributes = bAutoGenerate; }
+	void InitializeAttributes( void )
+	{
+		m_AttributeManager.InitializeAttributes( this );
+		m_AttributeManager.SetProviderType( PROVIDER_WEAPON );
+		if ( m_bAutoGenerateAttributes )
+			m_AttributeManager.GetItem()->GenerateAttributes();
+	}
 
 	CASW_Weapon();
 	virtual ~CASW_Weapon();	
@@ -233,6 +246,8 @@ public:
 	COutputEvent m_OnDrop;
 
 protected:
+	CNetworkVarEmbedded( CAttributeContainer, m_AttributeManager );
+	bool m_bAutoGenerateAttributes;
 	int m_iEquipmentListIndex;
 	bool m_bASWIsMeleeWeapon;
 };

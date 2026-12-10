@@ -15,7 +15,6 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-LINK_ENTITY_TO_CLASS( asw_objective_counter, CASW_Objective_Counter );
 
 #ifdef GAME_DLL
 
@@ -48,6 +47,11 @@ BEGIN_NETWORK_TABLE( CASW_Objective_Counter, DT_ASW_Objective_Counter )
 	SendPropString	( SENDINFO( m_SingularToken ) ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_objective_counter, C_ASW_Objective_Counter );
+#else
+LINK_ENTITY_TO_CLASS( asw_objective_counter, CASW_Objective_Counter );
+#endif
 
 CASW_Objective_Counter::CASW_Objective_Counter()
 {

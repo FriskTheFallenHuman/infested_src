@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2003, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2003, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -298,12 +298,15 @@ void CASWPlayerAnimState::DoAnimationEvent( PlayerAnimEvent_t event )
 			m_bWeaponSwitching = false;
 
 #ifdef CLIENT_DLL
-			C_ASW_Marine* pMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
+			C_ASW_Marine* pEventMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
 #else
-			CASW_Marine* pMarine = dynamic_cast<CASW_Marine*>(GetOuter());
+			CASW_Marine* pEventMarine = dynamic_cast<CASW_Marine*>(GetOuter());
 #endif			
+			if ( !pEventMarine )
+				return;
+
 			float fReloadTime = 2.2f;
-			CASW_Weapon* pActiveWeapon = pMarine->GetActiveASWWeapon();
+			CASW_Weapon* pActiveWeapon = pEventMarine->GetActiveASWWeapon();
 			if (pActiveWeapon && pActiveWeapon->GetWeaponInfo())
 			{
 				fReloadTime = pActiveWeapon->GetReloadTime();
@@ -316,7 +319,7 @@ void CASWPlayerAnimState::DoAnimationEvent( PlayerAnimEvent_t event )
 			// pistol weapon reload anim is 38fps and 38 frames = 1 second
 			// pistol weapon reload time in script is 1.0 seconds
 
-			float flBaseDuration = pMarine->SequenceDuration( m_iReloadSequence );
+			float flBaseDuration = pEventMarine->SequenceDuration( m_iReloadSequence );
 			m_fReloadPlaybackRate = flBaseDuration / fReloadTime;
 			
 			m_bReloading = true;		
@@ -334,9 +337,9 @@ void CASWPlayerAnimState::DoAnimationEvent( PlayerAnimEvent_t event )
 			m_bWeaponSwitching = false;
 
 #ifdef CLIENT_DLL
-			C_ASW_Marine* pMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
+			C_ASW_Marine* pEventMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
 #else
-			CASW_Marine* pMarine = dynamic_cast<CASW_Marine*>(GetOuter());
+			CASW_Marine* pEventMarine = dynamic_cast<CASW_Marine*>(GetOuter());
 #endif			
 			float fReloadTime = 0.5f;
 			//CASW_Weapon* pActiveWeapon = pMarine->GetActiveASWWeapon();
@@ -363,9 +366,9 @@ void CASWPlayerAnimState::DoAnimationEvent( PlayerAnimEvent_t event )
 			m_bWeaponSwitching = false;
 
 #ifdef CLIENT_DLL
-			C_ASW_Marine* pMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
+			C_ASW_Marine* pEventMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
 #else
-			CASW_Marine* pMarine = dynamic_cast<CASW_Marine*>(GetOuter());
+			CASW_Marine* pEventMarine = dynamic_cast<CASW_Marine*>(GetOuter());
 #endif			
 			float fReloadTime = 2.0f;
 			CASW_Weapon* pActiveWeapon = pMarine->GetActiveASWWeapon();
@@ -395,9 +398,9 @@ void CASWPlayerAnimState::DoAnimationEvent( PlayerAnimEvent_t event )
 bool CASWPlayerAnimState::DoAnimationEventForMiscLayer( PlayerAnimEvent_t event )
 {
 #ifdef CLIENT_DLL
-	C_ASW_Marine* pMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
+	C_ASW_Marine* pEventMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
 #else
-	CASW_Marine* pMarine = dynamic_cast<CASW_Marine*>(GetOuter());
+	CASW_Marine* pEventMarine = dynamic_cast<CASW_Marine*>(GetOuter());
 #endif		
 	bool bHasMeleeAttack = ( pMarine && pMarine->GetCurrentMeleeAttack() );
 
@@ -588,11 +591,11 @@ bool CASWPlayerAnimState::DoAnimationEventForMiscLayer( PlayerAnimEvent_t event 
 			m_bMiscNoOverride = true;
 			m_fMiscPlaybackRate = 1.0f;
 #ifdef CLIENT_DLL
-			C_ASW_Marine* pMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
+			C_ASW_Marine* pEventMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
 #else
-			CASW_Marine* pMarine = dynamic_cast<CASW_Marine*>(GetOuter());
+			CASW_Marine* pEventMarine = dynamic_cast<CASW_Marine*>(GetOuter());
 #endif		
-			if (pMarine)
+			if (pEventMarine)
 				m_fMiscPlaybackRate *= 1.4f; //MarineSkills()->GetSkillBasedValueByMarine(pMarine, ASW_MARINE_SKILL_MELEE, ASW_MARINE_SUBSKILL_MELEE_SPEED);
 		}
 		return true;
@@ -670,7 +673,7 @@ int CASWPlayerAnimState::CalcReloadFailLayerSequence()
 
 void CASWPlayerAnimState::MiscCycleRewind( float flCycle )
 {
-	CASW_Marine *pMarine = dynamic_cast<CASW_Marine*>(GetOuter());
+	CASW_Marine* pEventMarine = dynamic_cast<CASW_Marine*>(GetOuter());
 	CASW_Weapon *pWeapon = pMarine ? pMarine->GetActiveASWWeapon() : NULL;
 
 	Assert( pMarine );
@@ -746,7 +749,7 @@ void CASWPlayerAnimState::UpdateLayerSequenceGeneric( int iLayer, bool &bEnabled
 		Vector vel;
 		GetOuterAbsVelocity( vel );
 
-		float speed = vel.Length2D();
+		speed = vel.Length2D();
 
 		if (speed > 50)
 		{
@@ -830,7 +833,7 @@ void CASWPlayerAnimState::ComputeWeaponSwitchSequence()
 void CASWPlayerAnimState::ComputeMiscSequence()
 {
 	// Run melee anims on the server so we can get bone positions for damage traces, etc
-	CASW_Marine* pMarine = dynamic_cast<CASW_Marine*>(GetOuter());
+	CASW_Marine* pEventMarine = dynamic_cast<CASW_Marine*>(GetOuter());
 	
 // 	bool bFiring = pMarine && pMarine->GetActiveASWWeapon() && pMarine->GetActiveASWWeapon()->IsFiring() && !pMarine->GetActiveASWWeapon()->ASWIsMeleeWeapon();
 // 	if (m_bPlayingMisc && bFiring)
@@ -1013,7 +1016,7 @@ bool CASWPlayerAnimState::HandleJumping()
 
 bool CASWPlayerAnimState::IsCarryingSuitcase()
 {
-	C_ASW_Marine* pMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
+	C_ASW_Marine* pEventMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
 	if (pMarine)
 	{
 		C_ASW_Weapon_Ammo_Bag *pAmmoBag = dynamic_cast<C_ASW_Weapon_Ammo_Bag*>(pMarine->GetActiveASWWeapon());
@@ -1142,7 +1145,7 @@ Activity CASWPlayerAnimState::CalcMainActivity()
 {
 	UpdateActivityModifiers();
 
-	CASW_Marine *pMarine = dynamic_cast<CASW_Marine*>(GetOuter());
+	CASW_Marine* pEventMarine = dynamic_cast<CASW_Marine*>(GetOuter());
 	if ( !pMarine )
 		return ACT_IDLE;
 
@@ -1340,7 +1343,7 @@ void CASWPlayerAnimState::ClearAnimationLayers()
 void CASWPlayerAnimState::GetOuterAbsVelocity( Vector& vel ) const
 {
 #if defined( CLIENT_DLL )
-	C_ASW_Marine* pMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
+	C_ASW_Marine* pEventMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
 	// for inhabited, predicted marines, just grab their actual velocity rather than
 	//  relying on (the seemingly broken?) estimateabsvelocity
 	if ( pMarine != NULL && pMarine->IsInhabited() && C_BasePlayer::IsLocalPlayer( pMarine->GetCommander() ) )
@@ -1438,7 +1441,7 @@ void CASWPlayerAnimState::ComputePoseParam_BodyYaw()
 
 float CASWPlayerAnimState::SetOuterBodyYaw( float flValue )
 {
-	C_ASW_Marine* pMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());	
+	C_ASW_Marine* pEventMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());	
 	int body_yaw = GetOuter()->LookupPoseParameter( "aim_yaw" );
 	if ( body_yaw < 0 )
 	{
@@ -1516,9 +1519,9 @@ Activity CASWPlayerAnimState::TranslateActivity(Activity actDesired)
 #ifdef ASW_TRANSLATE_ACTIVITIES_BY_WEAPON
 
 #ifdef CLIENT_DLL
-	C_ASW_Marine* pMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
+	C_ASW_Marine* pEventMarine = dynamic_cast<C_ASW_Marine*>(GetOuter());
 #else
-	CASW_Marine* pMarine = dynamic_cast<CASW_Marine*>(GetOuter());
+	CASW_Marine* pEventMarine = dynamic_cast<CASW_Marine*>(GetOuter());
 #endif
 	if ( pMarine && pMarine->GetActiveASWWeapon() )
 	{

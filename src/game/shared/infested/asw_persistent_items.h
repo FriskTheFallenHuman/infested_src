@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -13,6 +13,8 @@
 #if defined(CLIENT_DLL) || defined(GAME_DLL)
 #include "persistent_items.h"
 #endif
+
+#include "asw_shareddefs.h"
 
 #ifdef CLIENT_DLL
 #define CASW_Marine C_ASW_Marine

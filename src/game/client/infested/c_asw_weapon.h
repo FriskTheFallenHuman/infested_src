@@ -7,6 +7,7 @@
 #include "asw_weapon_shared.h"
 #include "iasw_client_usable_entity.h"
 #include "basecombatweapon_shared.h"
+#include "ihasattributes.h"
 #include "glow_outline_effect.h"
 
 class C_ASW_Player;
@@ -14,12 +15,24 @@ class C_ASW_Marine;
 class CASW_WeaponInfo;
 class C_BreakableProp;
 
-class C_ASW_Weapon : public C_BaseCombatWeapon, public IASW_Client_Usable_Entity
+class C_ASW_Weapon : public C_BaseCombatWeapon, public IASW_Client_Usable_Entity, public IHasAttributes
 {
 	DECLARE_CLASS( C_ASW_Weapon, C_BaseCombatWeapon );
 public:
 	DECLARE_CLIENTCLASS();
 	DECLARE_PREDICTABLE();
+
+	CAttributeManager *GetAttributeManager( void ) { return &m_AttributeManager; }
+	CAttributeContainer *GetAttributeContainer( void ) { return &m_AttributeManager; }
+	CBaseEntity *GetAttributeOwner( void ) { return GetOwnerEntity(); }
+	void SetAutoGenerateAttributes( bool bAutoGenerate ) { m_bAutoGenerateAttributes = bAutoGenerate; }
+	void InitializeAttributes( void )
+	{
+		m_AttributeManager.InitializeAttributes( this );
+		m_AttributeManager.SetProviderType( PROVIDER_WEAPON );
+		if ( m_bAutoGenerateAttributes )
+			m_AttributeManager.GetItem()->GenerateAttributes();
+	}
 
 					C_ASW_Weapon();
 	virtual			~C_ASW_Weapon();
@@ -240,6 +253,9 @@ private:
 	C_ASW_Weapon( const C_ASW_Weapon & ); // not defined, not accessible
 
 protected:
+	CNetworkVarEmbedded( CAttributeContainer, m_AttributeManager );
+	bool m_bAutoGenerateAttributes;
+
 	// Updates the glow/ring around the weapon when it's on the ground and usable by a given class
 	void UpdateGroundHighlightEffects();
 

@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -38,38 +38,37 @@ typedef uint64 globalindex_t;
 // Maximum number of attributes allowed on a single item
 #define MAX_ATTRIBUTES_PER_ITEM					15
 // The maximum length of a single attribute's description
-#define MAX_ATTRIBUTE_DESCRIPTION_LENGTH		96
+#define PERSISTENT_ITEM_ATTRIBUTE_DESCRIPTION_LENGTH		96
 
 // The maximum length of an item's name
 #define MAX_ITEM_NAME_LENGTH					128
 // The maximum length of an item description. (Extra +1 line is for the base item type line)
-#define MAX_ITEM_DESCRIPTION_LENGTH				((MAX_ATTRIBUTES_PER_ITEM+1) * MAX_ATTRIBUTE_DESCRIPTION_LENGTH)
+#define PERSISTENT_ITEM_MAX_DESCRIPTION_LENGTH				((MAX_ATTRIBUTES_PER_ITEM+1) * PERSISTENT_ITEM_ATTRIBUTE_DESCRIPTION_LENGTH)
 
 
 //-----------------------------------------------------------------------------
 // Purpose: Quality types of items
 //-----------------------------------------------------------------------------
-enum entityquality_t
+enum persistent_item_quality_t
 {
-	AE_ITEM_INVALID = -2,
-	AE_UNDEFINED = -1,
+	PIQ_ITEM_INVALID = -2,
+	PIQ_UNDEFINED = -1,
 
-	AE_NORMAL = 0,
-	AE_RARITY1 = 1,
-	AE_RARITY2 = 2,
-	AE_UNIQUE = 3,			// Unique has to stay at 3 for backwards compatability
-	AE_RARITY3,
-	AE_RARITY4,
-	AE_RARITY5,
+	PIQ_NORMAL = 0,
+	PIQ_RARITY1 = 1,
+	PIQ_RARITY2 = 2,
+	PIQ_UNIQUE = 3,			// Unique has to stay at 3 for backwards compatability
+	PIQ_RARITY3,
+	PIQ_RARITY4,
+	PIQ_RARITY5,
 
-	AE_MAX_TYPES,
+	PIQ_MAX_TYPES,
 };
-#define AE_USE_SCRIPT_VALUE			AE_UNDEFINED
-extern char *g_szQualityStrings[AE_MAX_TYPES];
-typedef entityquality_t EItemQuality;
+#define PIQ_USE_SCRIPT_VALUE			PIQ_UNDEFINED
+extern char *g_szPersistentItemQualityStrings[PIQ_MAX_TYPES];
 
 // Utility function that'll get you an item quality from a string
-entityquality_t GetItemQualityFromString( const char *sQuality );
+persistent_item_quality_t GetPersistentItemQualityFromString( const char *sQuality );
 
 //-----------------------------------------------------------------------------
 // Purpose: Slots for items within loadouts
@@ -214,7 +213,7 @@ public:
 	CNetworkVar( float,	m_flValue );
 
 	// The generated single-line description of this attribute.
-	wchar_t m_wszDescription[MAX_ATTRIBUTE_DESCRIPTION_LENGTH];
+	wchar_t m_wszDescription[PERSISTENT_ITEM_ATTRIBUTE_DESCRIPTION_LENGTH];
 
 public:
 	// Used for copy constructor only
@@ -335,7 +334,7 @@ struct item_scriptfile_data
 	int				m_iMaxItemLevel;
 
 	// This specifies an item quality that items from this definition must be set to. Used mostly to specify unique item definitions.
-	entityquality_t	m_itemQuality;
+	persistent_item_quality_t	m_itemQuality;
 
 	// Items that aren't enabled won't be generated
 	bool			m_bEnabled;
@@ -485,7 +484,7 @@ protected:
 	char					m_szItemName[MAX_ITEM_NAME_LENGTH];
 
 	// The multi-line attribute descriptions for this item.
-	wchar_t					m_szAttributeDescription[MAX_ITEM_DESCRIPTION_LENGTH];
+	wchar_t					m_szAttributeDescription[PERSISTENT_ITEM_MAX_DESCRIPTION_LENGTH];
 
 	// Our list of attributes
 	CUtlVector<CScriptCreatedAttribute>		m_Attributes;

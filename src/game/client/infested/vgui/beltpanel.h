@@ -2,6 +2,7 @@
 #define _INCLUDED_BELTPANEL_H
 
 #include <vgui_controls/Panel.h>
+#include "asw_shareddefs.h"
 
 namespace vgui
 {

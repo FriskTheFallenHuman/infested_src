@@ -209,7 +209,7 @@ void CASW_Overview_Generator::GenerateOverview()
 	}
 
 	// setup minimap scale
-	CASWHudMinimap* pMap = GET_HUDELEMENT( CASWHudObjective )->GetMinimap();
+	CASWHudMinimap* pMap = static_cast<CASWHudObjective *>( GET_HUDELEMENT( CASWHudObjective ) )->GetMinimap();
 	if ( pMap )
 	{
 		pMap->m_fMapScale = ( vecWorldSize.x / nRTWidth );

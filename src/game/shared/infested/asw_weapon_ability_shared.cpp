@@ -41,12 +41,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability, DT_ASW_Weapon_Ability )
 	SendPropInt		( SENDINFO( m_iMarineClass ) ),	
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability, C_ASW_Weapon_Ability );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability, CASW_Weapon_Ability );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability, CASW_Weapon_Ability );
 
 ConVar asw_free_power( "asw_free_power", "0", FCVAR_REPLICATED | FCVAR_CHEAT, "Abilities don't use up power" );
 ConVar asw_cooldown_override( "asw_cooldown_override", "-1.0f", FCVAR_REPLICATED | FCVAR_CHEAT, "Override cooldown on all abilities, if set to a non-negative value.  Value is ignored if less than 0." );
@@ -403,10 +407,10 @@ void CASW_Weapon_Ability::OnAbilityCast()
 		{
 			m_flNextPrimaryAttack = gpGlobals->curtime;
 			PrimaryAttack();
-			CASW_Marine *pMarine = GetMarine();
-			if ( pMarine )
+			CASW_Marine *pCurrentMarine = GetMarine();
+			if ( pCurrentMarine )
 			{
-				pMarine->EndCastSelectedSuitAbility();
+				pCurrentMarine->EndCastSelectedSuitAbility();
 			}
 		}
 	}

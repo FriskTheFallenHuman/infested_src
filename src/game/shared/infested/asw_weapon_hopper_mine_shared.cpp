@@ -34,12 +34,16 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_HopperMine, DT_ASW_Weapon_HopperMine )
 	// sendprops
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_hopper_mine, C_ASW_Weapon_HopperMine );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_hopper_mine, CASW_Weapon_HopperMine );
+#endif
 
 BEGIN_PREDICTION_DATA( CASW_Weapon_HopperMine )
 	
 END_PREDICTION_DATA()
 
-LINK_ENTITY_TO_CLASS( asw_weapon_hopper_mine, CASW_Weapon_HopperMine );
 PRECACHE_WEAPON_REGISTER( asw_weapon_hopper_mine );
 
 #ifndef CLIENT_DLL

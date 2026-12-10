@@ -1964,6 +1964,10 @@ private:
 	bool							m_bRenderWithViewModels;
 	bool							m_bDisableCachedRenderBounds;
 protected:
+	// Controls whether client simulation-time correction is skipped for this entity.
+	bool							m_bDisableSimulationFix;
+
+private:
 	// Fades
 	float							m_fadeMinDist;
 	float							m_fadeMaxDist;

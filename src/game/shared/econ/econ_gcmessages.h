@@ -13,12 +13,13 @@
 #pragma once
 #endif
 
+#include "generic_gcmessages.h"
+
 #pragma pack( push, 1 )
 
 
 enum EGCItemMsg
 {
-	k_EMsgGCBase						 = 1000,
 	k_EMsgGCSetItemPosition				 = k_EMsgGCBase + 1,
 	k_EMsgGCCraft						 = k_EMsgGCBase + 2,
 	k_EMsgGCCraftResponse				 = k_EMsgGCBase + 3,
@@ -221,12 +222,6 @@ enum EGCMsgResponse
 	MSG_RESPONSE_COUNT,
 	
 	k_EGCMsgResponseForceSizeInt = 0x7FFFFFFF
-};
-
-// generic zero-length message struct
-struct MsgGCEmpty_t
-{
-
 };
 
 // k_EMsgGCSetItemPosition 

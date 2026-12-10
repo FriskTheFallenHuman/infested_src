@@ -5,7 +5,7 @@
 //=============================================================================
 #include "cbase.h"
 #include "gc_clientsystem.h"
-#include "econ_item_system.h"
+#include "steam/isteamgamecoordinator.h"
 
 //
 // TODO: NO_STEAM support!
@@ -122,8 +122,6 @@ void CGCClientSystem::Shutdown()
 	// Shutdown the GC.
 	m_GCClient.Uninit();
 
-	// Clear out the GC temporary text buffers.
-	GCSDK::UninitTempTextBuffers();
 
 	// Reset the init flag.
 	m_bInittedGC = false;

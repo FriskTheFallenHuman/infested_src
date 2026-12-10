@@ -6,6 +6,9 @@
 
 #ifndef GCCLIENTJOB_H
 #define GCCLIENTJOB_H
+
+#include "gcmsg.h"
+#include "gcclient.h"
 #ifdef _WIN32
 #pragma once
 #endif

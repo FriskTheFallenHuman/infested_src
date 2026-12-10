@@ -18,6 +18,7 @@
 #include "prediction.h"
 #include "checksum_md5.h"
 #include "in_buttons.h"
+#include <vgui/isurface.h>
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -65,7 +66,7 @@ void SelectMarineDown(int iMarine)
 	{
 	s_fMarineDownTime = gpGlobals->curtime;
 	s_iMarineOrdering = iMarine;
-	GetVGUICursorPos(s_iMarineOrderingStartX, s_iMarineOrderingStartY);
+	vgui::surface()->SurfaceGetCursorPos(s_iMarineOrderingStartX, s_iMarineOrderingStartY);
 	int x, y;
 	engine->GetScreenSize( x, y );
 	x = x >> 1;
@@ -101,7 +102,7 @@ void SelectMarineUp(int iMarine)
 	{
 	// find how much the mouse has moved
 	int cx, cy;
-	GetVGUICursorPos(cx, cy);
+	vgui::surface()->SurfaceGetCursorPos(cx, cy);
 	int dx = cx - s_iMarineOrderingStartX;
 	int dy = cy - s_iMarineOrderingStartY;
 	float dist_sqr = dx * dx + dy * dy;
@@ -154,7 +155,7 @@ void IN_HoldOrderDown()
 	// if we don't have a marine to order, find one
 	if (s_hOrderTarget.Get() == NULL)
 	{
-		GetVGUICursorPos(s_iMarineOrderingStartX, s_iMarineOrderingStartY);
+		vgui::surface()->SurfaceGetCursorPos(s_iMarineOrderingStartX, s_iMarineOrderingStartY);
 		int x, y;
 		engine->GetScreenSize( x, y );
 		x = x >> 1;
@@ -187,7 +188,7 @@ void IN_HoldOrderDown()
 	if (s_fMarineDownTime == 0)
 	{
 		s_fMarineDownTime = gpGlobals->curtime;				
-		GetVGUICursorPos(s_iMarineOrderingStartX, s_iMarineOrderingStartY);
+		vgui::surface()->SurfaceGetCursorPos(s_iMarineOrderingStartX, s_iMarineOrderingStartY);
 		int x, y;
 		engine->GetScreenSize( x, y );
 		x = x >> 1;
@@ -245,7 +246,7 @@ void IN_HoldOrderUp()
 	{
 		// find how much the mouse has moved
 		int cx, cy;
-		GetVGUICursorPos(cx, cy);
+		vgui::surface()->SurfaceGetCursorPos(cx, cy);
 		int dx = cx - s_iMarineOrderingStartX;
 		int dy = cy - s_iMarineOrderingStartY;
 		float dist_sqr = dx * dx + dy * dy;
@@ -285,7 +286,7 @@ void UpdateOrderArrow()
 		return;
 	// find how much the mouse has moved
 	int cx, cy;
-	GetVGUICursorPos(cx, cy);
+	vgui::surface()->SurfaceGetCursorPos(cx, cy);
 	int dx = cx - s_iMarineOrderingStartX;
 	int dy = cy - s_iMarineOrderingStartY;
 	float dist_sqr = dx * dx + dy * dy;

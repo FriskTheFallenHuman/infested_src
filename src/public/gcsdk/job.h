@@ -11,7 +11,10 @@
 #pragma once
 #endif
 
-#include "tier0/memdbgon.h"
+#include "tier0/dbg.h"
+#include "vstdlib/coroutine.h"
+#include "msgbase.h"
+#include "jobtime.h"
 
 namespace GCSDK
 {
@@ -358,7 +361,7 @@ public:
 	CAutoCLock( CLock &refLock )
 		: m_pLock ( &refLock)
 	{
-		DbgVerify( GJobCur().BYieldingAcquireLock( m_pLock ) );
+		Verify( GJobCur().BYieldingAcquireLock( m_pLock ) );
 	}
 
 	// explicitly unlock before destruction

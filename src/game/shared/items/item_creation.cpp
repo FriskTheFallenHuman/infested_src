@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2003, Valve LLC, All rights reserved. ============
+//========= Copyright Â© 1996-2003, Valve LLC, All rights reserved. ============
 //
 // Purpose: 
 //
@@ -43,7 +43,7 @@ CItemGeneration::CItemGeneration( void )
 //-----------------------------------------------------------------------------
 CBaseEntity *CItemGeneration::GenerateRandomItem( randomitemcriteria_t *pCriteria, const char *pszModelName )
 {
-	entityquality_t iQuality;
+	persistent_item_quality_t iQuality;
 	int iChosenItem = ItemSystem()->GenerateRandomItem( pCriteria, &iQuality );
 	if ( iChosenItem == INVALID_ITEM_INDEX )
 		return NULL;
@@ -68,13 +68,13 @@ CBaseEntity *CItemGeneration::GenerateBaseItem( baseitemcriteria_t *pCriteria )
 	if ( iChosenItem == INVALID_ITEM_INDEX )
 		return NULL;
 
-	return SpawnItem( iChosenItem, pCriteria->vecAbsOrigin, pCriteria->vecAbsAngles, 1, AE_NORMAL );
+	return SpawnItem( iChosenItem, pCriteria->vecAbsOrigin, pCriteria->vecAbsAngles, 1, PIQ_NORMAL );
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: Create a new instance of the chosen item
 //-----------------------------------------------------------------------------
-CBaseEntity *CItemGeneration::SpawnItem( int iChosenItem, const Vector &vecAbsOrigin, const QAngle &vecAbsAngles, int iItemLevel, entityquality_t entityQuality, const char *pszModelName )
+CBaseEntity *CItemGeneration::SpawnItem( int iChosenItem, const Vector &vecAbsOrigin, const QAngle &vecAbsAngles, int iItemLevel, persistent_item_quality_t entityQuality, const char *pszModelName )
 {
 	item_scriptfile_data *pData = ItemSystem()->GetStaticDataForItem( iChosenItem );
 	if ( !pData )
@@ -206,7 +206,7 @@ void cc_ch_item( const CCommand &args )
 	// If they've specified an item, we always want to generate it
 	if ( pCriteria.pszItemName && pCriteria.pszItemName[0] )
 	{
-		pCriteria.iItemQuality = AE_UNDEFINED;
+		pCriteria.iItemQuality = PIQ_UNDEFINED;
 		pCriteria.iItemLevel = -1;
 	}
 
@@ -223,7 +223,7 @@ void cc_ch_item( const CCommand &args )
 			Msg("Server: Generating level %d item...\n", pCriteria.iItemLevel );
 			char tempstr[1024];
 			g_pVGuiLocalize->ConvertUnicodeToANSI( pScriptItem->GetItemName(), tempstr, sizeof(tempstr) );
-			Msg("Generated: %s \"%s\"\n", g_szQualityStrings[pScriptItem->GetItemQuality()], tempstr );
+			Msg("Generated: %s \"%s\"\n", g_szPersistentItemQualityStrings[pScriptItem->GetItemQuality()], tempstr );
 			g_pVGuiLocalize->ConvertUnicodeToANSI( pScriptItem->GetAttributeDescription(), tempstr, sizeof(tempstr) );
 			Msg("%s", tempstr );
 			Msg("\n============================================\n");

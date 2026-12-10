@@ -1,4 +1,5 @@
 #include "cbase.h"
+#include "econ/econ_item_constants.h"
 #include "asw_inventory_manager.h"
 #include "PersistentLoadoutGrid.h"
 #include "PersistentLoadoutItemPanel.h"

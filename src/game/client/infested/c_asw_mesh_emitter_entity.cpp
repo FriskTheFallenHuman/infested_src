@@ -11,6 +11,9 @@
 
 // this is a particle emitter where each particle is a mesh instead of a sprite
 
+IMPLEMENT_CLIENTCLASS_DT( C_ASW_Mesh_Emitter, DT_ASW_Mesh_Emitter, C_ASW_Mesh_Emitter )
+END_RECV_TABLE()
+
 LINK_ENTITY_TO_CLASS( client_asw_mesh_emitter, C_ASW_Mesh_Emitter );
 
 C_ASW_Mesh_Emitter::C_ASW_Mesh_Emitter()

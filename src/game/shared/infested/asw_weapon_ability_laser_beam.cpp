@@ -38,6 +38,11 @@ BEGIN_NETWORK_TABLE( CASW_Weapon_Ability_Laser_Beam, DT_ASW_Weapon_Ability_Laser
 	SendPropInt( SENDINFO( m_LaserState ) ),
 #endif
 END_NETWORK_TABLE()
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_laser_beam, C_ASW_Weapon_Ability_Laser_Beam );
+#else
+LINK_ENTITY_TO_CLASS( asw_weapon_ability_laser_beam, CASW_Weapon_Ability_Laser_Beam );
+#endif
 
 #ifdef CLIENT_DLL
 BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Laser_Beam )
@@ -47,7 +52,6 @@ BEGIN_PREDICTION_DATA( CASW_Weapon_Ability_Laser_Beam )
 END_PREDICTION_DATA()
 #endif
 
-LINK_ENTITY_TO_CLASS( asw_weapon_ability_laser_beam, CASW_Weapon_Ability_Laser_Beam );
 PRECACHE_WEAPON_REGISTER( asw_weapon_ability_laser_beam );
 
 #ifndef CLIENT_DLL

@@ -28,8 +28,12 @@ IMPLEMENT_NETWORKCLASS_ALIASED( ASW_Bouncing_Pellet, DT_ASW_Bouncing_Pellet );
 
 BEGIN_NETWORK_TABLE( CASW_Bouncing_Pellet, DT_ASW_Bouncing_Pellet )
 END_NETWORK_TABLE()
-
+#ifdef CLIENT_DLL
+LINK_ENTITY_TO_CLASS( asw_bouncing_pellet, C_ASW_Bouncing_Pellet );
+#else
 LINK_ENTITY_TO_CLASS( asw_bouncing_pellet, CASW_Bouncing_Pellet );
+#endif
+
 PRECACHE_REGISTER(asw_bouncing_pellet);
 
 CASW_Bouncing_Pellet::CASW_Bouncing_Pellet()
