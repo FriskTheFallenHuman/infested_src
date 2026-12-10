@@ -1,0 +1,38 @@
+"Resource/UI/LocationGroupDetailsPanel.res"
+{
+    "GroupNameLabel"
+    {
+        "ControlName" "Label"
+        "fieldName" "GroupNameLabel"
+        "xpos" "0"
+        "ypos" "0"
+        "zpos" "0"
+        "wide" "250"
+        "tall" "28"
+        "autoResize" "0"
+        "pinCorner" "0"
+        "visible" "1"
+        "enabled" "1"
+        "font" "DefaultLarge"
+        "textAlignment" "west"
+        "fgcolor" "255 255 255 255"
+    }
+    "GroupDescriptionLabel"
+    {
+        "ControlName" "Label"
+        "fieldName" "GroupDescriptionLabel"
+        "xpos" "0"
+        "ypos" "32"
+        "zpos" "0"
+        "wide" "250"
+        "tall" "70"
+        "autoResize" "0"
+        "pinCorner" "0"
+        "visible" "1"
+        "enabled" "1"
+        "font" "DefaultSmall"
+        "wrap" "1"
+        "textAlignment" "northwest"
+        "fgcolor" "220 220 220 255"
+    }
+}

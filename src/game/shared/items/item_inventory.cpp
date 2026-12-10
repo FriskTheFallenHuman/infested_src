@@ -21,7 +21,7 @@
 #include "tier0/memdbgon.h"
 
 #ifdef _DEBUG
-ConVar item_inventory_debug( "item_inventory_debug", "0", FCVAR_CHEAT );
+ConVar item_inventory_debug( "item_inventory_debug", "0", FCVAR_CHEAT | FCVAR_REPLICATED );
 #endif
 
 #define ENABLE_ITEM_LOG 1

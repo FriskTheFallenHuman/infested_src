@@ -100,7 +100,7 @@ extern ConVar old_radius_damage;
 
 ConVar asw_stim_time_scale("asw_stim_time_scale", "0.35f", FCVAR_CHEAT | FCVAR_REPLICATED, "Time scale during stimpack slomo");
 ConVar asw_objective_update_time_scale("asw_objective_update_time_scale", "0.2f", FCVAR_CHEAT | FCVAR_REPLICATED, "Time scale during objective updates");
-ConVar asw_debug_alien_damage("asw_debug_alien_damage", "0", 0, "Print damage aliens receive");
+ConVar asw_debug_alien_damage("asw_debug_alien_damage", "0", FCVAR_REPLICATED, "Print damage aliens receive");
 
 extern ConVar asw_controls;
 extern ConVar asw_allow_detach;

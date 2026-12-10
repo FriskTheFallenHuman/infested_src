@@ -337,17 +337,8 @@ void CViewRender::Shutdown( void )
 {
 	m_TranslucentSingleColor.Shutdown();
 	m_ModulateSingleColor.Shutdown();
-	m_ScreenOverlayMaterial.Shutdown();
-	m_UnderWaterOverlayMaterial.Shutdown();
+
 	m_WhiteMaterial.Shutdown();
-
-	extern CMaterialReference g_material_WriteZ;
-	g_material_WriteZ.Shutdown();
-
-	if ( g_pScreenSpaceEffects )
-	{
-		g_pScreenSpaceEffects->ShutdownScreenSpaceEffects();
-	}
 
 	beams->ShutdownBeams();
 	tempents->Shutdown();

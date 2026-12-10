@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose:
 //
@@ -318,7 +318,7 @@ void CCountedStringPool::SpewStrings()
 	Msg("\n%d total counted strings.", m_Elements.Count());
 }
 
-#ifdef _DEBUG
+#if defined(_DEBUG) && defined(GAME_DLL)
 CON_COMMAND( test_stringpool, "Tests the class CStringPool" )
 {
 	CStringPool pool;

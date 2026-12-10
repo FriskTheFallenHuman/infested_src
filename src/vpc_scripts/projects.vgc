@@ -325,6 +325,12 @@ $Project "elementviewer"
 	"utils/elementviewer/elementviewer.vpc" [$WIN32]
 }
 
+
+$Project "ekvcompiler"
+{
+	"utils/ekvcompiler/ekvcompiler.vpc" [$WIN32 || $POSIX]
+}
+
 $Project "engine"
 {
 	"engine/engine.vpc" [$WIN32 || $X360 || $DEDICATED || $PS3 || $POSIX]

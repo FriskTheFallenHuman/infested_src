@@ -100,6 +100,7 @@ CASWHudTutorial::CASWHudTutorial( const char *pElementName ) : CASW_HudElement( 
 	//Msg("****************8 CASWHudTutorial created ***********\n");
 	vgui::Panel *pParent = GetClientMode()->GetViewport();
 	SetParent( pParent );
+	SetBounds( 0, 0, ScreenWidth(), ScreenHeight() );
 	SetHiddenBits( HIDEHUD_PLAYERDEAD );
 	vgui::HScheme scheme = vgui::scheme()->LoadSchemeFromFile("resource/swarm/SwarmScheme.res", "SwarmScheme");
 	SetScheme(scheme);

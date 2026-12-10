@@ -1,0 +1,38 @@
+"Resource/UI/LoadingMissionDetailsPanel.res"
+{
+    "LocationNameLabel"
+    {
+        "ControlName" "Label"
+        "fieldName" "LocationNameLabel"
+        "xpos" "0"
+        "ypos" "0"
+        "zpos" "0"
+        "wide" "420"
+        "tall" "28"
+        "autoResize" "0"
+        "pinCorner" "0"
+        "visible" "1"
+        "enabled" "1"
+        "font" "DefaultLarge"
+        "textAlignment" "west"
+        "fgcolor" "255 255 255 255"
+    }
+    "LocationDescriptionLabel"
+    {
+        "ControlName" "Label"
+        "fieldName" "LocationDescriptionLabel"
+        "xpos" "0"
+        "ypos" "30"
+        "zpos" "0"
+        "wide" "420"
+        "tall" "54"
+        "autoResize" "0"
+        "pinCorner" "0"
+        "visible" "1"
+        "enabled" "1"
+        "font" "Default"
+        "wrap" "1"
+        "textAlignment" "northwest"
+        "fgcolor" "220 220 220 255"
+    }
+}

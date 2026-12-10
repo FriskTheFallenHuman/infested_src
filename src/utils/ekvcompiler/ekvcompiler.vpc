@@ -1,0 +1,38 @@
+//-----------------------------------------------------------------------------
+// EKVCOMPILER.VPC
+//
+// Standalone utility for encoding and decoding Source SDK EKV configuration files.
+//-----------------------------------------------------------------------------
+
+$Macro SRCDIR		"..\.."
+$Macro OUTBINDIR	"$SRCDIR\..\game\bin"
+$Macro OUTBINNAME	"ekvcompiler"
+
+$Include "$SRCDIR\vpc_scripts\source_exe_con_base.vpc"
+
+$Configuration
+{
+	$Compiler
+	{
+		$AdditionalIncludeDirectories	"$BASE;$SRCDIR\public"
+	}
+}
+
+$Project "ekvcompiler"
+{
+	$Folder	"Source Files"
+	{
+		$File	"ekvcompiler.cpp"
+		$File	"$SRCDIR\mathlib\icekey.cpp"
+	}
+
+	$Folder	"Header Files"
+	{
+		$File	"$SRCDIR\public\mathlib\icekey.h"
+	}
+
+	$Folder	"Link Libraries"
+	{
+		$Lib	"tier2"
+	}
+}

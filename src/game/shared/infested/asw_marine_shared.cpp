@@ -96,8 +96,8 @@ ConVar asw_power_recharge_percentage( "asw_power_recharge_percentage", "1.0", FC
 ConVar asw_new_melee_model ( "asw_new_melee_model", "1", FCVAR_REPLICATED | FCVAR_CHEAT, "turn on the new melee model");
 ConVar asw_scanner_range( "asw_scanner_range", "1600", FCVAR_CHEAT | FCVAR_REPLICATED, "Range of scanner on minimap" );
 ConVar asw_weapon_crit_chance( "asw_weapon_crit_chance", "0.01", FCVAR_CHEAT | FCVAR_REPLICATED, "Base chance weapons will crit" );
-ConVar asw_health_recharge_enabled( "asw_health_recharge_enabled", "0", FCVAR_CHEAT, "Should health recharge automatically after a time?" );
-ConVar asw_health_recharge_delay( "asw_health_recharge_delay", "15.0", FCVAR_CHEAT, "How long after last taking damage does the marine's health recharge?" );
+ConVar asw_health_recharge_enabled( "asw_health_recharge_enabled", "0", FCVAR_CHEAT | FCVAR_REPLICATED, "Should health recharge automatically after a time?" );
+ConVar asw_health_recharge_delay( "asw_health_recharge_delay", "15.0", FCVAR_CHEAT | FCVAR_REPLICATED, "How long after last taking damage does the marine's health recharge?" );
 extern ConVar asw_stim_time_scale;
 
 static const float ASW_MARINE_MELEE_HULL_TRACE_Z = 32.0f;

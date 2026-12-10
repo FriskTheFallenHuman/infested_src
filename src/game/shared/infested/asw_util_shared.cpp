@@ -71,7 +71,7 @@ extern int g_asw_iGUIWindowsOpen;
 
 ConVar asw_marine_view_cone_dist("asw_marine_view_cone_dist", "700", FCVAR_REPLICATED, "Distance for marine view cone checks");
 ConVar asw_marine_view_cone_dot("asw_marine_view_cone_dot", "0.5", FCVAR_REPLICATED, "Dot for marine view cone checks");
-ConVar asw_damage_numbers( "asw_damage_numbers", "2", FCVAR_NONE, "Show damage numbers when shooting aliens.  0 = off, 1 = vgui, 2 = particles" );
+ConVar asw_damage_numbers( "asw_damage_numbers", "2", FCVAR_REPLICATED, "Show damage numbers when shooting aliens.  0 = off, 1 = vgui, 2 = particles" );
 extern ConVar asw_rts_controls;
 
 
@@ -1298,6 +1298,7 @@ ScreenShake_t ASW_DefaultScreenShake( void )
 		);
 }
 
+#ifdef GAME_DLL
 static void ASW_PrintDefaultScreenShake( void )
 {
 	// x y z f a d
@@ -1348,3 +1349,4 @@ static void CC_ASW_Shake_SetScratch( const CCommand &args )
 
 
 static ConCommand asw_shake_setscratch("asw_shake_setscratch", CC_ASW_Shake_SetScratch, "Set values for the \"default\" screenshake used for rapid iteration.\n", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
+#endif
