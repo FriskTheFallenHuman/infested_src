@@ -1,0 +1,31 @@
+//-----------------------------------------------------------------------------
+//  XWAD.VPC
+//
+//  Project Script
+//-----------------------------------------------------------------------------
+
+$Macro SRCDIR       "..\.."
+$Macro OUTBINDIR    "$SRCDIR\..\game\bin"
+$Macro OUTBINNAME   "xwad"
+
+$Include "$SRCDIR\vpc_scripts\source_exe_con_win32_base.vpc"
+
+
+$Project "xwad"
+{
+    $Folder "Source Files"
+    {
+        $File "goldsrc_standin.cpp"
+        $File "lbmlib.cpp"
+        $File "wadlib.cpp"
+        $File "xwad.cpp"
+    }
+
+    $Folder "Header Files"
+    {
+        $File "goldsrc_bspfile.h"
+        $File "goldsrc_standin.h"
+        $File "lbmlib.h"
+        $File "wadlib.h"
+    }
+}

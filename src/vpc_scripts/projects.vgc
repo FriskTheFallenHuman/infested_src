@@ -1723,6 +1723,11 @@ $Project "vcdblock"
 	"tools/vcdblock/vcdblock.vpc" [$WIN32]
 }
 
+$Project "vconfig"
+{
+	"utils/vconfig/vconfig.vpc" [$WIN32]
+}
+
 $Project "vcdupdate"
 {
 	"utils/vcdupdate/vcdupdate.vpc" [$WIN32]

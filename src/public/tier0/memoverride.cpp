@@ -1293,13 +1293,21 @@ static void * __cdecl realloc_help( void * pUserData, size_t nNewSize, int nBloc
 
 void __cdecl _free_nolock( void * pUserData)
 {
-		// I don't think the second param is used in memoverride
-        _free_dbg(pUserData, 0);
+	// Keep the normal allocator path when CRT debug heap overrides are disabled.
+#if defined(NO_CRT_DEBUG_HEAP_OVERRIDES)
+	free( pUserData );
+#else
+	_free_dbg( pUserData, 0 );
+#endif
 }
 
 void __cdecl _free_dbg_nolock( void * pUserData, int nBlockUse)
 {
-        _free_dbg(pUserData, 0);
+#if defined(NO_CRT_DEBUG_HEAP_OVERRIDES)
+	free( pUserData );
+#else
+	_free_dbg( pUserData, 0 );
+#endif
 }
 
 #if !defined(NO_CRT_DEBUG_HEAP_OVERRIDES)

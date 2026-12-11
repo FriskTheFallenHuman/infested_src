@@ -28,7 +28,6 @@ USING_ELEMENT_FACTORY( DmeTransformOperator );
 USING_ELEMENT_FACTORY( DmeExpressionOperator );
 USING_ELEMENT_FACTORY( DmeConnectionOperator );
 
-USING_ELEMENT_FACTORY( DmeGamePortal );
 USING_ELEMENT_FACTORY( DmeMouseInput );
 USING_ELEMENT_FACTORY( DmeKeyboardInput );
 
